@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Naald van Laplace op een 19×19 Rooster</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FAFAFA;
+      --surface-alt: #F2F2F2;
+      --ink: #111111;
+      --ink-muted: #4A4A4A;
+      --border: #D0D0D0;
+      --border-strong: #111111;
+      --meekrap: #A31C1C;
+      --meekrap-dark: #7D1414;
+      --meekrap-soft: #FDF2F2;
+      --radius: 10px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 19px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 3px solid var(--meekrap);
+      background-color: var(--bg);
+      padding: 1rem 1.4rem;
+    }
+
+    .header-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .brand-badge {
+      background-color: var(--meekrap);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0.15rem 0 0 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .pi-badge {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 2px solid var(--meekrap);
+      background-color: var(--meekrap-soft);
+      color: var(--meekrap-dark);
+    }
+
+    /* Hoofdindeling */
+    main {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 1.25rem 1.4rem 2.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      min-width: 0;
+    }
+
+    /* Kaarten */
+    .card {
+      background-color: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot-accent {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--meekrap);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .meta-tag {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    /* Canvas Rooster */
+    .canvas-shell {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    canvas#grid-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background-color: #FFFFFF;
+      border: 1.5px solid #DCDCDC;
+      border-radius: 8px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .hint-bar {
+      margin-top: 0.65rem;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    /* Legenda */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem 1.25rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .swatch-line {
+      display: inline-block;
+      width: 26px;
+      height: 4px;
+      border-radius: 2px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .swatch-none { background-color: #555555; height: 2.5px; }
+    .swatch-one { background-color: var(--meekrap); height: 3px; }
+    .swatch-both {
+      background-color: #000000;
+      height: 4px;
+    }
+    .swatch-both::before,
+    .swatch-both::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--meekrap);
+      transform: translateY(-50%);
+    }
+    .swatch-both::before { left: -2px; }
+    .swatch-both::after { right: -2px; }
+
+    /* Knoppen & Bediening */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    @media (min-width: 520px) {
+      .btn-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--surface-alt);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--meekrap);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--meekrap);
+      border-color: var(--meekrap);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--meekrap-dark);
+      border-color: var(--meekrap-dark);
+    }
+
+    .btn-grow {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    /* Parameters */
+    .param-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .param-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .param-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .param-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .param-val {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--meekrap);
+      font-size: 1rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--meekrap);
+      height: 10px;
+      cursor: pointer;
+    }
+
+    .param-note {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Statistieken */
+    .pi-hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-box {
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--ink);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    .hero-box.accent {
+      background-color: var(--meekrap-soft);
+      border-color: #E6BDBD;
+      border-left-color: var(--meekrap);
+    }
+
+    .hero-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+    }
+
+    .hero-box.accent .hero-label {
+      color: var(--meekrap);
+    }
+
+    .hero-num {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 0.15rem;
+    }
+
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .stats-table th,
+    .stats-table td {
+      padding: 0.45rem 0.4rem;
+      border-bottom: 1px solid #E5E5E5;
+      text-align: left;
+    }
+
+    .stats-table th {
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+    }
+
+    .stats-table td.num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .stats-table tr.total-row td {
+      border-top: 2px solid var(--ink);
+      border-bottom: none;
+      font-weight: 800;
+    }
+
+    .formula-box {
+      margin-top: 0.8rem;
+      padding: 0.65rem 0.8rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* Schakelbare Lagen */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      background-color: var(--meekrap-soft);
+      border-color: var(--meekrap);
+      color: var(--meekrap-dark);
+    }
+
+    .toggle-state {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background-color: #E2E2E2;
+      color: #222222;
+      flex-shrink: 0;
+      margin-left: 0.6rem;
+    }
+
+    .toggle-btn[aria-pressed="true"] .toggle-state {
+      background-color: var(--meekrap);
+      color: #FFFFFF;
+    }
+
+    /* Convergentiegrafiek */
+    svg#chart-svg {
+      width: 100%;
+      height: 190px;
+      display: block;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    /* Inspectiekaart */
+    .inspect-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .inspect-item {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+    }
+
+    .inspect-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .inspect-val {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">19×19</div>
+        <div>
+          <h1>Naald van Laplace op een 19×19 Rooster</h1>
+          <p class="subtitle">Buffon-Laplace (1812) · Zuivere Monte Carlo π-schatter &amp; Discrete Laplace-potentiaal</p>
+        </div>
+      </div>
+      <div class="pi-badge" id="header-pi" role="status">π̂ = — (N = 0)</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Linkerkolom: 19x19 Rooster + Naaldinspectie + Convergentiegrafiek -->
+    <div class="col-stack">
+      <section class="card" aria-label="Interactief 19 bij 19 Rooster">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="dot-accent"></span>
+            19×19 Rooster (Kolommen 0–18 × Rijen 0–18)
+          </h2>
+          <span class="meta-tag" id="grid-status">18×18 cellen · a = 1.00, b = 1.00</span>
+        </div>
+
+        <div class="canvas-shell">
+          <canvas id="grid-canvas" aria-label="19 bij 19 rooster voor het naaldprobleem van Laplace"></canvas>
+        </div>
+
+        <div class="hint-bar">
+          <strong>Handmatig plaatsen:</strong> klik op het rooster voor een middelpunt, of <strong>klik en sleep</strong> om de exacte hoek θ te kiezen.
+        </div>
+
+        <div class="legend" aria-label="Legenda kleurcodering">
+          <span class="legend-item">
+            <span class="swatch-line swatch-none"></span> Geen snijpunt (#555555)
+          </span>
+          <span class="legend-item">
+            <span class="swatch-line swatch-one"></span> Horizontaal óf verticaal (#A31C1C)
+          </span>
+          <span class="legend-item">
+            <span class="swatch-line swatch-both"></span> Beide lijnen (#000000 + rode eindpunten)
+          </span>
+        </div>
+      </section>
+
+      <!-- Inspectie van laatst geplaatste / handmatige naald -->
+      <section class="card" aria-label="Inspectie laatste naald">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="dot-accent"></span>
+            Inspectie laatste / handmatige naald
+          </h2>
+          <span class="meta-tag" id="inspect-type">Nog geen naald gelegd</span>
+        </div>
+        <div class="inspect-grid" id="inspect-grid">
+          <div class="inspect-item">
+            <div class="inspect-label">Middelpunt (k, r)</div>
+            <div class="inspect-val" id="insp-center">—</div>
+          </div>
+          <div class="inspect-item">
+            <div class="inspect-label">Hoek θ (via atan2)</div>
+            <div class="inspect-val" id="insp-angle">—</div>
+          </div>
+          <div class="inspect-item">
+            <div class="inspect-label">Eindpunten (x₁, y₁) – (x₂, y₂)</div>
+            <div class="inspect-val" id="insp-ends">—</div>
+          </div>
+          <div class="inspect-item">
+            <div class="inspect-label">Exacte snijpunten met roosterlijnen</div>
+            <div class="inspect-val" id="insp-hits">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live SVG Convergentiegrafiek -->
+      <section class="card" aria-label="Live convergentiegrafiek van pi">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="dot-accent"></span>
+            Convergentiegrafiek van π̂ t.o.v. exacte π
+          </h2>
+          <span class="meta-tag">π = 3.14159265…</span>
+        </div>
+        <svg id="chart-svg" viewBox="0 0 680 190" role="img" aria-label="Convergentiegrafiek van de geschatte waarde van pi"></svg>
+      </section>
+    </div>
+
+    <!-- Rechterkolom: Bediening, Parameters, Statistieken & Overlays -->
+    <aside class="col-stack">
+      <!-- Parameters & Simulatie -->
+      <section class="card" aria-label="Parameters en simulatie">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot-accent"></span> Parameters &amp; Simulatie</h2>
+          <button type="button" class="btn" id="btn-square" style="padding: 0.3rem 0.65rem; font-size: 0.84rem;">Vierkant (1:1)</button>
+        </div>
+
+        <div class="param-group">
+          <div class="param-row">
+            <div class="param-top">
+              <label for="slider-L" class="param-label">Naaldlengte L (roostereenheden)</label>
+              <span class="param-val" id="val-L">0.80</span>
+            </div>
+            <input type="range" id="slider-L" min="0.10" max="1.00" step="0.01" value="0.80">
+          </div>
+
+          <div class="param-row">
+            <div class="param-top">
+              <label for="slider-a" class="param-label">Celbreedte a (horizontale stap)</label>
+              <span class="param-val" id="val-a">1.00</span>
+            </div>
+            <input type="range" id="slider-a" min="0.50" max="2.00" step="0.05" value="1.00">
+          </div>
+
+          <div class="param-row">
+            <div class="param-top">
+              <label for="slider-b" class="param-label">Celhoogte b (verticale stap)</label>
+              <span class="param-val" id="val-b">1.00</span>
+            </div>
+            <input type="range" id="slider-b" min="0.50" max="2.00" step="0.05" value="1.00">
+          </div>
+
+          <div class="param-note" id="param-constraint">
+            Voorwaarde: L ≤ min(a, b) = 1.00 (bij wijziging wordt simulatie gereset).
+          </div>
+        </div>
+
+        <div class="btn-grid">
+          <button type="button" class="btn" id="btn-add-1">+1 naald</button>
+          <button type="button" class="btn" id="btn-add-10">+10</button>
+          <button type="button" class="btn" id="btn-add-100">+100</button>
+          <button type="button" class="btn" id="btn-add-1000">+1000</button>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary btn-grow" id="btn-anim">Start animatie</button>
+          <button type="button" class="btn" id="btn-reset">Reset</button>
+        </div>
+      </section>
+
+      <!-- Live Statistieken -->
+      <section class="card" aria-label="Live statistieken">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot-accent"></span> Live Statistieken</h2>
+          <span class="meta-tag" id="stat-N">N = 0</span>
+        </div>
+
+        <div class="pi-hero">
+          <div class="hero-box accent">
+            <div class="hero-label">Geschatte π (π̂)</div>
+            <div class="hero-num" id="stat-pi">—</div>
+          </div>
+          <div class="hero-box">
+            <div class="hero-label">Absolute fout |π̂ − π|</div>
+            <div class="hero-num" id="stat-err">—</div>
+          </div>
+        </div>
+
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>Gebeurtenis</th>
+              <th style="text-align:right;">Aantal</th>
+              <th style="text-align:right;">Empirisch</th>
+              <th style="text-align:right;">Theoretisch</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Geen snijpunt</td>
+              <td class="num" id="c-none">0</td>
+              <td class="num" id="e-none">—</td>
+              <td class="num" id="t-none">—</td>
+            </tr>
+            <tr>
+              <td>Alleen horizontaal</td>
+              <td class="num" id="c-honly">0</td>
+              <td class="num" id="e-honly">—</td>
+              <td class="num" id="t-honly">—</td>
+            </tr>
+            <tr>
+              <td>Alleen verticaal</td>
+              <td class="num" id="c-vonly">0</td>
+              <td class="num" id="e-vonly">—</td>
+              <td class="num" id="t-vonly">—</td>
+            </tr>
+            <tr>
+              <td>Beide lijnen</td>
+              <td class="num" id="c-both">0</td>
+              <td class="num" id="e-both">—</td>
+              <td class="num" id="t-both">—</td>
+            </tr>
+            <tr class="total-row">
+              <td>Minstens één lijn (K)</td>
+              <td class="num" id="c-K">0</td>
+              <td class="num" id="e-K">—</td>
+              <td class="num" id="t-K">—</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="formula-box" id="formula-box">
+          P(H) = 2L/(πb) · P(V) = 2L/(πa) · P(H∩V) = L²/(πab)<br>
+          P(≥1) = (2L(a+b) − L²)/(πab) · π̂ = N·(2L(a+b) − L²)/(K·a·b)
+        </div>
+      </section>
+
+      <!-- Schakelbare Lagen (ALLEMAAL standaard UIT) -->
+      <section class="card" aria-label="Schakelbare visuele lagen">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot-accent"></span> Schakelbare Lagen</h2>
+          <span class="meta-tag">Standaard UIT</span>
+        </div>
+
+        <div class="toggle-list">
+          <button type="button" class="toggle-btn" id="toggle-hoshi" aria-pressed="false">
+            <span>Hoshi-sterpunten (3, 9, 15)</span>
+            <span class="toggle-state">UIT</span>
+          </button>
+          <button type="button" class="toggle-btn" id="toggle-intersections" aria-pressed="false">
+            <span>Exacte snijpunten markeren</span>
+            <span class="toggle-state">UIT</span>
+          </button>
+          <button type="button" class="toggle-btn" id="toggle-laplace" aria-pressed="false">
+            <span>Discrete Laplace-potentiaal (5-punts stencil, bron Rij 2, Kolom 3 = 5456)</span>
+            <span class="toggle-state">UIT</span>
+          </button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+       * 1. CONSTANTEN & APPLICATIESTATUS
+       * ===================================================================== */
+      const GRID_LINES = 19; // 0..18
+      const CELLS = 18;      // 18x18 vakken
+      const MAX_DRAWN_NEEDLES = 8000;
+      const HOSHI_COORDS = [
+        [3, 3], [3, 9], [3, 15],
+        [9, 3], [9, 9], [9, 15],
+        [15, 3], [15, 9], [15, 15]
+      ];
+
+      const state = {
+        L: 0.80,
+        a: 1.00,
+        b: 1.00,
+
+        // Exacte cumulatieve tellers (voor onbeperkt aantal worpen)
+        N: 0,
+        countNone: 0,
+        countHOnly: 0,
+        countVOnly: 0,
+        countBoth: 0,
+        K: 0,
+
+        // Opgeslagen naalden voor tekenen (ringbuffer tot MAX_DRAWN_NEEDLES)
+        needles: [],
+        lastNeedle: null,
+
+        // Convergentiegeschiedenis: { n, piHat }
+        history: [],
+
+        // Schakelbare lagen (ALLEMAAL standaard UIT)
+        showHoshi: false,
+        showIntersections: false,
+        showLaplace: false,
+
+        // Animatie & interactief slepen
+        animating: false,
+        animId: null,
+        drag: {
+          active: false,
+          startPhysX: 0,
+          startPhysY: 0,
+          curPhysX: 0,
+          curPhysY: 0,
+          moved: false
+        }
+      };
+
+      /* =====================================================================
+       * 2. DISCRETE LAPLACE-OPLOSSER (5-punts stencil, Gauss-Seidel / SOR)
+       *    Δu = 0 op 19×19 rooster, rand = 0, puntbron Rij 2, Kolom 3 = 5456
+       * ===================================================================== */
+      const laplaceU = Array.from({ length: GRID_LINES }, () => new Float64Array(GRID_LINES));
+      let laplaceMaxResidual = 0;
+
+      function solveDiscreteLaplace() {
+        const omega = 1.72; // SOR-relaxatiefactor
+        const maxIter = 500;
+        const srcR = 2;
+        const srcK = 3;
+        const srcVal = 5456;
+
+        for (let r = 0; r < GRID_LINES; r++) {
+          laplaceU[r].fill(0);
+        }
+        laplaceU[srcR][srcK] = srcVal;
+
+        for (let iter = 0; iter < maxIter; iter++) {
+          let maxDelta = 0;
+          for (let r = 1; r < GRID_LINES - 1; r++) {
+            for (let k = 1; k < GRID_LINES - 1; k++) {
+              if (r === srcR && k === srcK) continue;
+              const avg = 0.25 * (
+                laplaceU[r - 1][k] +
+                laplaceU[r + 1][k] +
+                laplaceU[r][k - 1] +
+                laplaceU[r][k + 1]
+              );
+              const next = laplaceU[r][k] + omega * (avg - laplaceU[r][k]);
+              const diff = Math.abs(next - laplaceU[r][k]);
+              if (diff > maxDelta) maxDelta = diff;
+              laplaceU[r][k] = next;
+            }
+          }
+          if (maxDelta < 1e-11) break;
+        }
+
+        // Controleer maximaal 5-punts residu
+        let maxRes = 0;
+        for (let r = 1; r < GRID_LINES - 1; r++) {
+          for (let k = 1; k < GRID_LINES - 1; k++) {
+            if (r === srcR && k === srcK) continue;
+            const res = Math.abs(
+              laplaceU[r - 1][k] +
+              laplaceU[r + 1][k] +
+              laplaceU[r][k - 1] +
+              laplaceU[r][k + 1] -
+              4 * laplaceU[r][k]
+            );
+            if (res > maxRes) maxRes = res;
+          }
+        }
+        laplaceMaxResidual = maxRes;
+      }
+
+      solveDiscreteLaplace();
+
+      /* =====================================================================
+       * 3. WISKUNDIGE KERN — BUFFON-LAPLACE (100% RAND-BIASVRIJ)
+       * ===================================================================== */
+      function theoreticalProbs(L, a, b) {
+        const pH = (2 * L) / (Math.PI * b);
+        const pV = (2 * L) / (Math.PI * a);
+        const pBoth = (L * L) / (Math.PI * a * b);
+        const pAny = (2 * L * (a + b) - L * L) / (Math.PI * a * b);
+        return {
+          pH,
+          pV,
+          pBoth,
+          pHOnly: pH - pBoth,
+          pVOnly: pV - pBoth,
+          pAny,
+          pNone: 1 - pAny
+        };
+      }
+
+      /**
+       * Bouwt een naaldobject vanuit fysiek middelpunt (Xc, Yc) en hoek theta.
+       * Berekent exacte snijpunten met alle verticale (X = k*a) en horizontale (Y = r*b) lijnen.
+       */
+      function createNeedle(xc, yc, theta, isManual) {
+        const { L, a, b } = state;
+        const half = L * 0.5;
+        const dx = half * Math.cos(theta);
+        const dy = half * Math.sin(theta);
+
+        const x1 = xc - dx;
+        const y1 = yc - dy;
+        const x2 = xc + dx;
+        const y2 = yc + dy;
+
+        const hitsV = [];
+        const hitsH = [];
+
+        // Snijpunten met verticale lijnen X = k * a (k = 0..18)
+        const minX = Math.min(x1, x2);
+        const maxX = Math.max(x1, x2);
+        const kStart = Math.max(0, Math.ceil(minX / a - 1e-12));
+        const kEnd = Math.min(CELLS, Math.floor(maxX / a + 1e-12));
+
+        if (Math.abs(x2 - x1) > 1e-12) {
+          for (let k = kStart; k <= kEnd; k++) {
+            const lineX = k * a;
+            if (lineX >= minX - 1e-12 && lineX <= maxX + 1e-12) {
+              const t = (lineX - x1) / (x2 - x1);
+              if (t >= -1e-12 && t <= 1 + 1e-12) {
+                const tClamped = Math.max(0, Math.min(1, t));
+                const hitY = y1 + tClamped * (y2 - y1);
+                hitsV.push({ x: lineX, y: hitY, lineIdx: k });
+              }
+            }
+          }
+        } else {
+          // Exact verticaal op een roosterlijn
+          const kNear = Math.round(x1 / a);
+          if (kNear >= 0 && kNear <= CELLS && Math.abs(x1 - kNear * a) < 1e-9) {
+            hitsV.push({ x: kNear * a, y: yc, lineIdx: kNear });
+          }
+        }
+
+        // Snijpunten met horizontale lijnen Y = r * b (r = 0..18)
+        const minY = Math.min(y1, y2);
+        const maxY = Math.max(y1, y2);
+        const rStart = Math.max(0, Math.ceil(minY / b - 1e-12));
+        const rEnd = Math.min(CELLS, Math.floor(maxY / b + 1e-12));
+
+        if (Math.abs(y2 - y1) > 1e-12) {
+          for (let r = rStart; r <= rEnd; r++) {
+            const lineY = r * b;
+            if (lineY >= minY - 1e-12 && lineY <= maxY + 1e-12) {
+              const t = (lineY - y1) / (y2 - y1);
+              if (t >= -1e-12 && t <= 1 + 1e-12) {
+                const tClamped = Math.max(0, Math.min(1, t));
+                const hitX = x1 + tClamped * (x2 - x1);
+                hitsH.push({ x: hitX, y: lineY, lineIdx: r });
+              }
+            }
+          }
+        } else {
+          // Exact horizontaal op een roosterlijn
+          const rNear = Math.round(y1 / b);
+          if (rNear >= 0 && rNear <= CELLS && Math.abs(y1 - rNear * b) < 1e-9) {
+            hitsH.push({ x: xc, y: rNear * b, lineIdx: rNear });
+          }
+        }
+
+        const crossV = hitsV.length > 0;
+        const crossH = hitsH.length > 0;
+
+        let kind = "none";
+        if (crossH && crossV) kind = "both";
+        else if (crossH) kind = "h";
+        else if (crossV) kind = "v";
+
+        // Normaliseer hoek naar [0, π) voor consistente rapportage, plus ruwe atan2
+        const rawTheta = Math.atan2(y2 - y1, x2 - x1);
+        const normTheta = ((rawTheta % Math.PI) + Math.PI) % Math.PI;
+
+        return {
+          xc, yc, x1, y1, x2, y2,
+          theta: normTheta,
+          rawTheta,
+          crossH, crossV, kind,
+          hitsH, hitsV,
+          isManual: Boolean(isManual)
+        };
+      }
+
+      /**
+       * Genereert één 100% rand-biasvrije willekeurige naald:
+       * xc uniform in [0.5*a, 17.5*a) -> breedte is exact 17*a (17 volledige periodes),
+       * yc uniform in [0.5*b, 17.5*b) -> hoogte is exact 17*b (17 volledige periodes).
+       * Omdat L <= min(a, b), blijft elk eindpunt gegarandeerd binnen [0, 18a] x [0, 18b],
+       * terwijl (xc mod a, yc mod b) wiskundig exact uniform is op [0, a) x [0, b).
+       */
+      function throwRandomNeedle() {
+        const { a, b } = state;
+        const xc = (0.5 + Math.random() * 17) * a;
+        const yc = (0.5 + Math.random() * 17) * b;
+        const theta = Math.random() * Math.PI;
+        return createNeedle(xc, yc, theta, false);
+      }
+
+      function recordNeedle(needle, recordHistoryPoint) {
+        state.N += 1;
+        if (needle.kind === "none") state.countNone += 1;
+        else if (needle.kind === "h") { state.countHOnly += 1; state.K += 1; }
+        else if (needle.kind === "v") { state.countVOnly += 1; state.K += 1; }
+        else { state.countBoth += 1; state.K += 1; }
+
+        state.needles.push(needle);
+        if (state.needles.length > MAX_DRAWN_NEEDLES) {
+          state.needles.shift();
+        }
+        state.lastNeedle = needle;
+
+        if (recordHistoryPoint && state.K > 0) {
+          const { L, a, b, N, K } = state;
+          const piHat = (N * (2 * L * (a + b) - L * L)) / (K * a * b);
+          state.history.push({ n: N, piHat });
+          // Houd grafiekgeschiedenis compact (~260 punten) door slim uit te dunnen
+          if (state.history.length > 260) {
+            const thinned = [];
+            for (let i = 0; i < state.history.length; i++) {
+              if (i % 2 === 0 || i === state.history.length - 1) {
+                thinned.push(state.history[i]);
+              }
+            }
+            state.history = thinned;
+          }
+        }
+      }
+
+      function throwBatch(count) {
+        const sampleEvery = Math.max(1, Math.floor(count / 25));
+        for (let i = 0; i < count; i++) {
+          const n = throwRandomNeedle();
+          const shouldRecord = (i === count - 1) || (i % sampleEvery === 0);
+          recordNeedle(n, shouldRecord);
+        }
+        updateAllViews();
+      }
+
+      /* =====================================================================
+       * 4. CANVAS RENDERING (19×19 ROOSTER + LAGEN + NAALDEN)
+       * ===================================================================== */
+      const canvas = document.getElementById("grid-canvas");
+      const ctx = canvas.getContext("2d");
+
+      // Layout-geometrie voor coördinaattransformatie
+      const layout = {
+        cssSize: 740,
+        margin: 44,
+        originX: 44,
+        originY: 44,
+        scale: 1,
+        boardW: 652,
+        boardH: 652
+      };
+
+      function updateCanvasGeometry() {
+        const shell = canvas.parentElement;
+        const rectW = Math.max(300, Math.min(780, Math.floor(shell.clientWidth)));
+        const physW = CELLS * state.a;
+        const physH = CELLS * state.b;
+        const margin = rectW < 460 ? 32 : 44;
+
+        // Houd een mooie hoogte aan (maximaal vierkant, maar schaal exact volgens a:b)
+        const maxAvailW = rectW - margin * 2;
+        const maxAvailH = Math.min(rectW, 740) - margin * 2;
+        const scale = Math.min(maxAvailW / physW, maxAvailH / physH);
+
+        const boardW = physW * scale;
+        const boardH = physH * scale;
+        const cssW = rectW;
+        const cssH = Math.round(boardH + margin * 2);
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        canvas.style.width = cssW + "px";
+        canvas.style.height = cssH + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        layout.cssW = cssW;
+        layout.cssH = cssH;
+        layout.margin = margin;
+        layout.scale = scale;
+        layout.boardW = boardW;
+        layout.boardH = boardH;
+        layout.originX = (cssW - boardW) / 2;
+        layout.originY = (cssH - boardH) / 2;
+      }
+
+      function physToPxX(x) { return layout.originX + x * layout.scale; }
+      function physToPxY(y) { return layout.originY + y * layout.scale; }
+      function pxToPhysX(px) { return (px - layout.originX) / layout.scale; }
+      function pxToPhysY(py) { return (py - layout.originY) / layout.scale; }
+
+      function drawLaplaceLayer() {
+        const { a, b } = state;
+        const sub = 4; // 4x4 bilineaire sub-tegels per cel voor vloeiende heatmap
+        const cellPxW = a * layout.scale;
+        const cellPxH = b * layout.scale;
+        const subW = cellPxW / sub;
+        const subH = cellPxH / sub;
+
+        for (let r = 0; r < CELLS; r++) {
+          for (let k = 0; k < CELLS; k++) {
+            const u00 = laplaceU[r][k];
+            const u10 = laplaceU[r][k + 1];
+            const u01 = laplaceU[r + 1][k];
+            const u11 = laplaceU[r + 1][k + 1];
+
+            for (let sy = 0; sy < sub; sy++) {
+              const fy = (sy + 0.5) / sub;
+              for (let sx = 0; sx < sub; sx++) {
+                const fx = (sx + 0.5) / sub;
+                const val =
+                  (1 - fx) * (1 - fy) * u00 +
+                  fx * (1 - fy) * u10 +
+                  (1 - fx) * fy * u01 +
+                  fx * fy * u11;
+
+                if (val <= 0.1) continue;
+                const norm = Math.pow(Math.min(1, val / 5456), 0.48);
+                const alpha = 0.04 + norm * 0.44;
+                ctx.fillStyle = `rgba(163, 28, 28, ${alpha.toFixed(3)})`;
+                ctx.fillRect(
+                  physToPxX(k * a) + sx * subW,
+                  physToPxY(r * b) + sy * subH,
+                  subW + 0.6,
+                  subH + 0.6
+                );
+              }
+            }
+          }
+        }
+
+        // Bronmarkering op Rij 2, Kolom 3 (= 5456)
+        const sx = physToPxX(3 * a);
+        const sy = physToPxY(2 * b);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#A31C1C";
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.stroke();
+
+        ctx.font = "700 12px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillStyle = "#7D1414";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("5456 (R2,K3)", sx + 10, sy - 9);
+        ctx.restore();
+      }
+
+      function drawNeedle(needle, isHighlighted) {
+        const px1 = physToPxX(needle.x1);
+        const py1 = physToPxY(needle.y1);
+        const px2 = physToPxX(needle.x2);
+        const py2 = physToPxY(needle.y2);
+
+        ctx.save();
+        ctx.lineCap = "round";
+
+        if (isHighlighted) {
+          ctx.beginPath();
+          ctx.moveTo(px1, py1);
+          ctx.lineTo(px2, py2);
+          ctx.strokeStyle = "rgba(163, 28, 28, 0.28)";
+          ctx.lineWidth = 7;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(px1, py1);
+        ctx.lineTo(px2, py2);
+
+        if (needle.kind === "none") {
+          ctx.strokeStyle = "#555555";
+          ctx.lineWidth = isHighlighted ? 2.6 : 1.5;
+          ctx.stroke();
+        } else if (needle.kind === "both") {
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = isHighlighted ? 3.2 : 2.3;
+          ctx.stroke();
+
+          // Rode eindpunten voor dubbele kruising
+          const rDot = isHighlighted ? 3.4 : 2.3;
+          ctx.fillStyle = "#A31C1C";
+          ctx.beginPath();
+          ctx.arc(px1, py1, rDot, 0, Math.PI * 2);
+          ctx.arc(px2, py2, rDot, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = "#A31C1C";
+          ctx.lineWidth = isHighlighted ? 2.8 : 1.75;
+          ctx.stroke();
+        }
+
+        // Optionele laag: exacte snijpunten markeren
+        if (state.showIntersections) {
+          const allHits = needle.hitsH.concat(needle.hitsV);
+          for (const h of allHits) {
+            const hx = physToPxX(h.x);
+            const hy = physToPxY(h.y);
+            ctx.beginPath();
+            ctx.arc(hx, hy, isHighlighted ? 4.2 : 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = "#A31C1C";
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function renderCanvas() {
+        const { a, b } = state;
+        ctx.clearRect(0, 0, layout.cssW, layout.cssH);
+
+        // Witte achtergrond
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, layout.cssW, layout.cssH);
+
+        // 1. Optionele laag: Discrete Laplace-potentiaal (onder de roosterlijnen)
+        if (state.showLaplace) {
+          drawLaplaceLayer();
+        }
+
+        // 2. 19 horizontale en 19 verticale roosterlijnen (0..18)
+        ctx.save();
+        ctx.strokeStyle = "#CCCCCC";
+        ctx.lineWidth = 1.1;
+        const x0 = physToPxX(0);
+        const x18 = physToPxX(CELLS * a);
+        const y0 = physToPxY(0);
+        const y18 = physToPxY(CELLS * b);
+
+        ctx.beginPath();
+        for (let k = 0; k < GRID_LINES; k++) {
+          const x = Math.round(physToPxX(k * a)) + 0.5;
+          ctx.moveTo(x, y0);
+          ctx.lineTo(x, y18);
+        }
+        for (let r = 0; r < GRID_LINES; r++) {
+          const y = Math.round(physToPxY(r * b)) + 0.5;
+          ctx.moveTo(x0, y);
+          ctx.lineTo(x18, y);
+        }
+        ctx.stroke();
+
+        // Strakke buitenrand van het 19×19 rooster
+        ctx.strokeStyle = "#222222";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x0, y0, x18 - x0, y18 - y0);
+
+        // Coördinaatlabels 0–18 langs alle vier de randen
+        const fontSize = layout.cssW < 460 ? 10 : 12;
+        ctx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.fillStyle = "#333333";
+
+        ctx.textAlign = "center";
+        for (let k = 0; k < GRID_LINES; k++) {
+          const x = physToPxX(k * a);
+          ctx.textBaseline = "bottom";
+          ctx.fillText(String(k), x, y0 - 8);
+          ctx.textBaseline = "top";
+          ctx.fillText(String(k), x, y18 + 8);
+        }
+
+        ctx.textBaseline = "middle";
+        for (let r = 0; r < GRID_LINES; r++) {
+          const y = physToPxY(r * b);
+          ctx.textAlign = "right";
+          ctx.fillText(String(r), x0 - 9, y);
+          ctx.textAlign = "left";
+          ctx.fillText(String(r), x18 + 9, y);
+        }
+        ctx.restore();
+
+        // 3. Optionele laag: Hoshi-sterpunten (3, 9, 15)
+        if (state.showHoshi) {
+          ctx.save();
+          ctx.fillStyle = "#111111";
+          for (const [r, k] of HOSHI_COORDS) {
+            ctx.beginPath();
+            ctx.arc(physToPxX(k * a), physToPxY(r * b), 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 4. Alle getekende naalden
+        for (let i = 0; i < state.needles.length; i++) {
+          const n = state.needles[i];
+          if (n !== state.lastNeedle) {
+            drawNeedle(n, false);
+          }
+        }
+        // Laatste naald altijd scherp bovenop
+        if (state.lastNeedle) {
+          drawNeedle(state.lastNeedle, state.lastNeedle.isManual);
+        }
+
+        // 5. Live voorbeeld tijdens handmatig klikken & slepen
+        if (state.drag.active) {
+          const dx = state.drag.curPhysX - state.drag.startPhysX;
+          const dy = state.drag.curPhysY - state.drag.startPhysY;
+          const theta = (Math.hypot(dx, dy) > 1e-4) ? Math.atan2(dy, dx) : 0;
+          const preview = createNeedle(state.drag.startPhysX, state.drag.startPhysY, theta, true);
+
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = "#A31C1C";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(physToPxX(preview.x1), physToPxY(preview.y1));
+          ctx.lineTo(physToPxX(preview.x2), physToPxY(preview.y2));
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#A31C1C";
+          ctx.beginPath();
+          ctx.arc(physToPxX(preview.xc), physToPxY(preview.yc), 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      /* =====================================================================
+       * 5. LIVE STATISTIEKEN, INSPECTIE & SVG-CONVERGENTIEGRAFIEK
+       * ===================================================================== */
+      function fmtPct(p) {
+        return (p * 100).toFixed(2) + "%";
+      }
+
+      function renderStats() {
+        const { L, a, b, N, K, countNone, countHOnly, countVOnly, countBoth } = state;
+        const th = theoreticalProbs(L, a, b);
+
+        document.getElementById("stat-N").textContent = `N = ${N.toLocaleString("nl-NL")}`;
+        document.getElementById("grid-status").textContent =
+          `18×18 cellen · a = ${a.toFixed(2)}, b = ${b.toFixed(2)}`;
+
+        document.getElementById("c-none").textContent = countNone.toLocaleString("nl-NL");
+        document.getElementById("c-honly").textContent = countHOnly.toLocaleString("nl-NL");
+        document.getElementById("c-vonly").textContent = countVOnly.toLocaleString("nl-NL");
+        document.getElementById("c-both").textContent = countBoth.toLocaleString("nl-NL");
+        document.getElementById("c-K").textContent = K.toLocaleString("nl-NL");
+
+        document.getElementById("t-none").textContent = fmtPct(th.pNone);
+        document.getElementById("t-honly").textContent = fmtPct(th.pHOnly);
+        document.getElementById("t-vonly").textContent = fmtPct(th.pVOnly);
+        document.getElementById("t-both").textContent = fmtPct(th.pBoth);
+        document.getElementById("t-K").textContent = fmtPct(th.pAny);
+
+        if (N > 0) {
+          document.getElementById("e-none").textContent = fmtPct(countNone / N);
+          document.getElementById("e-honly").textContent = fmtPct(countHOnly / N);
+          document.getElementById("e-vonly").textContent = fmtPct(countVOnly / N);
+          document.getElementById("e-both").textContent = fmtPct(countBoth / N);
+          document.getElementById("e-K").textContent = fmtPct(K / N);
+        } else {
+          document.getElementById("e-none").textContent = "—";
+          document.getElementById("e-honly").textContent = "—";
+          document.getElementById("e-vonly").textContent = "—";
+          document.getElementById("e-both").textContent = "—";
+          document.getElementById("e-K").textContent = "—";
+        }
+
+        const headerPi = document.getElementById("header-pi");
+        if (K > 0) {
+          const piHat = (N * (2 * L * (a + b) - L * L)) / (K * a * b);
+          const err = Math.abs(piHat - Math.PI);
+          document.getElementById("stat-pi").textContent = piHat.toFixed(6);
+          document.getElementById("stat-err").textContent = err.toFixed(6);
+          headerPi.textContent = `π̂ = ${piHat.toFixed(5)} (N = ${N.toLocaleString("nl-NL")})`;
+        } else {
+          document.getElementById("stat-pi").textContent = "—";
+          document.getElementById("stat-err").textContent = "—";
+          headerPi.textContent = `π̂ = — (N = ${N.toLocaleString("nl-NL")})`;
+        }
+      }
+
+      function renderInspector() {
+        const n = state.lastNeedle;
+        const typeEl = document.getElementById("inspect-type");
+        if (!n) {
+          typeEl.textContent = "Nog geen naald gelegd";
+          document.getElementById("insp-center").textContent = "—";
+          document.getElementById("insp-angle").textContent = "—";
+          document.getElementById("insp-ends").textContent = "—";
+          document.getElementById("insp-hits").textContent = "—";
+          return;
+        }
+
+        const { a, b } = state;
+        const labelKind =
+          n.kind === "both" ? "Beide lijnen" :
+          n.kind === "h" ? "Horizontale lijn" :
+          n.kind === "v" ? "Verticale lijn" : "Geen snijpunt";
+
+        typeEl.textContent = `${n.isManual ? "Handmatig" : "Willekeurig"} · ${labelKind}`;
+
+        // Coördinaten in roostereenheden (kolom k = x/a, rij r = y/b)
+        const kc = n.xc / a, rc = n.yc / b;
+        const k1 = n.x1 / a, r1 = n.y1 / b;
+        const k2 = n.x2 / a, r2 = n.y2 / b;
+
+        document.getElementById("insp-center").textContent =
+          `(${kc.toFixed(3)}, ${rc.toFixed(3)})`;
+
+        const deg = (n.theta * 180) / Math.PI;
+        document.getElementById("insp-angle").textContent =
+          `${deg.toFixed(2)}° (${n.theta.toFixed(4)} rad)`;
+
+        document.getElementById("insp-ends").textContent =
+          `(${k1.toFixed(2)}, ${r1.toFixed(2)}) – (${k2.toFixed(2)}, ${r2.toFixed(2)})`;
+
+        const hitParts = [];
+        for (const h of n.hitsH) {
+          hitParts.push(`Rij ${h.lineIdx}: (${(h.x / a).toFixed(3)}, ${h.lineIdx})`);
+        }
+        for (const v of n.hitsV) {
+          hitParts.push(`Kol ${v.lineIdx}: (${v.lineIdx}, ${(v.y / b).toFixed(3)})`);
+        }
+        document.getElementById("insp-hits").textContent =
+          hitParts.length > 0 ? hitParts.join(" · ") : "Geen snijpunten";
+      }
+
+      function renderChart() {
+        const svg = document.getElementById("chart-svg");
+        const W = 680;
+        const H = 190;
+        const padL = 50;
+        const padR = 20;
+        const padT = 18;
+        const padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const yMin = 2.0;
+        const yMax = 4.3;
+        const yToPx = (val) => {
+          const clamped = Math.max(yMin, Math.min(yMax, val));
+          return padT + ((yMax - clamped) / (yMax - yMin)) * plotH;
+        };
+
+        const piY = yToPx(Math.PI);
+
+        let markup = "";
+        // Y-as referentielijnen (2.5, 3.0, 3.5, 4.0)
+        for (const yTick of [2.5, 3.0, 3.5, 4.0]) {
+          const py = yToPx(yTick);
+          markup += `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${W - padR}" y2="${py.toFixed(1)}" stroke="#E3E3E3" stroke-width="1"/>`;
+          markup += `<text x="${padL - 8}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#555555">${yTick.toFixed(1)}</text>`;
+        }
+
+        // Exacte π-lijn
+        markup += `<line x1="${padL}" y1="${piY.toFixed(1)}" x2="${W - padR}" y2="${piY.toFixed(1)}" stroke="#A31C1C" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+        markup += `<text x="${W - padR - 4}" y="${(piY - 6).toFixed(1)}" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#A31C1C">π ≈ 3.14159</text>`;
+
+        // Assen
+        markup += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#333333" stroke-width="1.2"/>`;
+        markup += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#333333" stroke-width="1.2"/>`;
+
+        const hist = state.history;
+        if (hist.length === 0) {
+          markup += `<text x="${W / 2}" y="${H / 2 + 4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#666666">Gooi naalden om de convergentie van π̂ te zien</text>`;
+        } else {
+          const maxN = Math.max(10, hist[hist.length - 1].n);
+          const xToPx = (nVal) => padL + (nVal / maxN) * plotW;
+
+          const pts = hist.map((p) => `${xToPx(p.n).toFixed(1)},${yToPx(p.piHat).toFixed(1)}`).join(" ");
+          markup += `<polyline points="${pts}" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round"/>`;
+
+          // Laatste punt markeren
+          const last = hist[hist.length - 1];
+          markup += `<circle cx="${xToPx(last.n).toFixed(1)}" cy="${yToPx(last.piHat).toFixed(1)}" r="4" fill="#A31C1C" stroke="#FFFFFF" stroke-width="1.5"/>`;
+
+          // X-as labels
+          markup += `<text x="${padL}" y="${H - 10}" text-anchor="start" font-family="ui-monospace, monospace" font-size="11" fill="#555555">N = 0</text>`;
+          markup += `<text x="${W - padR}" y="${H - 10}" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#555555">N = ${last.n.toLocaleString("nl-NL")}</text>`;
+        }
+
+        svg.innerHTML = markup;
+      }
+
+      function updateAllViews() {
+        renderCanvas();
+        renderStats();
+        renderInspector();
+        renderChart();
+      }
+
+      /* =====================================================================
+       * 6. INTERACTIEVE HANDMATIGE PLAATSING (MUIS & TOUCH)
+       * ===================================================================== */
+      function getEventPhysCoords(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const px = evt.clientX - rect.left;
+        const py = evt.clientY - rect.top;
+        return {
+          x: pxToPhysX(px),
+          y: pxToPhysY(py)
+        };
+      }
+
+      canvas.addEventListener("pointerdown", (evt) => {
+        const pt = getEventPhysCoords(evt);
+        const maxX = CELLS * state.a;
+        const maxY = CELLS * state.b;
+        if (pt.x < -0.5 || pt.x > maxX + 0.5 || pt.y < -0.5 || pt.y > maxY + 0.5) return;
+
+        canvas.setPointerCapture(evt.pointerId);
+        state.drag.active = true;
+        state.drag.startPhysX = Math.max(0, Math.min(maxX, pt.x));
+        state.drag.startPhysY = Math.max(0, Math.min(maxY, pt.y));
+        state.drag.curPhysX = state.drag.startPhysX;
+        state.drag.curPhysY = state.drag.startPhysY;
+        state.drag.moved = false;
+        renderCanvas();
+      });
+
+      canvas.addEventListener("pointermove", (evt) => {
+        if (!state.drag.active) return;
+        const pt = getEventPhysCoords(evt);
+        state.drag.curPhysX = pt.x;
+        state.drag.curPhysY = pt.y;
+        const distPx = Math.hypot(
+          (pt.x - state.drag.startPhysX) * layout.scale,
+          (pt.y - state.drag.startPhysY) * layout.scale
+        );
+        if (distPx > 5) state.drag.moved = true;
+        renderCanvas();
+      });
+
+      function finishDrag(evt) {
+        if (!state.drag.active) return;
+        const pt = getEventPhysCoords(evt);
+        const dx = pt.x - state.drag.startPhysX;
+        const dy = pt.y - state.drag.startPhysY;
+
+        // Bij slepen: hoek via atan2; bij enkele klik: willekeurige hoek
+        const theta = state.drag.moved ? Math.atan2(dy, dx) : Math.random() * Math.PI;
+        const needle = createNeedle(state.drag.startPhysX, state.drag.startPhysY, theta, true);
+
+        state.drag.active = false;
+        recordNeedle(needle, true);
+        updateAllViews();
+      }
+
+      canvas.addEventListener("pointerup", finishDrag);
+      canvas.addEventListener("pointercancel", () => {
+        state.drag.active = false;
+        renderCanvas();
+      });
+
+      /* =====================================================================
+       * 7. BEDIENINGSELEMENTEN, ANIMATIE & LAGEN
+       * ===================================================================== */
+      function stopAnimation() {
+        state.animating = false;
+        if (state.animId !== null) {
+          cancelAnimationFrame(state.animId);
+          state.animId = null;
+        }
+        document.getElementById("btn-anim").textContent = "Start animatie";
+      }
+
+      function resetSimulation() {
+        stopAnimation();
+        state.N = 0;
+        state.countNone = 0;
+        state.countHOnly = 0;
+        state.countVOnly = 0;
+        state.countBoth = 0;
+        state.K = 0;
+        state.needles = [];
+        state.lastNeedle = null;
+        state.history = [];
+        updateCanvasGeometry();
+        updateAllViews();
+      }
+
+      function syncParameters(fromSlider) {
+        const sliderL = document.getElementById("slider-L");
+        const sliderA = document.getElementById("slider-a");
+        const sliderB = document.getElementById("slider-b");
+
+        state.a = parseFloat(sliderA.value);
+        state.b = parseFloat(sliderB.value);
+        const minSide = Math.min(state.a, state.b);
+
+        // Beperk L automatisch tot min(a, b) voor geldigheid van de Laplace-formule
+        sliderL.max = minSide.toFixed(2);
+        let newL = parseFloat(sliderL.value);
+        if (newL > minSide) {
+          newL = minSide;
+          sliderL.value = newL.toFixed(2);
+        }
+        state.L = newL;
+
+        document.getElementById("val-L").textContent = state.L.toFixed(2);
+        document.getElementById("val-a").textContent = state.a.toFixed(2);
+        document.getElementById("val-b").textContent = state.b.toFixed(2);
+        document.getElementById("param-constraint").textContent =
+          `Voorwaarde: L ≤ min(a, b) = ${minSide.toFixed(2)} (bij wijziging wordt simulatie gereset).`;
+
+        if (fromSlider) {
+          resetSimulation();
+        }
+      }
+
+      document.getElementById("slider-L").addEventListener("input", () => syncParameters(true));
+      document.getElementById("slider-a").addEventListener("input", () => syncParameters(true));
+      document.getElementById("slider-b").addEventListener("input", () => syncParameters(true));
+
+      document.getElementById("btn-square").addEventListener("click", () => {
+        document.getElementById("slider-a").value = "1.00";
+        document.getElementById("slider-b").value = "1.00";
+        document.getElementById("slider-L").value = "0.80";
+        syncParameters(true);
+      });
+
+      document.getElementById("btn-add-1").addEventListener("click", () => throwBatch(1));
+      document.getElementById("btn-add-10").addEventListener("click", () => throwBatch(10));
+      document.getElementById("btn-add-100").addEventListener("click", () => throwBatch(100));
+      document.getElementById("btn-add-1000").addEventListener("click", () => throwBatch(1000));
+      document.getElementById("btn-reset").addEventListener("click", resetSimulation);
+
+      document.getElementById("btn-anim").addEventListener("click", () => {
+        if (state.animating) {
+          stopAnimation();
+          return;
+        }
+        state.animating = true;
+        document.getElementById("btn-anim").textContent = "Pauzeer animatie";
+
+        function step() {
+          if (!state.animating) return;
+          throwBatch(5);
+          state.animId = requestAnimationFrame(step);
+        }
+        state.animId = requestAnimationFrame(step);
+      });
+
+      function bindOverlayToggle(btnId, key) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener("click", () => {
+          state[key] = !state[key];
+          btn.setAttribute("aria-pressed", String(state[key]));
+          btn.querySelector(".toggle-state").textContent = state[key] ? "AAN" : "UIT";
+          renderCanvas();
+        });
+      }
+
+      bindOverlayToggle("toggle-hoshi", "showHoshi");
+      bindOverlayToggle("toggle-intersections", "showIntersections");
+      bindOverlayToggle("toggle-laplace", "showLaplace");
+
+      window.addEventListener("resize", () => {
+        updateCanvasGeometry();
+        renderCanvas();
+      });
+
+      // Initiële weergave
+      syncParameters(false);
+      updateCanvasGeometry();
+      updateAllViews();
+    })();
+  </script>
+</body>
+</html>
