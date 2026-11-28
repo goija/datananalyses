@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>19×19 Pionnenbord — OEIS A323248 (Meekrap Editie)</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FAFAFA;
+      --surface-alt: #F4F4F4;
+      --ink: #111111;
+      --ink-muted: #555555;
+      --border: #D8D8D8;
+      --border-strong: #111111;
+      --meekrap: #A31C1C;
+      --meekrap-dark: #7F1414;
+      --meekrap-soft: #FDF2F2;
+      --radius: 10px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 18px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 3px solid var(--meekrap);
+      background-color: var(--bg);
+      padding: 1rem 1.5rem;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .brand-badge {
+      background-color: var(--meekrap);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 1.25rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      letter-spacing: 0.02em;
+      font-family: var(--font-mono);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0.1rem 0 0 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--meekrap);
+      background-color: var(--meekrap-soft);
+      color: var(--meekrap);
+    }
+
+    /* Main Grid Layout */
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 2.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Card Containers */
+    .card {
+      background-color: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot-accent {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--meekrap);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* SVG Board */
+    .board-wrapper {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    svg#board-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background-color: #FFFFFF;
+      border: 1px solid #E5E5E5;
+      border-radius: 8px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .board-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem 1.25rem;
+      margin-top: 0.9rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-swatch {
+      width: 15px;
+      height: 15px;
+      display: inline-block;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .swatch-pos { background-color: #1A1A1A; }
+    .swatch-neg { background-color: #FFFFFF; border: 2px solid #1A1A1A; }
+    .swatch-zero { background-color: #ECECEC; border: 1.5px solid #555555; border-radius: 3px; }
+    .swatch-82 { background-color: var(--meekrap); }
+    .swatch-col { background-color: #FFFFFF; border: 2px dashed var(--meekrap); }
+
+    /* Controls & Right Panel */
+    .panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--surface-alt);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--meekrap);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--meekrap);
+      border-color: var(--meekrap);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--meekrap-dark);
+      border-color: var(--meekrap-dark);
+    }
+
+    .num-input {
+      width: 82px;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 0.4rem 0.55rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      text-align: center;
+      color: var(--ink);
+      background-color: var(--bg);
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--meekrap);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .slider-label {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      min-width: 24px;
+      text-align: center;
+    }
+
+    /* Steps List */
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .step-item {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ink);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    .step-item.highlight {
+      background-color: var(--meekrap-soft);
+      border-color: #EBC2C2;
+      border-left-color: var(--meekrap);
+    }
+
+    .step-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .step-item.highlight .step-label {
+      color: var(--meekrap);
+    }
+
+    .step-value {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .step-sub {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      margin-top: 0.2rem;
+      font-family: var(--font-mono);
+      word-break: break-all;
+    }
+
+    /* Collision chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.45rem;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      background-color: var(--surface-alt);
+    }
+
+    .chip.active {
+      background-color: var(--meekrap);
+      border-color: var(--meekrap);
+      color: #FFFFFF;
+    }
+
+    /* Layer toggles & Filters */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      background-color: var(--meekrap-soft);
+      border-color: var(--meekrap);
+      color: var(--meekrap-dark);
+    }
+
+    .toggle-state {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background-color: #E5E5E5;
+      color: #333333;
+      flex-shrink: 0;
+      margin-left: 0.5rem;
+    }
+
+    .toggle-btn[aria-pressed="true"] .toggle-state {
+      background-color: var(--meekrap);
+      color: #FFFFFF;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-btn {
+      padding: 0.45rem 0.5rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--ink);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .filter-btn[aria-pressed="false"] {
+      background-color: var(--bg);
+      color: var(--ink-muted);
+      border-color: var(--border);
+      text-decoration: line-through;
+    }
+
+    /* SVG interactive cursor */
+    .svg-hit {
+      cursor: pointer;
+    }
+    .svg-hit:hover .hover-ring {
+      opacity: 1;
+    }
+    .hover-ring {
+      opacity: 0;
+      transition: opacity 0.1s ease;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">19×19</div>
+        <div>
+          <h1>Pionnenbord — OEIS A323248 (Meekrap Editie)</h1>
+          <p class="subtitle">Exacte getaltheoretische projectie voor n = 1…90 op 361 roosterpunten (mod 361)</p>
+        </div>
+      </div>
+      <div id="verify-pill" class="status-pill">n=82 → a(82)=5456 (Rij 1, Kol 6)</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Linkerkolom: 19x19 SVG Pionnenbord -->
+    <section class="card" aria-label="19 bij 19 Pionnenbord">
+      <div class="card-header">
+        <h2 class="card-title">
+          <span class="dot-accent"></span>
+          19×19 Rooster (Kolom 0–18 × Rij 0–18)
+        </h2>
+        <span id="board-summary" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-muted);">
+          90 pionnen geladen
+        </span>
+      </div>
+
+      <div class="board-wrapper">
+        <svg id="board-svg" viewBox="0 0 760 760" role="img" aria-label="Interactief 19 bij 19 pionnenbord voor OEIS A323248"></svg>
+      </div>
+
+      <div class="board-legend">
+        <span class="legend-item"><span class="legend-swatch swatch-pos"></span> a(n) &gt; 0</span>
+        <span class="legend-item"><span class="legend-swatch swatch-neg"></span> a(n) &lt; 0</span>
+        <span class="legend-item"><span class="legend-swatch swatch-zero"></span> a(n) = 0 op (0,0)</span>
+        <span class="legend-item"><span class="legend-swatch swatch-82"></span> n = 82 (5456)</span>
+        <span class="legend-item"><span class="legend-swatch swatch-col"></span> Botsing (&gt;1 pion)</span>
+      </div>
+    </section>
+
+    <!-- Rechterkolom: Bediening, Stappenplan & Lagen -->
+    <aside class="panel-stack">
+      <!-- Navigatie -->
+      <section class="card" aria-label="Selectie van n">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot-accent"></span> Kies getal n (1…90)</h2>
+          <button type="button" class="btn btn-primary" id="btn-goto-82">Ga naar n=82 (5456)</button>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn" id="btn-prev" aria-label="Vorige n">← Vorige</button>
+          <label for="input-n" style="font-weight: 700; font-size: 0.95rem;">n =</label>
+          <input type="number" id="input-n" class="num-input" min="1" max="90" value="82">
+          <button type="button" class="btn" id="btn-next" aria-label="Volgende n">Volgende →</button>
+        </div>
+
+        <div class="slider-wrap">
+          <span class="slider-label">1</span>
+          <input type="range" id="slider-n" min="1" max="90" value="82" aria-label="Schuifregelaar voor n">
+          <span class="slider-label">90</span>
+        </div>
+      </section>
+
+      <!-- Stappenplan -->
+      <section class="card" aria-label="Wiskundig stappenplan">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot-accent"></span> Stappenplan voor n = <span id="step-n-title">82</span></h2>
+        </div>
+
+        <ol class="steps-list" id="steps-container">
+          <!-- Gevuld via JS -->
+        </ol>
+      </section>
+
+      <!-- Lagen & Filters (extra lagen standaard UIT) -->
+      <section class="card" aria-label="Lagen en filters">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot-accent"></span> Lagen &amp; Filters</h2>
+        </div>
+
+        <div class="toggle-list">
+          <button type="button" class="toggle-btn" id="toggle-collisions" aria-pressed="false">
+            <span>Toon botsingen (meerdere pionnen op 1 veld)</span>
+            <span class="toggle-state">UIT</span>
+          </button>
+          <button type="button" class="toggle-btn" id="toggle-path" aria-pressed="false">
+            <span>Toon verbindingspad (n = 1 → geselecteerde n)</span>
+            <span class="toggle-state">UIT</span>
+          </button>
+          <button type="button" class="toggle-btn" id="toggle-only82" aria-pressed="false">
+            <span>Toon alleen n = 82 (5456)</span>
+            <span class="toggle-state">UIT</span>
+          </button>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="Filter op teken van a(n)">
+          <button type="button" class="filter-btn" id="filter-pos" aria-pressed="true">Positief (&gt;0)</button>
+          <button type="button" class="filter-btn" id="filter-neg" aria-pressed="true">Negatief (&lt;0)</button>
+          <button type="button" class="filter-btn" id="filter-zero" aria-pressed="true">Nul (=0)</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+       * 1. EXACTE WISKUNDIGE ENGINE (OEIS A323248 voor n = 1..90)
+       * ===================================================================== */
+      function isPrime(x) {
+        if (x < 2) return false;
+        if (x === 2) return true;
+        if (x % 2 === 0) return false;
+        const lim = Math.floor(Math.sqrt(x));
+        for (let d = 3; d <= lim; d += 2) {
+          if (x % d === 0) return false;
+        }
+        return true;
+      }
+
+      function precprime(x) {
+        let p = Math.floor(x);
+        while (p >= 2 && !isPrime(p)) {
+          p -= 1;
+        }
+        return p;
+      }
+
+      function sigma(m) {
+        if (m <= 0) return 0;
+        if (m === 1) return 1;
+        let total = 0;
+        const lim = Math.floor(Math.sqrt(m));
+        for (let d = 1; d <= lim; d++) {
+          if (m % d === 0) {
+            total += d;
+            const other = m / d;
+            if (other !== d) total += other;
+          }
+        }
+        return total;
+      }
+
+      function A005187(n) {
+        let s = n;
+        let cur = n;
+        while (cur > 0) {
+          cur = Math.floor(cur / 2);
+          s += cur;
+        }
+        return s;
+      }
+
+      function A064989(n) {
+        if (n <= 1) return 1;
+        let res = 1;
+        let cur = n;
+        while (cur % 2 === 0) {
+          cur = cur / 2;
+        }
+        let d = 3;
+        while (d * d <= cur) {
+          while (cur % d === 0) {
+            res *= precprime(d - 1);
+            cur = cur / d;
+          }
+          d += 2;
+        }
+        if (cur > 1) {
+          res *= precprime(cur - 1);
+        }
+        return res;
+      }
+
+      function A156552(n) {
+        if (n === 1) return 0;
+        if (n % 2 === 0) {
+          return 1 + 2 * A156552(n / 2);
+        }
+        return 2 * A156552(A064989(n));
+      }
+
+      function A323247(n) {
+        return A005187(A156552(n));
+      }
+
+      function A323243(n) {
+        return n === 1 ? 0 : sigma(A156552(n));
+      }
+
+      function A323248(n) {
+        return A323247(n) - A323243(n);
+      }
+
+      function primeFactorizationString(n) {
+        if (n === 1) return "1 (eenheid, geen priemfactoren)";
+        let cur = n;
+        const parts = [];
+        let d = 2;
+        while (d * d <= cur) {
+          let exp = 0;
+          while (cur % d === 0) {
+            cur = cur / d;
+            exp++;
+          }
+          if (exp > 0) {
+            parts.push(exp > 1 ? `${d}^${exp}` : `${d}`);
+          }
+          d = d === 2 ? 3 : d + 2;
+        }
+        if (cur > 1) {
+          parts.push(`${cur}`);
+        }
+        const suffix = (parts.length === 1 && !parts[0].includes("^")) ? " (priemgetal)" : "";
+        return parts.join(" × ") + suffix;
+      }
+
+      function toBinary(x) {
+        return x.toString(2);
+      }
+
+      /* =====================================================================
+       * 2. DATASET VOORBEREIDEN (n = 1..90) + CONTROLEPUNT n = 82
+       * ===================================================================== */
+      const MAX_N = 90;
+      const dataByN = new Array(MAX_N + 1);
+      const cellsMap = new Map(); // key: "rij,kolom" -> array of records
+
+      for (let n = 1; n <= MAX_N; n++) {
+        const a156552 = A156552(n);
+        const a323247 = A005187(a156552);
+        const a323243 = n === 1 ? 0 : sigma(a156552);
+        const a_n = a323247 - a323243;
+        const veld = ((a_n % 361) + 361) % 361;
+        const rij = Math.floor(veld / 19);
+        const kolom = veld % 19;
+
+        const rec = {
+          n,
+          factors: primeFactorizationString(n),
+          a156552,
+          a156552Bin: toBinary(a156552),
+          a323247,
+          a323243,
+          a_n,
+          veld,
+          rij,
+          kolom
+        };
+        dataByN[n] = rec;
+
+        const key = `${rij},${kolom}`;
+        if (!cellsMap.has(key)) cellsMap.set(key, []);
+        cellsMap.get(key).push(rec);
+      }
+
+      // Controlepunt n = 82 verifiëren
+      const c82 = dataByN[82];
+      const verified =
+        c82.a156552 === 8193 &&
+        c82.a156552Bin === "10000000000001" &&
+        c82.a323247 === 16384 &&
+        c82.a323243 === 10928 &&
+        c82.a_n === 5456 &&
+        c82.veld === 25 &&
+        c82.rij === 1 &&
+        c82.kolom === 6;
+
+      if (!verified) {
+        document.getElementById("verify-pill").textContent = "FOUT in controlepunt n=82";
+      }
+
+      /* =====================================================================
+       * 3. APPLICATIESTATUS (extra lagen standaard UIT)
+       * ===================================================================== */
+      const state = {
+        selectedN: 82,
+        showCollisions: false,
+        showPath: false,
+        only82: false,
+        filterPos: true,
+        filterNeg: true,
+        filterZero: true
+      };
+
+      const HOSHI = [
+        [3, 3], [3, 9], [3, 15],
+        [9, 3], [9, 9], [9, 15],
+        [15, 3], [15, 9], [15, 15]
+      ];
+
+      /* =====================================================================
+       * 4. SVG RENDERING (19×19 BORD)
+       * ===================================================================== */
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const boardSvg = document.getElementById("board-svg");
+      const MARGIN = 52;
+      const STEP = 36.4444; // 18 * 36.4444 = 656; 656 + 2*52 = 760
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function coordX(kolom) { return MARGIN + kolom * STEP; }
+      function coordY(rij) { return MARGIN + rij * STEP; }
+
+      function matchesFilters(rec) {
+        if (state.only82) return rec.n === 82;
+        if (rec.a_n > 0 && !state.filterPos) return false;
+        if (rec.a_n < 0 && !state.filterNeg) return false;
+        if (rec.a_n === 0 && !state.filterZero) return false;
+        return true;
+      }
+
+      function renderBoard() {
+        boardSvg.innerHTML = "";
+
+        // Achtergrond
+        boardSvg.appendChild(createSvgEl("rect", {
+          x: 0, y: 0, width: 760, height: 760, fill: "#FFFFFF"
+        }));
+
+        // Assenlabels (Kolom boven, Rij links)
+        const axisGroup = createSvgEl("g", {
+          "font-family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+          "font-size": "13",
+          "font-weight": "700",
+          fill: "#444444"
+        });
+
+        for (let i = 0; i < 19; i++) {
+          const x = coordX(i);
+          const y = coordY(i);
+
+          // Kolom-label boven
+          const topLbl = createSvgEl("text", { x, y: 24, "text-anchor": "middle" });
+          topLbl.textContent = String(i);
+          axisGroup.appendChild(topLbl);
+
+          // Rij-label links
+          const leftLbl = createSvgEl("text", { x: 22, y: y + 5, "text-anchor": "middle" });
+          leftLbl.textContent = String(i);
+          axisGroup.appendChild(leftLbl);
+        }
+        boardSvg.appendChild(axisGroup);
+
+        // Roosterlijnen (0..18)
+        const gridGroup = createSvgEl("g", { stroke: "#D4D4D4", "stroke-width": "1.2" });
+        const start = MARGIN;
+        const end = coordX(18);
+        for (let i = 0; i < 19; i++) {
+          const pos = coordX(i);
+          gridGroup.appendChild(createSvgEl("line", { x1: pos, y1: start, x2: pos, y2: end }));
+          gridGroup.appendChild(createSvgEl("line", { x1: start, y1: pos, x2: end, y2: pos }));
+        }
+        boardSvg.appendChild(gridGroup);
+
+        // 9 Hoshi-sterpunten
+        const hoshiGroup = createSvgEl("g", { fill: "#888888" });
+        for (const [r, c] of HOSHI) {
+          hoshiGroup.appendChild(createSvgEl("circle", {
+            cx: coordX(c), cy: coordY(r), r: 3.8
+          }));
+        }
+        boardSvg.appendChild(hoshiGroup);
+
+        // Optionele laag: Verbindingspad (n = 1 -> geselecteerde n)
+        if (state.showPath && state.selectedN > 1) {
+          const pts = [];
+          for (let k = 1; k <= state.selectedN; k++) {
+            const r = dataByN[k];
+            pts.push(`${coordX(r.kolom).toFixed(1)},${coordY(r.rij).toFixed(1)}`);
+          }
+          boardSvg.appendChild(createSvgEl("polyline", {
+            points: pts.join(" "),
+            fill: "none",
+            stroke: "#A31C1C",
+            "stroke-width": "1.6",
+            "stroke-opacity": "0.45",
+            "stroke-linejoin": "round"
+          }));
+        }
+
+        // Pionnen per kruispunt tekenen
+        let visiblePawnsCount = 0;
+        const pawnsGroup = createSvgEl("g", {});
+
+        for (const [key, list] of cellsMap.entries()) {
+          const visibleList = list.filter(matchesFilters);
+          if (visibleList.length === 0) continue;
+
+          visiblePawnsCount += visibleList.length;
+
+          // Bepaal welke pion bovenaan zichtbaar is op dit kruispunt:
+          // Prioriteit: geselecteerde n > n=82 > laatste in de lijst
+          let topRec = visibleList[visibleList.length - 1];
+          const has82 = visibleList.find(r => r.n === 82);
+          const hasSelected = visibleList.find(r => r.n === state.selectedN);
+          if (has82) topRec = has82;
+          if (hasSelected) topRec = hasSelected;
+
+          const cx = coordX(topRec.kolom);
+          const cy = coordY(topRec.rij);
+          const isSelectedCell = Boolean(hasSelected);
+          const isCollision = visibleList.length > 1;
+
+          const cellG = createSvgEl("g", { class: "svg-hit" });
+          cellG.addEventListener("click", () => {
+            // Als dit kruispunt al geselecteerd is en meerdere n-waarden heeft, fiets door de lijst
+            if (isSelectedCell && visibleList.length > 1) {
+              const idx = visibleList.findIndex(r => r.n === state.selectedN);
+              const nextRec = visibleList[(idx + 1) % visibleList.length];
+              selectN(nextRec.n);
+            } else {
+              selectN(topRec.n);
+            }
+          });
+
+          // Hover-ring
+          cellG.appendChild(createSvgEl("circle", {
+            cx, cy, r: 17,
+            fill: "none",
+            stroke: "#A31C1C",
+            "stroke-width": "1.5",
+            class: "hover-ring"
+          }));
+
+          // Optionele laag: Botsingsring
+          if (state.showCollisions && isCollision) {
+            cellG.appendChild(createSvgEl("circle", {
+              cx, cy, r: 16.5,
+              fill: "rgba(163, 28, 28, 0.08)",
+              stroke: "#A31C1C",
+              "stroke-width": "1.8",
+              "stroke-dasharray": "3 2"
+            }));
+          }
+
+          // Selectiering rondom actieve pion
+          if (isSelectedCell) {
+            cellG.appendChild(createSvgEl("circle", {
+              cx, cy, r: 17.5,
+              fill: "none",
+              stroke: "#A31C1C",
+              "stroke-width": "2.6"
+            }));
+          }
+
+          // Vorm en kleur van de pion
+          if (topRec.n === 82) {
+            cellG.appendChild(createSvgEl("circle", {
+              cx, cy, r: 14,
+              fill: "#A31C1C",
+              stroke: "#7F1414",
+              "stroke-width": "1.5"
+            }));
+            const lbl = createSvgEl("text", {
+              x: cx, y: cy + 4.5,
+              "text-anchor": "middle",
+              fill: "#FFFFFF",
+              "font-family": "ui-monospace, monospace",
+              "font-size": "12",
+              "font-weight": "800"
+            });
+            lbl.textContent = "82";
+            cellG.appendChild(lbl);
+          } else if (topRec.a_n === 0) {
+            cellG.appendChild(createSvgEl("rect", {
+              x: cx - 12.5, y: cy - 12.5, width: 25, height: 25, rx: 4,
+              fill: "#ECECEC",
+              stroke: "#555555",
+              "stroke-width": "1.6"
+            }));
+            const lbl = createSvgEl("text", {
+              x: cx, y: cy + 4.5,
+              "text-anchor": "middle",
+              fill: "#222222",
+              "font-family": "ui-monospace, monospace",
+              "font-size": "12",
+              "font-weight": "800"
+            });
+            lbl.textContent = "0";
+            cellG.appendChild(lbl);
+          } else if (topRec.a_n > 0) {
+            cellG.appendChild(createSvgEl("circle", {
+              cx, cy, r: 12.5,
+              fill: "#1A1A1A"
+            }));
+            const lbl = createSvgEl("text", {
+              x: cx, y: cy + 4,
+              "text-anchor": "middle",
+              fill: "#FFFFFF",
+              "font-family": "ui-monospace, monospace",
+              "font-size": "10.5",
+              "font-weight": "700"
+            });
+            lbl.textContent = String(topRec.n);
+            cellG.appendChild(lbl);
+          } else {
+            // a(n) < 0
+            cellG.appendChild(createSvgEl("circle", {
+              cx, cy, r: 12.5,
+              fill: "#FFFFFF",
+              stroke: "#1A1A1A",
+              "stroke-width": "2"
+            }));
+            const lbl = createSvgEl("text", {
+              x: cx, y: cy + 4,
+              "text-anchor": "middle",
+              fill: "#1A1A1A",
+              "font-family": "ui-monospace, monospace",
+              "font-size": "10.5",
+              "font-weight": "700"
+            });
+            lbl.textContent = String(topRec.n);
+            cellG.appendChild(lbl);
+          }
+
+          // Subtiele botsingsbadge (rechtsboven op de pion) wanneer >1 pion op dit kruispunt
+          if (isCollision) {
+            const bx = cx + 10.5;
+            const by = cy - 10.5;
+            cellG.appendChild(createSvgEl("circle", {
+              cx: bx, cy: by, r: 6.5,
+              fill: "#A31C1C",
+              stroke: "#FFFFFF",
+              "stroke-width": "1.2"
+            }));
+            const bTxt = createSvgEl("text", {
+              x: bx, y: by + 3,
+              "text-anchor": "middle",
+              fill: "#FFFFFF",
+              "font-family": "ui-monospace, monospace",
+              "font-size": "8.5",
+              "font-weight": "800"
+            });
+            bTxt.textContent = String(visibleList.length);
+            cellG.appendChild(bTxt);
+          }
+
+          pawnsGroup.appendChild(cellG);
+        }
+
+        boardSvg.appendChild(pawnsGroup);
+
+        document.getElementById("board-summary").textContent =
+          `${visiblePawnsCount} zichtbare pionnen`;
+      }
+
+      /* =====================================================================
+       * 5. STAPPENPLAN RENDERING
+       * ===================================================================== */
+      function renderSteps() {
+        const rec = dataByN[state.selectedN];
+        document.getElementById("step-n-title").textContent = String(rec.n);
+        document.getElementById("input-n").value = String(rec.n);
+        document.getElementById("slider-n").value = String(rec.n);
+
+        const sameCell = cellsMap.get(`${rec.rij},${rec.kolom}`) || [];
+        const is82 = rec.n === 82;
+
+        const container = document.getElementById("steps-container");
+        container.innerHTML = "";
+
+        const steps = [
+          {
+            label: "1. Priemfactorontbinding van n",
+            value: `${rec.n} = ${rec.factors}`,
+            sub: ""
+          },
+          {
+            label: "2. A156552(n) — Binaire priemcodering",
+            value: `${rec.a156552}`,
+            sub: `Binair: ${rec.a156552Bin}₂ (${rec.a156552Bin.length} bits)`
+          },
+          {
+            label: "3. A323247(n) = A005187(A156552(n))",
+            value: `${rec.a323247}`,
+            sub: "Som van floor(m / 2^k)"
+          },
+          {
+            label: "4. A323243(n) — Delersom σ(A156552(n))",
+            value: `${rec.a323243}`,
+            sub: rec.n === 1 ? "Per definitie 0 voor n = 1" : `σ(${rec.a156552}) = ${rec.a323243}`
+          },
+          {
+            label: "5. A323248(n) = A323247(n) − A323243(n)",
+            value: `a(${rec.n}) = ${rec.a_n}`,
+            sub: `${rec.a323247} − ${rec.a323243} = ${rec.a_n}`,
+            highlight: is82
+          }
+        ];
+
+        for (const s of steps) {
+          const li = document.createElement("li");
+          li.className = "step-item" + (s.highlight ? " highlight" : "");
+          li.innerHTML = `
+            <div class="step-label">${s.label}</div>
+            <div class="step-value">${s.value}</div>
+            ${s.sub ? `<div class="step-sub">${s.sub}</div>` : ""}
+          `;
+          container.appendChild(li);
+        }
+
+        // Stap 6: 19x19 Projectie + klikbare botsingschips
+        const li6 = document.createElement("li");
+        li6.className = "step-item" + (is82 ? " highlight" : "");
+        li6.innerHTML = `
+          <div class="step-label">6. 19×19 Projectie (mod 361)</div>
+          <div class="step-value">Veld ${rec.veld} → Rij ${rec.rij}, Kolom ${rec.kolom}</div>
+          <div class="step-sub">Alle n-waarden op (${rec.rij}, ${rec.kolom}) [${sameCell.length}×]:</div>
+        `;
+
+        const chipGroup = document.createElement("div");
+        chipGroup.className = "chip-group";
+        for (const item of sameCell) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip" + (item.n === rec.n ? " active" : "");
+          chip.textContent = `n=${item.n}`;
+          chip.title = `a(${item.n}) = ${item.a_n}`;
+          chip.addEventListener("click", () => selectN(item.n));
+          chipGroup.appendChild(chip);
+        }
+        li6.appendChild(chipGroup);
+        container.appendChild(li6);
+      }
+
+      /* =====================================================================
+       * 6. EVENTS & BEDIENING
+       * ===================================================================== */
+      function selectN(n) {
+        const clamped = Math.max(1, Math.min(MAX_N, Math.floor(Number(n) || 1)));
+        state.selectedN = clamped;
+        renderSteps();
+        renderBoard();
+      }
+
+      document.getElementById("btn-prev").addEventListener("click", () => selectN(state.selectedN - 1));
+      document.getElementById("btn-next").addEventListener("click", () => selectN(state.selectedN + 1));
+      document.getElementById("btn-goto-82").addEventListener("click", () => selectN(82));
+
+      document.getElementById("input-n").addEventListener("change", (e) => selectN(e.target.value));
+      document.getElementById("slider-n").addEventListener("input", (e) => selectN(e.target.value));
+
+      function bindToggle(id, stateKey) {
+        const btn = document.getElementById(id);
+        btn.addEventListener("click", () => {
+          state[stateKey] = !state[stateKey];
+          btn.setAttribute("aria-pressed", String(state[stateKey]));
+          btn.querySelector(".toggle-state").textContent = state[stateKey] ? "AAN" : "UIT";
+          renderBoard();
+        });
+      }
+
+      bindToggle("toggle-collisions", "showCollisions");
+      bindToggle("toggle-path", "showPath");
+      bindToggle("toggle-only82", "only82");
+
+      function bindFilter(id, stateKey) {
+        const btn = document.getElementById(id);
+        btn.addEventListener("click", () => {
+          state[stateKey] = !state[stateKey];
+          btn.setAttribute("aria-pressed", String(state[stateKey]));
+          renderBoard();
+        });
+      }
+
+      bindFilter("filter-pos", "filterPos");
+      bindFilter("filter-neg", "filterNeg");
+      bindFilter("filter-zero", "filterZero");
+
+      // Initiële weergave
+      renderSteps();
+      renderBoard();
+    })();
+  </script>
+</body>
+</html>
