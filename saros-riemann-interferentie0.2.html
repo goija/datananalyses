@@ -626,6 +626,7 @@
       <p>
         De eerste 20 niet-triviale nulpunten ζ(½ + i·γ<sub><span class="math-var">k</span></sub>) = 0 vormen een som van logaritmische cosinusgolven.
         Waar deze golven constructief interfereren, ontstaan karakteristieke pieken op priemgetallen en priemmachten.
+      </p>
       <div class="formule-balk" id="riemannFormuleBalk">
         <span class="math-var">H</span><sub><span class="math-var">N</span></sub>(<span class="math-var">x</span>) =
         −(1 / <span class="math-var">N</span>) · ∑<sub><span class="math-var">k</span>=1..<span class="math-var">N</span></sub>
@@ -2266,6 +2267,15 @@
         });
 
         sarosOverlayGolven.addEventListener('change', () => {
+          sarosState.overlayGolven = sarosOverlayGolven.checked;
+          verversSaros();
+        });
+
+        sarosOverlayRaster.addEventListener('change', () => {
+          sarosState.overlayRaster = sarosOverlayRaster.checked;
+          verversSaros();
+        });
+
         // Riemann-bereikknoppen, formuleknoppen & schuifregelaar
         riemannBereikKnoppen.forEach((knop) => {
           knop.addEventListener('click', () => {
