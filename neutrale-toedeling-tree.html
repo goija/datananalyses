@@ -1,0 +1,253 @@
+<!-- ... existing code ... -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neutrale Toedeling — Boomstructuur, Casus Floor Terra &amp; Kosmologische Matrix</title>
+  <style>
+    :root {
+      --wit: #FFFFFF;
+      --zwart: #111111;
+      --meekrap: #A31C1C;
+      --meekrap-donker: #7A1414;
+      --meekrap-licht: #FAF0F0;
+      --kosmos: #1B365D;
+      --kosmos-licht: #EFF4FA;
+      --paneel: #F8F8F8;
+      --lijn: #C8C8C8;
+      --subtekst: #444444;
+      --radius: 8px;
+    }
+/* ... existing code ... */
+    .stip-wortel { background: var(--zwart); }
+    .stip-norm { background: var(--wit); border: 2px solid var(--zwart); }
+    .stip-casus { background: var(--meekrap); }
+    .stip-kosmos { background: var(--kosmos); }
+/* ... existing code ... */
+    .knoop-kaart.type-meta {
+      border-color: var(--meekrap);
+      border-left: 5px solid var(--meekrap);
+      background: var(--wit);
+    }
+
+    .knoop-kaart.type-kosmos-domein {
+      border-color: var(--kosmos);
+      border-left: 5px solid var(--kosmos);
+      background: var(--kosmos-licht);
+    }
+
+    .knoop-kaart.type-kosmos {
+      border-color: #B8CBE0;
+      border-left: 4px solid var(--kosmos);
+      background: var(--wit);
+    }
+
+    .type-kosmos-domein .klap-knop,
+    .type-kosmos .klap-knop {
+      border-color: var(--kosmos);
+      color: var(--kosmos);
+    }
+
+    .type-kosmos-domein .knoop-titel,
+    .type-kosmos .knoop-titel {
+      color: var(--kosmos);
+    }
+/* ... existing code ... */
+    .badge-domein {
+      background: #E4E4E4;
+      color: var(--zwart);
+    }
+
+    .badge-kosmos {
+      background: var(--kosmos);
+      color: var(--wit);
+    }
+/* ... existing code ... -->
+  <main>
+    <header>
+      <h1>Neutrale Toedeling — Boomstructuur (Aardse Domeinen, Casus Terra &amp; Kosmos)</h1>
+      <p class="ondertitel">
+        Hiërarchisch overzicht van normatieve kaders, de LLM-casus van Floor Terra
+        (<a href="https://floort.net/posts/llm-auteursrechten/" target="_blank" rel="noopener noreferrer">floort.net/posts/llm-auteursrechten</a>, 11 april 2026)
+        en de kosmologische synthese (Res Communis, 21-cm HI / Modulo 21 &amp; 108°-driehoek)
+      </p>
+    </header>
+
+    <!-- Bediening -->
+    <section class="werkbalk" aria-label="Weergave en filters">
+      <div class="knoppen-groep" role="group" aria-label="Weergavemodus">
+        <button type="button" id="btnVisueel" class="actief">Visuele boom</button>
+        <button type="button" id="btnAscii">Tekstboom (ASCII)</button>
+      </div>
+
+      <div class="knoppen-groep" id="visueelControles" role="group" aria-label="Boombediening">
+        <button type="button" id="btnAllesOpen">Alles uitklappen</button>
+        <button type="button" id="btnAllesDicht">Alleen hoofdtakken</button>
+        <button type="button" class="filter-knop actief" data-filter="alle">Alles</button>
+        <button type="button" class="filter-knop" data-filter="norm">Alleen norm</button>
+        <button type="button" class="filter-knop" data-filter="casus">Alleen casus Terra</button>
+        <button type="button" class="filter-knop" data-filter="kosmos">Alleen kosmos &amp; matrix</button>
+      </div>
+    </section>
+
+    <div class="legenda" aria-label="Legenda">
+      <span class="legenda-item"><span class="stip stip-wortel"></span>Hoofdbegrip</span>
+      <span class="legenda-item"><span class="stip stip-norm"></span>Normatieve toedeling (theorie &amp; recht)</span>
+      <span class="legenda-item"><span class="stip stip-casus"></span>Falen in casus Floor Terra (LLM &amp; CC BY)</span>
+      <span class="legenda-item"><span class="stip stip-kosmos"></span>Sterren, kosmos &amp; Kosmologische Matrix</span>
+    </div>
+<!-- ... existing code ... -->
+              {
+                titel: 'Slotobservatie — Dubbele last bij de benadeelde',
+                badge: 'Casus Terra',
+                type: 'casus',
+                tekst: '„Ik wacht rustig af wat er gebeurt met mijn feedback. Ik weet ook niet zo goed wat ik verder kan doen.” — De partij die haar gerechtvaardigde aandeel niet ontving, draagt óók nog de last van herstel.'
+              }
+            ]
+          },
+          {
+            titel: '6. Ruimterecht: De Kosmos als Res Communis',
+            badge: 'Kosmos 1',
+            type: 'kosmos-domein',
+            tekst: 'Het Ruimteverdrag van 1967 (Outer Space Treaty) verankert neutrale toedeling als juridische hoeksteen van het heelal.',
+            kinderen: [
+              {
+                titel: 'Verbod op Nationale Toe-eigening (Art. II)',
+                badge: 'Ruimterecht',
+                type: 'kosmos',
+                tekst: 'De ruimte, inclusief de Maan en andere hemellichamen, is niet onderworpen aan nationale soevereiniteit door claims, gebruik, bezetting of enig ander middel.'
+              },
+              {
+                titel: 'Mondiaal Erfgoed (Res Communis)',
+                badge: 'Ruimterecht',
+                type: 'kosmos',
+                tekst: 'Hemellichamen en sterrenstelsels behoren juridisch toe aan de gehele mensheid; recht op wetenschappelijk onderzoek en vreedzaam gebruik zonder eenzijdige privatisering van schaarse banen (zoals geostationaire posities).'
+              }
+            ]
+          },
+          {
+            titel: '7. Astrofysica: Neutraal Waterstof (HI) & Interstellair Medium',
+            badge: 'Kosmos 2',
+            type: 'kosmos-domein',
+            tekst: 'Materiële neutrale distributie tussen de sterren als thermodynamisch rustreservoir van het heelal.',
+            kinderen: [
+              {
+                titel: 'De 21-cm Lijn van Neutraal Waterstof (HI)',
+                badge: 'Astrofysica',
+                type: 'kosmos',
+                tekst: 'Ongeïoniseerd, neutraal waterstofgas (HI) in koude wolken zendt via de hyperfijne spin-flip transitie universele straling uit op 21 cm (1420,4 MHz).'
+              },
+              {
+                titel: 'De Balans van Stervorming (Jeans-massa)',
+                badge: 'Astrofysica',
+                type: 'kosmos',
+                tekst: 'Pas wanneer neutrale gaswolken onder eigen gravitatie instorten en de Jeans-massa bereiken, ontbrandt kernfusie. De verdeling van HI bepaalt exact waar en hoe sterrenstelsels evolueren.'
+              }
+            ]
+          },
+          {
+            titel: '8. Psychometrie & Data-analyse: De Centrale Score (3 van 5 Sterren)',
+            badge: 'Kosmos 3',
+            type: 'kosmos-domein',
+            tekst: 'Neutrale middentoestand in statistische evaluatiesystemen en consumentenbeoordelingen.',
+            kinderen: [
+              {
+                titel: 'Vermijden van Polarisatie (Likert-schaal)',
+                badge: 'Psychometrie',
+                type: 'kosmos',
+                tekst: 'Op een 1-tot-5-sterrenschaal vertegenwoordigt 3 sterren het exacte, neutrale midden.'
+              },
+              {
+                titel: 'Onpartijdige Toedeling zonder Over- of Onderbedeling',
+                badge: 'Psychometrie',
+                type: 'kosmos',
+                tekst: 'Een neutrale beoordelaar kiest de mediaanwaarde bij een prestatie conform verwachting, zonder positieve overbedeling (4–5 sterren) of negatieve onderbedeling (1–2 sterren).'
+              }
+            ]
+          },
+          {
+            titel: '9. Synthese: Kosmologische Matrix (Nebra, Modulo 21 & 108°-Driehoek)',
+            badge: 'Matrix',
+            type: 'kosmos-domein',
+            tekst: 'Drie niveaus van neutraliteit samengebracht binnen de Nebra-hemelschijf, de 28 Maanhuizen en de Holomind-/VORTEX-matrix.',
+            kinderen: [
+              {
+                titel: 'Res Communis & het Plejaden-nulpunt (0,0,0)',
+                badge: 'Referentiekader',
+                type: 'kosmos',
+                tekst: 'De vaste sterren (Plejaden op (0,0,0), Cygnus, Pegasus, Orion) vallen buiten elke aardse claim en vormen een eeuwig, onpartijdig ijkpunt voor alle 9 aardse observatoria (van Goseck en Stonehenge tot Luoyang).'
+              },
+              {
+                titel: '21-cm Waterstoflijn (HI) & Modulo 21 / Index 13',
+                badge: 'VORTEX-matrix',
+                type: 'kosmos',
+                tekst: 'De 21-cm grondtoon (1420,4 MHz) spiegelt op macroniveau de modulus 21 in de VORTEX-matrix, waar Index 13 zorgt voor absolute rust en cyclus-afsluiting: 13² = 169 ≡ 1 (mod 21).'
+              },
+              {
+                titel: 'De 108°-Driehoek (Golden Gnomon) als Beeld der Gerechtigheid',
+                badge: 'Geometrie',
+                type: 'kosmos',
+                tekst: 'Verbindt Cesare Ripa & Mattheus Verheyden (Sonne in de Hoogte) met wiskundig en fiscaal evenwicht: in de 108°-36°-36°-driehoek verdelen de zijden zich volgens de Gulden Snede (Φ) zonder over- of onderbedeling.'
+              }
+            ]
+          }
+        ]
+      };
+// ... existing code ...
+        if (knoop.badge) {
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + (
+            knoop.type === 'norm' ? 'badge-norm' :
+            knoop.type === 'casus' ? 'badge-casus' :
+            (knoop.type === 'kosmos' || knoop.type === 'kosmos-domein') ? 'badge-kosmos' : 'badge-domein'
+          );
+          badge.textContent = knoop.badge;
+          titelRij.appendChild(badge);
+        }
+// ... existing code ...
+      function pasFilterToe(filter) {
+        huidigFilter = filter;
+        const items = document.querySelectorAll('#visueelPaneel .boom-item');
+        items.forEach((item) => {
+          const t = item.dataset.type;
+          if (filter === 'alle') {
+            item.classList.remove('verborgen');
+          } else if (filter === 'norm') {
+            const toon = t === 'wortel' || t === 'domein' || t === 'norm';
+            item.classList.toggle('verborgen', !toon);
+          } else if (filter === 'casus') {
+            const toon = t === 'wortel' || t === 'domein' || t === 'meta' || t === 'casus';
+            item.classList.toggle('verborgen', !toon);
+          } else if (filter === 'kosmos') {
+            const toon = t === 'wortel' || t === 'kosmos-domein' || t === 'kosmos';
+            item.classList.toggle('verborgen', !toon);
+          }
+        });
+      }
+// ... existing code ...
+        // 5. Kopieerknop voor ASCII-boom (compatibel met iframe via execCommand)
+        const btnKopieer = document.getElementById('btnKopieerAscii');
+        const kopieerStatus = document.getElementById('kopieerStatus');
+        btnKopieer.addEventListener('click', () => {
+          try {
+            const hulpVeld = document.createElement('textarea');
+            hulpVeld.value = asciiTekst;
+            hulpVeld.setAttribute('readonly', '');
+            hulpVeld.style.position = 'fixed';
+            hulpVeld.style.opacity = '0';
+            document.body.appendChild(hulpVeld);
+            hulpVeld.select();
+            const gelukt = document.execCommand('copy');
+            document.body.removeChild(hulpVeld);
+            kopieerStatus.textContent = gelukt
+              ? 'Tekstboom gekopieerd naar klembord.'
+              : 'Selecteer de tekst hieronder om handmatig te kopiëren.';
+            if (gelukt) {
+              setTimeout(() => { kopieerStatus.textContent = ''; }, 2500);
+            }
+          } catch (err) {
+            kopieerStatus.textContent = 'Selecteer de tekst hieronder om handmatig te kopiëren.';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
