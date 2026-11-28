@@ -8,14 +8,20 @@
     :root {
       --bg: #FFFFFF;
       --surface: #FAFAFA;
-      --surface-alt: #F4F4F4;
+      --surface-alt: #F3F3F3;
       --ink: #111111;
-      --ink-muted: #555555;
-      --border: #D8D8D8;
+      --ink-muted: #525252;
+      --border: #D4D4D4;
       --border-strong: #111111;
       --meekrap: #A31C1C;
       --meekrap-dark: #7F1414;
       --meekrap-soft: #FDF2F2;
+      --ok-bg: #ECFDF3;
+      --ok-border: #15803D;
+      --ok-ink: #14532D;
+      --err-bg: #FEF2F2;
+      --err-border: #B91C1C;
+      --err-ink: #7F1D1D;
       --radius: 10px;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
@@ -31,7 +37,7 @@
       background-color: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 18px;
+      font-size: 19px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
@@ -44,7 +50,7 @@
     }
 
     .header-inner {
-      max-width: 1440px;
+      max-width: 1460px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -63,7 +69,7 @@
       background-color: var(--meekrap);
       color: #FFFFFF;
       font-weight: 800;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       padding: 0.35rem 0.7rem;
       border-radius: 8px;
       letter-spacing: 0.02em;
@@ -72,40 +78,46 @@
 
     h1 {
       margin: 0;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 800;
       letter-spacing: -0.01em;
     }
 
     .subtitle {
       margin: 0.1rem 0 0 0;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--ink-muted);
     }
 
     .status-pill {
       font-family: var(--font-mono);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      padding: 0.35rem 0.75rem;
+      padding: 0.4rem 0.85rem;
       border-radius: 999px;
-      border: 1.5px solid var(--meekrap);
-      background-color: var(--meekrap-soft);
-      color: var(--meekrap);
+      border: 1.5px solid var(--ok-border);
+      background-color: var(--ok-bg);
+      color: var(--ok-ink);
+    }
+
+    .status-pill.error {
+      border-color: var(--err-border);
+      background-color: var(--err-bg);
+      color: var(--err-ink);
     }
 
     /* Main Grid Layout */
     main {
-      max-width: 1440px;
+      max-width: 1460px;
       margin: 0 auto;
       padding: 1.25rem 1.5rem 2.5rem;
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+      grid-template-columns: minmax(0, 1.15fr) minmax(350px, 0.85fr);
       gap: 1.5rem;
       align-items: start;
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1040px) {
       main {
         grid-template-columns: 1fr;
       }
@@ -132,7 +144,7 @@
 
     .card-title {
       margin: 0;
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -151,9 +163,8 @@
     /* SVG Board */
     .board-wrapper {
       width: 100%;
-      max-width: 740px;
+      max-width: 760px;
       margin: 0 auto;
-      position: relative;
     }
 
     svg#board-svg {
@@ -170,11 +181,11 @@
     .board-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.85rem 1.25rem;
+      gap: 0.8rem 1.2rem;
       margin-top: 0.9rem;
       padding-top: 0.75rem;
       border-top: 1px solid var(--border);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--ink-muted);
       align-items: center;
     }
@@ -220,7 +231,7 @@
       background-color: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 700;
       padding: 0.45rem 0.85rem;
       border-radius: 8px;
@@ -251,7 +262,7 @@
     .num-input {
       width: 82px;
       font-family: var(--font-mono);
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
       padding: 0.4rem 0.55rem;
       border: 1.5px solid var(--border-strong);
@@ -265,7 +276,7 @@
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.25rem;
     }
 
     input[type="range"] {
@@ -277,7 +288,7 @@
 
     .slider-label {
       font-family: var(--font-mono);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--ink-muted);
       min-width: 24px;
       text-align: center;
@@ -308,7 +319,7 @@
     }
 
     .step-label {
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -322,13 +333,13 @@
 
     .step-value {
       font-family: var(--font-mono);
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       word-break: break-word;
     }
 
     .step-sub {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--ink-muted);
       margin-top: 0.2rem;
       font-family: var(--font-mono);
@@ -345,7 +356,7 @@
 
     .chip {
       font-family: var(--font-mono);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       padding: 0.22rem 0.55rem;
       border-radius: 6px;
@@ -365,7 +376,7 @@
       color: #FFFFFF;
     }
 
-    /* Layer toggles & Filters */
+    /* Overlays & Filters */
     .toggle-list {
       display: flex;
       flex-direction: column;
@@ -384,7 +395,7 @@
       background-color: var(--surface);
       color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.12s ease;
@@ -402,7 +413,7 @@
 
     .toggle-state {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 800;
       padding: 0.15rem 0.5rem;
       border-radius: 999px;
@@ -433,7 +444,7 @@
       background-color: var(--ink);
       color: #FFFFFF;
       font-family: var(--font-sans);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -446,7 +457,6 @@
       text-decoration: line-through;
     }
 
-    /* SVG interactive cursor */
     .svg-hit {
       cursor: pointer;
     }
@@ -469,7 +479,7 @@
           <p class="subtitle">Exacte getaltheoretische projectie voor n = 1…90 op 361 roosterpunten (mod 361)</p>
         </div>
       </div>
-      <div id="verify-pill" class="status-pill">n=82 → a(82)=5456 (Rij 1, Kol 6)</div>
+      <div id="verify-pill" class="status-pill" role="status">Controleren…</div>
     </div>
   </header>
 
@@ -481,7 +491,7 @@
           <span class="dot-accent"></span>
           19×19 Rooster (Kolom 0–18 × Rij 0–18)
         </h2>
-        <span id="board-summary" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-muted);">
+        <span id="board-summary" style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-muted);">
           90 pionnen geladen
         </span>
       </div>
@@ -499,7 +509,7 @@
       </div>
     </section>
 
-    <!-- Rechterkolom: Bediening, Stappenplan & Lagen -->
+    <!-- Rechterkolom: Bediening, 5-Stappenplan & Lagen -->
     <aside class="panel-stack">
       <!-- Navigatie -->
       <section class="card" aria-label="Selectie van n">
@@ -510,7 +520,7 @@
 
         <div class="nav-row">
           <button type="button" class="btn" id="btn-prev" aria-label="Vorige n">← Vorige</button>
-          <label for="input-n" style="font-weight: 700; font-size: 0.95rem;">n =</label>
+          <label for="input-n" style="font-weight: 700; font-size: 0.92rem;">n =</label>
           <input type="number" id="input-n" class="num-input" min="1" max="90" value="82">
           <button type="button" class="btn" id="btn-next" aria-label="Volgende n">Volgende →</button>
         </div>
@@ -522,34 +532,32 @@
         </div>
       </section>
 
-      <!-- Stappenplan -->
-      <section class="card" aria-label="Wiskundig stappenplan">
+      <!-- 5-Stappenplan -->
+      <section class="card" aria-label="Wiskundig 5-stappenplan">
         <div class="card-header">
-          <h2 class="card-title"><span class="dot-accent"></span> Stappenplan voor n = <span id="step-n-title">82</span></h2>
+          <h2 class="card-title"><span class="dot-accent"></span> 5-Stappenplan voor n = <span id="step-n-title">82</span></h2>
         </div>
 
-        <ol class="steps-list" id="steps-container">
-          <!-- Gevuld via JS -->
-        </ol>
+        <ol class="steps-list" id="steps-container"></ol>
       </section>
 
-      <!-- Lagen & Filters (extra lagen standaard UIT) -->
-      <section class="card" aria-label="Lagen en filters">
+      <!-- Extra Overlays & Filters (alle overlays standaard UIT) -->
+      <section class="card" aria-label="Overlays en filters">
         <div class="card-header">
-          <h2 class="card-title"><span class="dot-accent"></span> Lagen &amp; Filters</h2>
+          <h2 class="card-title"><span class="dot-accent"></span> Overlays &amp; Filters</h2>
         </div>
 
         <div class="toggle-list">
-          <button type="button" class="toggle-btn" id="toggle-collisions" aria-pressed="false">
-            <span>Toon botsingen (meerdere pionnen op 1 veld)</span>
+          <button type="button" class="toggle-btn" id="toggle-hoshi-labels" aria-pressed="false">
+            <span>Hoshi-labels tonen (3, 9, 15)</span>
+            <span class="toggle-state">UIT</span>
+          </button>
+          <button type="button" class="toggle-btn" id="toggle-heatmap" aria-pressed="false">
+            <span>Botsingsheatmap tonen (&gt;1 pion per veld)</span>
             <span class="toggle-state">UIT</span>
           </button>
           <button type="button" class="toggle-btn" id="toggle-path" aria-pressed="false">
-            <span>Toon verbindingspad (n = 1 → geselecteerde n)</span>
-            <span class="toggle-state">UIT</span>
-          </button>
-          <button type="button" class="toggle-btn" id="toggle-only82" aria-pressed="false">
-            <span>Toon alleen n = 82 (5456)</span>
+            <span>Verbindingspad tonen (n = 1 → geselecteerde n)</span>
             <span class="toggle-state">UIT</span>
           </button>
         </div>
@@ -568,7 +576,7 @@
       "use strict";
 
       /* =====================================================================
-       * 1. EXACTE WISKUNDIGE ENGINE (OEIS A323248 voor n = 1..90)
+       * 1. EXACTE INTEGER-ARITMETIEK (GEEN 32-bit bitwise shifts >>)
        * ===================================================================== */
       function isPrime(x) {
         if (x < 2) return false;
@@ -581,7 +589,7 @@
         return true;
       }
 
-      function precprime(x) {
+      function precPrime(x) {
         let p = Math.floor(x);
         while (p >= 2 && !isPrime(p)) {
           p -= 1;
@@ -624,23 +632,31 @@
         let d = 3;
         while (d * d <= cur) {
           while (cur % d === 0) {
-            res *= precprime(d - 1);
+            res *= precPrime(d - 1);
             cur = cur / d;
           }
           d += 2;
         }
         if (cur > 1) {
-          res *= precprime(cur - 1);
+          res *= precPrime(cur - 1);
         }
         return res;
       }
 
+      // A156552(n) met memoization
+      const memoA156552 = new Map();
+      memoA156552.set(1, 0);
+
       function A156552(n) {
-        if (n === 1) return 0;
+        if (memoA156552.has(n)) return memoA156552.get(n);
+        let val;
         if (n % 2 === 0) {
-          return 1 + 2 * A156552(n / 2);
+          val = 1 + 2 * A156552(n / 2);
+        } else {
+          val = 2 * A156552(A064989(n));
         }
-        return 2 * A156552(A064989(n));
+        memoA156552.set(n, val);
+        return val;
       }
 
       function A323247(n) {
@@ -656,7 +672,7 @@
       }
 
       function primeFactorizationString(n) {
-        if (n === 1) return "1 (eenheid, geen priemfactoren)";
+        if (n === 1) return "1 (eenheid)";
         let cur = n;
         const parts = [];
         let d = 2;
@@ -666,34 +682,26 @@
             cur = cur / d;
             exp++;
           }
-          if (exp > 0) {
-            parts.push(exp > 1 ? `${d}^${exp}` : `${d}`);
-          }
+          if (exp > 0) parts.push(exp > 1 ? `${d}^${exp}` : `${d}`);
           d = d === 2 ? 3 : d + 2;
         }
-        if (cur > 1) {
-          parts.push(`${cur}`);
-        }
-        const suffix = (parts.length === 1 && !parts[0].includes("^")) ? " (priemgetal)" : "";
+        if (cur > 1) parts.push(`${cur}`);
+        const suffix = (parts.length === 1 && !parts[0].includes("^")) ? " (priem)" : "";
         return parts.join(" × ") + suffix;
       }
 
-      function toBinary(x) {
-        return x.toString(2);
-      }
-
       /* =====================================================================
-       * 2. DATASET VOORBEREIDEN (n = 1..90) + CONTROLEPUNT n = 82
+       * 2. DATASET VOORBEREIDEN (n = 1..90) + VERPLICHTE ZELFCONTROLE n = 82
        * ===================================================================== */
       const MAX_N = 90;
       const dataByN = new Array(MAX_N + 1);
-      const cellsMap = new Map(); // key: "rij,kolom" -> array of records
+      const cellsMap = new Map(); // "rij,kolom" -> array of records
 
       for (let n = 1; n <= MAX_N; n++) {
         const a156552 = A156552(n);
-        const a323247 = A005187(a156552);
-        const a323243 = n === 1 ? 0 : sigma(a156552);
-        const a_n = a323247 - a323243;
+        const a323247 = A323247(n);
+        const a323243 = A323243(n);
+        const a_n = A323248(n);
         const veld = ((a_n % 361) + 361) % 361;
         const rij = Math.floor(veld / 19);
         const kolom = veld % 19;
@@ -702,7 +710,7 @@
           n,
           factors: primeFactorizationString(n),
           a156552,
-          a156552Bin: toBinary(a156552),
+          a156552Bin: a156552.toString(2),
           a323247,
           a323243,
           a_n,
@@ -717,30 +725,36 @@
         cellsMap.get(key).push(rec);
       }
 
-      // Controlepunt n = 82 verifiëren
+      // Controlepunt n = 82 (5456 = 15 * 361 + 41 -> veld 41 -> Rij 2, Kolom 3)
       const c82 = dataByN[82];
       const verified =
         c82.a156552 === 8193 &&
-        c82.a156552Bin === "10000000000001" &&
         c82.a323247 === 16384 &&
         c82.a323243 === 10928 &&
         c82.a_n === 5456 &&
-        c82.veld === 25 &&
-        c82.rij === 1 &&
-        c82.kolom === 6;
+        c82.veld === 41 &&
+        c82.rij === 2 &&
+        c82.kolom === 3;
 
-      if (!verified) {
-        document.getElementById("verify-pill").textContent = "FOUT in controlepunt n=82";
+      const verifyPill = document.getElementById("verify-pill");
+      if (verified) {
+        verifyPill.classList.remove("error");
+        verifyPill.textContent =
+          `OK — Controlepunt n=82 geverifieerd: a(82) = 5456 (Rij ${c82.rij}, Kolom ${c82.kolom})`;
+      } else {
+        verifyPill.classList.add("error");
+        verifyPill.textContent =
+          `AFWIJKING n=82: A156552=${c82.a156552}, A323247=${c82.a323247}, A323243=${c82.a323243}, a(82)=${c82.a_n} (veld ${c82.veld}, Rij ${c82.rij}, Kol ${c82.kolom})`;
       }
 
       /* =====================================================================
-       * 3. APPLICATIESTATUS (extra lagen standaard UIT)
+       * 3. APPLICATIESTATUS (alle extra overlays standaard UIT)
        * ===================================================================== */
       const state = {
         selectedN: 82,
-        showCollisions: false,
+        showHoshiLabels: false,
+        showHeatmap: false,
         showPath: false,
-        only82: false,
         filterPos: true,
         filterNeg: true,
         filterZero: true
@@ -758,7 +772,7 @@
       const SVG_NS = "http://www.w3.org/2000/svg";
       const boardSvg = document.getElementById("board-svg");
       const MARGIN = 52;
-      const STEP = 36.4444; // 18 * 36.4444 = 656; 656 + 2*52 = 760
+      const STEP = 36.4444;
 
       function createSvgEl(tag, attrs) {
         const el = document.createElementNS(SVG_NS, tag);
@@ -772,7 +786,6 @@
       function coordY(rij) { return MARGIN + rij * STEP; }
 
       function matchesFilters(rec) {
-        if (state.only82) return rec.n === 82;
         if (rec.a_n > 0 && !state.filterPos) return false;
         if (rec.a_n < 0 && !state.filterNeg) return false;
         if (rec.a_n === 0 && !state.filterZero) return false;
@@ -787,31 +800,27 @@
           x: 0, y: 0, width: 760, height: 760, fill: "#FFFFFF"
         }));
 
-        // Assenlabels (Kolom boven, Rij links)
+        // Assenlabels 0..18
         const axisGroup = createSvgEl("g", {
           "font-family": "ui-monospace, SFMono-Regular, Menlo, monospace",
           "font-size": "13",
           "font-weight": "700",
           fill: "#444444"
         });
-
         for (let i = 0; i < 19; i++) {
           const x = coordX(i);
           const y = coordY(i);
-
-          // Kolom-label boven
           const topLbl = createSvgEl("text", { x, y: 24, "text-anchor": "middle" });
           topLbl.textContent = String(i);
           axisGroup.appendChild(topLbl);
 
-          // Rij-label links
           const leftLbl = createSvgEl("text", { x: 22, y: y + 5, "text-anchor": "middle" });
           leftLbl.textContent = String(i);
           axisGroup.appendChild(leftLbl);
         }
         boardSvg.appendChild(axisGroup);
 
-        // Roosterlijnen (0..18)
+        // Roosterlijnen 0..18
         const gridGroup = createSvgEl("g", { stroke: "#D4D4D4", "stroke-width": "1.2" });
         const start = MARGIN;
         const end = coordX(18);
@@ -822,16 +831,28 @@
         }
         boardSvg.appendChild(gridGroup);
 
-        // 9 Hoshi-sterpunten
+        // 9 Hoshi-sterpunten op (3, 9, 15)
         const hoshiGroup = createSvgEl("g", { fill: "#888888" });
         for (const [r, c] of HOSHI) {
           hoshiGroup.appendChild(createSvgEl("circle", {
             cx: coordX(c), cy: coordY(r), r: 3.8
           }));
+          if (state.showHoshiLabels) {
+            const hl = createSvgEl("text", {
+              x: coordX(c) + 6,
+              y: coordY(r) - 6,
+              fill: "#A31C1C",
+              "font-family": "ui-monospace, monospace",
+              "font-size": "10",
+              "font-weight": "700"
+            });
+            hl.textContent = `(${r},${c})`;
+            hoshiGroup.appendChild(hl);
+          }
         }
         boardSvg.appendChild(hoshiGroup);
 
-        // Optionele laag: Verbindingspad (n = 1 -> geselecteerde n)
+        // Optionele overlay: Verbindingspad (n = 1 -> geselecteerde n)
         if (state.showPath && state.selectedN > 1) {
           const pts = [];
           for (let k = 1; k <= state.selectedN; k++) {
@@ -848,18 +869,17 @@
           }));
         }
 
-        // Pionnen per kruispunt tekenen
+        // Pionnen tekenen per kruispunt
         let visiblePawnsCount = 0;
         const pawnsGroup = createSvgEl("g", {});
 
-        for (const [key, list] of cellsMap.entries()) {
+        for (const [, list] of cellsMap.entries()) {
           const visibleList = list.filter(matchesFilters);
           if (visibleList.length === 0) continue;
 
           visiblePawnsCount += visibleList.length;
 
-          // Bepaal welke pion bovenaan zichtbaar is op dit kruispunt:
-          // Prioriteit: geselecteerde n > n=82 > laatste in de lijst
+          // Prioriteit bovenaan: geselecteerde n > n=82 > laatste in lijst
           let topRec = visibleList[visibleList.length - 1];
           const has82 = visibleList.find(r => r.n === 82);
           const hasSelected = visibleList.find(r => r.n === state.selectedN);
@@ -873,7 +893,6 @@
 
           const cellG = createSvgEl("g", { class: "svg-hit" });
           cellG.addEventListener("click", () => {
-            // Als dit kruispunt al geselecteerd is en meerdere n-waarden heeft, fiets door de lijst
             if (isSelectedCell && visibleList.length > 1) {
               const idx = visibleList.findIndex(r => r.n === state.selectedN);
               const nextRec = visibleList[(idx + 1) % visibleList.length];
@@ -882,6 +901,18 @@
               selectN(topRec.n);
             }
           });
+
+          // Optionele overlay: Botsingsheatmap
+          if (state.showHeatmap && isCollision) {
+            const alpha = Math.min(0.45, 0.10 + visibleList.length * 0.04);
+            cellG.appendChild(createSvgEl("circle", {
+              cx, cy, r: 17.5,
+              fill: `rgba(163, 28, 28, ${alpha.toFixed(2)})`,
+              stroke: "#A31C1C",
+              "stroke-width": "1.6",
+              "stroke-dasharray": "3 2"
+            }));
+          }
 
           // Hover-ring
           cellG.appendChild(createSvgEl("circle", {
@@ -892,28 +923,17 @@
             class: "hover-ring"
           }));
 
-          // Optionele laag: Botsingsring
-          if (state.showCollisions && isCollision) {
-            cellG.appendChild(createSvgEl("circle", {
-              cx, cy, r: 16.5,
-              fill: "rgba(163, 28, 28, 0.08)",
-              stroke: "#A31C1C",
-              "stroke-width": "1.8",
-              "stroke-dasharray": "3 2"
-            }));
-          }
-
-          // Selectiering rondom actieve pion
+          // Selectiering
           if (isSelectedCell) {
             cellG.appendChild(createSvgEl("circle", {
-              cx, cy, r: 17.5,
+              cx, cy, r: 17.8,
               fill: "none",
               stroke: "#A31C1C",
               "stroke-width": "2.6"
             }));
           }
 
-          // Vorm en kleur van de pion
+          // Pionvorm per categorie
           if (topRec.n === 82) {
             cellG.appendChild(createSvgEl("circle", {
               cx, cy, r: 14,
@@ -964,7 +984,6 @@
             lbl.textContent = String(topRec.n);
             cellG.appendChild(lbl);
           } else {
-            // a(n) < 0
             cellG.appendChild(createSvgEl("circle", {
               cx, cy, r: 12.5,
               fill: "#FFFFFF",
@@ -983,7 +1002,7 @@
             cellG.appendChild(lbl);
           }
 
-          // Subtiele botsingsbadge (rechtsboven op de pion) wanneer >1 pion op dit kruispunt
+          // Subtiele botsingsbadge op velden met meerdere n-waarden
           if (isCollision) {
             const bx = cx + 10.5;
             const by = cy - 10.5;
@@ -1009,13 +1028,12 @@
         }
 
         boardSvg.appendChild(pawnsGroup);
-
         document.getElementById("board-summary").textContent =
           `${visiblePawnsCount} zichtbare pionnen`;
       }
 
       /* =====================================================================
-       * 5. STAPPENPLAN RENDERING
+       * 5. 5-STAPPENPLAN RENDERING
        * ===================================================================== */
       function renderSteps() {
         const rec = dataByN[state.selectedN];
@@ -1031,27 +1049,22 @@
 
         const steps = [
           {
-            label: "1. Priemfactorontbinding van n",
-            value: `${rec.n} = ${rec.factors}`,
-            sub: ""
-          },
-          {
-            label: "2. A156552(n) — Binaire priemcodering",
+            label: "Stap 1 — A156552(n) (Binaire priemcodering)",
             value: `${rec.a156552}`,
-            sub: `Binair: ${rec.a156552Bin}₂ (${rec.a156552Bin.length} bits)`
+            sub: `n = ${rec.factors} | Binair: ${rec.a156552Bin}₂ (${rec.a156552Bin.length} bits)`
           },
           {
-            label: "3. A323247(n) = A005187(A156552(n))",
+            label: "Stap 2 — A323247(n) = A005187(A156552(n))",
             value: `${rec.a323247}`,
-            sub: "Som van floor(m / 2^k)"
+            sub: `Herhaalde floor(m / 2) som van ${rec.a156552}`
           },
           {
-            label: "4. A323243(n) — Delersom σ(A156552(n))",
+            label: "Stap 3 — A323243(n) = σ(A156552(n))",
             value: `${rec.a323243}`,
-            sub: rec.n === 1 ? "Per definitie 0 voor n = 1" : `σ(${rec.a156552}) = ${rec.a323243}`
+            sub: rec.n === 1 ? "Per definitie 0 voor n = 1" : `Delersom σ(${rec.a156552}) = ${rec.a323243}`
           },
           {
-            label: "5. A323248(n) = A323247(n) − A323243(n)",
+            label: "Stap 4 — A323248(n) = A323247(n) − A323243(n)",
             value: `a(${rec.n}) = ${rec.a_n}`,
             sub: `${rec.a323247} − ${rec.a323243} = ${rec.a_n}`,
             highlight: is82
@@ -1064,16 +1077,16 @@
           li.innerHTML = `
             <div class="step-label">${s.label}</div>
             <div class="step-value">${s.value}</div>
-            ${s.sub ? `<div class="step-sub">${s.sub}</div>` : ""}
+            <div class="step-sub">${s.sub}</div>
           `;
           container.appendChild(li);
         }
 
-        // Stap 6: 19x19 Projectie + klikbare botsingschips
-        const li6 = document.createElement("li");
-        li6.className = "step-item" + (is82 ? " highlight" : "");
-        li6.innerHTML = `
-          <div class="step-label">6. 19×19 Projectie (mod 361)</div>
+        // Stap 5: 19x19 Projectie + klikbare botsingschips
+        const li5 = document.createElement("li");
+        li5.className = "step-item" + (is82 ? " highlight" : "");
+        li5.innerHTML = `
+          <div class="step-label">Stap 5 — 19×19 Projectie (mod 361)</div>
           <div class="step-value">Veld ${rec.veld} → Rij ${rec.rij}, Kolom ${rec.kolom}</div>
           <div class="step-sub">Alle n-waarden op (${rec.rij}, ${rec.kolom}) [${sameCell.length}×]:</div>
         `;
@@ -1089,8 +1102,8 @@
           chip.addEventListener("click", () => selectN(item.n));
           chipGroup.appendChild(chip);
         }
-        li6.appendChild(chipGroup);
-        container.appendChild(li6);
+        li5.appendChild(chipGroup);
+        container.appendChild(li5);
       }
 
       /* =====================================================================
@@ -1120,9 +1133,9 @@
         });
       }
 
-      bindToggle("toggle-collisions", "showCollisions");
+      bindToggle("toggle-hoshi-labels", "showHoshiLabels");
+      bindToggle("toggle-heatmap", "showHeatmap");
       bindToggle("toggle-path", "showPath");
-      bindToggle("toggle-only82", "only82");
 
       function bindFilter(id, stateKey) {
         const btn = document.getElementById(id);
@@ -1137,7 +1150,7 @@
       bindFilter("filter-neg", "filterNeg");
       bindFilter("filter-zero", "filterZero");
 
-      // Initiële weergave
+      // Initiële weergave (standaard n = 82)
       renderSteps();
       renderBoard();
     })();
