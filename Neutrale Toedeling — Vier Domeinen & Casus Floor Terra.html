@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neutrale Toedeling — Boomstructuur &amp; Casus Floor Terra</title>
+  <style>
+    :root {
+      --wit: #FFFFFF;
+      --zwart: #111111;
+      --meekrap: #A31C1C;
+      --meekrap-donker: #7A1414;
+      --meekrap-licht: #FAF0F0;
+      --paneel: #F8F8F8;
+      --lijn: #C8C8C8;
+      --subtekst: #444444;
+      --radius: 8px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 19px;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3rem;
+      background-color: var(--wit);
+      color: var(--zwart);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    header {
+      border-bottom: 3px solid var(--meekrap);
+      padding-bottom: 0.9rem;
+    }
+
+    h1 {
+      margin: 0 0 0.35rem 0;
+      font-size: 1.65rem;
+      color: var(--meekrap);
+      line-height: 1.25;
+    }
+
+    .ondertitel {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--subtekst);
+      font-style: italic;
+    }
+
+    .ondertitel a {
+      color: var(--meekrap);
+      text-decoration: underline;
+    }
+
+    /* Bedieningsbalk */
+    .werkbalk {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1rem;
+      background: var(--paneel);
+      border: 1.5px solid var(--zwart);
+      border-radius: var(--radius);
+    }
+
+    .knoppen-groep {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    button {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--zwart);
+      background: var(--wit);
+      color: var(--zwart);
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    button:hover,
+    button:focus-visible {
+      background: var(--meekrap-licht);
+      border-color: var(--meekrap);
+      color: var(--meekrap);
+      outline: 2px solid var(--zwart);
+      outline-offset: 2px;
+    }
+
+    button.actief {
+      background: var(--meekrap);
+      border-color: var(--meekrap);
+      color: var(--wit);
+    }
+
+    button.actief:hover,
+    button.actief:focus-visible {
+      background: var(--meekrap-donker);
+      border-color: var(--meekrap-donker);
+      color: var(--wit);
+    }
+
+    /* Legenda */
+    .legenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+      color: var(--subtekst);
+    }
+
+    .legenda-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .stip {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .stip-wortel { background: var(--zwart); }
+    .stip-norm { background: var(--wit); border: 2px solid var(--zwart); }
+    .stip-casus { background: var(--meekrap); }
+
+    /* ========================================================================
+       VISUELE BOOMSTRUCTUUR (CSS-TAKKEN)
+       ======================================================================== */
+    .boom-container {
+      background: var(--wit);
+      border: 1.5px solid var(--lijn);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.25rem 1.5rem;
+    }
+
+    .boom-lijst {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .boom-lijst .boom-lijst {
+      margin-left: 1.35rem;
+      padding-left: 1.15rem;
+      border-left: 2px solid var(--lijn);
+      margin-top: 0.5rem;
+    }
+
+    .boom-item {
+      position: relative;
+      margin: 0.55rem 0;
+    }
+
+    /* Horizontale verbindingslijn vanuit oudertak */
+    .boom-lijst .boom-lijst > .boom-item::before {
+      content: "";
+      position: absolute;
+      left: -1.15rem;
+      top: 1.15rem;
+      width: 1.15rem;
+      height: 2px;
+      background: var(--lijn);
+    }
+
+    .boom-item.verborgen {
+      display: none;
+    }
+
+    .knoop-kaart {
+      border: 1.5px solid var(--zwart);
+      border-radius: 7px;
+      background: var(--wit);
+      padding: 0.65rem 0.9rem;
+      transition: border-color 0.15s;
+    }
+
+    .knoop-kaart.type-wortel {
+      background: var(--zwart);
+      color: var(--wit);
+      border-color: var(--zwart);
+      padding: 0.85rem 1.1rem;
+    }
+
+    .knoop-kaart.type-domein {
+      border-left: 5px solid var(--zwart);
+      background: var(--paneel);
+    }
+
+    .knoop-kaart.type-norm {
+      border-color: var(--lijn);
+      border-left: 4px solid var(--zwart);
+      background: var(--wit);
+    }
+
+    .knoop-kaart.type-casus {
+      border-color: var(--meekrap);
+      border-left: 5px solid var(--meekrap);
+      background: var(--meekrap-licht);
+    }
+
+    .knoop-kaart.type-meta {
+      border-color: var(--meekrap);
+      border-left: 5px solid var(--meekrap);
+      background: var(--wit);
+    }
+
+    .knoop-kop {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .klap-knop {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      line-height: 1;
+      border-radius: 5px;
+      border: 1.5px solid var(--zwart);
+      background: var(--wit);
+      color: var(--zwart);
+    }
+
+    .type-wortel .klap-knop {
+      border-color: var(--wit);
+      background: var(--zwart);
+      color: var(--wit);
+    }
+
+    .type-casus .klap-knop {
+      border-color: var(--meekrap);
+      color: var(--meekrap);
+    }
+
+    .knoop-inhoud {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .knoop-titel-rij {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.45rem;
+    }
+
+    .knoop-titel {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .type-wortel .knoop-titel {
+      font-size: 1.15rem;
+    }
+
+    .type-casus .knoop-titel {
+      color: var(--meekrap);
+    }
+
+    .badge {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .badge-norm {
+      background: var(--zwart);
+      color: var(--wit);
+    }
+
+    .badge-casus {
+      background: var(--meekrap);
+      color: var(--wit);
+    }
+
+    .badge-domein {
+      background: #E4E4E4;
+      color: var(--zwart);
+    }
+
+    .knoop-tekst {
+      margin: 0.3rem 0 0 0;
+      font-size: 0.9rem;
+      color: var(--subtekst);
+    }
+
+    .type-wortel .knoop-tekst {
+      color: #E0E0E0;
+    }
+
+    .type-casus .knoop-tekst {
+      color: #2A1111;
+    }
+
+    .kinderen-ingeklapt {
+      display: none;
+    }
+
+    /* ========================================================================
+       ASCII-TEKSTBOOM (KOPIEERBAAR)
+       ======================================================================== */
+    .ascii-container {
+      display: none;
+      flex-direction: column;
+      gap: 0.75rem;
+      background: var(--paneel);
+      border: 1.5px solid var(--zwart);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+    }
+
+    .ascii-container.zichtbaar {
+      display: flex;
+    }
+
+    .ascii-kop {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .kopieer-status {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--meekrap);
+    }
+
+    pre.ascii-boom {
+      margin: 0;
+      padding: 1rem;
+      background: var(--wit);
+      border: 1px solid var(--lijn);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      color: var(--zwart);
+    }
+
+    @media (max-width: 640px) {
+      html { font-size: 17px; }
+      body { padding: 1rem 0.75rem 2rem; }
+      .boom-lijst .boom-lijst {
+        margin-left: 0.7rem;
+        padding-left: 0.8rem;
+      }
+      .boom-lijst .boom-lijst > .boom-item::before {
+        left: -0.8rem;
+        width: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Neutrale Toedeling — Boomstructuur (4 Domeinen &amp; Casus Floor Terra)</h1>
+      <p class="ondertitel">
+        Hiërarchisch overzicht van normatieve kaders en waar ze falen in de LLM-casus van Floor Terra
+        (<a href="https://floort.net/posts/llm-auteursrechten/" target="_blank" rel="noopener noreferrer">floort.net/posts/llm-auteursrechten</a>, 11 april 2026)
+      </p>
+    </header>
+
+    <!-- Bediening -->
+    <section class="werkbalk" aria-label="Weergave en filters">
+      <div class="knoppen-groep" role="group" aria-label="Weergavemodus">
+        <button type="button" id="btnVisueel" class="actief">Visuele boom</button>
+        <button type="button" id="btnAscii">Tekstboom (ASCII)</button>
+      </div>
+
+      <div class="knoppen-groep" id="visueelControles" role="group" aria-label="Boombediening">
+        <button type="button" id="btnAllesOpen">Alles uitklappen</button>
+        <button type="button" id="btnAllesDicht">Alleen hoofdtakken</button>
+        <button type="button" class="filter-knop actief" data-filter="alle">Alles</button>
+        <button type="button" class="filter-knop" data-filter="norm">Alleen norm</button>
+        <button type="button" class="filter-knop" data-filter="casus">Alleen casus Terra</button>
+      </div>
+    </section>
+
+    <div class="legenda" aria-label="Legenda">
+      <span class="legenda-item"><span class="stip stip-wortel"></span>Hoofdbegrip</span>
+      <span class="legenda-item"><span class="stip stip-norm"></span>Normatieve toedeling (theorie &amp; recht)</span>
+      <span class="legenda-item"><span class="stip stip-casus"></span>Falen in casus Floor Terra (LLM &amp; CC BY)</span>
+    </div>
+
+    <!-- Visuele interactieve boom -->
+    <section class="boom-container" id="visueelPaneel" aria-label="Interactieve boomstructuur"></section>
+
+    <!-- Kopieerbare ASCII-boom -->
+    <section class="ascii-container" id="asciiPaneel" aria-label="Kopieerbare tekstboom">
+      <div class="ascii-kop">
+        <button type="button" id="btnKopieerAscii" class="actief">Kopieer tekstboom</button>
+        <span class="kopieer-status" id="kopieerStatus" aria-live="polite"></span>
+      </div>
+      <pre class="ascii-boom" id="asciiUitvoer"></pre>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         DATAMODEL VAN DE BOOMSTRUCTUUR
+         ====================================================================== */
+      const BOOM_DATA = {
+        titel: 'Neutrale Toedeling',
+        type: 'wortel',
+        tekst: 'Vier domeinen van objectieve, onpartijdige toekenning — getoetst aan de casus Floor Terra (CC BY-voorbeeldtekst voor CVD vs. LLM-output).',
+        kinderen: [
+          {
+            titel: '1. Rechtspraak & Bestuurlijke Integriteit',
+            badge: 'Domein 1',
+            type: 'domein',
+            tekst: 'Zaakstoedeling en ambtelijke neutraliteit: toekenning zonder willekeur of vooringenomenheid.',
+            kinderen: [
+              {
+                titel: 'Norm — Objectieve Zaakstoedeling',
+                badge: 'Norm',
+                type: 'norm',
+                tekst: 'Code Zaakstoedeling (Raad voor de rechtspraak): vooraf vastgestelde, objectieve criteria en roosters om forum shopping en schijn van partijdigheid uit te sluiten.'
+              },
+              {
+                titel: 'Norm — Ambtelijke Integriteit & Distantie',
+                badge: 'Norm',
+                type: 'norm',
+                tekst: 'Ambtenarenwet 2017 & Gedragscode Integriteit Rijk: vereist strikte professionele distantie en neutraliteit tegenover burgers en dossiers.'
+              },
+              {
+                titel: 'Norm — Klassieke Iconologie',
+                badge: 'Norm',
+                type: 'norm',
+                tekst: 'Cesare Ripa & Mattheus Verheyden (Bevredigende Justitie): weegschaal en gelijkbenige driehoek als „volmaaktste beeld der gerechtigheid” — zonder aanzien des persoons.'
+              },
+              {
+                titel: 'Falen in casus Terra (§5.2) — Bestuurlijke neutraliteit verbroken',
+                badge: 'Casus Terra',
+                type: 'casus',
+                tekst: 'Belgische overheidsinstelling liet CVD-beleid door een LLM schrijven zonder kennis van maatschappelijke normen. Dit alloceert strafrechtelijk risico aan behulpzame hackers; de weegschaal van Ripa hangt scheef.'
+              }
+            ]
+          },
+          {
+            titel: '2. Netwerktheorie, Telecom & Marktordening',
+            badge: 'Domein 2',
+            type: 'domein',
+            tekst: 'Capaciteitstoedeling: non-discriminatoir beheer van schaarse stromen en knelpunten.',
+            kinderen: [
+              {
+                titel: 'Norm — Netneutraliteit & Telecom',
+                badge: 'Norm',
+                type: 'norm',
+                tekst: 'Wettelijke plicht voor netbeheerders en providers om dataverkeer gelijkwaardig te behandelen, zonder diensten of protocollen voor te trekken of af te knijpen.'
+              },
+              {
+                titel: 'Norm — Discrete Stroomnetwerken (Max-Flow / Min-Cut)',
+                badge: 'Norm',
+                type: 'norm',
+                tekst: 'Ford-Fulkerson algoritme: neutrale verdeling van stromen en transportfricties binnen strikte capaciteitsgrenzen om congestie te voorkomen.'
+              },
+              {
+                titel: 'Falen in casus Terra (§5.3) — Gebroken metadata-stroom (min-cut)',
+                badge: 'Casus Terra',
+                type: 'casus',
+                tekst: 'Scraping koppelt inhoud los van metadata (auteur, bron, licentie). De attributiestroom droogt op; duizenden niet-gecrediteerde kopieën maken inbreuk tot de dominante trainingsnorm.'
+              }
+            ]
+          },
+          {
+            titel: '3. Fiscaal Recht & Vermogensverdeling',
+            badge: 'Domein 3',
+            type: 'domein',
+            tekst: 'Boedel- en huwelijksgoederenrecht bij echtscheiding, nalatenschap of uittreding uit maatschap/VOF.',
+            kinderen: [
+              {
+                titel: 'Norm — Geruisloze / Fiscaal Neutrale Toedeling',
+                badge: 'Norm',
+                type: 'norm',
+                tekst: 'Verdeling van goederen (woning, onderneming, effecten) zonder dat sprake is van belaste vervreemding of schenking.'
+              },
+              {
+                titel: 'Norm — Waarde-evenwicht & Onderbedeling',
+                badge: 'Norm',
+                type: 'norm',
+                tekst: 'Iedere partij ontvangt een equivalent van haar gerechtvaardigde aandeel (eventueel gecorrigeerd via een vordering wegens over-/onderbedeling).'
+              },
+              {
+                titel: 'Falen in casus Terra (§5.1) — Onbetaalde vordering van naamsvermelding',
+                badge: 'Casus Terra',
+                type: 'casus',
+                tekst: 'CC BY maakt geruisloos hergebruik mogelijk zonder voorafgaande onderhandeling, mits naamsvermelding terugvloeit. Het LLM hergebruikt geruisloos, maar keert de „vordering wegens onderbedeling” (creditering) niet uit.'
+              }
+            ]
+          },
+          {
+            titel: '4. Risicoleer, Contractpraktijk & Economie',
+            badge: 'Domein 4',
+            type: 'domein',
+            tekst: 'Neutrale risicotoedeling (analytisch concept): wie draagt welk risico volgens welke objectieve maatstaf?',
+            kinderen: [
+              {
+                titel: 'Norm — Risiconeutraliteit (Economie)',
+                badge: 'Norm',
+                type: 'norm',
+                tekst: 'Verwachte waarde als wiskundig zuivere, „kleurloze” benchmark (financiële wiskunde en optieprijsmodellen), zonder voorkeur of angst.'
+              },
+              {
+                titel: 'Norm — Efficiënte Risicoallocatie (Law & Economics)',
+                badge: 'Norm',
+                type: 'norm',
+                tekst: 'Guido Calabresi (1970): wijs het risico toe aan de cheapest cost avoider — de partij die het risico het goedkoopst kan beheersen of dragen.'
+              },
+              {
+                titel: 'Norm — Contract-, Bouw- & Aansprakelijkheidsrecht',
+                badge: 'Norm',
+                type: 'norm',
+                tekst: 'Koop: art. 7:10 BW (risico-overgang bij aflevering). Bouw: UAV/UAC 2012 & NAT-regeling. Aansprakelijkheid: art. 6:74 BW (risicosfeerbeginsel).'
+              },
+              {
+                titel: 'Norm — Verzekeringsrecht & Franchise',
+                badge: 'Norm',
+                type: 'norm',
+                tekst: 'Actuariële neutraliteit (EU-Hof Test-Achats, 2012: verbod op geslachtsdifferentiatie). Bij franchise: contractuele balans tussen operationeel risico (nemer) en merk-/systeemrisico (gever).'
+              },
+              {
+                titel: 'Falen in casus Terra (§5.4) — Omgekeerde risicotoedeling (Opt-out)',
+                badge: 'Casus Terra',
+                type: 'casus',
+                tekst: 'Het AI-bedrijf is evident de cheapest cost avoider, maar schuift de bewijslast naar de auteur (crawlers blokkeren, claims indienen). Het eerste LLM-advies („geen auteursrecht, veilig te gebruiken”) verplaatst vervolgings- en inbreukrisico naar melder en auteur.'
+              }
+            ]
+          },
+          {
+            titel: '5. Meta-analyse: De Sycophantische Weegschaal & Slotobservatie',
+            badge: 'Synthese',
+            type: 'meta',
+            tekst: 'Waarom de manier waarop het LLM faalt de kern van neutrale toedeling ondergraaft (§5.5 – §5.6).',
+            kinderen: [
+              {
+                titel: 'Tegenstrijdige antwoorden met complimenten',
+                badge: 'Casus Terra',
+                type: 'casus',
+                tekst: 'Van „geen auteursrecht” → „misschien bronvermelding” → „verplicht” → erkenning omgekeerde bewijslast, telkens begeleid door instemmende lof („Je hebt de spijker op zijn kop geslagen!”).'
+              },
+              {
+                titel: 'Instabiele gelijkbenige driehoek',
+                badge: 'Casus Terra',
+                type: 'casus',
+                tekst: 'Als de gebruiker het juiste antwoord al moet kennen om door te vragen tot het klopt, heeft de neutraliteit van het instrument geen waarde: een sycophantisch LLM herschikt zijn hoeken naar de druk van de vraagsteller.'
+              },
+              {
+                titel: 'Slotobservatie — Dubbele last bij de benadeelde',
+                badge: 'Casus Terra',
+                type: 'casus',
+                tekst: '„Ik wacht rustig af wat er gebeurt met mijn feedback. Ik weet ook niet zo goed wat ik verder kan doen.” — De partij die haar gerechtvaardigde aandeel niet ontving, draagt óók nog de last van herstel.'
+              }
+            ]
+          }
+        ]
+      };
+
+      /* ======================================================================
+         VISUELE BOOM OPBOUWEN (VEILIGE DOM, GEEN INNERHTML)
+         ====================================================================== */
+      let huidigFilter = 'alle';
+
+      function maakKnoopElement(knoop, diepte) {
+        const li = document.createElement('li');
+        li.className = 'boom-item';
+        li.dataset.type = knoop.type;
+
+        const kaart = document.createElement('div');
+        kaart.className = 'knoop-kaart type-' + knoop.type;
+
+        const kop = document.createElement('div');
+        kop.className = 'knoop-kop';
+
+        const heeftKinderen = Array.isArray(knoop.kinderen) && knoop.kinderen.length > 0;
+        let klapKnop = null;
+        let kinderUl = null;
+
+        if (heeftKinderen) {
+          klapKnop = document.createElement('button');
+          klapKnop.type = 'button';
+          klapKnop.className = 'klap-knop';
+          klapKnop.textContent = '−';
+          klapKnop.setAttribute('aria-expanded', 'true');
+          klapKnop.setAttribute('aria-label', 'Klap tak in of uit: ' + knoop.titel);
+          kop.appendChild(klapKnop);
+        }
+
+        const inhoud = document.createElement('div');
+        inhoud.className = 'knoop-inhoud';
+
+        const titelRij = document.createElement('div');
+        titelRij.className = 'knoop-titel-rij';
+
+        const titelSpan = document.createElement('span');
+        titelSpan.className = 'knoop-titel';
+        titelSpan.textContent = knoop.titel;
+        titelRij.appendChild(titelSpan);
+
+        if (knoop.badge) {
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + (
+            knoop.type === 'norm' ? 'badge-norm' :
+            knoop.type === 'casus' ? 'badge-casus' : 'badge-domein'
+          );
+          badge.textContent = knoop.badge;
+          titelRij.appendChild(badge);
+        }
+
+        inhoud.appendChild(titelRij);
+
+        if (knoop.tekst) {
+          const p = document.createElement('p');
+          p.className = 'knoop-tekst';
+          p.textContent = knoop.tekst;
+          inhoud.appendChild(p);
+        }
+
+        kop.appendChild(inhoud);
+        kaart.appendChild(kop);
+        li.appendChild(kaart);
+
+        if (heeftKinderen) {
+          kinderUl = document.createElement('ul');
+          kinderUl.className = 'boom-lijst';
+          knoop.kinderen.forEach((kind) => {
+            kinderUl.appendChild(maakKnoopElement(kind, diepte + 1));
+          });
+          li.appendChild(kinderUl);
+
+          klapKnop.addEventListener('click', () => {
+            const open = klapKnop.getAttribute('aria-expanded') === 'true';
+            klapKnop.setAttribute('aria-expanded', String(!open));
+            klapKnop.textContent = open ? '+' : '−';
+            kinderUl.classList.toggle('kinderen-ingeklapt', open);
+          });
+        }
+
+        return li;
+      }
+
+      function pasFilterToe(filter) {
+        huidigFilter = filter;
+        const items = document.querySelectorAll('#visueelPaneel .boom-item');
+        items.forEach((item) => {
+          const t = item.dataset.type;
+          if (filter === 'alle') {
+            item.classList.remove('verborgen');
+          } else if (filter === 'norm') {
+            const toon = t === 'wortel' || t === 'domein' || t === 'norm';
+            item.classList.toggle('verborgen', !toon);
+          } else if (filter === 'casus') {
+            const toon = t === 'wortel' || t === 'domein' || t === 'meta' || t === 'casus';
+            item.classList.toggle('verborgen', !toon);
+          }
+        });
+      }
+
+      function stelUitklapStatusIn(alleenHoofdtakken) {
+        const knoppen = document.querySelectorAll('#visueelPaneel .klap-knop');
+        knoppen.forEach((knop, idx) => {
+          const ul = knop.closest('.boom-item').querySelector(':scope > .boom-lijst');
+          if (!ul) return;
+          // idx === 0 is de wortel: die blijft altijd open
+          const dicht = alleenHoofdtakken && idx > 0;
+          knop.setAttribute('aria-expanded', String(!dicht));
+          knop.textContent = dicht ? '+' : '−';
+          ul.classList.toggle('kinderen-ingeklapt', dicht);
+        });
+      }
+
+      /* ======================================================================
+         ASCII-TEKSTBOOM GENEREREN
+         ====================================================================== */
+      function genereerAscii(knoop, prefix, isLaatste, isWortel) {
+        let regels = [];
+        const label = knoop.badge ? `[${knoop.badge}] ${knoop.titel}` : knoop.titel;
+        if (isWortel) {
+          regels.push(label);
+        } else {
+          regels.push(prefix + (isLaatste ? '└── ' : '├── ') + label);
+        }
+
+        const nieuwPrefix = isWortel ? '' : prefix + (isLaatste ? '    ' : '│   ');
+
+        if (knoop.kinderen && knoop.kinderen.length > 0) {
+          knoop.kinderen.forEach((kind, i) => {
+            const laatst = i === knoop.kinderen.length - 1;
+            regels = regels.concat(genereerAscii(kind, nieuwPrefix, laatst, false));
+          });
+        }
+        return regels;
+      }
+
+      /* ======================================================================
+         INITIALISATIE
+         ====================================================================== */
+      document.addEventListener('DOMContentLoaded', function () {
+        const visueelPaneel = document.getElementById('visueelPaneel');
+        const asciiPaneel = document.getElementById('asciiPaneel');
+        const asciiUitvoer = document.getElementById('asciiUitvoer');
+        const visueelControles = document.getElementById('visueelControles');
+
+        // 1. Render visuele boom
+        const wortelUl = document.createElement('ul');
+        wortelUl.className = 'boom-lijst';
+        wortelUl.appendChild(maakKnoopElement(BOOM_DATA, 0));
+        visueelPaneel.appendChild(wortelUl);
+
+        // 2. Render ASCII-boom
+        const asciiTekst = genereerAscii(BOOM_DATA, '', true, true).join('\n');
+        asciiUitvoer.textContent = asciiTekst;
+
+        // 3. Schakelaars weergavemodus
+        const btnVisueel = document.getElementById('btnVisueel');
+        const btnAscii = document.getElementById('btnAscii');
+
+        btnVisueel.addEventListener('click', () => {
+          btnVisueel.classList.add('actief');
+          btnAscii.classList.remove('actief');
+          visueelPaneel.style.display = 'block';
+          visueelControles.style.display = 'flex';
+          asciiPaneel.classList.remove('zichtbaar');
+        });
+
+        btnAscii.addEventListener('click', () => {
+          btnAscii.classList.add('actief');
+          btnVisueel.classList.remove('actief');
+          visueelPaneel.style.display = 'none';
+          visueelControles.style.display = 'none';
+          asciiPaneel.classList.add('zichtbaar');
+        });
+
+        // 4. Uitklap- & filterknoppen
+        document.getElementById('btnAllesOpen').addEventListener('click', () => stelUitklapStatusIn(false));
+        document.getElementById('btnAllesDicht').addEventListener('click', () => stelUitklapStatusIn(true));
+
+        const filterKnoppen = document.querySelectorAll('.filter-knop');
+        filterKnoppen.forEach((knop) => {
+          knop.addEventListener('click', () => {
+            filterKnoppen.forEach((k) => k.classList.remove('actief'));
+            knop.classList.add('actief');
+            pasFilterToe(knop.getAttribute('data-filter'));
+          });
+        });
+
+        // 5. Kopieerknop voor ASCII-boom
+        const btnKopieer = document.getElementById('btnKopieerAscii');
+        const kopieerStatus = document.getElementById('kopieerStatus');
+        btnKopieer.addEventListener('click', () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(asciiTekst).then(() => {
+              kopieerStatus.textContent = 'Tekstboom gekopieerd naar klembord.';
+              setTimeout(() => { kopieerStatus.textContent = ''; }, 2500);
+            }).catch(() => {
+              kopieerStatus.textContent = 'Selecteer de tekst hieronder om handmatig te kopiëren.';
+            });
+          } else {
+            kopieerStatus.textContent = 'Selecteer de tekst hieronder om handmatig te kopiëren.';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
