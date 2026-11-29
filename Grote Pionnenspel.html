@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Het Grote Pionnenspel — Dobbelstenen &amp; Riemann-Analyse</title>
+  <style>
+    /* =========================================================================
+       BASISSTIJL: Wit (#FFFFFF), Zeeuws meekrab-rood (#A31C1C), scherp zwart
+       100% standalone, geen externe fonts of libraries. Basislettergrootte 18px.
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F7;
+      --border: #E5E5E5;
+      --border-strong: #CCCCCC;
+      --text: #1A1A1A;
+      --text-muted: #555555;
+      --meekrab: #A31C1C;
+      --meekrab-soft: #F9EBEB;
+      --meekrab-mid: #D98A8A;
+      --pion-b: #1F2428;
+      --pion-b-soft: #EAECEF;
+      --radius: 8px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 18px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+    }
+
+    /* Kopbalk */
+    header.top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--meekrab);
+      margin-bottom: 18px;
+    }
+
+    header.top-bar h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    header.top-bar h1 span.accent {
+      color: var(--meekrab);
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Hoofdindeling: 2 kolommen op desktop, gestapeld op mobiel */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Panelen */
+    .panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .badge.meekrab {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab-mid);
+      color: var(--meekrab);
+    }
+
+    /* Overlay-schakelaars (Start OFF) */
+    .toggles-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .toggle-chip input {
+      accent-color: var(--meekrab);
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .toggle-chip.active {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+      color: var(--meekrab);
+      font-weight: 600;
+    }
+
+    /* Meldingenbalk (o.a. Tekenomslag n = 5) */
+    .alert-banner {
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .alert-banner.impulse {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .alert-banner .mono {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+    }
+
+    /* 10x10 Pionnenbord */
+    .board-header {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .board-header .col-5 {
+      color: var(--meekrab);
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+    }
+
+    .cell {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg);
+      padding: 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .cell-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .cell-overlay-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-align: right;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    /* Overlay-klassen (alleen actief wanneer toggle AAN staat) */
+    .board-grid.ov-parity .cell.odd-col {
+      background: #F4F4F4;
+    }
+    .board-grid.ov-parity .cell.even-col {
+      background: #FFFFFF;
+    }
+
+    .board-grid.ov-singularity .cell.col-n5 {
+      border-color: var(--meekrab);
+      background: var(--meekrab-soft);
+    }
+    .board-grid.ov-singularity .cell.col-n5 .cell-num {
+      color: var(--meekrab);
+      font-weight: 800;
+    }
+
+    .board-grid.ov-plus1 .cell.col-n1 {
+      border-style: dashed;
+      border-color: var(--meekrab);
+    }
+
+    .board-grid.ov-heat .cell.heat-neg {
+      background: #EFEFEF;
+    }
+    .board-grid.ov-heat .cell.heat-zero {
+      background: #FFFFFF;
+    }
+    .board-grid.ov-heat .cell.heat-pos1 {
+      background: #FBEAEA;
+    }
+    .board-grid.ov-heat .cell.heat-pos2 {
+      background: #F2CCCC;
+      border-color: var(--meekrab);
+    }
+    .board-grid.ov-heat .cell-overlay-tag {
+      opacity: 1;
+    }
+
+    .cell.last-landed {
+      box-shadow: inset 0 0 0 2px var(--meekrab);
+    }
+
+    /* Pionnen in het vakje */
+    .pawns-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .pawn {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .pawn-a {
+      background: var(--meekrab);
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+    }
+
+    .pawn-b {
+      background: var(--pion-b);
+      border-radius: 3px;
+      transform: rotate(45deg);
+      border: 2px solid #FFFFFF;
+      width: 21px;
+      height: 21px;
+    }
+
+    .pawn-b span {
+      transform: rotate(-45deg);
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .pawn { width: 18px; height: 18px; font-size: 0.62rem; }
+      .pawn-b { width: 16px; height: 16px; }
+      .cell-num { font-size: 0.62rem; }
+    }
+
+    /* Dobbelstenen & bediening */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dice-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .die-svg {
+      width: 58px;
+      height: 58px;
+      display: block;
+      transition: transform 0.15s ease;
+    }
+
+    .die-svg.rolling {
+      animation: diceShake 0.28s linear infinite;
+    }
+
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.06); }
+      50% { transform: rotate(10deg) scale(0.96); }
+      75% { transform: rotate(-6deg) scale(1.04); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .dice-sum {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      min-width: 68px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface);
+      border-color: var(--text);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: #871616;
+      border-color: #871616;
+    }
+
+    /* Pion-statuskaarten */
+    .pawns-status {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .pawns-status {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pawn-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: var(--surface);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .pawn-card.active-turn {
+      background: var(--bg);
+      border-color: var(--meekrab);
+      box-shadow: 0 0 0 1px var(--meekrab);
+    }
+
+    .pawn-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .pawn-stats {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+    }
+
+    .pawn-rule-opt {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* SVG-grafieken */
+    .chart-wrap {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Dirichlet-paneel */
+    .dirichlet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-val.meekrab {
+      color: var(--meekrab);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--meekrab);
+    }
+
+    /* Logboek tabel */
+    .log-wrap {
+      max-height: 270px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table.log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    table.log-table th,
+    table.log-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.log-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      font-weight: 700;
+      z-index: 1;
+    }
+
+    table.log-table tr.row-impulse {
+      background: var(--meekrab-soft);
+      color: var(--meekrab);
+      font-weight: 700;
+    }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- KOPBALK -->
+    <header class="top-bar">
+      <div>
+        <h1>Het Grote Pionnenspel <span class="accent">— Dobbelstenen &amp; Riemann-Analyse</span></h1>
+        <p class="subtitle">10×10 cyclisch matrixbord (10×3 ternair schema) · Start-OFF overlays · Live Riemann-som, Dirichlet-reeks &amp; DFT</p>
+      </div>
+      <div class="badge meekrab" id="turnBadge">Beurt: Pion A</div>
+    </header>
+
+    <div class="main-grid">
+      <!-- LINKERKOLOM: BORD, OVERLAYS & DOBBELSTENEN -->
+      <div>
+        <section class="panel">
+          <div class="panel-title">
+            <span>10×10 Pionnenbord (cyclisch n = 1…10)</span>
+            <span class="badge" id="lastCellBadge">Startpositie</span>
+          </div>
+
+          <!-- 4 Overlays: ALLEMAAL STANDAARD UIT (start OFF) -->
+          <div class="toggles-bar" role="group" aria-label="Analytische overlays">
+            <label class="toggle-chip" id="lblParity">
+              <input type="checkbox" id="togParity">
+              Pariteit χ₀(n) (kolom 3)
+            </label>
+            <label class="toggle-chip" id="lblSingularity">
+              <input type="checkbox" id="togSingularity">
+              Singulariteit n = 5 (+1 0 1)
+            </label>
+            <label class="toggle-chip" id="lblPlus1">
+              <input type="checkbox" id="togPlus1">
+              Notitie +1 op n = 1
+            </label>
+            <label class="toggle-chip" id="lblHeat">
+              <input type="checkbox" id="togHeat">
+              Riemann-som warmtekaart
+            </label>
+          </div>
+
+          <!-- Live status / impuls-melding -->
+          <div class="alert-banner" id="alertBanner" aria-live="polite">
+            <span>Druk op <strong>Gooi dobbelstenen</strong> of de <strong>Spatiebalk</strong> om te starten.</span>
+            <span class="mono" id="alertTriplet"></span>
+          </div>
+
+          <!-- Kolomkoppen n=1..10 -->
+          <div class="board-header" aria-hidden="true">
+            <div>n=1</div><div>n=2</div><div>n=3</div><div>n=4</div><div class="col-5">n=5*</div>
+            <div>n=6</div><div>n=7</div><div>n=8</div><div>n=9</div><div>n=10</div>
+          </div>
+
+          <!-- 100 Vakjes -->
+          <div class="board-grid" id="boardGrid"></div>
+
+          <!-- Dobbelstenen en knoppen -->
+          <div class="controls-row">
+            <div class="dice-box">
+              <svg class="die-svg" id="die1" viewBox="0 0 64 64" aria-label="Dobbelsteen 1"></svg>
+              <svg class="die-svg" id="die2" viewBox="0 0 64 64" aria-label="Dobbelsteen 2"></svg>
+              <div class="dice-sum" id="diceSum">2D6: —</div>
+            </div>
+            <div class="btn-group">
+              <button class="primary" id="btnRoll">Gooi dobbelstenen</button>
+              <button id="btnAuto">Auto-run (10 worpen)</button>
+              <button id="btnReset">Reset spel</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pionnen-overzicht -->
+        <div class="pawns-status">
+          <div class="pawn-card active-turn" id="cardA">
+            <div class="pawn-card-head">
+              <span><span class="dot" style="background:var(--meekrab)"></span>Pion A (Standaard)</span>
+              <span class="badge meekrab" id="roundA">Ronde 1</span>
+            </div>
+            <div class="pawn-stats">
+              <div>Vakje: <strong id="posA">0</strong></div>
+              <div>n mod 10: <strong id="modA">—</strong></div>
+              <div>Cum. S(t): <strong id="sumA">0</strong></div>
+              <div>n=5 hits: <strong id="hits5A">0</strong></div>
+            </div>
+          </div>
+
+          <div class="pawn-card" id="cardB">
+            <div class="pawn-card-head">
+              <span><span class="dot" style="background:var(--pion-b); border-radius:2px; transform:rotate(45deg);"></span>Pion B (Vergelijking)</span>
+              <span class="badge" id="roundB">Ronde 1</span>
+            </div>
+            <div class="pawn-stats">
+              <div>Vakje: <strong id="posB">0</strong></div>
+              <div>n mod 10: <strong id="modB">—</strong></div>
+              <div>Cum. S(t): <strong id="sumB">0</strong></div>
+              <div>n=5 hits: <strong id="hits5B">0</strong></div>
+            </div>
+            <label class="pawn-rule-opt">
+              <input type="checkbox" id="chkBPlus1" checked style="accent-color:var(--pion-b);">
+              Pion B gebruikt altijd +1 correctie op n = 1
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECHTERKOLOM: LIVE RIEMANN-ANALYSE DASHBOARD -->
+      <div>
+        <!-- 1. Cumulatieve Riemann-som S(t) -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>1. Cumulatieve Riemann-som S(t)</span>
+            <span class="badge" id="riemannCountBadge">0 worpen</span>
+          </div>
+          <div class="chart-wrap">
+            <svg class="chart-svg" id="riemannSvg" viewBox="0 0 560 190" role="img" aria-label="Grafiek van de cumulatieve Riemann-som"></svg>
+          </div>
+          <div class="legend-inline">
+            <span><span class="dot" style="background:var(--meekrab)"></span>Pion A (standaard)</span>
+            <span><span class="dot" style="background:var(--pion-b)"></span>Pion B (vergelijking)</span>
+          </div>
+        </section>
+
+        <!-- 2. Partiële Dirichlet-reeks D(s) -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>2. Partiële Dirichlet-reeks D(s) = Σ sₖ · k⁻ˢ</span>
+            <span class="badge">ζ(2) = π²/6 ≈ 1.6449</span>
+          </div>
+          <div class="dirichlet-grid">
+            <div class="metric-box">
+              <div class="metric-label">Pion A bij s = 2 (reëel)</div>
+              <div class="metric-val meekrab" id="dirA2">0.0000</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Pion B bij s = 2 (reëel)</div>
+              <div class="metric-val" id="dirB2">0.0000</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Pion A |D(2 + it)|</div>
+              <div class="metric-val meekrab" id="dirAComplex">0.0000</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Pion B |D(2 + it)|</div>
+              <div class="metric-val" id="dirBComplex">0.0000</div>
+            </div>
+          </div>
+          <div class="slider-row">
+            <label for="imagSlider"><strong>t (imaginair deel):</strong></label>
+            <input type="range" id="imagSlider" min="0" max="30" step="0.25" value="0">
+            <span class="badge" id="imagVal">s = 2 + 0.00i</span>
+          </div>
+        </section>
+
+        <!-- 3. Discrete Fourier-analyse (DFT) van afwijking δ_n -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>3. DFT Amplitudespectrum |X_δ(k)| (k = 0…9)</span>
+            <span class="badge" id="dftBadge">Impuls n = 5</span>
+          </div>
+          <div class="chart-wrap">
+            <svg class="chart-svg" id="dftSvg" viewBox="0 0 560 175" role="img" aria-label="DFT staafdiagram van afwijking delta_n"></svg>
+          </div>
+          <div class="legend-inline">
+            <span><span class="dot" style="background:var(--meekrab)"></span>Empirische δ_n (gelopen worpen)</span>
+            <span><span class="dot" style="background:#CCCCCC"></span>Theoretische eenheidsimpuls (|X|=2.0)</span>
+          </div>
+        </section>
+
+        <!-- 4. Worpenlogboek -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>4. Worpenlogboek</span>
+            <span class="badge" id="logCount">0 regels</span>
+          </div>
+          <div class="log-wrap">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Pion</th>
+                  <th>2D6</th>
+                  <th>Vak (n)</th>
+                  <th>Triplet</th>
+                  <th>sₙ</th>
+                  <th>Cum. S</th>
+                </tr>
+              </thead>
+              <tbody id="logBody">
+                <tr>
+                  <td colspan="7" style="text-align:center; color:var(--text-muted); padding:14px;">Nog geen worpen geregistreerd.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. VERPLICHTE 10x3-MATRIX EN BASISDATA
+       ========================================================================= */
+    const MATRIX_10X3 = [
+      { n: 1,  c: [-1, 0, 1], baseSum:  0, basis:  0 },
+      { n: 2,  c: [-1, 0, 0], baseSum: -1, basis: -1 },
+      { n: 3,  c: [-1, 0, 1], baseSum:  0, basis:  0 },
+      { n: 4,  c: [-1, 0, 0], baseSum: -1, basis: -1 },
+      { n: 5,  c: [ 1, 0, 1], baseSum:  2, basis:  0 }, // Tekenomslag / impuls δ = +2
+      { n: 6,  c: [-1, 0, 0], baseSum: -1, basis: -1 },
+      { n: 7,  c: [-1, 0, 1], baseSum:  0, basis:  0 },
+      { n: 8,  c: [-1, 0, 0], baseSum: -1, basis: -1 },
+      { n: 9,  c: [-1, 0, 1], baseSum:  0, basis:  0 },
+      { n: 10, c: [-1, 0, 0], baseSum: -1, basis: -1 }
+    ];
+
+    const ZETA_2 = (Math.PI * Math.PI) / 6; // ≈ 1.644934
+
+    /* =========================================================================
+       2. SPELSTATUS
+       ========================================================================= */
+    const state = {
+      activePawn: 'A',
+      turnNumber: 0,
+      isRolling: false,
+      autoRunning: false,
+      lastLandedCell: null,
+      imagT: 0,
+      overlays: {
+        parity: false,      // Start OFF
+        singularity: false, // Start OFF
+        plus1: false,       // Start OFF
+        heat: false         // Start OFF
+      },
+      pawns: {
+        A: { pos: 0, round: 1, cumSum: 0, hits5: 0, historyS: [0], path: [] },
+        B: { pos: 0, round: 1, cumSum: 0, hits5: 0, historyS: [0], path: [] }
+      },
+      // Cumulatieve afwijking δ_n per n = 1..10 over alle gelopen worpen
+      empiricalDelta: new Array(10).fill(0),
+      log: []
+    };
+
+    /* =========================================================================
+       3. DOM-REFERENTIES
+       ========================================================================= */
+    const elBoard      = document.getElementById('boardGrid');
+    const elDie1       = document.getElementById('die1');
+    const elDie2       = document.getElementById('die2');
+    const elDiceSum    = document.getElementById('diceSum');
+    const elBtnRoll    = document.getElementById('btnRoll');
+    const elBtnAuto    = document.getElementById('btnAuto');
+    const elBtnReset   = document.getElementById('btnReset');
+    const elAlert      = document.getElementById('alertBanner');
+    const elTurnBadge  = document.getElementById('turnBadge');
+    const elLastBadge  = document.getElementById('lastCellBadge');
+    const elChkBPlus1  = document.getElementById('chkBPlus1');
+    const elImagSlider = document.getElementById('imagSlider');
+    const elImagVal    = document.getElementById('imagVal');
+
+    /* =========================================================================
+       4. HULPFUNCTIES VOOR MATRIX & RIEMANN-WAARDEN
+       ========================================================================= */
+    function getRowIndex(cellNum) {
+      // cellNum 1..100 -> n = 1..10
+      const mod = cellNum % 10;
+      return mod === 0 ? 10 : mod;
+    }
+
+    function getCellRowData(cellNum, applyPlus1) {
+      const n = getRowIndex(cellNum);
+      const row = MATRIX_10X3[n - 1];
+      let s_n = row.baseSum;
+      if (n === 1 && applyPlus1) {
+        s_n += 1;
+      }
+      const delta = s_n - row.basis;
+      return {
+        n,
+        triplet: row.c,
+        s_n,
+        delta,
+        isSingularity: n === 5
+      };
+    }
+
+    /* =========================================================================
+       5. BORD OPBOUWEN EN BIJWERKEN
+       ========================================================================= */
+    function buildBoard() {
+      elBoard.innerHTML = '';
+      for (let k = 1; k <= 100; k++) {
+        const n = getRowIndex(k);
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.id = `cell-${k}`;
+        cell.classList.add(n % 2 === 1 ? 'odd-col' : 'even-col');
+        if (n === 5) cell.classList.add('col-n5');
+        if (n === 1) cell.classList.add('col-n1');
+
+        cell.innerHTML = `
+          <span class="cell-num">${k}</span>
+          <span class="cell-overlay-tag" id="tag-${k}"></span>
+          <div class="pawns-layer" id="pawns-${k}"></div>
+        `;
+        elBoard.appendChild(cell);
+      }
+      updateBoardOverlays();
+      renderPawnsOnBoard();
+    }
+
+    function updateBoardOverlays() {
+      elBoard.classList.toggle('ov-parity', state.overlays.parity);
+      elBoard.classList.toggle('ov-singularity', state.overlays.singularity);
+      elBoard.classList.toggle('ov-plus1', state.overlays.plus1);
+      elBoard.classList.toggle('ov-heat', state.overlays.heat);
+
+      for (let k = 1; k <= 100; k++) {
+        const cell = document.getElementById(`cell-${k}`);
+        const tag  = document.getElementById(`tag-${k}`);
+        const data = getCellRowData(k, state.overlays.plus1);
+
+        cell.classList.remove('heat-neg', 'heat-zero', 'heat-pos1', 'heat-pos2');
+        if (data.s_n < 0) cell.classList.add('heat-neg');
+        else if (data.s_n === 0) cell.classList.add('heat-zero');
+        else if (data.s_n === 1) cell.classList.add('heat-pos1');
+        else cell.classList.add('heat-pos2');
+
+        tag.textContent = data.s_n > 0 ? `+${data.s_n}` : `${data.s_n}`;
+      }
+    }
+
+    function renderPawnsOnBoard() {
+      for (let k = 1; k <= 100; k++) {
+        const layer = document.getElementById(`pawns-${k}`);
+        const cell  = document.getElementById(`cell-${k}`);
+        layer.innerHTML = '';
+        cell.classList.toggle('last-landed', state.lastLandedCell === k);
+      }
+
+      const posA = state.pawns.A.pos;
+      const posB = state.pawns.B.pos;
+
+      if (posA >= 1 && posA <= 100) {
+        const pA = document.createElement('div');
+        pA.className = 'pawn pawn-a';
+        pA.textContent = 'A';
+        document.getElementById(`pawns-${posA}`).appendChild(pA);
+      }
+
+      if (posB >= 1 && posB <= 100) {
+        const pB = document.createElement('div');
+        pB.className = 'pawn pawn-b';
+        pB.innerHTML = '<span>B</span>';
+        document.getElementById(`pawns-${posB}`).appendChild(pB);
+      }
+    }
+
+    /* =========================================================================
+       6. SVG-DOBBELSTENEN (2D6)
+       ========================================================================= */
+    const PIP_COORDS = {
+      1: [[32, 32]],
+      2: [[18, 18], [46, 46]],
+      3: [[18, 18], [32, 32], [46, 46]],
+      4: [[18, 18], [46, 18], [18, 46], [46, 46]],
+      5: [[18, 18], [46, 18], [32, 32], [18, 46], [46, 46]],
+      6: [[18, 16], [46, 16], [18, 32], [46, 32], [18, 48], [46, 48]]
+    };
+
+    function drawDie(svgEl, value, isMeekrab) {
+      const stroke = isMeekrab ? '#A31C1C' : '#1A1A1A';
+      const pipFill = isMeekrab ? '#A31C1C' : '#1A1A1A';
+      const pips = (PIP_COORDS[value] || PIP_COORDS[1])
+        .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="5.2" fill="${pipFill}" />`)
+        .join('');
+
+      svgEl.innerHTML = `
+        <rect x="3" y="3" width="58" height="58" rx="10" fill="#FFFFFF" stroke="${stroke}" stroke-width="2.5" />
+        ${pips}
+      `;
+    }
+
+    /* =========================================================================
+       7. SPELVERLOOP: WORP UITVOEREN
+       ========================================================================= */
+    function rollOnce(fast = false) {
+      return new Promise((resolve) => {
+        if (state.isRolling) return resolve();
+        state.isRolling = true;
+        updateButtons();
+
+        const isA = state.activePawn === 'A';
+        const duration = fast ? 90 : 300;
+
+        elDie1.classList.add('rolling');
+        elDie2.classList.add('rolling');
+
+        const animInterval = setInterval(() => {
+          drawDie(elDie1, Math.floor(Math.random() * 6) + 1, isA);
+          drawDie(elDie2, Math.floor(Math.random() * 6) + 1, isA);
+        }, 65);
+
+        setTimeout(() => {
+          clearInterval(animInterval);
+          elDie1.classList.remove('rolling');
+          elDie2.classList.remove('rolling');
+
+          const d1 = Math.floor(Math.random() * 6) + 1;
+          const d2 = Math.floor(Math.random() * 6) + 1;
+          const step = d1 + d2;
+
+          drawDie(elDie1, d1, isA);
+          drawDie(elDie2, d2, isA);
+          elDiceSum.textContent = `${d1}+${d2} = ${step}`;
+
+          applyMove(state.activePawn, d1, d2, step);
+
+          state.activePawn = isA ? 'B' : 'A';
+          state.isRolling = false;
+          updateUI();
+          resolve();
+        }, duration);
+      });
+    }
+
+    function applyMove(pawnId, d1, d2, step) {
+      state.turnNumber += 1;
+      const p = state.pawns[pawnId];
+
+      let nextPos = p.pos + step;
+      if (nextPos > 100) {
+        nextPos = ((nextPos - 1) % 100) + 1;
+        p.round += 1;
+      }
+      p.pos = nextPos;
+      state.lastLandedCell = nextPos;
+
+      // Bepaal of de +1 correctie op n=1 geldt voor deze pion
+      const usePlus1 = pawnId === 'A'
+        ? state.overlays.plus1
+        : (elChkBPlus1.checked || state.overlays.plus1);
+
+      const cellData = getCellRowData(nextPos, usePlus1);
+      p.cumSum += cellData.s_n;
+      p.historyS.push(p.cumSum);
+      p.path.push({ k: nextPos, n: cellData.n, s_n: cellData.s_n });
+
+      if (cellData.isSingularity) {
+        p.hits5 += 1;
+      }
+
+      // Accumuleer empirische afwijking δ_n voor de DFT
+      state.empiricalDelta[cellData.n - 1] += cellData.delta;
+
+      // Logboek aanvullen
+      const tripletStr = `(${cellData.triplet.map(v => (v > 0 ? '+1' : v)).join(', ')})`;
+      state.log.unshift({
+        turn: state.turnNumber,
+        pawn: pawnId,
+        dice: `${d1}+${d2}`,
+        k: nextPos,
+        n: cellData.n,
+        triplet: tripletStr,
+        s_n: cellData.s_n,
+        cumSum: p.cumSum,
+        isSingularity: cellData.isSingularity
+      });
+
+      // Meldingenbalk bijwerken
+      if (cellData.isSingularity) {
+        elAlert.className = 'alert-banner impulse';
+        elAlert.innerHTML = `
+          <span>⚡ Tekenomslag n=5: +2 impuls! (Pion ${pawnId} op vakje ${nextPos})</span>
+          <span class="mono">${tripletStr} → s₅ = +2</span>
+        `;
+      } else {
+        elAlert.className = 'alert-banner';
+        const sTxt = cellData.s_n > 0 ? `+${cellData.s_n}` : `${cellData.s_n}`;
+        elAlert.innerHTML = `
+          <span>Pion <strong>${pawnId}</strong> landt op vakje <strong>${nextPos}</strong> (n = ${cellData.n})</span>
+          <span class="mono">${tripletStr} → sₙ = ${sTxt}</span>
+        `;
+      }
+
+      elLastBadge.textContent = `Vak ${nextPos} · n=${cellData.n} · ${tripletStr}`;
+    }
+
+    async function runAuto10() {
+      if (state.autoRunning || state.isRolling) return;
+      state.autoRunning = true;
+      updateButtons();
+      for (let i = 0; i < 10; i++) {
+        if (!state.autoRunning) break;
+        await rollOnce(true);
+      }
+      state.autoRunning = false;
+      updateButtons();
+    }
+
+    function resetGame() {
+      state.autoRunning = false;
+      state.isRolling = false;
+      state.activePawn = 'A';
+      state.turnNumber = 0;
+      state.lastLandedCell = null;
+      state.pawns.A = { pos: 0, round: 1, cumSum: 0, hits5: 0, historyS: [0], path: [] };
+      state.pawns.B = { pos: 0, round: 1, cumSum: 0, hits5: 0, historyS: [0], path: [] };
+      state.empiricalDelta = new Array(10).fill(0);
+      state.log = [];
+
+      elDiceSum.textContent = '2D6: —';
+      drawDie(elDie1, 1, true);
+      drawDie(elDie2, 5, true);
+      elLastBadge.textContent = 'Startpositie';
+      elAlert.className = 'alert-banner';
+      elAlert.innerHTML = `
+        <span>Spel gereset. Druk op <strong>Gooi dobbelstenen</strong> of <strong>Spatiebalk</strong>.</span>
+        <span class="mono"></span>
+      `;
+      updateUI();
+    }
+
+    /* =========================================================================
+       8. RIEMANN-, DIRICHLET- EN DFT-BEREKENINGEN & SVG-GRAFIEKEN
+       ========================================================================= */
+    function computeDirichlet(path, sigma, t) {
+      // D(s) = sum( s_k * k^(-sigma - i*t) ) = sum( s_k * k^(-sigma) * (cos(-t ln k) + i sin(-t ln k)) )
+      let re = 0;
+      let im = 0;
+      for (let i = 0; i < path.length; i++) {
+        const { k, s_n } = path[i];
+        if (s_n === 0 || k <= 0) continue;
+        const mag = s_n * Math.pow(k, -sigma);
+        const angle = -t * Math.log(k);
+        re += mag * Math.cos(angle);
+        im += mag * Math.sin(angle);
+      }
+      const mod = Math.hypot(re, im);
+      return { re, im, mod };
+    }
+
+    function computeDFT(arr) {
+      const N = arr.length;
+      const out = [];
+      for (let k = 0; k < N; k++) {
+        let re = 0;
+        let im = 0;
+        for (let n = 0; n < N; n++) {
+          const angle = (-2 * Math.PI * k * n) / N;
+          re += arr[n] * Math.cos(angle);
+          im += arr[n] * Math.sin(angle);
+        }
+        out.push({ k, re, im, amp: Math.hypot(re, im) });
+      }
+      return out;
+    }
+
+    function renderRiemannChart() {
+      const svg = document.getElementById('riemannSvg');
+      const W = 560, H = 190;
+      const pad = { l: 42, r: 16, t: 16, b: 28 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const hA = state.pawns.A.historyS;
+      const hB = state.pawns.B.historyS;
+      const maxSteps = Math.max(5, hA.length - 1, hB.length - 1);
+      const allVals = [...hA, ...hB, -2, 2];
+      const minY = Math.min(...allVals);
+      const maxY = Math.max(...allVals);
+      const spanY = Math.max(1, maxY - minY);
+
+      const xMap = (i) => pad.l + (i / maxSteps) * plotW;
+      const yMap = (v) => pad.t + plotH - ((v - minY) / spanY) * plotH;
+
+      const buildStepPath = (arr) => {
+        if (arr.length === 0) return '';
+        let d = `M ${xMap(0).toFixed(1)} ${yMap(arr[0]).toFixed(1)}`;
+        for (let i = 1; i < arr.length; i++) {
+          d += ` H ${xMap(i).toFixed(1)} V ${yMap(arr[i]).toFixed(1)}`;
+        }
+        return d;
+      };
+
+      const yZero = yMap(0);
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="#FFFFFF" />
+        <line x1="${pad.l}" y1="${yZero}" x2="${W - pad.r}" y2="${yZero}" stroke="#CCCCCC" stroke-dasharray="4 3" stroke-width="1" />
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#1A1A1A" stroke-width="1.2" />
+        <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#1A1A1A" stroke-width="1.2" />
+
+        <text x="${pad.l - 6}" y="${pad.t + 8}" text-anchor="end" font-family="monospace" font-size="11" fill="#555">${maxY}</text>
+        <text x="${pad.l - 6}" y="${yZero + 4}" text-anchor="end" font-family="monospace" font-size="11" fill="#555">0</text>
+        <text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end" font-family="monospace" font-size="11" fill="#555">${minY}</text>
+        <text x="${W - pad.r}" y="${H - 8}" text-anchor="end" font-family="monospace" font-size="11" fill="#555">Worpen (t = ${Math.max(hA.length, hB.length) - 1})</text>
+
+        <path d="${buildStepPath(hB)}" fill="none" stroke="#1F2428" stroke-width="2.2" />
+        <path d="${buildStepPath(hA)}" fill="none" stroke="#A31C1C" stroke-width="2.6" />
+      `;
+    }
+
+    function renderDFTChart() {
+      const svg = document.getElementById('dftSvg');
+      const W = 560, H = 175;
+      const pad = { l: 40, r: 16, t: 16, b: 28 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const empDFT = computeDFT(state.empiricalDelta);
+      const theoAmp = 2.0; // Theoretische enkele impuls van +2 op n = 5 -> |X(k)| = 2.0 voor alle k
+      const maxAmp = Math.max(theoAmp, ...empDFT.map(d => d.amp), 2.5);
+
+      const barGroupW = plotW / 10;
+      let barsHtml = '';
+
+      for (let k = 0; k < 10; k++) {
+        const x0 = pad.l + k * barGroupW;
+        const hTheo = (theoAmp / maxAmp) * plotH;
+        const hEmp  = (empDFT[k].amp / maxAmp) * plotH;
+
+        const wBar = barGroupW * 0.34;
+        const xEmp  = x0 + barGroupW * 0.14;
+        const xTheo = xEmp + wBar + 2;
+
+        barsHtml += `
+          <rect x="${xTheo.toFixed(1)}" y="${(pad.t + plotH - hTheo).toFixed(1)}" width="${wBar.toFixed(1)}" height="${hTheo.toFixed(1)}" fill="#DCDCDC" rx="2" />
+          <rect x="${xEmp.toFixed(1)}" y="${(pad.t + plotH - hEmp).toFixed(1)}" width="${wBar.toFixed(1)}" height="${hEmp.toFixed(1)}" fill="#A31C1C" rx="2" />
+          <text x="${(x0 + barGroupW / 2).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-family="monospace" font-size="11" fill="#1A1A1A">k=${k}</text>
+        `;
+      }
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="#FFFFFF" />
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#1A1A1A" stroke-width="1.2" />
+        <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#1A1A1A" stroke-width="1.2" />
+        <text x="${pad.l - 6}" y="${pad.t + 9}" text-anchor="end" font-family="monospace" font-size="11" fill="#555">${maxAmp.toFixed(1)}</text>
+        <text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end" font-family="monospace" font-size="11" fill="#555">0</text>
+        ${barsHtml}
+      `;
+    }
+
+    function renderDirichletMetrics() {
+      const dA2 = computeDirichlet(state.pawns.A.path, 2, 0);
+      const dB2 = computeDirichlet(state.pawns.B.path, 2, 0);
+      const dAC = computeDirichlet(state.pawns.A.path, 2, state.imagT);
+      const dBC = computeDirichlet(state.pawns.B.path, 2, state.imagT);
+
+      const ratioA = ((dA2.re / ZETA_2) * 100).toFixed(1);
+      const ratioB = ((dB2.re / ZETA_2) * 100).toFixed(1);
+
+      document.getElementById('dirA2').textContent = `${dA2.re.toFixed(4)} (${ratioA}% ζ(2))`;
+      document.getElementById('dirB2').textContent = `${dB2.re.toFixed(4)} (${ratioB}% ζ(2))`;
+      document.getElementById('dirAComplex').textContent = `${dAC.mod.toFixed(4)}`;
+      document.getElementById('dirBComplex').textContent = `${dBC.mod.toFixed(4)}`;
+      elImagVal.textContent = `s = 2 + ${state.imagT.toFixed(2)}i`;
+    }
+
+    function renderLog() {
+      const tbody = document.getElementById('logBody');
+      document.getElementById('logCount').textContent = `${state.log.length} regels`;
+
+      if (state.log.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:14px;">Nog geen worpen geregistreerd.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.log.slice(0, 80).map(item => `
+        <tr class="${item.isSingularity ? 'row-impulse' : ''}">
+          <td>${item.turn}</td>
+          <td>${item.pawn}</td>
+          <td>${item.dice}</td>
+          <td>${item.k} (${item.n})</td>
+          <td>${item.triplet}</td>
+          <td>${item.s_n > 0 ? '+' + item.s_n : item.s_n}</td>
+          <td>${item.cumSum}</td>
+        </tr>
+      `).join('');
+    }
+
+    function updateButtons() {
+      elBtnRoll.disabled = state.isRolling || state.autoRunning;
+      elBtnAuto.disabled = state.isRolling || state.autoRunning;
+    }
+
+    function updateUI() {
+      renderPawnsOnBoard();
+
+      // Pionkaarten
+      const pA = state.pawns.A;
+      const pB = state.pawns.B;
+      document.getElementById('posA').textContent = pA.pos;
+      document.getElementById('modA').textContent = pA.pos ? getRowIndex(pA.pos) : '—';
+      document.getElementById('sumA').textContent = pA.cumSum;
+      document.getElementById('hits5A').textContent = pA.hits5;
+      document.getElementById('roundA').textContent = `Ronde ${pA.round}`;
+
+      document.getElementById('posB').textContent = pB.pos;
+      document.getElementById('modB').textContent = pB.pos ? getRowIndex(pB.pos) : '—';
+      document.getElementById('sumB').textContent = pB.cumSum;
+      document.getElementById('hits5B').textContent = pB.hits5;
+      document.getElementById('roundB').textContent = `Ronde ${pB.round}`;
+
+      document.getElementById('cardA').classList.toggle('active-turn', state.activePawn === 'A');
+      document.getElementById('cardB').classList.toggle('active-turn', state.activePawn === 'B');
+      elTurnBadge.textContent = `Beurt: Pion ${state.activePawn}`;
+      elTurnBadge.className = state.activePawn === 'A' ? 'badge meekrab' : 'badge';
+
+      document.getElementById('riemannCountBadge').textContent = `${state.turnNumber} worpen`;
+
+      renderRiemannChart();
+      renderDirichletMetrics();
+      renderDFTChart();
+      renderLog();
+      updateButtons();
+    }
+
+    /* =========================================================================
+       9. EVENTS & INITIALISATIE
+       ========================================================================= */
+    function bindToggle(checkboxId, labelId, key) {
+      const cb = document.getElementById(checkboxId);
+      const lbl = document.getElementById(labelId);
+      cb.checked = false; // Expliciet start OFF
+      cb.addEventListener('change', () => {
+        state.overlays[key] = cb.checked;
+        lbl.classList.toggle('active', cb.checked);
+        updateBoardOverlays();
+      });
+    }
+
+    bindToggle('togParity', 'lblParity', 'parity');
+    bindToggle('togSingularity', 'lblSingularity', 'singularity');
+    bindToggle('togPlus1', 'lblPlus1', 'plus1');
+    bindToggle('togHeat', 'lblHeat', 'heat');
+
+    elBtnRoll.addEventListener('click', () => rollOnce(false));
+    elBtnAuto.addEventListener('click', runAuto10);
+    elBtnReset.addEventListener('click', resetGame);
+
+    elImagSlider.addEventListener('input', (e) => {
+      state.imagT = parseFloat(e.target.value);
+      renderDirichletMetrics();
+    });
+
+    // Spatiebalk voor snel gooien
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+        e.preventDefault();
+        rollOnce(false);
+      }
+    });
+
+    // Initialisatie bij laden
+    buildBoard();
+    drawDie(elDie1, 1, true);
+    drawDie(elDie2, 5, true);
+    updateUI();
+  </script>
+</body>
+</html>
