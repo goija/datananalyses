@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Het Grote Pionnenspel — Dobbelstenen, Riemann &amp; Laplace</title>
+  <style>
+    /* =========================================================================
+       VISUELE STIJL & TOEGANKELIJKHEID
+       Wit (#FFFFFF), Zeeuws meekrab-rood (#A31C1C), diep antraciet (#1A1A1A),
+       lichte grijstinten (#F7F7F7, #E2E2E2). Basislettergrootte 19px.
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F7;
+      --border: #E2E2E2;
+      --border-strong: #BDBDBD;
+      --text: #1A1A1A;
+      --text-muted: #555555;
+      --meekrab: #A31C1C;
+      --meekrab-hover: #821515;
+      --meekrab-soft: #F9EBEB;
+      --meekrab-mid: #D88B8B;
+      --accent-dark: #2C3036;
+      --needle-miss: #888888;
+      --radius: 8px;
+      --base-font: 19px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Hoge-contrast kleur-inversie (Invert knop) */
+    body.inverted {
+      --bg: #121212;
+      --surface: #1E1E1E;
+      --border: #333333;
+      --border-strong: #555555;
+      --text: #F2F2F2;
+      --text-muted: #B0B0B0;
+      --meekrab: #E05252;
+      --meekrab-hover: #F06A6A;
+      --meekrab-soft: #361919;
+      --meekrab-mid: #9E3A3A;
+      --accent-dark: #D0D5DC;
+      --needle-miss: #7A7A7A;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-font);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 20px 44px;
+    }
+
+    /* =========================================================================
+       KOPBALK & TOEGANKELIJKHEIDSKNOPPEN
+       ========================================================================= */
+    header.top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 3px solid var(--meekrab);
+      margin-bottom: 18px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.48rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .title-block h1 .accent {
+      color: var(--meekrab);
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .a11y-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .a11y-btn {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .a11y-btn:hover {
+      border-color: var(--meekrab);
+      color: var(--meekrab);
+    }
+
+    .a11y-btn.active {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+       HOOFDINDELING (RESPONSIEF)
+       ========================================================================= */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .badge.meekrab {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab-mid);
+      color: var(--meekrab);
+    }
+
+    /* =========================================================================
+       START-OFF OVERLAY-KNOPPENBALK
+       ========================================================================= */
+    .overlay-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .toggle-chip input {
+      accent-color: var(--meekrab);
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .toggle-chip.active {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+      color: var(--meekrab);
+      font-weight: 700;
+    }
+
+    /* Statusbalk */
+    .status-banner {
+      min-height: 44px;
+      padding: 8px 13px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-banner.singularity {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* =========================================================================
+       10x10 SVG ROOSTER
+       ========================================================================= */
+    .board-container {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .board-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      background: var(--bg);
+    }
+
+    /* =========================================================================
+       DOBBELSTENEN, NAALDEN & BESTURING ONDER HET BORD
+       ========================================================================= */
+    .controls-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dice-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .die-svg {
+      width: 54px;
+      height: 54px;
+      display: block;
+    }
+
+    .die-svg.rolling {
+      animation: diceWobble 0.25s linear infinite;
+    }
+
+    @keyframes diceWobble {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.06); }
+      50% { transform: rotate(10deg) scale(0.95); }
+      75% { transform: rotate(-6deg) scale(1.04); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .dice-readout {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      min-width: 82px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button.ctrl-btn {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    button.ctrl-btn:hover:not(:disabled) {
+      background: var(--surface);
+      border-color: var(--text);
+    }
+
+    button.ctrl-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.ctrl-btn.primary {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    button.ctrl-btn.primary:hover:not(:disabled) {
+      background: var(--meekrab-hover);
+      border-color: var(--meekrab-hover);
+    }
+
+    .slider-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.84rem;
+    }
+
+    .slider-bar input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+      accent-color: var(--meekrab);
+    }
+
+    .kbd-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    /* =========================================================================
+       DASHBOARD METRICS, GRAFIEKEN & LOGBOEK
+       ========================================================================= */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-val.meekrab {
+      color: var(--meekrab);
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Logboek */
+    .log-wrap {
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+
+    table.log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    table.log-table th,
+    table.log-table td {
+      padding: 5px 7px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.log-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      font-weight: 700;
+      z-index: 1;
+    }
+
+    table.log-table tr.row-n5 {
+      background: var(--meekrab-soft);
+      color: var(--meekrab);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =======================================================================
+         KOPBALK MET TITEL, A-/A+ SCHALING EN INVERT
+         ======================================================================= -->
+    <header class="top-bar">
+      <div class="title-block">
+        <h1>Het Grote Pionnenspel <span class="accent">— Dobbelstenen, Riemann &amp; Laplace</span></h1>
+        <p class="subtitle">10×10 SVG Rooster · 10×3 Riemann-matrix · Buffon-Laplace naalden · Discrete Laplaciaan, Laplace-transformatie &amp; DFT</p>
+      </div>
+      <div class="a11y-controls" role="group" aria-label="Weergave-instellingen">
+        <button class="a11y-btn" id="btnFontDown" title="Lettergrootte verkleinen">A-</button>
+        <span class="badge" id="fontSizeBadge">19px</span>
+        <button class="a11y-btn" id="btnFontUp" title="Lettergrootte vergroten">A+</button>
+        <button class="a11y-btn" id="btnInvert" title="Kleuren inverteren (donkere modus)">Invert</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- =====================================================================
+           LINKERKOLOM: 10x10 SVG PIONNEN- & BUFFON-LAPLACE-ROOSTER
+           ===================================================================== -->
+      <div>
+        <section class="panel">
+          <div class="panel-title">
+            <span>10×10 SVG Pionnen- &amp; Buffon-Laplace-Rooster</span>
+            <span class="badge meekrab" id="posBadge">Vak 1 · Rij n = 1</span>
+          </div>
+
+          <!-- 5 START-OFF OVERLAYS (allemaal standaard UIT) -->
+          <div class="overlay-bar" role="group" aria-label="Analytische bord-overlays">
+            <label class="toggle-chip" id="lblOvRiemann">
+              <input type="checkbox" id="ovRiemann">
+              Riemann-waarden (sₙ)
+            </label>
+            <label class="toggle-chip" id="lblOvParity">
+              <input type="checkbox" id="ovParity">
+              Dirichlet pariteit χ₀
+            </label>
+            <label class="toggle-chip" id="lblOvSing">
+              <input type="checkbox" id="ovSing">
+              Singulariteit n=5
+            </label>
+            <label class="toggle-chip" id="lblOvLaplacian">
+              <input type="checkbox" id="ovLaplacian">
+              Discrete Laplaciaan-heatmap
+            </label>
+            <label class="toggle-chip" id="lblOvNeedles">
+              <input type="checkbox" id="ovNeedles">
+              Naalden van Buffon-Laplace
+            </label>
+          </div>
+
+          <!-- Live meldingenbalk -->
+          <div class="status-banner" id="statusBanner" aria-live="polite">
+            <span>Pion staat op <strong>vak 1 (rij 1)</strong>. Druk op <strong>Spatie</strong> of <strong>Gooi Dobbelstenen</strong>.</span>
+            <span class="mono" id="statusRight">s₁ = 0</span>
+          </div>
+
+          <!-- 10x10 SVG Rooster (vakjes 1..100 + naalden + pion) -->
+          <div class="board-container">
+            <svg class="board-svg" id="boardSvg" viewBox="0 0 600 600" role="img" aria-label="10 bij 10 pionnen- en Buffon-Laplace rooster"></svg>
+          </div>
+
+          <!-- Besturing onder het bord -->
+          <div class="controls-section">
+            <div class="controls-row">
+              <div class="dice-box">
+                <svg class="die-svg" id="die1" viewBox="0 0 64 64" aria-label="Dobbelsteen 1"></svg>
+                <svg class="die-svg" id="die2" viewBox="0 0 64 64" aria-label="Dobbelsteen 2"></svg>
+                <div class="dice-readout" id="diceReadout">2D6: —</div>
+              </div>
+              <div class="btn-group">
+                <button class="ctrl-btn primary" id="btnRoll">Gooi Dobbelstenen (+ Naald)</button>
+                <button class="ctrl-btn" id="btnReset">Reset</button>
+                <button class="ctrl-btn" id="btnCsv">CSV-export</button>
+              </div>
+            </div>
+
+            <!-- Buffon-Laplace batch-knoppen & +1 notitie toggle -->
+            <div class="controls-row">
+              <div class="btn-group">
+                <button class="ctrl-btn" id="btnN10">+10 Naalden</button>
+                <button class="ctrl-btn" id="btnN100">+100 Naalden</button>
+                <button class="ctrl-btn" id="btnN500">+500 Naalden</button>
+              </div>
+              <label class="toggle-chip" id="lblPlus1">
+                <input type="checkbox" id="togPlus1">
+                +1 notitie op rij 1
+              </label>
+            </div>
+
+            <!-- Schuifregelaar naaldlengte L/a -->
+            <div class="slider-bar">
+              <label for="needleSlider"><strong>Naaldlengte L/a:</strong></label>
+              <input type="range" id="needleSlider" min="0.10" max="1.00" step="0.05" value="0.75">
+              <span class="badge meekrab" id="needleLenBadge">L/a = 0.75</span>
+              <span class="badge" id="theoProbBadge">P_theo = 0.7759</span>
+            </div>
+
+            <div class="kbd-hint">
+              <span><kbd>Spatie</kbd> Gooi dobbelstenen (+ naald)</span>
+              <span><kbd>L</kbd> +10 naalden</span>
+              <span><kbd>R</kbd> Reset spel</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =====================================================================
+           RECHTERKOLOM: LIVE ANALYTISCH DASHBOARD (4 SVG-PANELEN)
+           ===================================================================== -->
+      <div>
+        <!-- PANEEL A: Buffon-Laplace Roosterkans & pi-schatter -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>Paneel A — Buffon-Laplace Roosterkans &amp; π-schatter</span>
+            <span class="badge" id="blCountBadge">N = 0</span>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Kruisingen H (H / V / Beide)</div>
+              <div class="metric-val" id="blHits">0 (0 / 0 / 0)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Empirisch P̂ vs. Theo P</div>
+              <div class="metric-val" id="blProbs">— / 0.7759</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Schatting π̂ (fout t.o.v. π)</div>
+              <div class="metric-val meekrab" id="blPi">—</div>
+            </div>
+          </div>
+          <svg class="chart-svg" id="piChartSvg" viewBox="0 0 560 155" role="img" aria-label="Convergentiegrafiek van pi-schatter"></svg>
+          <div class="legend-row">
+            <span><span class="dot" style="background:var(--meekrab)"></span>Geschatte π̂ = L(4−L)/P̂</span>
+            <span><span class="dot" style="background:var(--text-muted)"></span>Referentie π ≈ 3.141593</span>
+          </div>
+        </section>
+
+        <!-- PANEEL B: Cumulatieve Riemann-som S(t) & Discrete Laplaciaan -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>Paneel B — Cumulatieve Riemann-som S(t) &amp; Discrete Laplaciaan Δsₙ</span>
+            <span class="badge meekrab" id="riemannSumBadge">Spel S(t) = 0</span>
+          </div>
+          <svg class="chart-svg" id="riemannLapSvg" viewBox="0 0 560 190" role="img" aria-label="Riemann-som en discrete 1D-Laplaciaan"></svg>
+          <div class="legend-row">
+            <span><span class="dot" style="background:var(--meekrab)"></span>Spel S(t) (links)</span>
+            <span><span class="dot" style="background:var(--accent-dark)"></span>Basisrij S_basis(1..10)</span>
+            <span><span class="dot" style="background:var(--meekrab-mid)"></span>Laplaciaan Δsₙ (piek n=5: −6)</span>
+          </div>
+        </section>
+
+        <!-- PANEEL C: Discrete Laplace-transformatie L{s_n}(sigma) vs Dirichlet-reeks D(sigma) -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>Paneel C — Laplace-transformatie L{sₙ}(σ) vs. Dirichlet-reeks D(σ)</span>
+            <span class="badge">σ ∈ [0.1, 3.0]</span>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">σ = 0.5 (L / D)</div>
+              <div class="metric-val" id="ld05">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">σ = 1.0 (L / D)</div>
+              <div class="metric-val" id="ld10">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">σ = 2.0 (L / D)</div>
+              <div class="metric-val" id="ld20">—</div>
+            </div>
+          </div>
+          <svg class="chart-svg" id="lapDirSvg" viewBox="0 0 560 165" role="img" aria-label="Discrete Laplace-transformatie versus Dirichlet-reeks"></svg>
+          <div class="legend-row">
+            <span><span class="dot" style="background:var(--meekrab)"></span>Laplace L(σ) = Σ sₙ·e⁻ˢⁿ</span>
+            <span><span class="dot" style="background:var(--accent-dark)"></span>Dirichlet D(σ) = Σ sₙ·n⁻ˢ</span>
+          </div>
+        </section>
+
+        <!-- PANEEL D: DFT-amplitudespectrum & Worpenlogboek -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>Paneel D — DFT-amplitudespectrum |X(k)| &amp; Worpenlogboek</span>
+            <span class="badge" id="logCountBadge">0 worpen</span>
+          </div>
+          <svg class="chart-svg" id="dftSvg" viewBox="0 0 560 145" role="img" aria-label="DFT-amplitudespectrum van s_n en afwijking delta_n"></svg>
+          <div class="legend-row">
+            <span><span class="dot" style="background:var(--meekrab)"></span>Volledig |X_s(k)|</span>
+            <span><span class="dot" style="background:var(--border-strong)"></span>Afwijking n=5 |X_δ(k)| (= 2.0)</span>
+          </div>
+
+          <div class="log-wrap">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>2D6</th>
+                  <th>Vak</th>
+                  <th>Rij n</th>
+                  <th>sₙ</th>
+                  <th>Cum. S</th>
+                  <th>Naald</th>
+                </tr>
+              </thead>
+              <tbody id="logBody">
+                <tr>
+                  <td colspan="7" style="text-align:center; color:var(--text-muted); padding:12px;">Nog geen worpen geregistreerd.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. VASTE 10x3 RIEMANN-MATRIX & WISKUNDIGE HULPFUNCTIES
+       ========================================================================= */
+    const BASE_MATRIX = [
+      { n: 1,  c: [-1, 0, 1], baseSum:  0, basis:  0 },
+      { n: 2,  c: [-1, 0, 0], baseSum: -1, basis: -1 },
+      { n: 3,  c: [-1, 0, 1], baseSum:  0, basis:  0 },
+      { n: 4,  c: [-1, 0, 0], baseSum: -1, basis: -1 },
+      { n: 5,  c: [ 1, 0, 1], baseSum:  2, basis:  0 }, // Singulariteit / tekenomslag op n = 5
+      { n: 6,  c: [-1, 0, 0], baseSum: -1, basis: -1 },
+      { n: 7,  c: [-1, 0, 1], baseSum:  0, basis:  0 },
+      { n: 8,  c: [-1, 0, 0], baseSum: -1, basis: -1 },
+      { n: 9,  c: [-1, 0, 1], baseSum:  0, basis:  0 },
+      { n: 10, c: [-1, 0, 0], baseSum: -1, basis: -1 }
+    ];
+
+    const PI_TRUE = Math.PI;
+    const MAX_DRAWN_NEEDLES = 450; // Houdt SVG razendsnel bij grote batches
+
+    /* =========================================================================
+       2. APPLICATIESTATUS (ALLE OVERLAYS STARTEN UIT)
+       ========================================================================= */
+    const state = {
+      fontSize: 19,
+      inverted: false,
+      plus1Row1: false,
+      isRolling: false,
+      pawnPos: 1, // Vakje 1..100 (start op 1)
+      rollCount: 0,
+      cumRiemann: 0,
+      gameHistoryS: [0],
+      log: [],
+      // Overlays (Strikt START OFF)
+      overlays: {
+        riemann: false,
+        parity: false,
+        singularity: false,
+        laplacian: false,
+        needles: false
+      },
+      // Buffon-Laplace status (a = 1)
+      needleLen: 0.75,
+      bl: {
+        N: 0,
+        hits: 0,
+        hitsH: 0,
+        hitsV: 0,
+        hitsBoth: 0,
+        piHistory: [],
+        drawnNeedles: [] // {x1, y1, x2, y2, crossed}
+      }
+    };
+
+    /* =========================================================================
+       3. WISKUNDIGE BEREKENINGEN (RIEMANN, LAPLACIAAN, LAPLACE, DIRICHLET, DFT)
+       ========================================================================= */
+    function getSnArray() {
+      return BASE_MATRIX.map((r, idx) => (idx === 0 && state.plus1Row1 ? r.baseSum + 1 : r.baseSum));
+    }
+
+    function getDeltaArray() {
+      // Afwijking t.o.v. het onverstoorde periode-2 basispatroon [0, -1, 0, -1, ...]
+      const sn = getSnArray();
+      return sn.map((val, idx) => val - BASE_MATRIX[idx].basis);
+    }
+
+    function getDiscreteLaplacian(sn) {
+      // Cyclische 1D discrete Laplaciaan: Δs_n = s_{n+1} - 2*s_n + s_{n-1}
+      // Bij n = 5 (index 4): s_4 = -1, s_5 = +2, s_6 = -1 => Δs_5 = -6
+      const N = sn.length;
+      const lap = [];
+      for (let i = 0; i < N; i++) {
+        const prev = sn[(i - 1 + N) % N];
+        const curr = sn[i];
+        const next = sn[(i + 1) % N];
+        lap.push(next - 2 * curr + prev);
+      }
+      return lap;
+    }
+
+    function getRowFromCell(cellNum) {
+      // Vakjes 1..10 -> rij 1, 11..20 -> rij 2, ..., 41..50 -> rij 5, ..., 91..100 -> rij 10
+      return Math.floor((cellNum - 1) / 10) + 1;
+    }
+
+    function computeLaplaceTransform(sn, sigma) {
+      // L{s_n}(sigma) = sum_{n=1}^{10} s_n * exp(-sigma * n)
+      let sum = 0;
+      for (let i = 0; i < sn.length; i++) {
+        const n = i + 1;
+        sum += sn[i] * Math.exp(-sigma * n);
+      }
+      return sum;
+    }
+
+    function computeDirichletSeries(sn, sigma) {
+      // D(sigma) = sum_{n=1}^{10} s_n * n^{-sigma}
+      let sum = 0;
+      for (let i = 0; i < sn.length; i++) {
+        const n = i + 1;
+        sum += sn[i] * Math.pow(n, -sigma);
+      }
+      return sum;
+    }
+
+    function computeDFT(arr) {
+      const N = arr.length;
+      const out = [];
+      for (let k = 0; k < N; k++) {
+        let re = 0, im = 0;
+        for (let n = 0; n < N; n++) {
+          const angle = (-2 * Math.PI * k * n) / N;
+          re += arr[n] * Math.cos(angle);
+          im += arr[n] * Math.sin(angle);
+        }
+        out.push({ k, amp: Math.hypot(re, im) });
+      }
+      return out;
+    }
+
+    function getTheoreticalProb(L) {
+      // Voor vierkant rooster a = 1 en L <= 1: P = L * (4 - L) / pi
+      return (L * (4 - L)) / PI_TRUE;
+    }
+
+    function dropSingleNeedle(angleOverride = null) {
+      const L = state.needleLen;
+      // Middelpunt uniform in [0.5, 9.5] zodat de naald binnen het 10x10 rooster blijft
+      // en de fractionele coördinaten exact uniform over [0, 1) verdeeld zijn.
+      const cx = 0.5 + Math.random() * 9.0;
+      const cy = 0.5 + Math.random() * 9.0;
+      const theta = angleOverride !== null ? angleOverride : Math.random() * Math.PI;
+
+      const dx = (L / 2) * Math.cos(theta);
+      const dy = (L / 2) * Math.sin(theta);
+
+      const x1 = cx - dx, y1 = cy - dy;
+      const x2 = cx + dx, y2 = cy + dy;
+
+      const crossV = Math.floor(x1) !== Math.floor(x2);
+      const crossH = Math.floor(y1) !== Math.floor(y2);
+      const crossed = crossV || crossH;
+
+      state.bl.N += 1;
+      if (crossed) state.bl.hits += 1;
+      if (crossH) state.bl.hitsH += 1;
+      if (crossV) state.bl.hitsV += 1;
+      if (crossH && crossV) state.bl.hitsBoth += 1;
+
+      if (state.bl.hits > 0) {
+        const pHat = state.bl.hits / state.bl.N;
+        const piHat = (L * (4 - L)) / pHat;
+        // Sla maximaal 200 punten op voor vlotte grafiek (subsampling bij grote N)
+        if (state.bl.N <= 100 || state.bl.N % Math.ceil(state.bl.N / 150) === 0) {
+          state.bl.piHistory.push({ N: state.bl.N, piHat });
+          if (state.bl.piHistory.length > 220) {
+            state.bl.piHistory.shift();
+          }
+        }
+      }
+
+      state.bl.drawnNeedles.push({ x1, y1, x2, y2, crossed });
+      if (state.bl.drawnNeedles.length > MAX_DRAWN_NEEDLES) {
+        state.bl.drawnNeedles.shift();
+      }
+
+      return { crossed, crossH, crossV };
+    }
+
+    function dropNeedleBatch(count) {
+      for (let i = 0; i < count; i++) {
+        dropSingleNeedle();
+      }
+      // Sla altijd het laatste punt op voor actuele grafiek
+      if (state.bl.hits > 0) {
+        const pHat = state.bl.hits / state.bl.N;
+        const piHat = (state.needleLen * (4 - state.needleLen)) / pHat;
+        state.bl.piHistory.push({ N: state.bl.N, piHat });
+      }
+      renderAll();
+    }
+
+    /* =========================================================================
+       4. RENDERING: 10x10 SVG ROOSTER (MET OVERLAYS, NAALDEN & PION)
+       ========================================================================= */
+    function getCssVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function renderBoardSvg() {
+      const svg = document.getElementById('boardSvg');
+      const W = 600, H = 600;
+      const cell = W / 10; // 60px per vakje (a = 1 -> 60 SVG-eenheden)
+
+      const cBg      = getCssVar('--bg');
+      const cSurf    = getCssVar('--surface');
+      const cBorder  = getCssVar('--border-strong');
+      const cText    = getCssVar('--text');
+      const cMuted   = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+      const cSoft    = getCssVar('--meekrab-soft');
+      const cMiss    = getCssVar('--needle-miss');
+
+      const sn  = getSnArray();
+      const lap = getDiscreteLaplacian(sn);
+      const ov  = state.overlays;
+
+      let cellsHtml = '';
+      let labelsHtml = '';
+
+      for (let row = 0; row < 10; row++) {
+        const n = row + 1;
+        const sVal = sn[row];
+        const lVal = lap[row];
+        const isOddRow = n % 2 === 1;
+
+        for (let col = 0; col < 10; col++) {
+          const num = row * 10 + col + 1;
+          const x = col * cell;
+          const y = row * cell;
+
+          let fill = cBg;
+          let stroke = cBorder;
+          let strokeW = 1;
+
+          // Overlay 2: Dirichlet pariteit chi_0 (oneven/even raster)
+          if (ov.parity) {
+            fill = ((row + col) % 2 === 0 && isOddRow) || isOddRow ? cSurf : cBg;
+            if (!isOddRow) fill = cBg;
+            else fill = state.inverted ? '#262626' : '#EFEFEF';
+          }
+
+          // Overlay 4: Discrete Laplaciaan-heatmap
+          if (ov.laplacian) {
+            if (lVal <= -5) {
+              fill = cMeekrab;
+            } else if (lVal < 0) {
+              fill = cSoft;
+            } else if (lVal >= 4) {
+              fill = state.inverted ? '#2E3B4E' : '#E8EEF5';
+            } else {
+              fill = cSurf;
+            }
+          }
+
+          // Overlay 3: Singulariteit n = 5 (markering rij 5)
+          if (ov.singularity && n === 5) {
+            if (!ov.laplacian) fill = cSoft;
+            stroke = cMeekrab;
+            strokeW = 2;
+          }
+
+          const darkCell = ov.laplacian && lVal <= -5;
+          const numColor = darkCell ? '#FFFFFF' : (ov.singularity && n === 5 ? cMeekrab : cMuted);
+
+          cellsHtml += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />`;
+          labelsHtml += `<text x="${x + 5}" y="${y + 15}" font-family="monospace" font-size="11" font-weight="700" fill="${numColor}">${num}</text>`;
+
+          // Overlay 1: Riemann-waarden s_n per rij
+          if (ov.riemann && col === 9) {
+            const sTxt = sVal > 0 ? `+${sVal}` : `${sVal}`;
+            labelsHtml += `<text x="${x + cell - 5}" y="${y + cell - 6}" text-anchor="end" font-family="monospace" font-size="11" font-weight="800" fill="${darkCell ? '#FFFFFF' : cMeekrab}">s${n}=${sTxt}</text>`;
+          } else if (ov.riemann && col === 0) {
+            const sTxt = sVal > 0 ? `+${sVal}` : `${sVal}`;
+            labelsHtml += `<text x="${x + 5}" y="${y + cell - 6}" font-family="monospace" font-size="10" font-weight="700" fill="${darkCell ? '#FFFFFF' : cMuted}">s=${sTxt}</text>`;
+          }
+
+          // Overlay 4 tekst: Laplaciaanwaarde in laatste kolom
+          if (ov.laplacian && col === 0) {
+            const lTxt = lVal > 0 ? `+${lVal}` : `${lVal}`;
+            labelsHtml += `<text x="${x + 5}" y="${y + cell - 6}" font-family="monospace" font-size="10" font-weight="800" fill="${darkCell ? '#FFFFFF' : cMeekrab}">Δ=${lTxt}</text>`;
+          }
+        }
+      }
+
+      // Overlay 3 extra accentkader rond hele rij 5
+      let singFrame = '';
+      if (ov.singularity) {
+        singFrame = `
+          <rect x="1.5" y="${4 * cell + 1.5}" width="${W - 3}" height="${cell - 3}" fill="none" stroke="${cMeekrab}" stroke-width="3" />
+          <rect x="${W - 134}" y="${4 * cell + 4}" width="130" height="18" rx="3" fill="${cMeekrab}" />
+          <text x="${W - 69}" y="${4 * cell + 16}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">n=5 SINGULARITEIT (+2)</text>
+        `;
+      }
+
+      // Overlay 5: Buffon-Laplace naalden
+      let needlesHtml = '';
+      if (ov.needles && state.bl.drawnNeedles.length > 0) {
+        needlesHtml = state.bl.drawnNeedles.map(nd => {
+          const stroke = nd.crossed ? cMeekrab : cMiss;
+          const opacity = nd.crossed ? '0.88' : '0.52';
+          return `<line x1="${(nd.x1 * cell).toFixed(1)}" y1="${(nd.y1 * cell).toFixed(1)}" x2="${(nd.x2 * cell).toFixed(1)}" y2="${(nd.y2 * cell).toFixed(1)}" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" opacity="${opacity}" />`;
+        }).join('');
+      }
+
+      // Pion tekenen op state.pawnPos (1..100)
+      const pRow = Math.floor((state.pawnPos - 1) / 10);
+      const pCol = (state.pawnPos - 1) % 10;
+      const px = pCol * cell + cell / 2;
+      const py = pRow * cell + cell / 2 + 2;
+
+      const pawnHtml = `
+        <g id="pawnGroup">
+          <circle cx="${px}" cy="${py}" r="18" fill="${cMeekrab}" stroke="#FFFFFF" stroke-width="3" />
+          <circle cx="${px}" cy="${py}" r="21" fill="none" stroke="${cMeekrab}" stroke-width="1.5" opacity="0.55" />
+          <text x="${px}" y="${py + 5}" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#FFFFFF">${state.pawnPos}</text>
+        </g>
+      `;
+
+      svg.innerHTML = `
+        <g>${cellsHtml}</g>
+        <g>${labelsHtml}</g>
+        ${singFrame}
+        <g>${needlesHtml}</g>
+        ${pawnHtml}
+        <rect x="1" y="1" width="${W - 2}" height="${H - 2}" fill="none" stroke="${cText}" stroke-width="2" rx="4" />
+      `;
+    }
+
+    /* =========================================================================
+       5. SVG-DOBBELSTENEN
+       ========================================================================= */
+    const PIP_COORDS = {
+      1: [[32, 32]],
+      2: [[18, 18], [46, 46]],
+      3: [[18, 18], [32, 32], [46, 46]],
+      4: [[18, 18], [46, 18], [18, 46], [46, 46]],
+      5: [[18, 18], [46, 18], [32, 32], [18, 46], [46, 46]],
+      6: [[18, 16], [46, 16], [18, 32], [46, 32], [18, 48], [46, 48]]
+    };
+
+    function drawDie(svgEl, val) {
+      const cBg = getCssVar('--bg');
+      const cMeekrab = getCssVar('--meekrab');
+      const pips = (PIP_COORDS[val] || PIP_COORDS[1])
+        .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="5.2" fill="${cMeekrab}" />`)
+        .join('');
+      svgEl.innerHTML = `
+        <rect x="3" y="3" width="58" height="58" rx="10" fill="${cBg}" stroke="${cMeekrab}" stroke-width="2.5" />
+        ${pips}
+      `;
+    }
+
+    /* =========================================================================
+       6. GOOIEN VAN DOBBELSTENEN (+ NAALD)
+       ========================================================================= */
+    function rollDiceAndNeedle() {
+      if (state.isRolling) return;
+      state.isRolling = true;
+      document.getElementById('btnRoll').disabled = true;
+
+      const elD1 = document.getElementById('die1');
+      const elD2 = document.getElementById('die2');
+      elD1.classList.add('rolling');
+      elD2.classList.add('rolling');
+
+      const anim = setInterval(() => {
+        drawDie(elD1, Math.floor(Math.random() * 6) + 1);
+        drawDie(elD2, Math.floor(Math.random() * 6) + 1);
+      }, 55);
+
+      setTimeout(() => {
+        clearInterval(anim);
+        elD1.classList.remove('rolling');
+        elD2.classList.remove('rolling');
+
+        const d1 = Math.floor(Math.random() * 6) + 1;
+        const d2 = Math.floor(Math.random() * 6) + 1;
+        const steps = d1 + d2;
+
+        drawDie(elD1, d1);
+        drawDie(elD2, d2);
+        document.getElementById('diceReadout').textContent = `${d1}+${d2} = ${steps}`;
+
+        // Verplaats pion modulo 100 (1..100)
+        state.pawnPos = ((state.pawnPos - 1 + steps) % 100) + 1;
+        state.rollCount += 1;
+
+        const rowN = getRowFromCell(state.pawnPos);
+        const snArr = getSnArray();
+        const sVal = snArr[rowN - 1];
+        state.cumRiemann += sVal;
+        state.gameHistoryS.push(state.cumRiemann);
+
+        // Gooi gelijktijdig 1 Buffon-Laplace naald
+        const needleRes = dropSingleNeedle();
+
+        // Logboek bijwerken
+        state.log.unshift({
+          roll: state.rollCount,
+          dice: `${d1}+${d2}`,
+          cell: state.pawnPos,
+          n: rowN,
+          s_n: sVal,
+          cumS: state.cumRiemann,
+          crossed: needleRes.crossed
+        });
+
+        // Statusbalk bijwerken
+        const banner = document.getElementById('statusBanner');
+        const sTxt = sVal > 0 ? `+${sVal}` : `${sVal}`;
+        const ndTxt = needleRes.crossed ? 'Naald: KRUISING' : 'Naald: geen kruising';
+        if (rowN === 5) {
+          banner.className = 'status-banner singularity';
+          banner.innerHTML = `
+            <span>⚡ Singulariteit n = 5 bereikt op vak ${state.pawnPos}! Tekenomslag (+1, 0, 1) → s₅ = +2</span>
+            <span class="mono">${ndTxt}</span>
+          `;
+        } else {
+          banner.className = 'status-banner';
+          banner.innerHTML = `
+            <span>Worp #${state.rollCount}: Pion naar <strong>vak ${state.pawnPos}</strong> (rij n = ${rowN}, sₙ = ${sTxt})</span>
+            <span class="mono">${ndTxt}</span>
+          `;
+        }
+
+        state.isRolling = false;
+        document.getElementById('btnRoll').disabled = false;
+        renderAll();
+      }, 240);
+    }
+
+    /* =========================================================================
+       7. DASHBOARD PANELEN A, B, C & D RENDEREN
+       ========================================================================= */
+    function renderPanelA() {
+      const bl = state.bl;
+      const L = state.needleLen;
+      const pTheo = getTheoreticalProb(L);
+
+      document.getElementById('blCountBadge').textContent = `N = ${bl.N}`;
+      document.getElementById('theoProbBadge').textContent = `P_theo = ${pTheo.toFixed(4)}`;
+      document.getElementById('blHits').textContent = `${bl.hits} (${bl.hitsH} / ${bl.hitsV} / ${bl.hitsBoth})`;
+
+      if (bl.N > 0) {
+        const pHat = bl.hits / bl.N;
+        document.getElementById('blProbs').textContent = `${pHat.toFixed(4)} / ${pTheo.toFixed(4)}`;
+        if (bl.hits > 0) {
+          const piHat = (L * (4 - L)) / pHat;
+          const err = piHat - PI_TRUE;
+          const sign = err >= 0 ? '+' : '';
+          document.getElementById('blPi').textContent = `${piHat.toFixed(4)} (${sign}${err.toFixed(3)})`;
+        } else {
+          document.getElementById('blPi').textContent = '∞ (H=0)';
+        }
+      } else {
+        document.getElementById('blProbs').textContent = `— / ${pTheo.toFixed(4)}`;
+        document.getElementById('blPi').textContent = '—';
+      }
+
+      // SVG Convergentiegrafiek van pi_hat rond pi
+      const svg = document.getElementById('piChartSvg');
+      const W = 560, H = 155;
+      const pad = { l: 42, r: 16, t: 14, b: 24 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const cBg = getCssVar('--bg');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+
+      const minY = 2.0, maxY = 4.4;
+      const yMap = (v) => {
+        const clamped = Math.max(minY, Math.min(maxY, v));
+        return pad.t + plotH - ((clamped - minY) / (maxY - minY)) * plotH;
+      };
+
+      const yPi = yMap(PI_TRUE);
+      let pathD = '';
+      if (bl.piHistory.length > 0) {
+        const maxN = Math.max(10, bl.piHistory[bl.piHistory.length - 1].N);
+        const xMap = (nVal) => pad.l + (nVal / maxN) * plotW;
+        pathD = bl.piHistory.map((pt, idx) =>
+          `${idx === 0 ? 'M' : 'L'} ${xMap(pt.N).toFixed(1)} ${yMap(pt.piHat).toFixed(1)}`
+        ).join(' ');
+      }
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+        <line x1="${pad.l}" y1="${yPi.toFixed(1)}" x2="${W - pad.r}" y2="${yPi.toFixed(1)}" stroke="${cMuted}" stroke-dasharray="5 4" stroke-width="1.3" />
+        <text x="${W - pad.r - 4}" y="${(yPi - 5).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">π = 3.1416</text>
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <text x="${pad.l - 6}" y="${pad.t + 8}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">${maxY.toFixed(1)}</text>
+        <text x="${pad.l - 6}" y="${yPi + 4}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">3.14</text>
+        <text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">${minY.toFixed(1)}</text>
+        <text x="${W - pad.r}" y="${H - 6}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">Naalden N = ${bl.N}</text>
+        ${pathD ? `<path d="${pathD}" fill="none" stroke="${cMeekrab}" stroke-width="2.2" />` : `<text x="${pad.l + plotW / 2}" y="${pad.t + plotH / 2 + 4}" text-anchor="middle" font-family="monospace" font-size="11.5" fill="${cMuted}">Gooi naalden om π̂-convergentie te zien</text>`}
+      `;
+    }
+
+    function renderPanelB() {
+      const svg = document.getElementById('riemannLapSvg');
+      const W = 560, H = 190;
+      const pad = { l: 42, r: 16, t: 16, b: 26 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const cBg = getCssVar('--bg');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+      const cMid = getCssVar('--meekrab-mid');
+      const cDark = getCssVar('--accent-dark');
+
+      const sn = getSnArray();
+      const lap = getDiscreteLaplacian(sn);
+      // Cumulatieve basisrij S_basis(1..10)
+      const baseCum = [];
+      let acc = 0;
+      for (let i = 0; i < 10; i++) {
+        acc += sn[i];
+        baseCum.push(acc);
+      }
+
+      const gameH = state.gameHistoryS;
+      document.getElementById('riemannSumBadge').textContent = `Spel S(t) = ${state.cumRiemann}`;
+
+      // Y-schaal gezamenlijk over basisrij, spelhistorie en Laplaciaan (-6..+4)
+      const allY = [...baseCum, ...gameH, ...lap, -6, 4];
+      const minY = Math.min(...allY);
+      const maxY = Math.max(...allY);
+      const spanY = Math.max(1, maxY - minY);
+
+      const yMap = (v) => pad.t + plotH - ((v - minY) / spanY) * plotH;
+      const yZero = yMap(0);
+
+      // Laplaciaan staafjes op n = 1..10
+      const slotW = plotW / 10;
+      let lapBars = '';
+      for (let i = 0; i < 10; i++) {
+        const cx = pad.l + (i + 0.5) * slotW;
+        const val = lap[i];
+        const yVal = yMap(val);
+        const barY = Math.min(yZero, yVal);
+        const barH = Math.abs(yVal - yZero);
+        const fill = (i === 4) ? cMeekrab : cMid;
+        const op = (i === 4) ? '0.85' : '0.42';
+        lapBars += `<rect x="${(cx - 10).toFixed(1)}" y="${barY.toFixed(1)}" width="20" height="${Math.max(1, barH).toFixed(1)}" fill="${fill}" opacity="${op}" rx="2" />`;
+        if (i === 4) {
+          lapBars += `<text x="${cx.toFixed(1)}" y="${(yVal + 13).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="${cMeekrab}">Δs₅=${val}</text>`;
+        }
+        lapBars += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${i === 4 ? cMeekrab : cMuted}">n=${i + 1}</text>`;
+      }
+
+      // Basisrij cumulatieve staplijn
+      let basePath = `M ${(pad.l + 0.5 * slotW).toFixed(1)} ${yMap(baseCum[0]).toFixed(1)}`;
+      for (let i = 1; i < 10; i++) {
+        const x = pad.l + (i + 0.5) * slotW;
+        basePath += ` H ${x.toFixed(1)} V ${yMap(baseCum[i]).toFixed(1)}`;
+      }
+
+      // Spelhistorie S(t) over de breedte geschaald
+      const maxSteps = Math.max(1, gameH.length - 1);
+      let gamePath = `M ${pad.l.toFixed(1)} ${yMap(gameH[0]).toFixed(1)}`;
+      for (let i = 1; i < gameH.length; i++) {
+        const x = pad.l + (i / maxSteps) * plotW;
+        gamePath += ` H ${x.toFixed(1)} V ${yMap(gameH[i]).toFixed(1)}`;
+      }
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+        <line x1="${pad.l}" y1="${yZero.toFixed(1)}" x2="${W - pad.r}" y2="${yZero.toFixed(1)}" stroke="${cMuted}" stroke-dasharray="4 3" stroke-width="1" />
+        ${lapBars}
+        <path d="${basePath}" fill="none" stroke="${cDark}" stroke-width="2" stroke-dasharray="5 3" />
+        ${gameH.length > 1 ? `<path d="${gamePath}" fill="none" stroke="${cMeekrab}" stroke-width="2.6" />` : ''}
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <text x="${pad.l - 6}" y="${pad.t + 8}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">${maxY}</text>
+        <text x="${pad.l - 6}" y="${yZero + 4}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">0</text>
+        <text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">${minY}</text>
+      `;
+    }
+
+    function renderPanelC() {
+      const sn = getSnArray();
+      const l05 = computeLaplaceTransform(sn, 0.5), d05 = computeDirichletSeries(sn, 0.5);
+      const l10 = computeLaplaceTransform(sn, 1.0), d10 = computeDirichletSeries(sn, 1.0);
+      const l20 = computeLaplaceTransform(sn, 2.0), d20 = computeDirichletSeries(sn, 2.0);
+
+      document.getElementById('ld05').textContent = `${l05.toFixed(3)} / ${d05.toFixed(3)}`;
+      document.getElementById('ld10').textContent = `${l10.toFixed(3)} / ${d10.toFixed(3)}`;
+      document.getElementById('ld20').textContent = `${l20.toFixed(3)} / ${d20.toFixed(3)}`;
+
+      const svg = document.getElementById('lapDirSvg');
+      const W = 560, H = 165;
+      const pad = { l: 44, r: 16, t: 14, b: 26 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const cBg = getCssVar('--bg');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+      const cDark = getCssVar('--accent-dark');
+
+      const ptsL = [], ptsD = [];
+      const steps = 58;
+      for (let i = 0; i <= steps; i++) {
+        const sig = 0.1 + (2.9 * i) / steps;
+        ptsL.push({ sig, val: computeLaplaceTransform(sn, sig) });
+        ptsD.push({ sig, val: computeDirichletSeries(sn, sig) });
+      }
+
+      const allVals = [...ptsL.map(p => p.val), ...ptsD.map(p => p.val), 0];
+      const minY = Math.min(...allVals) - 0.15;
+      const maxY = Math.max(...allVals) + 0.15;
+      const spanY = Math.max(0.5, maxY - minY);
+
+      const xMap = (sig) => pad.l + ((sig - 0.1) / 2.9) * plotW;
+      const yMap = (val) => pad.t + plotH - ((val - minY) / spanY) * plotH;
+      const yZero = yMap(0);
+
+      const pathL = ptsL.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xMap(p.sig).toFixed(1)} ${yMap(p.val).toFixed(1)}`).join(' ');
+      const pathD = ptsD.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xMap(p.sig).toFixed(1)} ${yMap(p.val).toFixed(1)}`).join(' ');
+
+      const ticks = [0.5, 1.0, 2.0, 3.0].map(sig => `
+        <line x1="${xMap(sig).toFixed(1)}" y1="${H - pad.b}" x2="${xMap(sig).toFixed(1)}" y2="${H - pad.b + 4}" stroke="${cText}" stroke-width="1" />
+        <text x="${xMap(sig).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${cMuted}">σ=${sig.toFixed(1)}</text>
+      `).join('');
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+        <line x1="${pad.l}" y1="${yZero.toFixed(1)}" x2="${W - pad.r}" y2="${yZero.toFixed(1)}" stroke="${cMuted}" stroke-dasharray="4 3" stroke-width="1" />
+        <path d="${pathD}" fill="none" stroke="${cDark}" stroke-width="2.2" />
+        <path d="${pathL}" fill="none" stroke="${cMeekrab}" stroke-width="2.5" />
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <text x="${pad.l - 6}" y="${pad.t + 8}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">${maxY.toFixed(1)}</text>
+        <text x="${pad.l - 6}" y="${yZero + 4}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">0.0</text>
+        <text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">${minY.toFixed(1)}</text>
+        ${ticks}
+      `;
+    }
+
+    function renderPanelD() {
+      const sn = getSnArray();
+      const delta = getDeltaArray();
+      const dftS = computeDFT(sn);
+      const dftD = computeDFT(delta);
+
+      const svg = document.getElementById('dftSvg');
+      const W = 560, H = 145;
+      const pad = { l: 38, r: 16, t: 14, b: 24 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const cBg = getCssVar('--bg');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+      const cBorder = getCssVar('--border-strong');
+
+      const maxAmp = Math.max(7.5, ...dftS.map(d => d.amp), ...dftD.map(d => d.amp));
+      const groupW = plotW / 10;
+      let bars = '';
+
+      for (let k = 0; k < 10; k++) {
+        const x0 = pad.l + k * groupW;
+        const hS = (dftS[k].amp / maxAmp) * plotH;
+        const hD = (dftD[k].amp / maxAmp) * plotH;
+        const wB = groupW * 0.34;
+        const xS = x0 + groupW * 0.14;
+        const xD = xS + wB + 2;
+
+        bars += `
+          <rect x="${xS.toFixed(1)}" y="${(pad.t + plotH - hS).toFixed(1)}" width="${wB.toFixed(1)}" height="${hS.toFixed(1)}" fill="${cMeekrab}" rx="2" />
+          <rect x="${xD.toFixed(1)}" y="${(pad.t + plotH - hD).toFixed(1)}" width="${wB.toFixed(1)}" height="${hD.toFixed(1)}" fill="${cBorder}" rx="2" />
+          <text x="${(x0 + groupW / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${cMuted}">k=${k}</text>
+        `;
+      }
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <text x="${pad.l - 6}" y="${pad.t + 8}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">${maxAmp.toFixed(1)}</text>
+        <text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end" font-family="monospace" font-size="10.5" fill="${cMuted}">0</text>
+        ${bars}
+      `;
+
+      // Worpenlogboek
+      document.getElementById('logCountBadge').textContent = `${state.log.length} worpen`;
+      const tbody = document.getElementById('logBody');
+      if (state.log.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:12px;">Nog geen worpen geregistreerd.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.log.slice(0, 60).map(item => `
+          <tr class="${item.n === 5 ? 'row-n5' : ''}">
+            <td>${item.roll}</td>
+            <td>${item.dice}</td>
+            <td>${item.cell}</td>
+            <td>${item.n}</td>
+            <td>${item.s_n > 0 ? '+' + item.s_n : item.s_n}</td>
+            <td>${item.cumS}</td>
+            <td>${item.crossed ? 'Ja' : 'Nee'}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderAll() {
+      const rowN = getRowFromCell(state.pawnPos);
+      document.getElementById('posBadge').textContent = `Vak ${state.pawnPos} · Rij n = ${rowN}`;
+      renderBoardSvg();
+      renderPanelA();
+      renderPanelB();
+      renderPanelC();
+      renderPanelD();
+    }
+
+    /* =========================================================================
+       8. RESET & CSV-EXPORT
+       ========================================================================= */
+    function resetAll() {
+      state.pawnPos = 1;
+      state.rollCount = 0;
+      state.cumRiemann = 0;
+      state.gameHistoryS = [0];
+      state.log = [];
+      state.bl = { N: 0, hits: 0, hitsH: 0, hitsV: 0, hitsBoth: 0, piHistory: [], drawnNeedles: [] };
+
+      document.getElementById('diceReadout').textContent = '2D6: —';
+      drawDie(document.getElementById('die1'), 1);
+      drawDie(document.getElementById('die2'), 5);
+
+      const banner = document.getElementById('statusBanner');
+      banner.className = 'status-banner';
+      banner.innerHTML = `
+        <span>Spel gereset. Pion op <strong>vak 1 (rij 1)</strong>. Druk op <strong>Spatie</strong> om te gooien.</span>
+        <span class="mono">s₁ = ${getSnArray()[0]}</span>
+      `;
+      renderAll();
+    }
+
+    function exportCSV() {
+      const sn = getSnArray();
+      const lap = getDiscreteLaplacian(sn);
+      const bl = state.bl;
+      const L = state.needleLen;
+      const pHat = bl.N > 0 ? (bl.hits / bl.N) : 0;
+      const piHat = bl.hits > 0 ? ((L * (4 - L)) / pHat) : 0;
+
+      const lines = [];
+      lines.push('=== SAMENVATTING BUFFON-LAPLACE ===');
+      lines.push('L_over_a,Naalden_N,Kruisingen_H,Horizontaal,Verticaal,Beide,P_hat,P_theo,Pi_hat');
+      lines.push(`${L.toFixed(2)},${bl.N},${bl.hits},${bl.hitsH},${bl.hitsV},${bl.hitsBoth},${pHat.toFixed(6)},${getTheoreticalProb(L).toFixed(6)},${piHat.toFixed(6)}`);
+      lines.push('');
+      lines.push('=== 10x3 RIEMANN-MATRIX & LAPLACIAAN ===');
+      lines.push('n,c1,c2,c3,s_n,Discrete_Laplaciaan');
+      for (let i = 0; i < 10; i++) {
+        const r = BASE_MATRIX[i];
+        lines.push(`${r.n},${r.c[0]},${r.c[1]},${r.c[2]},${sn[i]},${lap[i]}`);
+      }
+      lines.push('');
+      lines.push('=== WORPENLOGBOEK ===');
+      lines.push('Worp,Dobbelstenen,Vakje,Rij_n,s_n,Cumulatieve_S,Naald_Kruising');
+      [...state.log].reverse().forEach(row => {
+        lines.push(`${row.roll},${row.dice},${row.cell},${row.n},${row.s_n},${row.cumS},${row.crossed ? 'Ja' : 'Nee'}`);
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pionnenspel_riemann_laplace.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       9. EVENTS, TOEGANKELIJKHEID & TOETSENBORDBESTURING
+       ========================================================================= */
+    function bindOverlay(inputId, labelId, key) {
+      const cb = document.getElementById(inputId);
+      const lbl = document.getElementById(labelId);
+      cb.checked = false; // Strikt START OFF
+      cb.addEventListener('change', () => {
+        state.overlays[key] = cb.checked;
+        lbl.classList.toggle('active', cb.checked);
+        renderBoardSvg();
+      });
+    }
+
+    bindOverlay('ovRiemann', 'lblOvRiemann', 'riemann');
+    bindOverlay('ovParity', 'lblOvParity', 'parity');
+    bindOverlay('ovSing', 'lblOvSing', 'singularity');
+    bindOverlay('ovLaplacian', 'lblOvLaplacian', 'laplacian');
+    bindOverlay('ovNeedles', 'lblOvNeedles', 'needles');
+
+    // +1 notitie op rij 1
+    const elTogPlus1 = document.getElementById('togPlus1');
+    elTogPlus1.checked = false;
+    elTogPlus1.addEventListener('change', () => {
+      state.plus1Row1 = elTogPlus1.checked;
+      document.getElementById('lblPlus1').classList.toggle('active', state.plus1Row1);
+      renderAll();
+    });
+
+    // Dobbelstenen, batch-naalden, reset, CSV
+    document.getElementById('btnRoll').addEventListener('click', rollDiceAndNeedle);
+    document.getElementById('btnN10').addEventListener('click', () => dropNeedleBatch(10));
+    document.getElementById('btnN100').addEventListener('click', () => dropNeedleBatch(100));
+    document.getElementById('btnN500').addEventListener('click', () => dropNeedleBatch(500));
+    document.getElementById('btnReset').addEventListener('click', resetAll);
+    document.getElementById('btnCsv').addEventListener('click', exportCSV);
+
+    // Naaldlengte L/a schuifregelaar (reset Buffon-Laplace stats zodat pi-schatter exact blijft)
+    document.getElementById('needleSlider').addEventListener('input', (e) => {
+      state.needleLen = parseFloat(e.target.value);
+      document.getElementById('needleLenBadge').textContent = `L/a = ${state.needleLen.toFixed(2)}`;
+      state.bl = { N: 0, hits: 0, hitsH: 0, hitsV: 0, hitsBoth: 0, piHistory: [], drawnNeedles: [] };
+      renderAll();
+    });
+
+    // A- / A+ schaling en Invert
+    function applyFontSize() {
+      document.documentElement.style.setProperty('--base-font', `${state.fontSize}px`);
+      document.getElementById('fontSizeBadge').textContent = `${state.fontSize}px`;
+    }
+
+    document.getElementById('btnFontDown').addEventListener('click', () => {
+      state.fontSize = Math.max(15, state.fontSize - 2);
+      applyFontSize();
+    });
+
+    document.getElementById('btnFontUp').addEventListener('click', () => {
+      state.fontSize = Math.min(26, state.fontSize + 2);
+      applyFontSize();
+    });
+
+    document.getElementById('btnInvert').addEventListener('click', (e) => {
+      state.inverted = !state.inverted;
+      document.body.classList.toggle('inverted', state.inverted);
+      e.target.classList.toggle('active', state.inverted);
+      drawDie(document.getElementById('die1'), 1);
+      drawDie(document.getElementById('die2'), 5);
+      renderAll();
+    });
+
+    // Toetsenbordbesturing: Spatie = gooi, L = +10 naalden, R = reset
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        rollDiceAndNeedle();
+      } else if (e.key === 'l' || e.key === 'L') {
+        e.preventDefault();
+        dropNeedleBatch(10);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        resetAll();
+      }
+    });
+
+    // Initialisatie
+    drawDie(document.getElementById('die1'), 1);
+    drawDie(document.getElementById('die2'), 5);
+    renderAll();
+  </script>
+</body>
+</html>
