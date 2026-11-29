@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alles Heeft een Prijs — Wall Street Basisactiviteit</title>
+  <style>
+    /* =========================================================================
+       VISUELE STIJL & TOEGANKELIJKHEID
+       Helder wit (#FFFFFF), scherp zwart (#111111), Zeeuws meekrab-rood (#A31C1C).
+       Standaard lettergrootte: 19px (schaalbaar via A- / A+ van 15px tot 26px).
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F8F8F8;
+      --surface-alt: #EFEFEF;
+      --border: #D6D6D6;
+      --border-strong: #A8A8A8;
+      --text: #111111;
+      --text-muted: #525252;
+      --meekrab: #A31C1C;
+      --meekrab-hover: #821515;
+      --meekrab-soft: #FBF0F0;
+      --meekrab-mid: #D99B9B;
+      --pos: #146332;
+      --pos-soft: #ECF7F0;
+      --neg: #A31C1C;
+      --neg-soft: #FBF0F0;
+      --radius: 8px;
+      --base-font: 19px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Hoge-contrast kleurinversie (Invert knop) */
+    body.inverted {
+      --bg: #111111;
+      --surface: #1B1B1B;
+      --surface-alt: #262626;
+      --border: #3A3A3A;
+      --border-strong: #666666;
+      --text: #F5F5F5;
+      --text-muted: #B8B8B8;
+      --meekrab: #E85A5A;
+      --meekrab-hover: #F57373;
+      --meekrab-soft: #361919;
+      --meekrab-mid: #A33E3E;
+      --pos: #52D681;
+      --pos-soft: #152E1E;
+      --neg: #E85A5A;
+      --neg-soft: #361919;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-font);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 20px 52px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* =========================================================================
+       KRANTEN- / BEURSTICKER KOPBALK
+       ========================================================================= */
+    header.top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 4px double var(--meekrab);
+      margin-bottom: 16px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.52rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .title-block h1 .accent {
+      color: var(--meekrab);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+      line-height: 1.2;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--text);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--meekrab-hover);
+      border-color: var(--meekrab-hover);
+    }
+
+    .btn.active-state {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+      color: var(--meekrab);
+    }
+
+    .btn.a11y {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      background: var(--surface);
+    }
+
+    .btn.a11y.active {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .badge.meekrab {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab-mid);
+      color: var(--meekrab);
+    }
+
+    /* =========================================================================
+       STATUSBALK (KAS, PORTEFEUILLE, OPSLAGEN, REËLE WAARDE, TIKKEN)
+       ========================================================================= */
+    .status-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 1180px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 11px;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .stat-value.meekrab {
+      color: var(--meekrab);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kbd-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    /* =========================================================================
+       LIVE NIEUWSFLITS-BALK (1 REGEL, SATIRISCH)
+       ========================================================================= */
+    .news-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      overflow: hidden;
+    }
+
+    .news-strip.flash {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+    }
+
+    .news-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .news-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--meekrab);
+      color: #FFFFFF;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .news-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 780px) {
+      .news-strip {
+        flex-wrap: wrap;
+      }
+      .news-text {
+        white-space: normal;
+      }
+    }
+
+    .feedback-inline {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       BEURSTABEL (10 BASISACTIVITEITEN)
+       ========================================================================= */
+    .panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.market-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    table.market-table th {
+      text-align: left;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 8px 9px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    table.market-table td {
+      padding: 9px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    table.market-table tbody tr {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    table.market-table tbody tr:hover {
+      background: var(--surface);
+    }
+
+    table.market-table tbody tr.selected-row {
+      background: var(--meekrab-soft);
+    }
+
+    table.market-table tbody tr.selected-row td:first-child {
+      box-shadow: inset 4px 0 0 var(--meekrab);
+    }
+
+    .ticker-code {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--meekrab);
+    }
+
+    .asset-header-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .asset-name {
+      font-weight: 700;
+    }
+
+    .surcharge-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .surcharge-tag.highlight {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab-mid);
+      color: var(--meekrab);
+    }
+
+    .asset-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .price-cell {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .delta-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+      margin-left: 6px;
+    }
+
+    .delta-pill.pos {
+      background: var(--pos-soft);
+      color: var(--pos);
+    }
+
+    .delta-pill.neg {
+      background: var(--neg-soft);
+      color: var(--neg);
+    }
+
+    .delta-pill.flat {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--text);
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .mini-btn.exec-btn {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .mini-btn.exec-btn:hover:not(:disabled) {
+      background: var(--meekrab-hover);
+      border-color: var(--meekrab-hover);
+    }
+
+    /* =========================================================================
+       START-OFF ANALYTISCHE LAGEN TOGGLE-BALK & PANELEN
+       ========================================================================= */
+    .layers-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .layers-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .layer-toggle {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .layer-toggle .state-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .layer-toggle.on {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+      color: var(--meekrab);
+    }
+
+    .layer-toggle.on .state-tag {
+      background: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1040px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .analytic-panel {
+      display: none; /* STRIKT START OFF */
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+    }
+
+    .analytic-panel.visible {
+      display: block;
+    }
+
+    .analytic-panel.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    select.ticker-select {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .mini-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mini-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+    }
+
+    .mini-card-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .mini-card-val {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Grootboek tabel */
+    .ledger-wrap {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    table.ledger-table th,
+    table.ledger-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.ledger-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+
+    table.ledger-table tr.ledger-exec {
+      background: var(--meekrab-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =======================================================================
+         KOPBALK MET TITEL, A-/A+ SCHALING EN INVERT
+         ======================================================================= -->
+    <header class="top-bar">
+      <div class="title-block">
+        <h1>Alles Heeft een Prijs <span class="accent">— Wall Street Basisactiviteit</span></h1>
+        <p class="subtitle">10 alledaagse basisactiviteiten op de beursvloer · Inclusief Darboux-afronding, instaptarief (WENK) &amp; hygiënetoeslag (NEUS)</p>
+      </div>
+      <div class="top-actions" role="group" aria-label="Tekstschaling en contrast">
+        <button class="btn a11y" id="btnFontDown" title="Lettergrootte verkleinen">A-</button>
+        <span class="badge" id="fontSizeBadge">19px</span>
+        <button class="btn a11y" id="btnFontUp" title="Lettergrootte vergroten">A+</button>
+        <button class="btn a11y" id="btnInvert" title="Kleurinversie voor hoog contrast">Invert</button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         STATUSBALK & HOOFDBESTURING
+         ======================================================================= -->
+    <section class="status-section" aria-label="Financieel overzicht en beursbesturing">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Kasgeld</div>
+          <div class="stat-value" id="statCash">€ 1.000,00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Portefeuillewaarde</div>
+          <div class="stat-value" id="statPortfolio">€ 0,00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Totaal Vermogen</div>
+          <div class="stat-value" id="statNetWorth">€ 1.000,00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Totaal Betaalde Opslagen</div>
+          <div class="stat-value meekrab" id="statSurcharges">€ 0,00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Werkelijke Reële Waarde</div>
+          <div class="stat-value" id="statRealValue">€ 0,00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Aantal Tikken</div>
+          <div class="stat-value" id="statTick">Tik #0</div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="action-group">
+          <button class="btn primary" id="btnNextTick">Volgende Tik (Spatie)</button>
+          <button class="btn" id="btnAutoTick">Auto-Ticker: UIT</button>
+          <button class="btn" id="btnReset">Reset (R)</button>
+        </div>
+        <div class="kbd-hint">
+          <span><kbd>Spatie</kbd> Volgende markt-tik</span>
+          <span><kbd>R</kbd> Reset spel</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         LIVE NIEUWSFLITS-BALK (1 REGEL)
+         ======================================================================= -->
+    <div class="news-strip" id="newsStrip" aria-live="polite">
+      <div class="news-left">
+        <span class="news-tag" id="newsTag">OPENINGSBEL</span>
+        <span class="news-text" id="newsText">Wall Street opent voor het dagelijks leven: 10 basisactiviteiten genoteerd, inclusief WENK en NEUS.</span>
+      </div>
+      <div class="feedback-inline" id="actionFeedback">Geselecteerd: WENK</div>
+    </div>
+
+    <!-- =======================================================================
+         BEURSTABEL: 10 VERHANDELBARE BASISACTIVITEITEN
+         ======================================================================= -->
+    <section class="panel" aria-label="Wall Street Basisactiviteiten">
+      <div class="panel-header">
+        <h2 class="panel-title">Beurstabel — 10 Alledaagse Basisactiviteiten</h2>
+        <span class="badge meekrab">Uitvoeren = Werkelijke kostprijs + Volledige toeslag (verhoogt koers licht)</span>
+      </div>
+
+      <div class="table-scroll">
+        <table class="market-table">
+          <thead>
+            <tr>
+              <th>Ticker</th>
+              <th>Basisactiviteit &amp; Toeslaglabel</th>
+              <th>Koers &amp; Δ%</th>
+              <th>In bezit</th>
+              <th>Acties</th>
+            </tr>
+          </thead>
+          <tbody id="marketBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         START-OFF ANALYTISCHE LAGEN TOGGLE-BALK (ALLE 4 STANDAARD UIT)
+         ======================================================================= -->
+    <section class="layers-bar" aria-label="Analytische lagen in- of uitschakelen">
+      <span class="layers-label">Analytische panelen (standaard UIT):</span>
+      <div class="toggle-group">
+        <button class="layer-toggle" id="togChart" data-layer="chart" aria-pressed="false">
+          <span class="state-tag">UIT</span> Koersgrafiek (SVG)
+        </button>
+        <button class="layer-toggle" id="togDarboux" data-layer="darboux" aria-pressed="false">
+          <span class="state-tag">UIT</span> Darboux-Bovensom &amp; Opslagen
+        </button>
+        <button class="layer-toggle" id="togSingularity" data-layer="singularity" aria-pressed="false">
+          <span class="state-tag">UIT</span> Marktsingulariteit &amp; Volatiliteit
+        </button>
+        <button class="layer-toggle" id="togLedger" data-layer="ledger" aria-pressed="false">
+          <span class="state-tag">UIT</span> Grootboek &amp; CSV-Export
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         DE 4 ANALYTISCHE PANELEN (ONZICHTBAAR BIJ LADEN)
+         ======================================================================= -->
+    <div class="analytics-grid">
+      <!-- PANEEL 1: KOERSGRAFIEK (SVG) -->
+      <section class="analytic-panel" id="panelChart" aria-label="Koersgrafiek SVG">
+        <div class="panel-header">
+          <h3 class="panel-title" id="chartTitle">Koersgrafiek (SVG)</h3>
+          <span class="badge meekrab" id="chartPriceBadge">€ 18,50</span>
+        </div>
+        <div class="chart-controls">
+          <label for="chartSelect" style="font-size:0.78rem; font-weight:700;">Weergave:</label>
+          <select id="chartSelect" class="ticker-select" aria-label="Kies ticker of genormaliseerd overzicht"></select>
+        </div>
+        <svg class="chart-svg" id="priceChartSvg" viewBox="0 0 560 215" role="img" aria-label="Lijnplot van koersverloop"></svg>
+        <div class="legend-row" id="chartLegend">
+          <span><span class="dot" style="background:var(--meekrab)"></span>Geselecteerde koers</span>
+          <span><span class="dot" style="background:var(--text-muted)"></span>Startkoers / Index 100</span>
+        </div>
+      </section>
+
+      <!-- PANEEL 2: DARBOUX-BOVENSOM & OPSLAGEN (SVG) -->
+      <section class="analytic-panel" id="panelDarboux" aria-label="Darboux-Bovensom en Opslagen">
+        <div class="panel-header">
+          <h3 class="panel-title">Darboux-Bovensom &amp; Opslagen</h3>
+          <span class="badge" id="darbouxModeBadge">Catalogus-overzicht</span>
+        </div>
+        <div class="mini-metrics">
+          <div class="mini-card">
+            <div class="mini-card-label">Ondersom (werkelijk)</div>
+            <div class="mini-card-val" id="darbouxReal">€ 0,00</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">Bovensom (gedeclareerd)</div>
+            <div class="mini-card-val" id="darbouxBilled">€ 0,00</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">Opslagfactor (B / O)</div>
+            <div class="mini-card-val" style="color:var(--meekrab)" id="darbouxFactor">—</div>
+          </div>
+        </div>
+        <svg class="chart-svg" id="darbouxSvg" viewBox="0 0 560 195" role="img" aria-label="Vergelijking werkelijke kosten en gedeclareerde bovensom"></svg>
+        <div class="legend-row">
+          <span><span class="dot" style="background:var(--text-muted)"></span>Werkelijke kostprijs (ondersom)</span>
+          <span><span class="dot" style="background:var(--meekrab)"></span>Gedeclareerd incl. Darboux / Instap / Hygiëne (bovensom)</span>
+        </div>
+      </section>
+
+      <!-- PANEEL 3: MARKTSINGULARITEIT & VOLATILITEIT (SVG) -->
+      <section class="analytic-panel full-span" id="panelSingularity" aria-label="Marktsingulariteit en Volatiliteit">
+        <div class="panel-header">
+          <h3 class="panel-title">Marktsingulariteit, Volatiliteit &amp; Opslagpercentage per Ticker</h3>
+          <span class="badge meekrab" id="singBadge">Tik #0</span>
+        </div>
+        <div class="mini-metrics">
+          <div class="mini-card">
+            <div class="mini-card-label">Grootste uitschieter (singulariteit)</div>
+            <div class="mini-card-val" style="color:var(--meekrab)" id="singLeader">—</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">Impulssterkte (|Δ%| / σ)</div>
+            <div class="mini-card-val" id="singImpulse">0,00 σ</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">Gem. opslagpercentage (uitvoer)</div>
+            <div class="mini-card-val" id="singAvgMarkup">—</div>
+          </div>
+        </div>
+        <svg class="chart-svg" id="singularitySvg" viewBox="0 0 920 205" role="img" aria-label="Volatiliteit, singulariteiten en opslagpercentage per ticker"></svg>
+        <div class="legend-row">
+          <span><span class="dot" style="background:var(--meekrab)"></span>Singulariteit / uitschieter (|Δ%| &gt; 1,5σ) of sterkste sprong</span>
+          <span><span class="dot" style="background:var(--border-strong)"></span>Reguliere koersbeweging (Δ%) · label toont opslag% t.o.v. totaalbedrag</span>
+        </div>
+      </section>
+
+      <!-- PANEEL 4: GROOTBOEK & CSV-EXPORT -->
+      <section class="analytic-panel full-span" id="panelLedger" aria-label="Grootboek en CSV-Export">
+        <div class="panel-header">
+          <h3 class="panel-title">Grootboek — Transacties &amp; Uitgevoerde Basisactiviteiten</h3>
+          <div class="action-group">
+            <span class="badge" id="ledgerCountBadge">0 regels</span>
+            <button class="btn primary" id="btnExportCsv">Exporteer CSV</button>
+          </div>
+        </div>
+        <div class="ledger-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Tik</th>
+                <th>Tijd</th>
+                <th>Ticker</th>
+                <th>Actie</th>
+                <th>Werkelijke waarde</th>
+                <th>Toeslag (Darboux/Instap/Hygiëne)</th>
+                <th>Totaalbedrag</th>
+                <th>Kasmiddelensaldo</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody">
+              <tr>
+                <td colspan="8" style="text-align:center; color:var(--text-muted); padding:14px;">Nog geen transacties of basisactiviteiten uitgevoerd.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. DE 10 VERHANDELBARE BASISACTIVITEITEN (INCLUSIEF WENK & NEUS)
+       ========================================================================= */
+    const ASSET_DEFS = [
+      {
+        ticker: 'MAIL',
+        name: 'Mailtje van 2 regels openen',
+        desc: 'Werkelijk €0,15 · Darboux 0,1u declaratie €28,50',
+        startPrice: 28.50,
+        realCost: 0.15,
+        surcharge: 28.35,
+        surchargeType: '0,1u afronding',
+        badgeText: '0,1u afronding',
+        highlightBadge: false,
+        vol: 0.048,
+        minPrice: 5.00
+      },
+      {
+        ticker: 'STER',
+        name: 'Sterrencertificaat',
+        desc: 'Werkelijk €0,05 · Symbolische ster zonder juridische binding',
+        startPrice: 49.00,
+        realCost: 0.05,
+        surcharge: 48.95,
+        surchargeType: 'Zonder juridische binding',
+        badgeText: 'Zonder juridische binding',
+        highlightBadge: false,
+        vol: 0.055,
+        minPrice: 8.00
+      },
+      {
+        ticker: 'KOFF',
+        name: 'Slok filterkoffie',
+        desc: 'Werkelijk €0,25 · Ochtend-index met vaste servicetoeslag',
+        startPrice: 4.80,
+        realCost: 0.25,
+        surcharge: 4.55,
+        surchargeType: 'Servicetoeslag',
+        badgeText: 'Servicetoeslag',
+        highlightBadge: false,
+        vol: 0.036,
+        minPrice: 1.00
+      },
+      {
+        ticker: 'ADEM',
+        name: 'Eén diepe ademteug',
+        desc: 'Werkelijk €0,01 · Zuurstof-future met luchtlicentie',
+        startPrice: 1.20,
+        realCost: 0.01,
+        surcharge: 1.19,
+        surchargeType: 'Luchtlicentie',
+        badgeText: 'Luchtlicentie',
+        highlightBadge: false,
+        vol: 0.042,
+        minPrice: 0.25
+      },
+      {
+        ticker: 'KLIK',
+        name: 'Eén muisklik',
+        desc: 'Werkelijk €0,02 · Hoogfrequente platformheffing per klik',
+        startPrice: 2.40,
+        realCost: 0.02,
+        surcharge: 2.38,
+        surchargeType: 'Platformheffing',
+        badgeText: 'Platformheffing',
+        highlightBadge: false,
+        vol: 0.052,
+        minPrice: 0.40
+      },
+      {
+        ticker: 'STIL',
+        name: '60 seconden stilte',
+        desc: 'Werkelijk €0,00 · Hoge schaarste & volatiel ambient-tarief',
+        startPrice: 12.50,
+        realCost: 0.00,
+        surcharge: 12.50,
+        surchargeType: 'Ambient-tarief',
+        badgeText: 'Ambient-tarief',
+        highlightBadge: false,
+        vol: 0.105,
+        minPrice: 2.00
+      },
+      {
+        ticker: 'WAND',
+        name: 'Ommetje van 5 minuten',
+        desc: 'Werkelijk €0,00 · Bewegingsderivaat met voetpad-slijtage',
+        startPrice: 7.90,
+        realCost: 0.00,
+        surcharge: 7.90,
+        surchargeType: 'Voetpad-slijtage',
+        badgeText: 'Voetpad-slijtage',
+        highlightBadge: false,
+        vol: 0.040,
+        minPrice: 1.50
+      },
+      {
+        ticker: 'TIJD',
+        name: 'Eén tiende uur (0,1u)',
+        desc: 'Werkelijk €5,00 · Minimale tijdseenheid met singulariteitsrisico',
+        startPrice: 35.00,
+        realCost: 5.00,
+        surcharge: 30.00,
+        surchargeType: 'Minimale tijdseenheid',
+        badgeText: 'Minimale tijdseenheid',
+        highlightBadge: false,
+        vol: 0.068,
+        minPrice: 6.00,
+        singularityChance: 0.16
+      },
+      {
+        ticker: 'WENK',
+        name: 'Enkelvoudige Wenkbrauw-Extractie',
+        desc: 'Werkelijk €0,10 (2 sec pincetwerk) · Instaptarief + stoelhuur €14,00',
+        startPrice: 18.50,
+        realCost: 0.10,
+        surcharge: 14.00,
+        surchargeType: 'Instaptarief & stoelhuur',
+        badgeText: 'Instaptarief',
+        highlightBadge: true,
+        vol: 0.062,
+        minPrice: 4.00
+      },
+      {
+        ticker: 'NEUS',
+        name: 'Nasale Follikel-Sanering',
+        desc: 'Werkelijk €0,15 · Verplichte hygiënetoeslag €9,50 + sterilisatie €4,50 (€14,00)',
+        startPrice: 26.00,
+        realCost: 0.15,
+        surcharge: 14.00,
+        surchargeType: 'Hygiëne- & sterilisatietoeslag',
+        badgeText: 'Hygiënetoeslag',
+        highlightBadge: true,
+        vol: 0.072,
+        minPrice: 5.00
+      }
+    ];
+
+    const NEWS_FLASHES = [
+      {
+        ticker: 'WENK',
+        impact: 0.17,
+        text: 'WENK stijgt na invoering minimaal 15-minuten stoelhuurtarief voor 1 enkele haar.'
+      },
+      {
+        ticker: 'NEUS',
+        impact: 0.20,
+        text: 'NEUS bereikt recordhoogte: verplichte dubbele wegwerphandschoenen- en alcoholtoeslag goedgekeurd door toezichthouder.'
+      },
+      {
+        ticker: 'MAIL',
+        impact: 0.15,
+        text: 'Advocatenkantoor rondt 2-regelig bedankmailtje succesvol af op 0,1 uur.'
+      },
+      {
+        ticker: 'WENK',
+        impact: -0.10,
+        text: 'Consumentenbond vraagt opheldering over €14,00 instaptarief voor twee seconden pincetwerk.'
+      },
+      {
+        ticker: 'NEUS',
+        impact: 0.14,
+        text: 'Branchevereniging verhoogt sterilisatie-opslag op NEUS na herclassificatie van neusharen als risicocategorie II.'
+      },
+      {
+        ticker: 'STER',
+        impact: 0.16,
+        text: 'Nieuwe lichting sterrencertificaten uitverkocht ondanks expliciete clausule "zonder enige juridische binding".'
+      },
+      {
+        ticker: 'STIL',
+        impact: 0.22,
+        text: 'Acuut tekort aan 60 seconden stilte op de handelsvloer drijft het ambient-tarief op.'
+      },
+      {
+        ticker: 'TIJD',
+        impact: 0.21,
+        text: 'Singulariteit op de klokkenmarkt: elk aangebroken tiende uur wordt met terugwerkende kracht geboekt.'
+      },
+      {
+        ticker: 'KOFF',
+        impact: 0.11,
+        text: 'KOFF trekt aan na invoering van een aparte bekertjes- en roerstaafjesheffing.'
+      },
+      {
+        ticker: 'ADEM',
+        impact: 0.13,
+        text: 'Luchtlicentie-houders (ADEM) melden hogere marges bij diep zuchten tijdens kwartaalcijfers.'
+      },
+      {
+        ticker: 'KLIK',
+        impact: 0.14,
+        text: 'Platformheffing op KLIK stijgt na introductie van een tweede bevestigingsknop.'
+      },
+      {
+        ticker: 'WAND',
+        impact: -0.09,
+        text: 'WAND daalt licht na korting op voetpad-slijtage buiten de spitsuren.'
+      }
+    ];
+
+    /* =========================================================================
+       2. APPLICATIESTATUS (AUTO-TICKER & ALLE 4 PANELEN STRIKT START OFF)
+       ========================================================================= */
+    const state = {
+      fontSize: 19,
+      inverted: false,
+      tick: 0,
+      cash: 1000.00,
+      totalSurcharges: 0.00,
+      totalRealValue: 0.00,
+      selectedTicker: 'WENK',
+      chartMode: 'WENK', // ticker code of 'ALL_NORM'
+      autoRunning: false,
+      autoTimer: null,
+      assets: [],
+      executions: [], // { tick, ticker, realCost, surcharge, total }
+      ledger: [],     // { tick, time, ticker, action, realVal, surcharge, total, cashAfter }
+      layers: {
+        chart: false,
+        darboux: false,
+        singularity: false,
+        ledger: false
+      }
+    };
+
+    /* =========================================================================
+       3. OPMAAK- EN HULPFUNCTIES
+       ========================================================================= */
+    function fmtEur(val) {
+      const neg = val < 0;
+      const abs = Math.abs(val);
+      const fixed = abs.toFixed(2);
+      const parts = fixed.split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return (neg ? '-€ ' : '€ ') + parts[0] + ',' + parts[1];
+    }
+
+    function fmtPct(val) {
+      const sign = val > 0 ? '+' : '';
+      return sign + val.toFixed(2).replace('.', ',') + '%';
+    }
+
+    function getTimeStr() {
+      const now = new Date();
+      return now.toTimeString().slice(0, 8);
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getPortfolioValue() {
+      return state.assets.reduce((acc, a) => acc + a.qty * a.price, 0);
+    }
+
+    function setNews(tag, text, isFlash) {
+      const strip = document.getElementById('newsStrip');
+      document.getElementById('newsTag').textContent = tag;
+      document.getElementById('newsText').textContent = text;
+      strip.classList.toggle('flash', Boolean(isFlash));
+    }
+
+    function setFeedback(text) {
+      document.getElementById('actionFeedback').textContent = text;
+    }
+
+    /* =========================================================================
+       4. INITIALISATIE & RESET
+       ========================================================================= */
+    function initGame() {
+      stopAutoTicker();
+      state.tick = 0;
+      state.cash = 1000.00;
+      state.totalSurcharges = 0.00;
+      state.totalRealValue = 0.00;
+      state.selectedTicker = 'WENK';
+      state.chartMode = 'WENK';
+      state.executions = [];
+      state.ledger = [];
+
+      state.assets = ASSET_DEFS.map(def => ({
+        ...def,
+        price: def.startPrice,
+        prevPrice: def.startPrice,
+        deltaPct: 0,
+        impulseSigma: 0,
+        qty: 0,
+        history: [def.startPrice]
+      }));
+
+      populateChartSelect();
+      setNews('OPENINGSBEL', 'Wall Street opent voor het dagelijks leven: 10 basisactiviteiten genoteerd, inclusief WENK (instaptarief) en NEUS (hygiënetoeslag).', false);
+      setFeedback('Geselecteerd: WENK');
+      renderAll();
+    }
+
+    function populateChartSelect() {
+      const sel = document.getElementById('chartSelect');
+      let opts = `<option value="ALL_NORM">Alle 10 koersen (genormaliseerd = 100)</option>`;
+      ASSET_DEFS.forEach(a => {
+        opts += `<option value="${a.ticker}">${a.ticker} — ${a.name}</option>`;
+      });
+      sel.innerHTML = opts;
+      sel.value = state.chartMode;
+    }
+
+    /* =========================================================================
+       5. MARKT-TIK & AUTO-TICKER
+       ========================================================================= */
+    function nextTick() {
+      state.tick += 1;
+
+      // Garandeer specifieke satirische nieuwsflitsen in de eerste tikken en 45% kans daarna
+      let flash = null;
+      if (state.tick === 1) {
+        flash = NEWS_FLASHES[0]; // WENK
+      } else if (state.tick === 2) {
+        flash = NEWS_FLASHES[1]; // NEUS
+      } else if (state.tick === 3) {
+        flash = NEWS_FLASHES[2]; // MAIL
+      } else if (Math.random() < 0.45) {
+        flash = NEWS_FLASHES[Math.floor(Math.random() * NEWS_FLASHES.length)];
+      }
+
+      state.assets.forEach(asset => {
+        asset.prevPrice = asset.price;
+        const noise = (Math.random() + Math.random() - 1) * asset.vol;
+        let drift = 0.002;
+
+        // Occasionele singulariteitssprong op TIJD of willekeurig op andere tickers (3%)
+        if ((asset.singularityChance && Math.random() < asset.singularityChance) || Math.random() < 0.03) {
+          const dir = Math.random() < 0.55 ? 1 : -1;
+          drift += dir * (asset.vol * 2.1);
+        }
+
+        if (flash && flash.ticker === asset.ticker) {
+          drift += flash.impact;
+        }
+
+        const rawNext = asset.price * (1 + noise + drift);
+        asset.price = Math.max(asset.minPrice, Math.round(rawNext * 100) / 100);
+        asset.deltaPct = ((asset.price - asset.prevPrice) / asset.prevPrice) * 100;
+        asset.impulseSigma = Math.abs(asset.deltaPct / 100) / asset.vol;
+        asset.history.push(asset.price);
+      });
+
+      if (flash) {
+        setNews(`FLITS · ${flash.ticker}`, flash.text, true);
+      } else {
+        setNews(`TIK #${state.tick}`, 'Reguliere markt-tik verwerkt zonder bijzondere toezichthoudersmeldingen.', false);
+      }
+
+      renderAll();
+    }
+
+    function toggleAutoTicker() {
+      if (state.autoRunning) {
+        stopAutoTicker();
+      } else {
+        state.autoRunning = true;
+        const btn = document.getElementById('btnAutoTick');
+        btn.textContent = 'Auto-Ticker: AAN';
+        btn.classList.add('active-state');
+        state.autoTimer = setInterval(nextTick, 1900);
+      }
+    }
+
+    function stopAutoTicker() {
+      state.autoRunning = false;
+      if (state.autoTimer) {
+        clearInterval(state.autoTimer);
+        state.autoTimer = null;
+      }
+      const btn = document.getElementById('btnAutoTick');
+      if (btn) {
+        btn.textContent = 'Auto-Ticker: UIT';
+        btn.classList.remove('active-state');
+      }
+    }
+
+    /* =========================================================================
+       6. SPELERACTIES: KOOP, VERKOOP, UITVOEREN
+       ========================================================================= */
+    function buyOne(ticker) {
+      const asset = state.assets.find(a => a.ticker === ticker);
+      if (!asset) return;
+      if (state.cash < asset.price) {
+        setFeedback(`Onvoldoende kasgeld om 1× ${ticker} te kopen (${fmtEur(asset.price)})`);
+        return;
+      }
+
+      state.cash = Math.round((state.cash - asset.price) * 100) / 100;
+      asset.qty += 1;
+
+      state.ledger.unshift({
+        tick: state.tick,
+        time: getTimeStr(),
+        ticker: asset.ticker,
+        action: 'Koop (1×)',
+        realVal: asset.price,
+        surcharge: 0,
+        surchargeLabel: '—',
+        total: -asset.price,
+        cashAfter: state.cash
+      });
+
+      setFeedback(`Gekocht: 1× ${ticker} tegen ${fmtEur(asset.price)}`);
+      renderAll();
+    }
+
+    function sellOne(ticker) {
+      const asset = state.assets.find(a => a.ticker === ticker);
+      if (!asset || asset.qty <= 0) return;
+
+      asset.qty -= 1;
+      state.cash = Math.round((state.cash + asset.price) * 100) / 100;
+
+      state.ledger.unshift({
+        tick: state.tick,
+        time: getTimeStr(),
+        ticker: asset.ticker,
+        action: 'Verkoop (1×)',
+        realVal: asset.price,
+        surcharge: 0,
+        surchargeLabel: '—',
+        total: asset.price,
+        cashAfter: state.cash
+      });
+
+      setFeedback(`Verkocht: 1× ${ticker} tegen ${fmtEur(asset.price)}`);
+      renderAll();
+    }
+
+    function executeActivity(ticker) {
+      const asset = state.assets.find(a => a.ticker === ticker);
+      if (!asset) return;
+
+      const totalCost = Math.round((asset.realCost + asset.surcharge) * 100) / 100;
+      if (state.cash < totalCost) {
+        setFeedback(`Onvoldoende kasgeld om ${ticker} uit te voeren (${fmtEur(totalCost)})`);
+        return;
+      }
+
+      state.cash = Math.round((state.cash - totalCost) * 100) / 100;
+      state.totalRealValue = Math.round((state.totalRealValue + asset.realCost) * 100) / 100;
+      state.totalSurcharges = Math.round((state.totalSurcharges + asset.surcharge) * 100) / 100;
+
+      // Uitvoeren verhoogt de vraag/koers lichtjes (+1,8%)
+      asset.prevPrice = asset.price;
+      asset.price = Math.round(asset.price * 1.018 * 100) / 100;
+      asset.deltaPct = ((asset.price - asset.prevPrice) / asset.prevPrice) * 100;
+      asset.impulseSigma = Math.abs(asset.deltaPct / 100) / asset.vol;
+      asset.history[asset.history.length - 1] = asset.price;
+
+      state.executions.push({
+        tick: state.tick,
+        ticker: asset.ticker,
+        realCost: asset.realCost,
+        surcharge: asset.surcharge,
+        total: totalCost
+      });
+
+      state.ledger.unshift({
+        tick: state.tick,
+        time: getTimeStr(),
+        ticker: asset.ticker,
+        action: 'Uitvoeren',
+        realVal: asset.realCost,
+        surcharge: asset.surcharge,
+        surchargeLabel: asset.surchargeType,
+        total: -totalCost,
+        cashAfter: state.cash
+      });
+
+      setFeedback(`${ticker} uitgevoerd: ${fmtEur(asset.realCost)} werkelijk + ${fmtEur(asset.surcharge)} (${asset.badgeText}) = ${fmtEur(totalCost)}`);
+      renderAll();
+    }
+
+    /* =========================================================================
+       7. RENDERING: STATUSBALK & BEURSTABEL
+       ========================================================================= */
+    function renderStatus() {
+      const portVal = getPortfolioValue();
+      const netWorth = state.cash + portVal;
+
+      document.getElementById('statCash').textContent = fmtEur(state.cash);
+      document.getElementById('statPortfolio').textContent = fmtEur(portVal);
+      document.getElementById('statNetWorth').textContent = fmtEur(netWorth);
+      document.getElementById('statSurcharges').textContent = fmtEur(state.totalSurcharges);
+      document.getElementById('statRealValue').textContent = fmtEur(state.totalRealValue);
+      document.getElementById('statTick').textContent = `Tik #${state.tick}`;
+    }
+
+    function renderMarketTable() {
+      const tbody = document.getElementById('marketBody');
+      tbody.innerHTML = state.assets.map(asset => {
+        const isSel = asset.ticker === state.selectedTicker;
+        const deltaClass = asset.deltaPct > 0.005 ? 'pos' : (asset.deltaPct < -0.005 ? 'neg' : 'flat');
+        const execTotal = Math.round((asset.realCost + asset.surcharge) * 100) / 100;
+
+        const canBuy  = state.cash >= asset.price;
+        const canSell = asset.qty > 0;
+        const canExec = state.cash >= execTotal;
+
+        return `
+          <tr class="${isSel ? 'selected-row' : ''}" data-select="${asset.ticker}">
+            <td><span class="ticker-code">${asset.ticker}</span></td>
+            <td>
+              <div class="asset-header-line">
+                <span class="asset-name">${asset.name}</span>
+                <span class="surcharge-tag ${asset.highlightBadge ? 'highlight' : ''}">${asset.badgeText}</span>
+              </div>
+              <span class="asset-note">${asset.desc}</span>
+            </td>
+            <td class="price-cell">
+              ${fmtEur(asset.price)}
+              <span class="delta-pill ${deltaClass}">${fmtPct(asset.deltaPct)}</span>
+            </td>
+            <td class="mono" style="font-weight:800;">${asset.qty}</td>
+            <td>
+              <div class="row-actions">
+                <button class="mini-btn" data-act="buy" data-ticker="${asset.ticker}" ${canBuy ? '' : 'disabled'}>Koop</button>
+                <button class="mini-btn" data-act="sell" data-ticker="${asset.ticker}" ${canSell ? '' : 'disabled'}>Verkoop</button>
+                <button class="mini-btn exec-btn" data-act="exec" data-ticker="${asset.ticker}" ${canExec ? '' : 'disabled'} title="Werkelijk ${fmtEur(asset.realCost)} + ${asset.surchargeType} ${fmtEur(asset.surcharge)}">
+                  Uitvoeren (${fmtEur(execTotal)})
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       8. RENDERING VAN DE 4 ANALYTISCHE PANELEN (ALLEEN INDIEN AAN)
+       ========================================================================= */
+    function renderLayerChart() {
+      const panel = document.getElementById('panelChart');
+      panel.classList.toggle('visible', state.layers.chart);
+      if (!state.layers.chart) return;
+
+      const svg = document.getElementById('priceChartSvg');
+      const W = 560, H = 215;
+      const pad = { l: 58, r: 16, t: 16, b: 26 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const cBg = getCssVar('--bg');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cGrid = getCssVar('--border');
+      const cMeekrab = getCssVar('--meekrab');
+
+      if (state.chartMode === 'ALL_NORM') {
+        document.getElementById('chartTitle').textContent = 'Koersgrafiek — Alle 10 koersen (Index = 100)';
+        document.getElementById('chartPriceBadge').textContent = `Tik #${state.tick}`;
+
+        // Bereken genormaliseerde reeksen
+        const normSeries = state.assets.map(a => ({
+          ticker: a.ticker,
+          values: a.history.map(p => (p / a.startPrice) * 100)
+        }));
+        const allVals = normSeries.flatMap(s => s.values);
+        const minY = Math.min(90, ...allVals) - 4;
+        const maxY = Math.max(110, ...allVals) + 4;
+        const span = Math.max(10, maxY - minY);
+        const len = normSeries[0].values.length;
+
+        const xMap = (i) => len <= 1 ? pad.l : pad.l + (i / (len - 1)) * plotW;
+        const yMap = (v) => pad.t + plotH - ((v - minY) / span) * plotH;
+
+        let gridHtml = '';
+        for (let g = 0; g <= 4; g++) {
+          const val = minY + (span * g) / 4;
+          const y = yMap(val);
+          gridHtml += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="${cGrid}" stroke-width="1" />`;
+          gridHtml += `<text x="${pad.l - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">${val.toFixed(0)}</text>`;
+        }
+
+        const paths = normSeries.map(s => {
+          const isFocus = s.ticker === state.selectedTicker;
+          const d = s.values.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xMap(i).toFixed(1)} ${yMap(v).toFixed(1)}`).join(' ');
+          return `<path d="${d}" fill="none" stroke="${isFocus ? cMeekrab : cMuted}" stroke-width="${isFocus ? 2.6 : 1.2}" opacity="${isFocus ? 1 : 0.45}" />`;
+        }).join('');
+
+        const y100 = yMap(100);
+        svg.innerHTML = `
+          <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+          ${gridHtml}
+          <line x1="${pad.l}" y1="${y100.toFixed(1)}" x2="${W - pad.r}" y2="${y100.toFixed(1)}" stroke="${cText}" stroke-dasharray="4 4" stroke-width="1.2" />
+          ${paths}
+          <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+          <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+          <text x="${pad.l}" y="${H - 7}" font-family="monospace" font-size="10" fill="${cMuted}">Tik 0</text>
+          <text x="${W - pad.r}" y="${H - 7}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">Tik ${state.tick}</text>
+        `;
+        return;
+      }
+
+      // Enkele geselecteerde ticker
+      const asset = state.assets.find(a => a.ticker === state.chartMode) || state.assets[8];
+      document.getElementById('chartTitle').textContent = `Koersgrafiek — ${asset.ticker} (${asset.name})`;
+      document.getElementById('chartPriceBadge').textContent = fmtEur(asset.price);
+
+      const series = asset.history;
+      const minVal = Math.min(...series, asset.startPrice);
+      const maxVal = Math.max(...series, asset.startPrice);
+      const margin = Math.max(0.4, (maxVal - minVal) * 0.16);
+      const yMin = Math.max(0, minVal - margin);
+      const yMax = maxVal + margin;
+      const span = Math.max(0.2, yMax - yMin);
+
+      const xMap = (i) => series.length <= 1 ? pad.l : pad.l + (i / (series.length - 1)) * plotW;
+      const yMap = (v) => pad.t + plotH - ((v - yMin) / span) * plotH;
+
+      let gridHtml = '';
+      for (let g = 0; g <= 4; g++) {
+        const val = yMin + (span * g) / 4;
+        const y = yMap(val);
+        gridHtml += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="${cGrid}" stroke-width="1" />`;
+        gridHtml += `<text x="${pad.l - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">€${val.toFixed(2)}</text>`;
+      }
+
+      const d = series.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xMap(i).toFixed(1)} ${yMap(v).toFixed(1)}`).join(' ');
+      const yStart = yMap(asset.startPrice);
+      const lastX = xMap(series.length - 1);
+      const lastY = yMap(series[series.length - 1]);
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+        ${gridHtml}
+        <line x1="${pad.l}" y1="${yStart.toFixed(1)}" x2="${W - pad.r}" y2="${yStart.toFixed(1)}" stroke="${cMuted}" stroke-dasharray="4 4" stroke-width="1.2" />
+        <path d="${d}" fill="none" stroke="${cMeekrab}" stroke-width="2.6" stroke-linejoin="round" />
+        <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="4.5" fill="${cMeekrab}" />
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <text x="${pad.l}" y="${H - 7}" font-family="monospace" font-size="10" fill="${cMuted}">Tik 0</text>
+        <text x="${W - pad.r}" y="${H - 7}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">Tik ${state.tick}</text>
+      `;
+    }
+
+    function renderLayerDarboux() {
+      const panel = document.getElementById('panelDarboux');
+      panel.classList.toggle('visible', state.layers.darboux);
+      if (!state.layers.darboux) return;
+
+      const hasExec = state.executions.length > 0;
+      const items = hasExec
+        ? state.executions.slice(-10).map(e => ({ label: e.ticker, real: e.realCost, billed: e.total }))
+        : state.assets.map(a => ({ label: a.ticker, real: a.realCost, billed: a.realCost + a.surcharge }));
+
+      const sumReal = hasExec ? state.totalRealValue : state.assets.reduce((s, a) => s + a.realCost, 0);
+      const sumBilled = hasExec ? (state.totalRealValue + state.totalSurcharges) : state.assets.reduce((s, a) => s + a.realCost + a.surcharge, 0);
+
+      document.getElementById('darbouxModeBadge').textContent = hasExec
+        ? `${state.executions.length} uitgevoerde activiteiten`
+        : 'Tariefcatalogus (10 tickers)';
+      document.getElementById('darbouxReal').textContent = fmtEur(sumReal);
+      document.getElementById('darbouxBilled').textContent = fmtEur(sumBilled);
+
+      if (sumReal > 0) {
+        const factor = sumBilled / sumReal;
+        document.getElementById('darbouxFactor').textContent = `${factor.toFixed(1).replace('.', ',')}×`;
+      } else if (sumBilled > 0) {
+        document.getElementById('darbouxFactor').textContent = '∞ (ondersom €0)';
+      } else {
+        document.getElementById('darbouxFactor').textContent = '—';
+      }
+
+      const svg = document.getElementById('darbouxSvg');
+      const W = 560, H = 195;
+      const pad = { l: 48, r: 14, t: 16, b: 28 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const cBg = getCssVar('--bg');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+      const cSoft = getCssVar('--meekrab-soft');
+
+      const maxY = Math.max(10, ...items.map(i => i.billed)) * 1.12;
+      const yMap = (v) => pad.t + plotH - (v / maxY) * plotH;
+      const slotW = plotW / items.length;
+
+      let bars = '';
+      let stepPath = '';
+
+      items.forEach((it, idx) => {
+        const x0 = pad.l + idx * slotW;
+        const x1 = x0 + slotW;
+        const yReal = yMap(it.real);
+        const yBil = yMap(it.billed);
+        const barW = Math.max(6, slotW - 8);
+
+        // Ondersom (werkelijke kosten) + Opslagblok (bovensom)
+        bars += `<rect x="${(x0 + 4).toFixed(1)}" y="${yBil.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, (H - pad.b) - yBil).toFixed(1)}" fill="${cSoft}" stroke="${cMeekrab}" stroke-width="1" />`;
+        if (it.real > 0) {
+          bars += `<rect x="${(x0 + 4).toFixed(1)}" y="${yReal.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, (H - pad.b) - yReal).toFixed(1)}" fill="${cMuted}" />`;
+        }
+        const isSpec = it.label === 'WENK' || it.label === 'NEUS';
+        bars += `<text x="${(x0 + slotW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="${isSpec ? '800' : '600'}" fill="${isSpec ? cMeekrab : cMuted}">${it.label}</text>`;
+
+        if (idx === 0) stepPath += `M ${x0.toFixed(1)} ${yBil.toFixed(1)} H ${x1.toFixed(1)}`;
+        else stepPath += ` V ${yBil.toFixed(1)} H ${x1.toFixed(1)}`;
+      });
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+        ${bars}
+        <path d="${stepPath}" fill="none" stroke="${cMeekrab}" stroke-width="2.4" />
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <text x="${pad.l - 6}" y="${pad.t + 8}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">€${maxY.toFixed(0)}</text>
+        <text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">€0</text>
+      `;
+    }
+
+    function renderLayerSingularity() {
+      const panel = document.getElementById('panelSingularity');
+      panel.classList.toggle('visible', state.layers.singularity);
+      if (!state.layers.singularity) return;
+
+      let top = state.assets[0];
+      let sumMarkupPct = 0;
+      state.assets.forEach(a => {
+        if (a.impulseSigma > top.impulseSigma) top = a;
+        const execTotal = a.realCost + a.surcharge;
+        sumMarkupPct += execTotal > 0 ? (a.surcharge / execTotal) * 100 : 0;
+      });
+      const avgMarkup = sumMarkupPct / state.assets.length;
+
+      document.getElementById('singBadge').textContent = `Tik #${state.tick}`;
+      document.getElementById('singLeader').textContent = state.tick === 0 && top.impulseSigma === 0
+        ? '—'
+        : `${top.ticker} (${fmtPct(top.deltaPct)})`;
+      document.getElementById('singImpulse').textContent = `${top.impulseSigma.toFixed(2).replace('.', ',')} σ`;
+      document.getElementById('singAvgMarkup').textContent = `${avgMarkup.toFixed(1).replace('.', ',')}%`;
+
+      const svg = document.getElementById('singularitySvg');
+      const W = 920, H = 205;
+      const pad = { l: 48, r: 18, t: 24, b: 34 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const cBg = getCssVar('--bg');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+      const cBorder = getCssVar('--border-strong');
+
+      const maxAbs = Math.max(8, ...state.assets.map(a => Math.abs(a.deltaPct))) * 1.18;
+      const yZero = pad.t + plotH / 2;
+      const scaleY = (plotH / 2) / maxAbs;
+      const slotW = plotW / state.assets.length;
+
+      let bars = '';
+      state.assets.forEach((a, idx) => {
+        const cx = pad.l + (idx + 0.5) * slotW;
+        const barW = slotW * 0.52;
+        const h = Math.abs(a.deltaPct) * scaleY;
+        const y = a.deltaPct >= 0 ? yZero - h : yZero;
+        const isSing = a.impulseSigma >= 1.5 || (top.impulseSigma > 0 && a.ticker === top.ticker);
+
+        const execTotal = a.realCost + a.surcharge;
+        const markupPct = execTotal > 0 ? (a.surcharge / execTotal) * 100 : 100;
+
+        bars += `
+          <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" fill="${isSing ? cMeekrab : cBorder}" rx="3" />
+          <text x="${cx.toFixed(1)}" y="${pad.t - 7}" text-anchor="middle" font-family="monospace" font-size="9.5" fill="${isSing ? cMeekrab : cMuted}">opslag ${markupPct.toFixed(0)}%</text>
+          <text x="${cx.toFixed(1)}" y="${H - 16}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="${isSing ? '800' : '700'}" fill="${isSing ? cMeekrab : cText}">${a.ticker}</text>
+          <text x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-family="monospace" font-size="9" fill="${cMuted}">σ=${(a.vol * 100).toFixed(1)}%</text>
+        `;
+      });
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+        <line x1="${pad.l}" y1="${yZero.toFixed(1)}" x2="${W - pad.r}" y2="${yZero.toFixed(1)}" stroke="${cMuted}" stroke-dasharray="4 3" stroke-width="1.1" />
+        ${bars}
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <text x="${pad.l - 6}" y="${pad.t + 8}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">+${maxAbs.toFixed(0)}%</text>
+        <text x="${pad.l - 6}" y="${yZero + 4}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">0%</text>
+        <text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">-${maxAbs.toFixed(0)}%</text>
+      `;
+    }
+
+    function renderLayerLedger() {
+      const panel = document.getElementById('panelLedger');
+      panel.classList.toggle('visible', state.layers.ledger);
+      if (!state.layers.ledger) return;
+
+      document.getElementById('ledgerCountBadge').textContent = `${state.ledger.length} regels`;
+      const tbody = document.getElementById('ledgerBody');
+
+      if (state.ledger.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:14px;">Nog geen transacties of basisactiviteiten uitgevoerd.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.ledger.slice(0, 150).map(row => `
+        <tr class="${row.action === 'Uitvoeren' ? 'ledger-exec' : ''}">
+          <td>#${row.tick}</td>
+          <td>${row.time}</td>
+          <td><strong>${row.ticker}</strong></td>
+          <td>${row.action}</td>
+          <td>${fmtEur(row.realVal)}</td>
+          <td>${row.surcharge > 0 ? `${fmtEur(row.surcharge)} (${row.surchargeLabel})` : '—'}</td>
+          <td>${fmtEur(row.total)}</td>
+          <td>${fmtEur(row.cashAfter)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderStatus();
+      renderMarketTable();
+      renderLayerChart();
+      renderLayerDarboux();
+      renderLayerSingularity();
+      renderLayerLedger();
+    }
+
+    /* =========================================================================
+       9. CSV-EXPORT VAN HET GROOTBOEK
+       ========================================================================= */
+    function exportLedgerCsv() {
+      const lines = [];
+      lines.push('Tik,Tijd,Ticker,Actie,Werkelijke_Waarde_EUR,Toeslag_EUR,Toeslag_Type,Totaalbedrag_EUR,Kasmiddelensaldo_EUR');
+      [...state.ledger].reverse().forEach(r => {
+        const label = `"${r.surchargeLabel.replace(/"/g, '""')}"`;
+        lines.push(`${r.tick},${r.time},${r.ticker},"${r.action}",${r.realVal.toFixed(2)},${r.surcharge.toFixed(2)},${label},${r.total.toFixed(2)},${r.cashAfter.toFixed(2)}`);
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wallstreet_basisactiviteit_grootboek.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setFeedback('Grootboek geëxporteerd als CSV.');
+    }
+
+    /* =========================================================================
+       10. EVENT LISTENERS, TOEGANKELIJKHEID & SNELTOETSEN
+       ========================================================================= */
+    document.getElementById('marketBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (btn) {
+        e.stopPropagation();
+        const act = btn.dataset.act;
+        const ticker = btn.dataset.ticker;
+        state.selectedTicker = ticker;
+        if (state.chartMode !== 'ALL_NORM') {
+          state.chartMode = ticker;
+          document.getElementById('chartSelect').value = ticker;
+        }
+        if (act === 'buy') buyOne(ticker);
+        else if (act === 'sell') sellOne(ticker);
+        else if (act === 'exec') executeActivity(ticker);
+        return;
+      }
+
+      const tr = e.target.closest('tr[data-select]');
+      if (tr) {
+        const ticker = tr.dataset.select;
+        state.selectedTicker = ticker;
+        if (state.chartMode !== 'ALL_NORM') {
+          state.chartMode = ticker;
+          document.getElementById('chartSelect').value = ticker;
+        }
+        setFeedback(`Geselecteerd: ${ticker}`);
+        renderAll();
+      }
+    });
+
+    document.getElementById('chartSelect').addEventListener('change', (e) => {
+      state.chartMode = e.target.value;
+      if (state.chartMode !== 'ALL_NORM') {
+        state.selectedTicker = state.chartMode;
+      }
+      renderAll();
+    });
+
+    document.getElementById('btnNextTick').addEventListener('click', nextTick);
+    document.getElementById('btnAutoTick').addEventListener('click', toggleAutoTicker);
+    document.getElementById('btnReset').addEventListener('click', initGame);
+    document.getElementById('btnExportCsv').addEventListener('click', exportLedgerCsv);
+
+    // 4 START-OFF analytische lagen toggles
+    document.querySelectorAll('.layer-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.layer;
+        state.layers[key] = !state.layers[key];
+        const isOn = state.layers[key];
+        btn.classList.toggle('on', isOn);
+        btn.setAttribute('aria-pressed', String(isOn));
+        btn.querySelector('.state-tag').textContent = isOn ? 'AAN' : 'UIT';
+        renderAll();
+      });
+    });
+
+    // Lettergrootte A- / A+ (15px tot 26px) & Invert
+    function applyFontSize() {
+      document.documentElement.style.setProperty('--base-font', `${state.fontSize}px`);
+      document.getElementById('fontSizeBadge').textContent = `${state.fontSize}px`;
+    }
+
+    document.getElementById('btnFontDown').addEventListener('click', () => {
+      state.fontSize = Math.max(15, state.fontSize - 1);
+      applyFontSize();
+    });
+
+    document.getElementById('btnFontUp').addEventListener('click', () => {
+      state.fontSize = Math.min(26, state.fontSize + 1);
+      applyFontSize();
+    });
+
+    document.getElementById('btnInvert').addEventListener('click', (e) => {
+      state.inverted = !state.inverted;
+      document.body.classList.toggle('inverted', state.inverted);
+      e.target.classList.toggle('active', state.inverted);
+      renderAll();
+    });
+
+    // Sneltoetsen: Spatie = volgende markt-tik, R = reset spel
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        nextTick();
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        initGame();
+      }
+    });
+
+    // Start spel
+    initGame();
+  </script>
+</body>
+</html>
