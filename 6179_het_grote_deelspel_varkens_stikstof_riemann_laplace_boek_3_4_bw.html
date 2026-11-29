@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6179 Het Grote Deelspel — Varkens, Stikstof, Riemann &amp; Laplace (Boek 3/4 BW)</title>
+  <style>
+    /* =========================================================================
+       VISUELE STIJL & TOEGANKELIJKHEID
+       Helder wit (#FFFFFF), Zeeuws meekrab-rood (#A31C1C), diepzwart (#141414),
+       strakke 1px kaders (#D6D6D6). Basislettergrootte 19px (A- / A+ / Invert).
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F7;
+      --surface-alt: #EFEFEF;
+      --border: #D6D6D6;
+      --border-strong: #9E9E9E;
+      --text: #141414;
+      --text-muted: #525252;
+      --meekrab: #A31C1C;
+      --meekrab-hover: #7F1414;
+      --meekrab-soft: #FBF0F0;
+      --meekrab-mid: #D89494;
+      --ok: #156235;
+      --ok-soft: #ECF7F0;
+      --warn: #8A5400;
+      --warn-soft: #FFF6E5;
+      --info: #1E4B7A;
+      --info-soft: #EDF4FB;
+      --needle-miss: #787878;
+      --radius: 8px;
+      --base-font: 19px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Hoge-contrast kleurinversie (Invert knop) */
+    body.inverted {
+      --bg: #121212;
+      --surface: #1C1C1C;
+      --surface-alt: #272727;
+      --border: #3A3A3A;
+      --border-strong: #6A6A6A;
+      --text: #F4F4F4;
+      --text-muted: #B8B8B8;
+      --meekrab: #E85D5D;
+      --meekrab-hover: #F57A7A;
+      --meekrab-soft: #361919;
+      --meekrab-mid: #A33E3E;
+      --ok: #58D68D;
+      --ok-soft: #152E1E;
+      --warn: #F5B041;
+      --warn-soft: #332610;
+      --info: #6CB4EE;
+      --info-soft: #162738;
+      --needle-miss: #8E8E8E;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-font);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .app-shell {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 16px 20px 56px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* =========================================================================
+       KOPBALK & TOEGANKELIJKHEIDSCONTROLES
+       ========================================================================= */
+    header.top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 4px double var(--meekrab);
+      margin-bottom: 16px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.18;
+    }
+
+    .title-block h1 .accent {
+      color: var(--meekrab);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .a11y-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       KNOPPEN & BADGES
+       ========================================================================= */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+      line-height: 1.2;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--text);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--meekrab-hover);
+      border-color: var(--meekrab-hover);
+    }
+
+    .btn.a11y {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 10px;
+      background: var(--surface);
+    }
+
+    .btn.a11y.active {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .badge.meekrab {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab-mid);
+      color: var(--meekrab);
+    }
+
+    .badge.ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .badge.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .badge.info {
+      background: var(--info-soft);
+      border-color: var(--info);
+      color: var(--info);
+    }
+
+    /* =========================================================================
+       HOOFDINDELING (2 KOLOMMEN OP DESKTOP, 1 KOLOM OP MOBIEL)
+       ========================================================================= */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1120px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       LINKERKOLOM: OVERLAY-CHIPS, MESTPLAAT SVG & BESTURING
+       ========================================================================= */
+    .overlay-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .toggle-chip input {
+      accent-color: var(--meekrab);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .toggle-chip.active {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+      color: var(--meekrab);
+    }
+
+    .status-banner {
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-banner.singularity {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .pig-selector-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .pig-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pig-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .pig-pill.active {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .board-container {
+      width: 100%;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .board-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .controls-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dice-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .die-svg {
+      width: 48px;
+      height: 48px;
+      display: block;
+    }
+
+    .die-svg.rolling {
+      animation: diceWobble 0.24s linear infinite;
+    }
+
+    @keyframes diceWobble {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.06); }
+      50% { transform: rotate(10deg) scale(0.95); }
+      75% { transform: rotate(-6deg) scale(1.04); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .dice-readout {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 800;
+      min-width: 78px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .slider-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.76rem;
+    }
+
+    .slider-bar input[type="range"] {
+      flex: 1;
+      min-width: 130px;
+      accent-color: var(--meekrab);
+    }
+
+    .kbd-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    /* =========================================================================
+       RECHTERKOLOM: SCHAKELAARS, BOEDELTABEL & EXACT BREUKENBALANS
+       ========================================================================= */
+    .switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .switch-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .switch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .switch-card.is-active {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+    }
+
+    .switch-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .switch-desc {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    .switch-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .switch-btn.on {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    /* Juridische meldingsbalk */
+    .legal-alert {
+      display: none;
+      padding: 9px 12px;
+      border-radius: var(--radius);
+      background: var(--meekrab-soft);
+      border: 1px solid var(--meekrab);
+      border-left: 5px solid var(--meekrab);
+      color: var(--text);
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+      line-height: 1.42;
+    }
+
+    .legal-alert.visible {
+      display: block;
+    }
+
+    .legal-alert strong {
+      color: var(--meekrab);
+    }
+
+    /* Boedelposten */
+    .estate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .estate-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .estate-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .estate-title {
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+
+    .estate-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .assign-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .a-btn {
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .a-btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+    }
+
+    .a-btn.active-p {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .a-btn.active-u {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #FFFFFF;
+    }
+
+    .a-btn.active-s {
+      background: var(--info);
+      border-color: var(--info);
+      color: #FFFFFF;
+    }
+
+    .beds-subgrid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    @media (max-width: 640px) {
+      .beds-subgrid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bed-mini {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.71rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bed-mini select {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Tabellen */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    table.data-table thead th {
+      background: var(--surface);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border);
+    }
+
+    table.data-table tfoot td {
+      background: var(--surface);
+      font-weight: 800;
+      border-top: 2px solid var(--border-strong);
+    }
+
+    .diff-pos { color: var(--meekrab); font-weight: 800; }
+    .diff-neg { color: var(--info); font-weight: 800; }
+    .diff-zero { color: var(--ok); font-weight: 800; }
+
+    .settlement-strip {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .test-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       4 START-OFF ANALYTISCHE & JURIDISCHE PANELEN ONDERAAN
+       ========================================================================= */
+    .layers-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .layers-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .layer-toggle {
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .layer-toggle .state-tag {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .layer-toggle.on {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+      color: var(--meekrab);
+    }
+
+    .layer-toggle.on .state-tag {
+      background: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .ref-panel {
+      display: none; /* STRIKT START OFF */
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 16px;
+    }
+
+    .ref-panel.visible {
+      display: block;
+    }
+
+    .two-col-charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .two-col-charts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .dossier-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dossier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--meekrab);
+      border-radius: 6px;
+      padding: 11px 13px;
+      font-size: 0.78rem;
+    }
+
+    .dossier-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dossier-card p {
+      margin: 0;
+      line-height: 1.46;
+    }
+
+    .log-wrap {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    pre.deed-box {
+      margin: 0;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .toast-inline {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ok);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =======================================================================
+         1. KOPBALK MET 6179-UITLEG, A-, A+, INVERT EN RESET (R)
+         ======================================================================= -->
+    <header class="top-bar">
+      <div class="title-block">
+        <h1><span class="accent">6179</span> Het Grote Deelspel — Varkens, Stikstof, Riemann &amp; Laplace (Boek 3/4 BW)</h1>
+        <p class="subtitle">6179 = Kaprekar 6174 + 5 (de tekenomslag op rij 5) · Onverdeelde Mestplaat · Exacte breuken (2/3, 1/6, 1/6) · Geanonimiseerde juridische rollen</p>
+      </div>
+      <div class="a11y-controls" role="group" aria-label="Weergave en reset">
+        <button class="btn a11y" id="btnFontDown" title="Lettergrootte verkleinen">A-</button>
+        <span class="badge" id="fontSizeBadge">19px</span>
+        <button class="btn a11y" id="btnFontUp" title="Lettergrootte vergroten">A+</button>
+        <button class="btn a11y" id="btnInvert" title="Kleurinversie (hoge-contrast modus)">Invert</button>
+        <button class="btn" id="btnReset" title="Reset spel, mestplaat en verdeling (R)">Reset (R)</button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         HOOFDKOLOMMEN: LINKS 10x10 MESTPLAAT · RECHTS BOEDEL & BREUKENVERDELING
+         ======================================================================= -->
+    <div class="main-grid">
+      <!-- LINKERKOLOM: 10x10 ONVERDEELDE MESTPLAAT -->
+      <div>
+        <section class="panel" aria-label="10 bij 10 Onverdeelde Mestplaat">
+          <div class="panel-header">
+            <h2 class="panel-title">10×10 Onverdeelde Mestplaat (Riemann, ∇²u &amp; Buffon-Laplace)</h2>
+            <span class="badge meekrab" id="stepBadge">Stap #0 · S(t) = 0</span>
+          </div>
+
+          <!-- 4 STRIKT START-OFF OVERLAYS -->
+          <div class="overlay-bar" role="group" aria-label="Kaart-overlays (standaard UIT)">
+            <label class="toggle-chip" id="lblOvRiemann">
+              <input type="checkbox" id="ovRiemann">
+              Riemann-rijen (10×3 &amp; rij 5 singulariteit)
+            </label>
+            <label class="toggle-chip" id="lblOvLaplace">
+              <input type="checkbox" id="ovLaplace">
+              Laplace-diffusieveld (∇²u stikstofheatmap)
+            </label>
+            <label class="toggle-chip" id="lblOvNeedles">
+              <input type="checkbox" id="ovNeedles">
+              Buffon-Laplace Emissienaalden
+            </label>
+            <label class="toggle-chip" id="lblOvWbb">
+              <input type="checkbox" id="ovWbb">
+              Wbb-Bodemlast &amp; Asbestzone
+            </label>
+          </div>
+
+          <!-- Live meldingenbalk mestplaat -->
+          <div class="status-banner" id="boardBanner" aria-live="polite">
+            <span>Klik op een cel om het geselecteerde varken te verplaatsen, of druk op <strong>Spatie</strong> voor een worp &amp; stikstofstap.</span>
+            <span class="mono" id="nh3Badge">NH₃: 0,0 kg/jr</span>
+          </div>
+
+          <!-- Selectie actief varken voor directe cel-klik -->
+          <div class="pig-selector-row">
+            <span>Actief varken bij klik op cel:</span>
+            <div class="pig-pills" role="group" aria-label="Kies actief varken">
+              <button class="pig-pill active" data-pig="0">V1 (Aandeel A)</button>
+              <button class="pig-pill" data-pig="1">V2 (Aandeel B)</button>
+              <button class="pig-pill" data-pig="2">V3 (Aandeel C)</button>
+            </div>
+          </div>
+
+          <!-- 10x10 SVG ROOSTER -->
+          <div class="board-container">
+            <svg class="board-svg" id="mestplaatSvg" viewBox="0 0 600 600" role="img" aria-label="10 bij 10 onverdeelde mestplaat met drie varkens"></svg>
+          </div>
+
+          <!-- Besturing onder het bord -->
+          <div class="controls-section">
+            <div class="controls-row">
+              <div class="dice-box">
+                <svg class="die-svg" id="die1" viewBox="0 0 64 64" aria-label="Dobbelsteen 1"></svg>
+                <svg class="die-svg" id="die2" viewBox="0 0 64 64" aria-label="Dobbelsteen 2"></svg>
+                <div class="dice-readout" id="diceReadout">2D6: —</div>
+              </div>
+              <div class="btn-group">
+                <button class="btn primary" id="btnRoll">Worp &amp; Stikstofstap (Spatie)</button>
+                <button class="btn" id="btnNeedles10">+10 Emissienaalden (L)</button>
+                <button class="btn" id="btnDiffuse">Diffusie-stap (∇²u)</button>
+              </div>
+            </div>
+
+            <div class="slider-bar">
+              <label for="needleSlider"><strong>Naaldlengte L/a:</strong></label>
+              <input type="range" id="needleSlider" min="0.20" max="1.00" step="0.05" value="0.75">
+              <span class="badge meekrab" id="needleLenBadge">L/a = 0.75</span>
+              <span class="badge" id="piQuickBadge">π̂ = —</span>
+            </div>
+
+            <div class="kbd-hint">
+              <span><kbd>Spatie</kbd> Worp + varkenszet + stikstofstap</span>
+              <span><kbd>L</kbd> +10 emissienaalden</span>
+              <span><kbd>R</kbd> Reset</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RECHTERKOLOM: BOEDEL, VEREFFENINGSBLOKKADE & EXACTE BREUKENVERDELING -->
+      <div>
+        <section class="panel" aria-label="Boedel, vereffeningsblokkade en exacte breukenverdeling">
+          <div class="panel-header">
+            <h2 class="panel-title">Boedel, Vereffening (Boek 4 BW) &amp; Breukenverdeling (2/3 · 1/6 · 1/6)</h2>
+            <span class="badge meekrab" id="netEstateBadge">Boedel: € 133.575,00</span>
+          </div>
+
+          <!-- 2 Kern-schakelaars -->
+          <div class="switch-grid">
+            <div class="switch-card is-active" id="cardArt4222">
+              <div class="switch-top">
+                <span>Wettelijke Vereffening (art. 4:195 &amp; 4:222 BW)</span>
+                <button class="switch-btn on" id="btnToggle4222" aria-pressed="true">AAN</button>
+              </div>
+              <div class="switch-desc">Beneficiaire aanvaarding: blokkeert eenzijdige verdeling/verkoop zolang publiekrechtelijke lasten en boedelschulden niet zijn vastgesteld.</div>
+            </div>
+
+            <div class="switch-card" id="cardCleanSoil">
+              <div class="switch-top">
+                <span>Taxatiefictie 'Schone Grond'</span>
+                <button class="switch-btn" id="btnToggleCleanSoil" aria-pressed="false">UIT</button>
+              </div>
+              <div class="switch-desc">AAN: € 280.000 (Darboux-bovensom). UIT: € 86.575 netto na aftrek € 110.925 Wbb-sanering &amp; € 82.500 direct asbest/herstel.</div>
+            </div>
+          </div>
+
+          <!-- Directe juridische meldingenbalk -->
+          <div class="legal-alert" id="legalAlert" role="alert"></div>
+
+          <!-- Interactieve boedeltabel met 4 posten -->
+          <div class="estate-list" id="estateList"></div>
+
+          <!-- Live overbedelings- en verrekeningstabel -->
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rol</th>
+                  <th>Aandeel</th>
+                  <th>Recht (€)</th>
+                  <th>Toebedeeld (€)</th>
+                  <th>Verschil (€)</th>
+                  <th>Bedden (5 pl.)</th>
+                </tr>
+              </thead>
+              <tbody id="balanceBody"></tbody>
+              <tfoot id="balanceFoot"></tfoot>
+            </table>
+          </div>
+
+          <div class="settlement-strip" id="settlementStrip"></div>
+
+          <!-- Juridische toetsknoppen voor directe overtredingsmeldingen -->
+          <div class="test-actions-row">
+            <button class="btn" id="btnTest3170">Toets eenzijdige beschikking (art. 3:170 lid 3)</button>
+            <button class="btn" id="btnTest236">Toets ontruimings-/proceskosten op boedel (art. 236 Rv)</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         4. ONDERAAN: 4 STRIKT "START OFF" ANALYTISCHE & JURIDISCHE PANELEN
+         ======================================================================= -->
+    <section class="layers-bar" aria-label="Analytische en juridische panelen (standaard UIT)">
+      <span class="layers-label">Analytische &amp; juridische panelen (alle 4 standaard UIT):</span>
+      <div class="toggle-group">
+        <button class="layer-toggle" data-panel="riemann" aria-pressed="false">
+          <span class="state-tag">UIT</span> Paneel 1: Riemann &amp; Darboux Analyse
+        </button>
+        <button class="layer-toggle" data-panel="laplace" aria-pressed="false">
+          <span class="state-tag">UIT</span> Paneel 2: Laplace-Diffusie &amp; Buffon-Laplace π
+        </button>
+        <button class="layer-toggle" data-panel="dossier" aria-pressed="false">
+          <span class="state-tag">UIT</span> Paneel 3: Juridisch Dossier &amp; Toetsingskader
+        </button>
+        <button class="layer-toggle" data-panel="ledger" aria-pressed="false">
+          <span class="state-tag">UIT</span> Paneel 4: Grootboek, 6179-Akte &amp; CSV (Base R)
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEEL 1: RIEMANN & DARBOUX ANALYSE (START OFF) -->
+    <section class="ref-panel" id="panelRiemann" aria-label="Riemann en Darboux Analyse">
+      <div class="panel-header">
+        <h3 class="panel-title">Paneel 1 — Riemann-som S(t) &amp; Darboux Bovensom vs. Ondersom</h3>
+        <span class="badge meekrab" id="riemannPanelBadge">S(t) = 0 · Verschil Darboux = € 193.425</span>
+      </div>
+      <div class="two-col-charts">
+        <div>
+          <svg class="chart-svg" id="riemannChartSvg" viewBox="0 0 540 210" role="img" aria-label="Cumulatieve Riemann-som grafiek"></svg>
+        </div>
+        <div>
+          <svg class="chart-svg" id="darbouxChartSvg" viewBox="0 0 540 210" role="img" aria-label="Darboux bovensom schone grond versus ondersom netto boedel"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEEL 2: LAPLACE-DIFFUSIE & BUFFON-LAPLACE PI-SCHATTER (START OFF) -->
+    <section class="ref-panel" id="panelLaplace" aria-label="Laplace-Diffusie en Buffon-Laplace pi-schatter">
+      <div class="panel-header">
+        <h3 class="panel-title">Paneel 2 — Laplace-Diffusie (∇²u) &amp; Buffon-Laplace π-schatter</h3>
+        <span class="badge" id="laplacePanelBadge">N = 0 naalden</span>
+      </div>
+      <div class="metrics-strip">
+        <div class="metric-card">
+          <div class="metric-label">Emissienaalden N (Kruisingen H)</div>
+          <div class="metric-val" id="mNeedles">0 (0)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Schatting π̂ (t.o.v. 3,1416)</div>
+          <div class="metric-val" style="color:var(--meekrab)" id="mPiHat">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Stikstofflux over perceelgrens</div>
+          <div class="metric-val" id="mFlux">0,00 kg/jr</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Max |∇²u| (Laplaciaan-piek)</div>
+          <div class="metric-val" id="mMaxLap">0,00</div>
+        </div>
+      </div>
+      <svg class="chart-svg" id="piChartSvg" viewBox="0 0 920 190" role="img" aria-label="Convergentie van Buffon-Laplace pi-schatter"></svg>
+    </section>
+
+    <!-- PANEEL 3: JURIDISCH DOSSIER & TOETSINGSKADER (START OFF, GEANONIMISEERD) -->
+    <section class="ref-panel" id="panelDossier" aria-label="Juridisch Dossier en Toetsingskader">
+      <div class="panel-header">
+        <h3 class="panel-title">Paneel 3 — Juridisch Dossier &amp; Toetsingskader (Geanonimiseerd)</h3>
+        <span class="badge">Boek 3 &amp; 4 BW · Rv · Woo · Didam</span>
+      </div>
+      <div class="dossier-grid">
+        <article class="dossier-card">
+          <h4><span>Wettelijke Vereffening &amp; Verdelingsblokkade</span><span class="badge meekrab">art. 4:195 &amp; 4:222 BW</span></h4>
+          <p>Na beneficiaire aanvaarding treden alle erfgenamen (Deelgenoot A [2/3], B [1/6] en C [1/6]) van rechtswege gezamenlijk op als vereffenaar (art. 4:195 lid 1 BW). Zolang boedelschulden en publiekrechtelijke lasten (Wbb-bodemsanering € 110.925 en direct asbest-/bouwkundig herstel € 82.500) niet integraal zijn vastgesteld en voldaan, blokkeert art. 4:222 BW een eenzijdige vordering tot verdeling of voorbarige verkoop.</p>
+        </article>
+        <article class="dossier-card">
+          <h4><span>Beheer, Gebruik, Beschikking &amp; Explootkosten</span><span class="badge">art. 3:168–3:172 BW</span></h4>
+          <p>Gebruik (3:169) is toegestaan mits verenigbaar met overigen; bij uitsluiting volgt schadeloosstelling (HR Harinarain/Kartaram). Onderhoud, behoud en stuiting van verjaring mogen afzonderlijk (3:170 lid 1, dwingend recht), terwijl beschikking over een geheel goed uitsluitend gezamenlijk kan (3:170 lid 3). Kostenopbouw ambtelijk stuitingsexploot: <strong>€ 136,71</strong> (betekening) + <strong>€ 3,49</strong> (tuchtrechttoeslag) + <strong>21% btw (€ 29,44)</strong> = <strong>€ 169,64</strong>.</p>
+        </article>
+        <article class="dossier-card">
+          <h4><span>Gezag van Gewijsde &amp; Limitatieve Boedelkosten</span><span class="badge info">art. 236 Rv &amp; art. 674 Rv</span></h4>
+          <p>In het bindende proces-verbaal van de Kantonrechter zijn de boedelkosten limitatief beperkt tot de <strong>Boedelnotaris</strong> en de <strong>Taxateur</strong>, en dragen partijen ieder de eigen proces- en advocaatkosten (gezag van gewijsde ex art. 236 Rv). Ontruimingsopdrachten zonder gezamenlijk akkoord zijn geen boedelschuld. Over een kort voor overlijden onttrokken bedrag (€ 20.000) dient volledige rekening en verantwoording te worden afgelegd (art. 674 Rv).</p>
+        </article>
+        <article class="dossier-card">
+          <h4><span>Milieu-informatie (Stikstof/Wbb) &amp; Schaarse Rechten</span><span class="badge ok">art. 5.1 lid 5 Woo · Didam</span></h4>
+          <p>Op documenten over de fysieke leefomgeving, emissies, stikstof en bodemverontreiniging rust een absolute openbaarheidsplicht (art. 5.1 lid 5 Woo en het Verdrag van Aarhus); weigeringsgronden gelden hier niet. Voor de uitgifte en verdeling van schaarse publieke rechten en milieugebruiks-/stikstofruimte gelden de dwingende mededingings- en transparantie-eisen uit het <strong>Didam-arrest</strong> (ECLI:NL:HR:2021:1778).</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEEL 4: GROOTBOEK, 6179-VERDELINGSAKTE & CSV-EXPORT (START OFF) -->
+    <section class="ref-panel" id="panelLedger" aria-label="Grootboek, 6179-Verdelingsakte en CSV-Export">
+      <div class="panel-header">
+        <h3 class="panel-title">Paneel 4 — Grootboek, 6179-Verdelingsakte &amp; CSV-Export (Base R)</h3>
+        <div class="btn-group" style="align-items:center;">
+          <button class="btn" id="btnCopyDeed">Kopieer 6179-Akte</button>
+          <button class="btn primary" id="btnDownloadCsv">Download CSV voor Base R</button>
+          <span class="toast-inline" id="copyToast" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="log-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Stap</th>
+              <th>2D6</th>
+              <th>Varken</th>
+              <th>Cel</th>
+              <th>Rij n</th>
+              <th>sₙ</th>
+              <th>Cum. S(t)</th>
+              <th>NH₃ cel</th>
+              <th>Max |∇²u|</th>
+              <th>Laplace-snijding</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody">
+            <tr>
+              <td colspan="10" style="text-align:center; color:var(--text-muted); padding:14px;">Nog geen worpen of stikstofstappen geregistreerd.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <pre class="deed-box" id="deedBox"></pre>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS: 10x3 RIEMANN-MATRIX & EXACTE BREUKENREKENKUNDE
+       ========================================================================= */
+    const RIEMANN_ROWS = [
+      { n: 1,  c: [-1, 0, 1], s:  0 },
+      { n: 2,  c: [-1, 0, 0], s: -1 },
+      { n: 3,  c: [-1, 0, 1], s:  0 },
+      { n: 4,  c: [-1, 0, 0], s: -1 },
+      { n: 5,  c: [ 1, 0, 1], s:  2 }, // Kaprekar 6174 + 5 -> Rij 5 singulariteit!
+      { n: 6,  c: [-1, 0, 0], s: -1 },
+      { n: 7,  c: [-1, 0, 1], s:  0 },
+      { n: 8,  c: [-1, 0, 0], s: -1 },
+      { n: 9,  c: [-1, 0, 1], s:  0 },
+      { n: 10, c: [-1, 0, 0], s: -1 }
+    ];
+
+    const WBB_LAST = 110925;
+    const ASBEST_HERSTEL = 82500;
+    const SCHONE_GROND_WAARDE = 280000;
+    const NETTO_ERF_WAARDE = SCHONE_GROND_WAARDE - WBB_LAST - ASBEST_HERSTEL; // 86575
+
+    const PI_TRUE = Math.PI;
+    const MAX_DRAWN_NEEDLES = 360;
+
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function frac(n, d = 1) {
+      if (d === 0) return { n: 0, d: 1 };
+      if (d < 0) { n = -n; d = -d; }
+      if (n === 0) return { n: 0, d: 1 };
+      const g = gcd(n, d);
+      return { n: Math.round(n / g), d: Math.round(d / g) };
+    }
+
+    const Frac = {
+      fromInt: (k) => frac(Math.round(k), 1),
+      add: (a, b) => frac(a.n * b.d + b.n * a.d, a.d * b.d),
+      sub: (a, b) => frac(a.n * b.d - b.n * a.d, a.d * b.d),
+      mul: (a, b) => frac(a.n * b.n, a.d * b.d),
+      neg: (a) => frac(-a.n, a.d),
+      cmp: (a, b) => (a.n * b.d) - (b.n * a.d),
+      isZero: (a) => a.n === 0,
+      toNumber: (a) => a.n / a.d,
+      toSimple: (a) => (a.d === 1 ? String(a.n) : `${a.n}/${a.d}`),
+      toMixed: (a, showSign = false) => {
+        if (a.n === 0) return '0';
+        const sign = a.n < 0 ? '-' : (showSign ? '+' : '');
+        const absN = Math.abs(a.n);
+        const whole = Math.floor(absN / a.d);
+        const rem = absN % a.d;
+        if (rem === 0) return `${sign}${whole}`;
+        if (whole === 0) return `${sign}${rem}/${a.d}`;
+        return `${sign}${whole} ${rem}/${a.d}`;
+      }
+    };
+
+    const SHARES = [frac(2, 3), frac(1, 6), frac(1, 6)];
+    const ROLE_NAMES = ['Deelgenoot A', 'Deelgenoot B', 'Deelgenoot C'];
+
+    function fmtEur(val, showSign = false) {
+      const r = Math.round(val * 100) / 100;
+      if (Math.abs(r) < 0.005) return '€ 0,00';
+      const sign = r < 0 ? '-' : (showSign ? '+' : '');
+      const abs = Math.abs(r).toFixed(2);
+      const [intPart, decPart] = abs.split('.');
+      return `${sign}€ ${intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${decPart}`;
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    /* =========================================================================
+       2. APPLICATIESTATUS (ALLE OVERLAYS & 4 PANELEN STRIKT START OFF)
+       ========================================================================= */
+    function createZeroGrid() {
+      return Array.from({ length: 10 }, () => Array(10).fill(0));
+    }
+
+    const state = {
+      fontSize: 19,
+      inverted: false,
+      isRolling: false,
+      stepCount: 0,
+      cumRiemann: 0,
+      riemannHistory: [0],
+      activePig: 0,
+      // 3 varkens: positie 1..100
+      pigs: [
+        { id: 'V1', label: 'V1', pos: 1 },
+        { id: 'V2', label: 'V2', pos: 24 },
+        { id: 'V3', label: 'V3', pos: 45 } // start nabij rij 5 singulariteit
+      ],
+      // 10x10 stikstofveld (NH3 kg/jr) en 2D Laplaciaan
+      gridU: createZeroGrid(),
+      gridLap: createZeroGrid(),
+      boundaryFlux: 0,
+      maxAbsLap: 0,
+      // Buffon-Laplace naalden
+      needleLen: 0.75,
+      bl: {
+        N: 0,
+        hits: 0,
+        piHistory: [],
+        drawnNeedles: []
+      },
+      // 4 Start-OFF overlays
+      overlays: {
+        riemann: false,
+        laplace: false,
+        needles: false,
+        wbb: false
+      },
+      // Boedel & Juridische schakelaars
+      art4222Active: true,    // Standaard AAN: blokkeert eenzijdige verdeling/verkoop
+      cleanSoilFiction: false, // UIT = € 86.575 netto; AAN = € 280.000 Darboux-bovensom
+      estateAssign: {
+        erf: 'U',
+        varkens: 'U',
+        bedden: 'U', // 'U' | 'A' | 'B' | 'C' | 'S' | 'SPLIT'
+        kas: 'U'
+      },
+      // Exacte sub-toedeling van de 3 bedden (2+2+1 = 5 slaapplaatsen)
+      bedsSplit: [
+        { id: 'bedA', name: '2-pers. bed A (2 pl.)', units: 2, euro: 1200, assign: 'A' },
+        { id: 'bedB', name: '2-pers. bed B (2 pl.)', units: 2, euro: 1200, assign: 'A' },
+        { id: 'bedC', name: '1-pers. bed C (1 pl.)', units: 1, euro: 600,  assign: 'B' }
+      ],
+      ledger: [],
+      // 4 Start-OFF panelen onderaan
+      panels: {
+        riemann: false,
+        laplace: false,
+        dossier: false,
+        ledger: false
+      }
+    };
+
+    /* =========================================================================
+       3. STIKSTOF-DIFFUSIE (2D DISCRETE LAPLACIAAN) & BUFFON-LAPLACE NAALDEN
+       ========================================================================= */
+    function posToRC(pos) {
+      const idx = pos - 1;
+      return { r: Math.floor(idx / 10), c: idx % 10 };
+    }
+
+    function rcToPos(r, c) {
+      return r * 10 + c + 1;
+    }
+
+    function runLaplacianStep() {
+      const u = state.gridU;
+      const nextU = createZeroGrid();
+      const lap = createZeroGrid();
+      const alpha = 0.16; // stabiele diffusieconstante (alpha <= 0.25)
+      let maxAbs = 0;
+      let stepFlux = 0;
+
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          const center = u[r][c];
+          // Uitstroom buiten perceelgrens = 0 (Dirichlet-rand) -> meet flux over perceelgrenzen
+          const up    = r > 0 ? u[r - 1][c] : 0;
+          const down  = r < 9 ? u[r + 1][c] : 0;
+          const left  = c > 0 ? u[r][c - 1] : 0;
+          const right = c < 9 ? u[r][c + 1] : 0;
+
+          if (r === 0) stepFlux += alpha * center;
+          if (r === 9) stepFlux += alpha * center;
+          if (c === 0) stepFlux += alpha * center;
+          if (c === 9) stepFlux += alpha * center;
+
+          const deltaU = up + down + left + right - 4 * center;
+          lap[r][c] = deltaU;
+          if (Math.abs(deltaU) > maxAbs) maxAbs = Math.abs(deltaU);
+          nextU[r][c] = Math.max(0, center + alpha * deltaU);
+        }
+      }
+
+      state.gridU = nextU;
+      state.gridLap = lap;
+      state.maxAbsLap = maxAbs;
+      state.boundaryFlux += stepFlux;
+    }
+
+    function dropSingleNeedle() {
+      const L = state.needleLen;
+      const cx = 0.5 + Math.random() * 9.0;
+      const cy = 0.5 + Math.random() * 9.0;
+      const theta = Math.random() * Math.PI;
+      const dx = (L / 2) * Math.cos(theta);
+      const dy = (L / 2) * Math.sin(theta);
+
+      const x1 = cx - dx, y1 = cy - dy;
+      const x2 = cx + dx, y2 = cy + dy;
+
+      const crossed = (Math.floor(x1) !== Math.floor(x2)) || (Math.floor(y1) !== Math.floor(y2));
+      state.bl.N += 1;
+      if (crossed) state.bl.hits += 1;
+
+      if (state.bl.hits > 0) {
+        const pHat = state.bl.hits / state.bl.N;
+        const piHat = (L * (4 - L)) / pHat;
+        state.bl.piHistory.push({ N: state.bl.N, piHat });
+        if (state.bl.piHistory.length > 180) state.bl.piHistory.shift();
+      }
+
+      state.bl.drawnNeedles.push({ x1, y1, x2, y2, crossed });
+      if (state.bl.drawnNeedles.length > MAX_DRAWN_NEEDLES) {
+        state.bl.drawnNeedles.shift();
+      }
+      return crossed;
+    }
+
+    function dropNeedlesBatch(count) {
+      for (let i = 0; i < count; i++) {
+        dropSingleNeedle();
+      }
+      renderAll();
+    }
+
+    function getTotalNH3() {
+      let sum = 0;
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) sum += state.gridU[r][c];
+      }
+      return sum;
+    }
+
+    /* =========================================================================
+       4. VARKENSZET, DOBBELSTENEN & STIKSTOFSTAP
+       ========================================================================= */
+    const PIP_COORDS = {
+      1: [[32, 32]],
+      2: [[18, 18], [46, 46]],
+      3: [[18, 18], [32, 32], [46, 46]],
+      4: [[18, 18], [46, 18], [18, 46], [46, 46]],
+      5: [[18, 18], [46, 18], [32, 32], [18, 46], [46, 46]],
+      6: [[18, 16], [46, 16], [18, 32], [46, 32], [18, 48], [46, 48]]
+    };
+
+    function drawDie(svgEl, val) {
+      const cBg = getCssVar('--bg');
+      const cMeekrab = getCssVar('--meekrab');
+      const pips = (PIP_COORDS[val] || PIP_COORDS[1])
+        .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="5.2" fill="${cMeekrab}" />`)
+        .join('');
+      svgEl.innerHTML = `<rect x="3" y="3" width="58" height="58" rx="10" fill="${cBg}" stroke="${cMeekrab}" stroke-width="2.5" />${pips}`;
+    }
+
+    function executePigStep(pigIdx, newPos, diceStr) {
+      const pig = state.pigs[pigIdx];
+      pig.pos = newPos;
+      const { r, c } = posToRC(newPos);
+      const rowN = r + 1;
+      const sVal = RIEMANN_ROWS[r].s;
+
+      state.stepCount += 1;
+      state.cumRiemann += sVal;
+      state.riemannHistory.push(state.cumRiemann);
+
+      // Stikstofuitstoot (kg NH3/jr): 3.2 kg/jr normaal, 7.5 kg/jr op rij 5 singulariteit
+      const emission = rowN === 5 ? 7.5 : 3.2;
+      state.gridU[r][c] += emission;
+
+      // 2D Laplaciaan-diffusiestap & 1 Buffon-Laplace emissienaald
+      runLaplacianStep();
+      const crossed = dropSingleNeedle();
+
+      // Logboek bijwerken
+      state.ledger.unshift({
+        step: state.stepCount,
+        dice: diceStr,
+        pig: pig.id,
+        cell: newPos,
+        n: rowN,
+        s_n: sVal,
+        cumS: state.cumRiemann,
+        nh3Cell: state.gridU[r][c],
+        maxLap: state.maxAbsLap,
+        crossed
+      });
+
+      // Statusbalk bijwerken
+      const banner = document.getElementById('boardBanner');
+      const sTxt = sVal > 0 ? `+${sVal}` : `${sVal}`;
+      if (rowN === 5) {
+        banner.className = 'status-banner singularity';
+        banner.innerHTML = `
+          <span>⚡ Rij 5 Singulariteit (6174+5): ${pig.id} op cel ${newPos} → s₅ = +2 &amp; verhoogde NH₃-piek (${emission.toFixed(1)} kg/jr)!</span>
+          <span class="mono">Naald: ${crossed ? 'KRUISING' : 'vrij'}</span>
+        `;
+      } else {
+        banner.className = 'status-banner';
+        banner.innerHTML = `
+          <span>Stap #${state.stepCount}: ${pig.id} naar <strong>cel ${newPos}</strong> (rij n=${rowN}, sₙ=${sTxt}) · Naald: ${crossed ? 'KRUISING' : 'vrij'}</span>
+          <span class="mono" id="nh3Badge">NH₃: ${getTotalNH3().toFixed(1)} kg/jr</span>
+        `;
+      }
+
+      renderAll();
+    }
+
+    function rollDiceStep() {
+      if (state.isRolling) return;
+      state.isRolling = true;
+      document.getElementById('btnRoll').disabled = true;
+
+      const elD1 = document.getElementById('die1');
+      const elD2 = document.getElementById('die2');
+      elD1.classList.add('rolling');
+      elD2.classList.add('rolling');
+
+      const anim = setInterval(() => {
+        drawDie(elD1, Math.floor(Math.random() * 6) + 1);
+        drawDie(elD2, Math.floor(Math.random() * 6) + 1);
+      }, 50);
+
+      setTimeout(() => {
+        clearInterval(anim);
+        elD1.classList.remove('rolling');
+        elD2.classList.remove('rolling');
+
+        const d1 = Math.floor(Math.random() * 6) + 1;
+        const d2 = Math.floor(Math.random() * 6) + 1;
+        const sum = d1 + d2;
+        drawDie(elD1, d1);
+        drawDie(elD2, d2);
+        document.getElementById('diceReadout').textContent = `${d1}+${d2} = ${sum}`;
+
+        // Beweeg het actieve varken en wissel cyclisch door voor de volgende worp
+        const pigIdx = state.activePig;
+        const nextPos = ((state.pigs[pigIdx].pos - 1 + sum) % 100) + 1;
+        state.activePig = (state.activePig + 1) % 3;
+
+        state.isRolling = false;
+        document.getElementById('btnRoll').disabled = false;
+        executePigStep(pigIdx, nextPos, `${d1}+${d2}`);
+      }, 210);
+    }
+
+    /* =========================================================================
+       5. BOEDEL- & BREUKENBEREKENING (2/3, 1/6, 1/6)
+       ========================================================================= */
+    function getEstateItems() {
+      const erfVal = state.cleanSoilFiction ? SCHONE_GROND_WAARDE : NETTO_ERF_WAARDE;
+      return [
+        {
+          key: 'erf',
+          title: '1. Erfcomplex & Onverdeelde Mestplaat',
+          sub: state.cleanSoilFiction
+            ? 'Taxatiefictie Schone Grond (Darboux-bovensom € 280.000 — Wbb & asbest verzwegen)'
+            : 'Werkelijke netto waarde € 86.575 (€ 280.000 − € 110.925 Wbb − € 82.500 direct herstel/asbest)',
+          euro: erfVal
+        },
+        {
+          key: 'varkens',
+          title: '2. Varkensstapel & Schaarse Stikstofruimte',
+          sub: 'Emissierechten nabij Natura 2000 — Didam-toetsing (transparantie & mededinging) vereist',
+          euro: 24000
+        },
+        {
+          key: 'bedden',
+          title: '3. 2 Tweepersoonsbedden + 1 Eenpersoonsbed (5 slaapplaatsen)',
+          sub: 'Exacte breuken: recht op 3 1/3, 5/6 en 5/6 slaapplaats (totaal € 3.000)',
+          euro: 3000
+        },
+        {
+          key: 'kas',
+          title: '4. Boedelkas / Te verantwoorden onttrekking (art. 674 Rv)',
+          sub: 'Kort voor overlijden onttrokken boedelgelden zonder onderleggers',
+          euro: 20000
+        }
+      ];
+    }
+
+    function showLegalAlert(title, message) {
+      const el = document.getElementById('legalAlert');
+      el.innerHTML = `<strong>⚖️ ${title}:</strong> ${message}`;
+      el.classList.add('visible');
+    }
+
+    function hideLegalAlert() {
+      document.getElementById('legalAlert').classList.remove('visible');
+    }
+
+    function computeEstateBalance() {
+      const items = getEstateItems();
+      const totalBoedelEuro = items.reduce((s, it) => s + it.euro, 0);
+
+      let distEuro = 0;
+      let soldEuro = 0;
+      const assignedEuro = [0, 0, 0];
+
+      items.forEach(it => {
+        if (it.key === 'bedden' && state.estateAssign.bedden === 'SPLIT') {
+          state.bedsSplit.forEach(b => {
+            if (b.assign === 'A') { assignedEuro[0] += b.euro; distEuro += b.euro; }
+            else if (b.assign === 'B') { assignedEuro[1] += b.euro; distEuro += b.euro; }
+            else if (b.assign === 'C') { assignedEuro[2] += b.euro; distEuro += b.euro; }
+            else if (b.assign === 'S') { soldEuro += b.euro; distEuro += b.euro; }
+          });
+        } else {
+          const a = state.estateAssign[it.key];
+          if (a === 'A') { assignedEuro[0] += it.euro; distEuro += it.euro; }
+          else if (a === 'B') { assignedEuro[1] += it.euro; distEuro += it.euro; }
+          else if (a === 'C') { assignedEuro[2] += it.euro; distEuro += it.euro; }
+          else if (a === 'S') { soldEuro += it.euro; distEuro += it.euro; }
+        }
+      });
+
+      // Exacte slaapplaatsen-breuken (5 slaapplaatsen totaal)
+      const bedUnitsAssigned = [0, 0, 0];
+      let bedUnitsDist = 0;
+      let bedUnitsSold = 0;
+
+      if (state.estateAssign.bedden === 'SPLIT') {
+        state.bedsSplit.forEach(b => {
+          if (b.assign === 'A') { bedUnitsAssigned[0] += b.units; bedUnitsDist += b.units; }
+          else if (b.assign === 'B') { bedUnitsAssigned[1] += b.units; bedUnitsDist += b.units; }
+          else if (b.assign === 'C') { bedUnitsAssigned[2] += b.units; bedUnitsDist += b.units; }
+          else if (b.assign === 'S') { bedUnitsSold += b.units; bedUnitsDist += b.units; }
+        });
+      } else {
+        const ba = state.estateAssign.bedden;
+        if (ba === 'A') { bedUnitsAssigned[0] = 5; bedUnitsDist = 5; }
+        else if (ba === 'B') { bedUnitsAssigned[1] = 5; bedUnitsDist = 5; }
+        else if (ba === 'C') { bedUnitsAssigned[2] = 5; bedUnitsDist = 5; }
+        else if (ba === 'S') { bedUnitsSold = 5; bedUnitsDist = 5; }
+      }
+
+      const distCentsF = Frac.fromInt(Math.round(distEuro * 100));
+      const soldCentsF = Frac.fromInt(Math.round(soldEuro * 100));
+      const bedDistF = Frac.fromInt(bedUnitsDist);
+      const bedSoldF = Frac.fromInt(bedUnitsSold);
+
+      const rows = [0, 1, 2].map(i => {
+        const sh = SHARES[i];
+        const entCents = Frac.mul(sh, distCentsF);
+        const recCents = Frac.add(Frac.fromInt(Math.round(assignedEuro[i] * 100)), Frac.mul(sh, soldCentsF));
+        const diffCents = Frac.sub(recCents, entCents);
+
+        const bedEnt = Frac.mul(sh, bedDistF);
+        const bedRec = Frac.add(Frac.fromInt(bedUnitsAssigned[i]), Frac.mul(sh, bedSoldF));
+        const bedDiff = Frac.sub(bedRec, bedEnt);
+
+        return {
+          idx: i,
+          role: ROLE_NAMES[i],
+          share: sh,
+          entEuro: Frac.toNumber(entCents) / 100,
+          recEuro: Frac.toNumber(recCents) / 100,
+          diffEuro: Frac.toNumber(diffCents) / 100,
+          diffCents,
+          bedEnt,
+          bedRec,
+          bedDiff
+        };
+      });
+
+      // Minimale verrekeningen in euro en in bed-breuken
+      const euroTransfers = computeTransfers(rows.map(r => ({ idx: r.idx, name: r.role, f: r.diffCents })));
+      const bedTransfers = computeTransfers(rows.map(r => ({ idx: r.idx, name: r.role, f: r.bedDiff })));
+
+      return { totalBoedelEuro, distEuro, bedUnitsDist, rows, euroTransfers, bedTransfers };
+    }
+
+    function computeTransfers(entries) {
+      const debtors = [];
+      const creditors = [];
+      entries.forEach(e => {
+        if (e.f.n > 0) debtors.push({ name: e.name, amt: e.f });
+        else if (e.f.n < 0) creditors.push({ name: e.name, amt: Frac.neg(e.f) });
+      });
+      debtors.sort((a, b) => Frac.cmp(b.amt, a.amt));
+      creditors.sort((a, b) => Frac.cmp(b.amt, a.amt));
+
+      const out = [];
+      let di = 0, ci = 0;
+      while (di < debtors.length && ci < creditors.length) {
+        const d = debtors[di], c = creditors[ci];
+        const pay = Frac.cmp(d.amt, c.amt) <= 0 ? d.amt : c.amt;
+        if (!Frac.isZero(pay)) out.push({ from: d.name, to: c.name, frac: pay });
+        d.amt = Frac.sub(d.amt, pay);
+        c.amt = Frac.sub(c.amt, pay);
+        if (Frac.isZero(d.amt)) di++;
+        if (Frac.isZero(c.amt)) ci++;
+      }
+      return out;
+    }
+
+    /* =========================================================================
+       6. RENDERING: 10x10 MESTPLAAT SVG
+       ========================================================================= */
+    function renderMestplaatSvg() {
+      const svg = document.getElementById('mestplaatSvg');
+      const W = 600, H = 600, cell = 60;
+
+      const cBg = getCssVar('--bg');
+      const cSurf = getCssVar('--surface');
+      const cBorder = getCssVar('--border-strong');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+      const cSoft = getCssVar('--meekrab-soft');
+      const cMiss = getCssVar('--needle-miss');
+      const cWarnSoft = getCssVar('--warn-soft');
+      const cWarn = getCssVar('--warn');
+
+      const ov = state.overlays;
+      let maxU = 1;
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          if (state.gridU[r][c] > maxU) maxU = state.gridU[r][c];
+        }
+      }
+
+      let cellsHtml = '';
+      let labelsHtml = '';
+
+      for (let r = 0; r < 10; r++) {
+        const rowN = r + 1;
+        const rInfo = RIEMANN_ROWS[r];
+        for (let c = 0; c < 10; c++) {
+          const num = rcToPos(r, c);
+          const x = c * cell, y = r * cell;
+          let fill = cBg;
+          let stroke = cBorder;
+          let strokeW = 1;
+
+          // Overlay 2: Laplace-diffusieveld heatmap
+          if (ov.laplace) {
+            const val = state.gridU[r][c];
+            if (val > 0.05) {
+              const intensity = Math.min(1, val / maxU);
+              const alpha = (0.14 + intensity * 0.72).toFixed(2);
+              fill = state.inverted
+                ? `rgba(232, 93, 93, ${alpha})`
+                : `rgba(163, 28, 28, ${alpha})`;
+            }
+          }
+
+          // Overlay 4: Wbb-Bodemlast & Asbestzone (perceelzone rijen 2..4 & kolommen 1..4 + asbestopstallen rijen 7..9 kolommen 6..9)
+          const isWbbZone = (r >= 1 && r <= 3 && c >= 1 && c <= 4);
+          const isAsbestZone = (r >= 6 && r <= 8 && c >= 6 && c <= 8);
+          if (ov.wbb && (isWbbZone || isAsbestZone)) {
+            if (!ov.laplace) fill = isWbbZone ? cWarnSoft : cSoft;
+            stroke = isWbbZone ? cWarn : cMeekrab;
+            strokeW = 1.8;
+          }
+
+          // Overlay 1: Riemann-rijen (10x3 & rij 5 singulariteit)
+          if (ov.riemann && rowN === 5) {
+            if (!ov.laplace) fill = cSoft;
+            stroke = cMeekrab;
+            strokeW = 2;
+          }
+
+          const highHeat = ov.laplace && (state.gridU[r][c] / maxU > 0.55);
+          const numColor = highHeat ? '#FFFFFF' : (ov.riemann && rowN === 5 ? cMeekrab : cMuted);
+
+          cellsHtml += `<rect class="grid-cell" data-cell="${num}" x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />`;
+          labelsHtml += `<text pointer-events="none" x="${x + 4}" y="${y + 13}" font-family="monospace" font-size="10" font-weight="700" fill="${numColor}">${num}</text>`;
+
+          if (ov.laplace && state.gridU[r][c] >= 0.1) {
+            labelsHtml += `<text pointer-events="none" x="${x + cell - 4}" y="${y + cell - 5}" text-anchor="end" font-family="monospace" font-size="9.5" font-weight="700" fill="${highHeat ? '#FFFFFF' : cMeekrab}">${state.gridU[r][c].toFixed(1)}</text>`;
+          } else if (ov.riemann && c === 9) {
+            const sTxt = rInfo.s > 0 ? `+${rInfo.s}` : `${rInfo.s}`;
+            labelsHtml += `<text pointer-events="none" x="${x + cell - 4}" y="${y + cell - 5}" text-anchor="end" font-family="monospace" font-size="10" font-weight="800" fill="${highHeat ? '#FFFFFF' : cMeekrab}">s${rowN}=${sTxt}</text>`;
+          }
+        }
+      }
+
+      // Overlay 1 kader rond rij 5 singulariteit
+      let riemannAccent = '';
+      if (ov.riemann) {
+        riemannAccent = `
+          <rect pointer-events="none" x="1.5" y="${4 * cell + 1.5}" width="${W - 3}" height="${cell - 3}" fill="none" stroke="${cMeekrab}" stroke-width="3" />
+          <rect pointer-events="none" x="${W - 156}" y="${4 * cell + 3}" width="152" height="17" rx="3" fill="${cMeekrab}" />
+          <text pointer-events="none" x="${W - 80}" y="${4 * cell + 15}" text-anchor="middle" font-family="monospace" font-size="9.8" font-weight="800" fill="#FFFFFF">RIJ 5 SINGULARITEIT (+2)</text>
+        `;
+      }
+
+      // Overlay 4 labels voor Wbb & Asbest
+      let wbbLabels = '';
+      if (ov.wbb) {
+        wbbLabels = `
+          <rect pointer-events="none" x="62" y="62" width="236" height="176" fill="none" stroke="${cWarn}" stroke-width="2.6" stroke-dasharray="6 4" />
+          <rect pointer-events="none" x="66" y="66" width="166" height="18" rx="3" fill="${cWarn}" />
+          <text pointer-events="none" x="149" y="79" text-anchor="middle" font-family="monospace" font-size="9.8" font-weight="800" fill="#FFFFFF">Wbb-BODEMLAST (€ 110.925)</text>
+
+          <rect pointer-events="none" x="362" y="362" width="176" height="176" fill="none" stroke="${cMeekrab}" stroke-width="2.6" stroke-dasharray="6 4" />
+          <rect pointer-events="none" x="366" y="366" width="148" height="18" rx="3" fill="${cMeekrab}" />
+          <text pointer-events="none" x="440" y="379" text-anchor="middle" font-family="monospace" font-size="9.8" font-weight="800" fill="#FFFFFF">ASBESTZONE (€ 82.500)</text>
+        `;
+      }
+
+      // Overlay 3: Buffon-Laplace Emissienaalden
+      let needlesHtml = '';
+      if (ov.needles && state.bl.drawnNeedles.length > 0) {
+        needlesHtml = state.bl.drawnNeedles.map(nd => {
+          const stroke = nd.crossed ? cMeekrab : cMiss;
+          const opacity = nd.crossed ? '0.88' : '0.48';
+          return `<line pointer-events="none" x1="${(nd.x1 * cell).toFixed(1)}" y1="${(nd.y1 * cell).toFixed(1)}" x2="${(nd.x2 * cell).toFixed(1)}" y2="${(nd.y2 * cell).toFixed(1)}" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" opacity="${opacity}" />`;
+        }).join('');
+      }
+
+      // 3 Varkens (V1, V2, V3) als strakke SVG-pionnen
+      const pigColors = [cMeekrab, '#2C3E50', '#156235'];
+      let pigsHtml = '';
+      state.pigs.forEach((p, idx) => {
+        const { r, c } = posToRC(p.pos);
+        // Kleine offset als varkens op dezelfde cel staan
+        const offset = (idx - 1) * 4;
+        const cx = c * cell + cell / 2 + offset;
+        const cy = r * cell + cell / 2 + 2 + offset;
+        const isActive = idx === state.activePig;
+        const col = pigColors[idx];
+        pigsHtml += `
+          <g pointer-events="none">
+            ${isActive ? `<circle cx="${cx}" cy="${cy}" r="22" fill="none" stroke="${cMeekrab}" stroke-width="2" stroke-dasharray="4 2" />` : ''}
+            <circle cx="${cx}" cy="${cy}" r="16" fill="${col}" stroke="#FFFFFF" stroke-width="2.4" />
+            <circle cx="${cx - 10}" cy="${cy - 11}" r="4.2" fill="${col}" stroke="#FFFFFF" stroke-width="1.4" />
+            <circle cx="${cx + 10}" cy="${cy - 11}" r="4.2" fill="${col}" stroke="#FFFFFF" stroke-width="1.4" />
+            <text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">${p.label}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = `
+        <g>${cellsHtml}</g>
+        <g>${labelsHtml}</g>
+        ${riemannAccent}
+        ${wbbLabels}
+        <g>${needlesHtml}</g>
+        ${pigsHtml}
+        <rect pointer-events="none" x="1" y="1" width="${W - 2}" height="${H - 2}" fill="none" stroke="${cText}" stroke-width="2" rx="4" />
+      `;
+    }
+
+    /* =========================================================================
+       7. RENDERING: RECHTERKOLOM (BOEDEL & BREUKENBALANS)
+       ========================================================================= */
+    function renderRightColumn() {
+      const calc = computeEstateBalance();
+
+      // Schakelaars bijwerken
+      const btn4222 = document.getElementById('btnToggle4222');
+      btn4222.textContent = state.art4222Active ? 'AAN' : 'UIT';
+      btn4222.classList.toggle('on', state.art4222Active);
+      btn4222.setAttribute('aria-pressed', String(state.art4222Active));
+      document.getElementById('cardArt4222').classList.toggle('is-active', state.art4222Active);
+
+      const btnClean = document.getElementById('btnToggleCleanSoil');
+      btnClean.textContent = state.cleanSoilFiction ? 'AAN' : 'UIT';
+      btnClean.classList.toggle('on', state.cleanSoilFiction);
+      btnClean.setAttribute('aria-pressed', String(state.cleanSoilFiction));
+      document.getElementById('cardCleanSoil').classList.toggle('is-active', state.cleanSoilFiction);
+
+      document.getElementById('netEstateBadge').textContent = `Boedel: ${fmtEur(calc.totalBoedelEuro)}`;
+
+      // 4 Boedelposten
+      const items = getEstateItems();
+      const listEl = document.getElementById('estateList');
+      listEl.innerHTML = items.map(it => {
+        const cur = state.estateAssign[it.key];
+        const isBeds = it.key === 'bedden';
+
+        const bedsSubHtml = (isBeds && cur === 'SPLIT') ? `
+          <div class="beds-subgrid">
+            ${state.bedsSplit.map((b, idx) => `
+              <div class="bed-mini">
+                <strong>${b.name}</strong>
+                <select data-bed-idx="${idx}" aria-label="Toedeling ${b.name}">
+                  <option value="A" ${b.assign === 'A' ? 'selected' : ''}>Deelgenoot A (2/3)</option>
+                  <option value="B" ${b.assign === 'B' ? 'selected' : ''}>Deelgenoot B (1/6)</option>
+                  <option value="C" ${b.assign === 'C' ? 'selected' : ''}>Deelgenoot C (1/6)</option>
+                  <option value="U" ${b.assign === 'U' ? 'selected' : ''}>Onverdeeld (3:169)</option>
+                  <option value="S" ${b.assign === 'S' ? 'selected' : ''}>Verkoop (3:185)</option>
+                </select>
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div class="estate-item">
+            <div class="estate-top">
+              <div>
+                <div class="estate-title">${it.title}</div>
+                <div class="estate-sub">${it.sub}</div>
+              </div>
+              <span class="badge meekrab">${fmtEur(it.euro)}</span>
+            </div>
+            <div class="assign-row" role="group" aria-label="Toedeling ${it.title}">
+              <button class="a-btn ${cur === 'A' ? 'active-p' : ''}" data-item="${it.key}" data-val="A">Deelgenoot A</button>
+              <button class="a-btn ${cur === 'B' ? 'active-p' : ''}" data-item="${it.key}" data-val="B">Deelgenoot B</button>
+              <button class="a-btn ${cur === 'C' ? 'active-p' : ''}" data-item="${it.key}" data-val="C">Deelgenoot C</button>
+              ${isBeds ? `<button class="a-btn ${cur === 'SPLIT' ? 'active-p' : ''}" data-item="bedden" data-val="SPLIT">Per bed (5 pl.)</button>` : ''}
+              <button class="a-btn ${cur === 'U' ? 'active-u' : ''}" data-item="${it.key}" data-val="U">Onverdeeld (3:169)</button>
+              <button class="a-btn ${cur === 'S' ? 'active-s' : ''}" data-item="${it.key}" data-val="S">Verkoop (3:185)</button>
+            </div>
+            ${bedsSubHtml}
+          </div>
+        `;
+      }).join('');
+
+      // Overbedelings- en breukentabel
+      const tbody = document.getElementById('balanceBody');
+      tbody.innerHTML = calc.rows.map(r => {
+        const dEuroCls = r.diffCents.n > 0 ? 'diff-pos' : (r.diffCents.n < 0 ? 'diff-neg' : 'diff-zero');
+        const dBedCls = r.bedDiff.n > 0 ? 'diff-pos' : (r.bedDiff.n < 0 ? 'diff-neg' : 'diff-zero');
+        const bedInfo = calc.bedUnitsDist === 0
+          ? 'Onverdeeld'
+          : `${Frac.toMixed(r.bedRec)} / ${Frac.toMixed(r.bedEnt)} (${Frac.toMixed(r.bedDiff, true)})`;
+
+        return `
+          <tr>
+            <td><strong>${r.role}</strong></td>
+            <td class="mono">${Frac.toSimple(r.share)}</td>
+            <td class="mono">${fmtEur(r.entEuro)}</td>
+            <td class="mono">${fmtEur(r.recEuro)}</td>
+            <td class="mono ${dEuroCls}">${fmtEur(r.diffEuro, true)}</td>
+            <td class="mono ${dBedCls}">${bedInfo}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('balanceFoot').innerHTML = `
+        <tr>
+          <td>Verdeeld totaal</td>
+          <td class="mono">1</td>
+          <td class="mono">${fmtEur(calc.distEuro)}</td>
+          <td class="mono">${fmtEur(calc.distEuro)}</td>
+          <td class="mono diff-zero">€ 0,00</td>
+          <td class="mono">${calc.bedUnitsDist} / 5 pl.</td>
+        </tr>
+      `;
+
+      // Verrekeningssamenvatting
+      const strip = document.getElementById('settlementStrip');
+      const lines = [];
+      if (calc.euroTransfers.length === 0) {
+        lines.push(`<div><strong>Verrekening (€):</strong> <span class="diff-zero">Geen contante verrekening nodig (saldo sluit op € 0,00).</span></div>`);
+      } else {
+        const txt = calc.euroTransfers.map(t => `${t.from} &rarr; ${t.to}: <strong>${fmtEur(Frac.toNumber(t.frac) / 100)}</strong>`).join(' · ');
+        lines.push(`<div><strong>Verrekening (€):</strong> ${txt}</div>`);
+      }
+
+      if (calc.bedUnitsDist > 0) {
+        if (calc.bedTransfers.length === 0) {
+          lines.push(`<div><strong>Bedden-breuken (5 slaapplaatsen):</strong> <span class="diff-zero">Sluitend (0)</span></div>`);
+        } else {
+          const bTxt = calc.bedTransfers.map(t => `${t.from} &rarr; ${t.to}: <strong class="mono">${Frac.toMixed(t.frac)} pl.</strong>`).join(' · ');
+          lines.push(`<div><strong>Bedden-breuken (5 slaapplaatsen):</strong> ${bTxt}</div>`);
+        }
+      }
+      strip.innerHTML = lines.join('');
+
+      return calc;
+    }
+
+    /* =========================================================================
+       8. RENDERING: 4 START-OFF ANALYTISCHE & JURIDISCHE PANELEN
+       ========================================================================= */
+    function renderPanelRiemann() {
+      if (!state.panels.riemann) return;
+      const diffDarboux = SCHONE_GROND_WAARDE - NETTO_ERF_WAARDE;
+      document.getElementById('riemannPanelBadge').textContent =
+        `S(t) = ${state.cumRiemann} · Darboux-verschil = ${fmtEur(diffDarboux)}`;
+
+      const cBg = getCssVar('--bg');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+      const cSoft = getCssVar('--meekrab-soft');
+      const cOk = getCssVar('--ok');
+      const cWarn = getCssVar('--warn');
+
+      // Grafiek 1: Cumulatieve Riemann-som S(t)
+      const svg1 = document.getElementById('riemannChartSvg');
+      const W = 540, H = 210, pad = { l: 44, r: 16, t: 28, b: 26 };
+      const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+
+      const hist = state.riemannHistory;
+      const minY = Math.min(-3, ...hist);
+      const maxY = Math.max(3, ...hist);
+      const spanY = Math.max(1, maxY - minY);
+      const yMap = (v) => pad.t + plotH - ((v - minY) / spanY) * plotH;
+      const yZero = yMap(0);
+
+      let pathD = `M ${pad.l} ${yMap(hist[0]).toFixed(1)}`;
+      const maxX = Math.max(1, hist.length - 1);
+      for (let i = 1; i < hist.length; i++) {
+        const x = pad.l + (i / maxX) * plotW;
+        pathD += ` H ${x.toFixed(1)} V ${yMap(hist[i]).toFixed(1)}`;
+      }
+
+      svg1.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+        <text x="${pad.l}" y="18" font-family="Georgia, serif" font-size="13" font-weight="800" fill="${cText}">Cumulatieve Riemann-som S(t) over varkensstappen</text>
+        <line x1="${pad.l}" y1="${yZero.toFixed(1)}" x2="${W - pad.r}" y2="${yZero.toFixed(1)}" stroke="${cMuted}" stroke-dasharray="4 3" />
+        <path d="${pathD}" fill="none" stroke="${cMeekrab}" stroke-width="2.6" />
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <text x="${pad.l - 6}" y="${pad.t + 8}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">${maxY}</text>
+        <text x="${pad.l - 6}" y="${yZero + 4}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">0</text>
+        <text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">${minY}</text>
+        <text x="${W - pad.r}" y="${H - 7}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">Stappen t = ${state.stepCount}</text>
+      `;
+
+      // Grafiek 2: Darboux Bovensom (Schone Grond) vs Ondersom (Netto na Wbb & Asbest)
+      const svg2 = document.getElementById('darbouxChartSvg');
+      const maxE = 310000;
+      const yE = (v) => pad.t + plotH - (v / maxE) * plotH;
+      const baseH = H - pad.b;
+
+      const y280 = yE(SCHONE_GROND_WAARDE);
+      const yNet = yE(NETTO_ERF_WAARDE);
+      const yWbbTop = yE(NETTO_ERF_WAARDE + WBB_LAST);
+
+      svg2.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+        <text x="${pad.l}" y="18" font-family="Georgia, serif" font-size="13" font-weight="800" fill="${cText}">Darboux-Bovensom vs. Netto Ondersom (Erfcomplex)</text>
+
+        <!-- Balk 1: Bovensom € 280.000 -->
+        <rect x="95" y="${y280.toFixed(1)}" width="115" height="${(baseH - y280).toFixed(1)}" fill="${cSoft}" stroke="${cMeekrab}" stroke-width="2" rx="3" />
+        <text x="152" y="${(y280 - 6).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="${cMeekrab}">€ 280.000</text>
+        <text x="152" y="${H - 7}" text-anchor="middle" font-family="monospace" font-size="10" fill="${cText}">Bovensom (Fictie)</text>
+
+        <!-- Balk 2: Gestapelde opbouw (Netto + Wbb + Asbest) -->
+        <rect x="295" y="${yNet.toFixed(1)}" width="115" height="${(baseH - yNet).toFixed(1)}" fill="${cOk}" rx="2" />
+        <rect x="295" y="${yWbbTop.toFixed(1)}" width="115" height="${(yNet - yWbbTop).toFixed(1)}" fill="${cWarn}" opacity="0.78" />
+        <rect x="295" y="${y280.toFixed(1)}" width="115" height="${(yWbbTop - y280).toFixed(1)}" fill="${cMeekrab}" opacity="0.78" />
+        <text x="352" y="${(yNet + (baseH - yNet) / 2 + 4).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="#FFFFFF">€ 86.575</text>
+        <text x="418" y="${(yWbbTop + (yNet - yWbbTop) / 2 + 4).toFixed(1)}" font-family="monospace" font-size="9.5" fill="${cWarn}">Wbb € 110.925</text>
+        <text x="418" y="${(y280 + (yWbbTop - y280) / 2 + 4).toFixed(1)}" font-family="monospace" font-size="9.5" fill="${cMeekrab}">Asbest € 82.500</text>
+        <text x="352" y="${H - 7}" text-anchor="middle" font-family="monospace" font-size="10" fill="${cText}">Ondersom (Netto)</text>
+
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${baseH}" stroke="${cText}" stroke-width="1.2" />
+        <line x1="${pad.l}" y1="${baseH}" x2="${W - pad.r}" y2="${baseH}" stroke="${cText}" stroke-width="1.2" />
+      `;
+    }
+
+    function renderPanelLaplace() {
+      const bl = state.bl;
+      const L = state.needleLen;
+      let piText = '—';
+      if (bl.N > 0 && bl.hits > 0) {
+        const piHat = (L * (4 - L)) / (bl.hits / bl.N);
+        piText = piHat.toFixed(4);
+      }
+      document.getElementById('piQuickBadge').textContent = `π̂ = ${piText}`;
+
+      if (!state.panels.laplace) return;
+      document.getElementById('laplacePanelBadge').textContent = `N = ${bl.N} naalden · L/a = ${L.toFixed(2)}`;
+      document.getElementById('mNeedles').textContent = `${bl.N} (${bl.hits})`;
+      document.getElementById('mPiHat').textContent = piText;
+      document.getElementById('mFlux').textContent = `${state.boundaryFlux.toFixed(2)} kg/jr`;
+      document.getElementById('mMaxLap').textContent = state.maxAbsLap.toFixed(2);
+
+      const svg = document.getElementById('piChartSvg');
+      const W = 920, H = 190, pad = { l: 46, r: 18, t: 18, b: 26 };
+      const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+
+      const cBg = getCssVar('--bg');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+
+      const minY = 2.0, maxY = 4.4;
+      const yMap = (v) => pad.t + plotH - ((Math.max(minY, Math.min(maxY, v)) - minY) / (maxY - minY)) * plotH;
+      const yPi = yMap(PI_TRUE);
+
+      let pathD = '';
+      if (bl.piHistory.length > 0) {
+        const maxN = Math.max(10, bl.piHistory[bl.piHistory.length - 1].N);
+        const xMap = (nVal) => pad.l + (nVal / maxN) * plotW;
+        pathD = bl.piHistory.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xMap(pt.N).toFixed(1)} ${yMap(pt.piHat).toFixed(1)}`).join(' ');
+      }
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+        <line x1="${pad.l}" y1="${yPi.toFixed(1)}" x2="${W - pad.r}" y2="${yPi.toFixed(1)}" stroke="${cMuted}" stroke-dasharray="5 4" stroke-width="1.3" />
+        <text x="${W - pad.r - 4}" y="${(yPi - 5).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="11" fill="${cMuted}">π = 3.14159</text>
+        ${pathD ? `<path d="${pathD}" fill="none" stroke="${cMeekrab}" stroke-width="2.4" />` : `<text x="${pad.l + plotW / 2}" y="${pad.t + plotH / 2 + 4}" text-anchor="middle" font-family="monospace" font-size="12" fill="${cMuted}">Werp emissienaalden (Spatie of L) om π̂-convergentie te volgen</text>`}
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="${cText}" stroke-width="1.2" />
+        <text x="${pad.l - 6}" y="${pad.t + 8}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">4.4</text>
+        <text x="${pad.l - 6}" y="${yPi + 4}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">3.14</text>
+        <text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end" font-family="monospace" font-size="10" fill="${cMuted}">2.0</text>
+      `;
+    }
+
+    function buildDeedText(calc) {
+      const lines = [];
+      lines.push('=== 6179 VERDELINGSAKTE — VARKENS, STIKSTOF, RIEMANN & LAPLACE (BOEK 3/4 BW) ===');
+      lines.push(`Datum                    : ${new Date().toLocaleDateString('nl-NL')}`);
+      lines.push(`Wettelijke vereffening   : ${state.art4222Active ? 'ACTIEF (art. 4:195 & 4:222 BW — blokkade op verdeling/verkoop)' : 'Opgeheven (schulden en lasten vastgesteld)'}`);
+      lines.push(`Taxatiegrondslag         : ${state.cleanSoilFiction ? 'Schone Grond Fictie (€ 280.000 Darboux-bovensom)' : 'Netto Ondersom (€ 86.575 na Wbb € 110.925 & asbest € 82.500)'}`);
+      lines.push(`Stikstof / Mestplaat     : ${state.stepCount} stappen | Cum. Riemann S(t) = ${state.cumRiemann} | Flux perceelgrens = ${state.boundaryFlux.toFixed(2)} kg NH3/jr`);
+      lines.push('');
+      lines.push('1. EXACTE BALANS PER DEELGENOOT (2/3, 1/6, 1/6)');
+      calc.rows.forEach(r => {
+        lines.push(`- ${r.role} (${Frac.toSimple(r.share)}): Recht ${fmtEur(r.entEuro)} | Toebedeeld ${fmtEur(r.recEuro)} | Verschil ${fmtEur(r.diffEuro, true)} | Bedden: ${Frac.toMixed(r.bedDiff, true)} pl.`);
+      });
+      lines.push('');
+      lines.push('2. VERREKENING (OVERBEDELING -> ONDERBEDELING)');
+      if (calc.euroTransfers.length === 0) {
+        lines.push('- Geen contante verrekening verschuldigd.');
+      } else {
+        calc.euroTransfers.forEach(t => {
+          lines.push(`- ${t.from} betaalt ${fmtEur(Frac.toNumber(t.frac) / 100)} aan ${t.to}`);
+        });
+      }
+      lines.push('');
+      lines.push('3. KOSTENREGEL & TOETSINGSKADER');
+      lines.push('- Proces-verbaal Kantonrechter (art. 236 Rv): limitatieve boedelkosten voor Boedelnotaris en Taxateur; ieder draagt eigen proceskosten.');
+      lines.push('- Ambtelijk stuitingsexploot (art. 3:170 lid 1): € 136,71 + € 3,49 tuchtrechttoeslag + 21% btw (€ 29,44) = € 169,64.');
+      return lines.join('\n');
+    }
+
+    function renderPanelLedger(calc) {
+      if (!state.panels.ledger) return;
+      const tbody = document.getElementById('ledgerBody');
+      if (state.ledger.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--text-muted); padding:14px;">Nog geen worpen of stikstofstappen geregistreerd.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.ledger.slice(0, 80).map(r => `
+          <tr style="${r.n === 5 ? 'background:var(--meekrab-soft); color:var(--meekrab); font-weight:700;' : ''}">
+            <td class="mono">${r.step}</td>
+            <td class="mono">${r.dice}</td>
+            <td class="mono">${r.pig}</td>
+            <td class="mono">${r.cell}</td>
+            <td class="mono">${r.n}</td>
+            <td class="mono">${r.s_n > 0 ? '+' + r.s_n : r.s_n}</td>
+            <td class="mono">${r.cumS}</td>
+            <td class="mono">${r.nh3Cell.toFixed(2)}</td>
+            <td class="mono">${r.maxLap.toFixed(2)}</td>
+            <td class="mono">${r.crossed ? 'Ja' : 'Nee'}</td>
+          </tr>
+        `).join('');
+      }
+      document.getElementById('deedBox').textContent = buildDeedText(calc);
+    }
+
+    function renderAll() {
+      document.getElementById('stepBadge').textContent = `Stap #${state.stepCount} · S(t) = ${state.cumRiemann}`;
+      document.querySelectorAll('.pig-pill').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === state.activePig);
+      });
+      renderMestplaatSvg();
+      const calc = renderRightColumn();
+      renderPanelRiemann();
+      renderPanelLaplace();
+      renderPanelLedger(calc);
+    }
+
+    /* =========================================================================
+       9. EXPORT (CSV VOOR BASE R & AKTE KOPIËREN) EN RESET
+       ========================================================================= */
+    function downloadCsvBaseR() {
+      const lines = [];
+      lines.push('stap,dobbelstenen,varken,cel,rij_n,s_n,cum_S,nh3_cel_kg,max_abs_laplaciaan,laplace_snijding');
+      [...state.ledger].reverse().forEach(r => {
+        lines.push(`${r.step},"${r.dice}",${r.pig},${r.cell},${r.n},${r.s_n},${r.cumS},${r.nh3Cell.toFixed(4)},${r.maxLap.toFixed(4)},${r.crossed ? 1 : 0}`);
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '6179_deelspel_riemann_laplace_baseR.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copyDeed() {
+      const txt = buildDeedText(computeEstateBalance());
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById('copyToast').textContent = '6179-Akte gekopieerd ✓';
+      } catch (e) {
+        document.getElementById('copyToast').textContent = 'Kopiëren mislukt';
+      }
+      document.body.removeChild(ta);
+      setTimeout(() => { document.getElementById('copyToast').textContent = ''; }, 2400);
+    }
+
+    function resetAll() {
+      state.stepCount = 0;
+      state.cumRiemann = 0;
+      state.riemannHistory = [0];
+      state.activePig = 0;
+      state.pigs = [
+        { id: 'V1', label: 'V1', pos: 1 },
+        { id: 'V2', label: 'V2', pos: 24 },
+        { id: 'V3', label: 'V3', pos: 45 }
+      ];
+      state.gridU = createZeroGrid();
+      state.gridLap = createZeroGrid();
+      state.boundaryFlux = 0;
+      state.maxAbsLap = 0;
+      state.bl = { N: 0, hits: 0, piHistory: [], drawnNeedles: [] };
+      state.ledger = [];
+      state.art4222Active = true;
+      state.cleanSoilFiction = false;
+      state.estateAssign = { erf: 'U', varkens: 'U', bedden: 'U', kas: 'U' };
+      state.bedsSplit = [
+        { id: 'bedA', name: '2-pers. bed A (2 pl.)', units: 2, euro: 1200, assign: 'A' },
+        { id: 'bedB', name: '2-pers. bed B (2 pl.)', units: 2, euro: 1200, assign: 'A' },
+        { id: 'bedC', name: '1-pers. bed C (1 pl.)', units: 1, euro: 600,  assign: 'B' }
+      ];
+      hideLegalAlert();
+      document.getElementById('diceReadout').textContent = '2D6: —';
+      drawDie(document.getElementById('die1'), 6);
+      drawDie(document.getElementById('die2'), 5);
+      const banner = document.getElementById('boardBanner');
+      banner.className = 'status-banner';
+      banner.innerHTML = `<span>Spel gereset. Klik op een cel of druk op <strong>Spatie</strong> voor een worp &amp; stikstofstap.</span><span class="mono">NH₃: 0,0 kg/jr</span>`;
+      renderAll();
+    }
+
+    /* =========================================================================
+       10. EVENT LISTENERS, TOEGANKELIJKHEID & SNELTOETSEN
+       ========================================================================= */
+    // 4 Start-OFF Overlays boven de mestplaat
+    function bindOverlay(cbId, lblId, key) {
+      const cb = document.getElementById(cbId);
+      const lbl = document.getElementById(lblId);
+      cb.checked = false; // Strikt START OFF
+      cb.addEventListener('change', () => {
+        state.overlays[key] = cb.checked;
+        lbl.classList.toggle('active', cb.checked);
+        renderMestplaatSvg();
+      });
+    }
+    bindOverlay('ovRiemann', 'lblOvRiemann', 'riemann');
+    bindOverlay('ovLaplace', 'lblOvLaplace', 'laplace');
+    bindOverlay('ovNeedles', 'lblOvNeedles', 'needles');
+    bindOverlay('ovWbb', 'lblOvWbb', 'wbb');
+
+    // Klik op cel van de 10x10 mestplaat
+    document.getElementById('mestplaatSvg').addEventListener('click', (e) => {
+      const rect = e.target.closest('rect.grid-cell');
+      if (!rect) return;
+      const cellNum = parseInt(rect.dataset.cell, 10);
+      if (!isNaN(cellNum)) {
+        executePigStep(state.activePig, cellNum, 'Klik');
+      }
+    });
+
+    // Varkenselectie
+    document.querySelectorAll('.pig-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activePig = parseInt(btn.dataset.pig, 10);
+        renderAll();
+      });
+    });
+
+    // Mestplaat knoppen & slider
+    document.getElementById('btnRoll').addEventListener('click', rollDiceStep);
+    document.getElementById('btnNeedles10').addEventListener('click', () => dropNeedlesBatch(10));
+    document.getElementById('btnDiffuse').addEventListener('click', () => {
+      runLaplacianStep();
+      renderAll();
+    });
+    document.getElementById('needleSlider').addEventListener('input', (e) => {
+      state.needleLen = parseFloat(e.target.value);
+      document.getElementById('needleLenBadge').textContent = `L/a = ${state.needleLen.toFixed(2)}`;
+      state.bl = { N: 0, hits: 0, piHistory: [], drawnNeedles: [] };
+      renderAll();
+    });
+
+    // Vereffenings- & Taxatieschakelaars
+    document.getElementById('btnToggle4222').addEventListener('click', () => {
+      state.art4222Active = !state.art4222Active;
+      if (state.art4222Active) {
+        // Zet eventuele verkoop terug naar onverdeeld
+        Object.keys(state.estateAssign).forEach(k => {
+          if (state.estateAssign[k] === 'S') state.estateAssign[k] = 'U';
+        });
+        showLegalAlert('Wettelijke Vereffening (art. 4:195 & 4:222 BW) geactiveerd', 'Verkoop (art. 3:185 BW) en eenzijdige verdeling zijn geblokkeerd zolang de Wbb-bodemlast, asbestlast en boedelschulden niet integraal zijn vastgesteld.');
+      } else {
+        hideLegalAlert();
+      }
+      renderAll();
+    });
+
+    document.getElementById('btnToggleCleanSoil').addEventListener('click', () => {
+      state.cleanSoilFiction = !state.cleanSoilFiction;
+      if (state.cleanSoilFiction) {
+        showLegalAlert('Waarschuwing Darboux-Bovensom (Taxatiefictie Schone Grond)', 'De taxatie van € 280.000 verzwijgt de Wbb-bodemsaneringslast (€ 110.925) en directe asbest-/bouwkundige herstellast (€ 82.500), een vertekening van € 193.425.');
+      } else {
+        hideLegalAlert();
+      }
+      renderAll();
+    });
+
+    // Boedel-toedeling (delegatie)
+    const estateList = document.getElementById('estateList');
+    estateList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-item]');
+      if (!btn) return;
+      const key = btn.dataset.item;
+      const val = btn.dataset.val;
+
+      if (state.art4222Active && val !== 'U') {
+        if (val === 'S') {
+          showLegalAlert('Blokkade ex art. 4:222 BW', 'Verkoop (art. 3:185 BW) is wettelijk geblokkeerd tijdens de vereffening zolang publiekrechtelijke lasten (Wbb/asbest) en boedelschulden niet zijn vastgesteld en voldaan. Schakel eerst art. 4:222 BW uit om een verdeling te simuleren.');
+          return;
+        }
+        showLegalAlert('Overtreding art. 4:222 BW & art. 3:170 lid 3 BW', 'Tijdens de wettelijke vereffening kan geen eenzijdige verdeling of toedeling worden afgedwongen. De simulatie toont de rekenkundige overbedeling, maar juridisch blijft levering geblokkeerd.');
+      } else {
+        hideLegalAlert();
+      }
+
+      state.estateAssign[key] = val;
+      renderAll();
+    });
+
+    estateList.addEventListener('change', (e) => {
+      if (e.target.matches('select[data-bed-idx]')) {
+        const idx = parseInt(e.target.dataset.bedIdx, 10);
+        const val = e.target.value;
+        if (state.art4222Active && val === 'S') {
+          showLegalAlert('Blokkade ex art. 4:222 BW', 'Verkoop van boedelbestanddelen is tijdens de wettelijke vereffening geblokkeerd.');
+          e.target.value = state.bedsSplit[idx].assign;
+          return;
+        }
+        state.bedsSplit[idx].assign = val;
+        renderAll();
+      }
+    });
+
+    // Directe juridische toetsknoppen
+    document.getElementById('btnTest3170').addEventListener('click', () => {
+      showLegalAlert('Schending art. 3:170 lid 3 BW (Dwingend recht)', 'Tot beschikking over een geheel gemeenschapsgoed (zoals verkoop of ontruiming van het erfcomplex) zijn de deelgenoten uitsluitend gezamenlijk bevoegd. Eenzijdige beschikking door één deelgenoot is nietig/onbevoegd.');
+    });
+
+    document.getElementById('btnTest236').addEventListener('click', () => {
+      showLegalAlert('Schending Proces-Verbaal & art. 236 Rv (Gezag van Gewijsde)', 'Volgens het bindende proces-verbaal van de Kantonrechter komen uitsluitend de kosten van Boedelnotaris en Taxateur ten laste van de boedel, en draagt ieder de eigen proces- en advocaatkosten. Eenzijdige ontruimingskosten zijn geen boedelschuld.');
+    });
+
+    // 4 START-OFF panelen onderaan
+    const panelDomMap = {
+      riemann: 'panelRiemann',
+      laplace: 'panelLaplace',
+      dossier: 'panelDossier',
+      ledger: 'panelLedger'
+    };
+
+    document.querySelectorAll('.layer-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.panel;
+        state.panels[key] = !state.panels[key];
+        const isOn = state.panels[key];
+        btn.classList.toggle('on', isOn);
+        btn.setAttribute('aria-pressed', String(isOn));
+        btn.querySelector('.state-tag').textContent = isOn ? 'AAN' : 'UIT';
+        document.getElementById(panelDomMap[key]).classList.toggle('visible', isOn);
+        renderAll();
+      });
+    });
+
+    // Export & Kopiëren
+    document.getElementById('btnCopyDeed').addEventListener('click', copyDeed);
+    document.getElementById('btnDownloadCsv').addEventListener('click', downloadCsvBaseR);
+    document.getElementById('btnReset').addEventListener('click', resetAll);
+
+    // Lettergrootte A- / A+ & Invert
+    function applyFontSize() {
+      document.documentElement.style.setProperty('--base-font', `${state.fontSize}px`);
+      document.getElementById('fontSizeBadge').textContent = `${state.fontSize}px`;
+    }
+    document.getElementById('btnFontDown').addEventListener('click', () => {
+      state.fontSize = Math.max(15, state.fontSize - 1);
+      applyFontSize();
+    });
+    document.getElementById('btnFontUp').addEventListener('click', () => {
+      state.fontSize = Math.min(26, state.fontSize + 1);
+      applyFontSize();
+    });
+    document.getElementById('btnInvert').addEventListener('click', (e) => {
+      state.inverted = !state.inverted;
+      document.body.classList.toggle('inverted', state.inverted);
+      e.target.classList.toggle('active', state.inverted);
+      drawDie(document.getElementById('die1'), 6);
+      drawDie(document.getElementById('die2'), 5);
+      renderAll();
+    });
+
+    // Sneltoetsen: Spatie, L, R
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        rollDiceStep();
+      } else if (e.key === 'l' || e.key === 'L') {
+        e.preventDefault();
+        dropNeedlesBatch(10);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        resetAll();
+      }
+    });
+
+    // Initialisatie
+    drawDie(document.getElementById('die1'), 6);
+    drawDie(document.getElementById('die2'), 5);
+    renderAll();
+  </script>
+</body>
+</html>
