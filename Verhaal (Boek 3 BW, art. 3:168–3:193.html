@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Het Goederenspel — Gemeenschap &amp; Verhaal (Boek 3 BW, art. 3:168–3:193)</title>
+  <style>
+    /* =========================================================================
+       VISUELE STIJL & TOEGANKELIJKHEID
+       Crisp wit (#FFFFFF), diep zwart/antraciet (#1A1A1A), subtiele grijze
+       lijnen (#D8D8D8) en Zeeuws meekrab-rood (#A31C1C). Basislettergrootte 19px.
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F7;
+      --surface-alt: #EFEFEF;
+      --border: #D8D8D8;
+      --border-strong: #A6A6A6;
+      --text: #1A1A1A;
+      --text-muted: #555555;
+      --meekrab: #A31C1C;
+      --meekrab-hover: #801414;
+      --meekrab-soft: #FBF0F0;
+      --meekrab-mid: #D99B9B;
+      --ok: #156235;
+      --ok-soft: #ECF7F0;
+      --warn: #8A5400;
+      --warn-soft: #FFF6E5;
+      --info: #1E4B7A;
+      --info-soft: #EDF4FB;
+      --radius: 8px;
+      --base-font: 19px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Hoge-contrast kleurinversie (Invert knop) */
+    body.inverted {
+      --bg: #121212;
+      --surface: #1D1D1D;
+      --surface-alt: #282828;
+      --border: #3B3B3B;
+      --border-strong: #6B6B6B;
+      --text: #F4F4F4;
+      --text-muted: #B8B8B8;
+      --meekrab: #E85D5D;
+      --meekrab-hover: #F57878;
+      --meekrab-soft: #361919;
+      --meekrab-mid: #A33E3E;
+      --ok: #58D68D;
+      --ok-soft: #152E1E;
+      --warn: #F5B041;
+      --warn-soft: #332610;
+      --info: #6CB4EE;
+      --info-soft: #162738;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-font);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .app-shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 20px 56px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* =========================================================================
+       KOPBALK & TOEGANKELIJKHEIDSCONTROLES
+       ========================================================================= */
+    header.top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 4px double var(--meekrab);
+      margin-bottom: 16px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.48rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.18;
+    }
+
+    .title-block h1 .accent {
+      color: var(--meekrab);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .a11y-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       KNOPPEN & BADGES
+       ========================================================================= */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+      line-height: 1.25;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--text);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--meekrab-hover);
+      border-color: var(--meekrab-hover);
+    }
+
+    .btn.a11y {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      background: var(--surface);
+    }
+
+    .btn.a11y.active {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .badge.meekrab {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab-mid);
+      color: var(--meekrab);
+    }
+
+    .badge.ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .badge.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .badge.info {
+      background: var(--info-soft);
+      border-color: var(--info);
+      color: var(--info);
+    }
+
+    /* =========================================================================
+       LIVE STATUSBALK & GEMEENSCHAPSSCHAKELAARS
+       ========================================================================= */
+    .status-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      margin-bottom: 16px;
+    }
+
+    .status-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .score-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .score-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      min-width: 124px;
+    }
+
+    .score-label {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .score-val {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .score-val.meekrab {
+      color: var(--meekrab);
+    }
+
+    .config-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .config-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .config-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .config-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .seg-control {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 130px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .seg-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .seg-btn.active {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+       HOOFDTABBLADEN
+       ========================================================================= */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0;
+    }
+
+    .tab-btn {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      margin-bottom: -2px;
+      transition: background-color 0.14s, color 0.14s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--meekrab);
+      border-color: var(--border);
+      border-bottom: 2px solid var(--bg);
+      box-shadow: inset 0 3px 0 var(--meekrab);
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    /* =========================================================================
+       PANELEN & GEMEENSCHAPSOVERZICHT (DEELGENOTEN & GOEDEREN)
+       ========================================================================= */
+    .panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .community-board {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .community-board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .sub-box.segregated {
+      border: 2px solid var(--meekrab);
+      background: var(--meekrab-soft);
+    }
+
+    .sub-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .entity-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 620px) {
+      .entity-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .entity-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 10px;
+    }
+
+    .entity-name {
+      font-weight: 800;
+      font-size: 0.84rem;
+      margin-bottom: 3px;
+    }
+
+    .entity-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .share-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--surface-alt);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .share-fill {
+      height: 100%;
+      background: var(--meekrab);
+    }
+
+    /* =========================================================================
+       TAB 1: CASUSKAART & ANTWOORDOPTIES
+       ========================================================================= */
+    .case-card {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      background: var(--bg);
+    }
+
+    .case-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .case-title {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .case-story {
+      margin: 0 0 14px;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      background: var(--surface);
+      border-left: 4px solid var(--meekrab);
+      padding: 11px 14px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface);
+      border-color: var(--meekrab);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--text);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-btn.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      border-width: 2px;
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--ok);
+      color: #FFFFFF;
+    }
+
+    .option-btn.wrong {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+      border-width: 2px;
+    }
+
+    .option-btn.wrong .opt-letter {
+      background: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-box.is-ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+    }
+
+    .feedback-box.is-err {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+    }
+
+    .feedback-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-weight: 800;
+    }
+
+    .feedback-text {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .case-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .kbd-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    /* =========================================================================
+       TAB 2: VRIJE GOEDEREN- & VERHAALSSIMULATOR
+       ========================================================================= */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sim-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .form-field select {
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .sim-result {
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      background: var(--bg);
+    }
+
+    .sim-result.st-ok { border-color: var(--ok); background: var(--ok-soft); }
+    .sim-result.st-joint { border-color: var(--info); background: var(--info-soft); }
+    .sim-result.st-cond { border-color: var(--warn); background: var(--warn-soft); }
+    .sim-result.st-no { border-color: var(--meekrab); background: var(--meekrab-soft); }
+
+    .sim-status-banner {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      color: #FFFFFF;
+    }
+
+    .st-ok .sim-status-banner { background: var(--ok); }
+    .st-joint .sim-status-banner { background: var(--info); }
+    .st-cond .sim-status-banner { background: var(--warn); }
+    .st-no .sim-status-banner { background: var(--meekrab); }
+
+    .sim-result h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+    }
+
+    .sim-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sim-rationale {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.52;
+    }
+
+    /* =========================================================================
+       4 START-OFF ANALYTISCHE & NASLAGPANELEN (ALLEMAAL STANDAARD UIT)
+       ========================================================================= */
+    .layers-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .layers-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .layer-toggle {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .layer-toggle .state-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .layer-toggle.on {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+      color: var(--meekrab);
+    }
+
+    .layer-toggle.on .state-tag {
+      background: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .ref-panel {
+      display: none; /* STRIKT START OFF */
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 16px;
+    }
+
+    .ref-panel.visible {
+      display: block;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.data-table thead th {
+      background: var(--surface);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .svg-schema {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+    }
+
+    .juris-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .juris-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .juris-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--meekrab);
+      border-radius: var(--radius);
+      padding: 13px;
+    }
+
+    .juris-card h4 {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+    }
+
+    .juris-cite {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--meekrab);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .juris-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      line-height: 1.48;
+    }
+
+    .log-wrap {
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =======================================================================
+         KOPBALK MET TITEL, A-/A+ SCHALING EN INVERT
+         ======================================================================= -->
+    <header class="top-bar">
+      <div class="title-block">
+        <h1>Het Goederenspel <span class="accent">— Gemeenschap &amp; Verhaal</span></h1>
+        <p class="subtitle">Boek 3 BW, art. 3:168–3:193 · Beheer, gebruik, beschikking &amp; verhaal door crediteuren (nrs. 198, 199 &amp; 200)</p>
+      </div>
+      <div class="a11y-controls" role="group" aria-label="Weergave-instellingen">
+        <button class="btn a11y" id="btnFontDown" title="Lettergrootte verkleinen">A-</button>
+        <span class="badge" id="fontSizeBadge">19px</span>
+        <button class="btn a11y" id="btnFontUp" title="Lettergrootte vergroten">A+</button>
+        <button class="btn a11y" id="btnInvert" title="Kleurinversie (hoge-contrast modus)">Invert</button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         LIVE STATUSBALK & SCHAKELAARS (GEMEENSCHAPSTYPE & BEHEERSREGELING)
+         ======================================================================= -->
+    <section class="status-strip" aria-label="Score en instellingen van de gemeenschap">
+      <div class="status-top">
+        <div class="score-group">
+          <div class="score-box">
+            <div class="score-label">Juridische Punten</div>
+            <div class="score-val meekrab" id="statScore">0</div>
+          </div>
+          <div class="score-box">
+            <div class="score-label">Reeks (Streak)</div>
+            <div class="score-val" id="statStreak">0</div>
+          </div>
+          <div class="score-box">
+            <div class="score-label">Ronde</div>
+            <div class="score-val" id="statRound">0 / 16</div>
+          </div>
+        </div>
+        <button class="btn" id="btnResetScore" title="Reset score, reeks en casuslogboek (R)">Reset Score (R)</button>
+      </div>
+
+      <div class="config-row">
+        <div class="config-group">
+          <span class="config-label">Type Gemeenschap</span>
+          <div class="seg-control" role="group" aria-label="Type gemeenschap">
+            <button class="seg-btn active" id="btnTypeSimple" data-type="eenvoudig">Eenvoudige gemeenschap</button>
+            <button class="seg-btn" id="btnTypeSpecial" data-type="bijzonder">Bijzondere gemeenschap (afgescheiden vermogen)</button>
+          </div>
+        </div>
+        <div class="config-group">
+          <span class="config-label">Beheersregeling (art. 3:168 BW)</span>
+          <div class="seg-control" role="group" aria-label="Beheersregeling">
+            <button class="seg-btn active" id="btnRegNone" data-reg="geen">Geen</button>
+            <button class="seg-btn" id="btnRegUnreg" data-reg="niet_ingeschreven">Overeenkomst (niet ingeschreven)</button>
+            <button class="seg-btn" id="btnRegReg" data-reg="ingeschreven">Overeenkomst (ingeschreven)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         HOOFDTABBLADEN
+         ======================================================================= -->
+    <nav class="tabs-bar" role="tablist" aria-label="Spelmodi">
+      <button class="tab-btn active" id="tabBtnGame" role="tab" aria-selected="true" data-tab="game">Tab 1: Het Casusspel (Beurten)</button>
+      <button class="tab-btn" id="tabBtnSim" role="tab" aria-selected="false" data-tab="sim">Tab 2: Vrije Goederen- &amp; Verhaalssimulator</button>
+    </nav>
+
+    <!-- =======================================================================
+         TAB 1: HET CASUSSPEL (BEURTEN)
+         ======================================================================= -->
+    <section class="tab-view active" id="tabGame" role="tabpanel" aria-labelledby="tabBtnGame">
+      <!-- Visuele voorstelling van de Gemeenschap -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">De Gemeenschap op Tafel</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <span class="badge meekrab" id="boardTypeBadge">Eenvoudige gemeenschap</span>
+            <span class="badge" id="boardRegBadge">Beheersregeling: Geen</span>
+          </div>
+        </div>
+
+        <div class="community-board">
+          <!-- 3 Deelgenoten -->
+          <div class="sub-box">
+            <h3 class="sub-title">
+              <span>Deelgenoten (Aandelen, art. 3:172)</span>
+              <span class="mono">100%</span>
+            </h3>
+            <div class="entity-list">
+              <div class="entity-card">
+                <div class="entity-name">Deelgenoot A</div>
+                <div class="entity-meta">Aandeel: 50% (1/2)</div>
+                <div class="share-bar"><div class="share-fill" style="width:50%"></div></div>
+              </div>
+              <div class="entity-card">
+                <div class="entity-name">Deelgenoot B</div>
+                <div class="entity-meta">Aandeel: 25% (1/4)</div>
+                <div class="share-bar"><div class="share-fill" style="width:25%"></div></div>
+              </div>
+              <div class="entity-card">
+                <div class="entity-name">Deelgenoot C</div>
+                <div class="entity-meta">Aandeel: 25% (1/4)</div>
+                <div class="share-bar"><div class="share-fill" style="width:25%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Goederen -->
+          <div class="sub-box" id="goodsContainer">
+            <h3 class="sub-title">
+              <span>Gemeenschapsgoederen</span>
+              <span class="badge" id="assetPoolStatus">Geen afgescheiden vermogen</span>
+            </h3>
+            <div class="entity-list">
+              <div class="entity-card">
+                <div class="entity-name">Vakantiehuis</div>
+                <div class="entity-meta">Registergoed</div>
+                <div style="margin-top:6px;"><span class="badge" id="houseStatusBadge">Openbare registers: vrij</span></div>
+              </div>
+              <div class="entity-card">
+                <div class="entity-name">Zeilboot</div>
+                <div class="entity-meta">Roerende zaak</div>
+                <div style="margin-top:6px;"><span class="badge" id="boatStatusBadge">Vrij aandeel (3:175)</span></div>
+              </div>
+              <div class="entity-card">
+                <div class="entity-name">Levensverzekering</div>
+                <div class="entity-meta">Vordering op naam</div>
+                <div style="margin-top:6px;"><span class="badge" id="claimStatusBadge">Inning: gezamenlijk</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Casuskaart -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Actuele Casuskaart</h2>
+          <button class="btn primary" id="btnNextCase">Trek nieuwe casuskaart (Spatie)</button>
+        </div>
+
+        <div class="case-card" id="caseCardContainer">
+          <div class="case-meta-row" id="caseMetaRow"></div>
+          <h3 class="case-title" id="caseTitle">Druk op "Trek nieuwe casuskaart" of Spatie om te starten</h3>
+          <p class="case-story" id="caseStory">Beoordeel 16 realistische casussen over gebruik, beheer, beschikking en verhaal op gemeenschapsgoederen volgens art. 3:168–3:193 BW.</p>
+
+          <div class="options-grid" id="optionsGrid"></div>
+
+          <div class="feedback-box" id="feedbackBox" aria-live="polite">
+            <div class="feedback-head" id="feedbackHead"></div>
+            <p class="feedback-text" id="feedbackText"></p>
+          </div>
+
+          <div class="case-footer">
+            <div class="kbd-hint">
+              <span><kbd>Spatie</kbd> Volgende casuskaart</span>
+              <span><kbd>R</kbd> Reset score</span>
+            </div>
+            <span class="badge" id="deckRemainingBadge">16 kaarten in stapel</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: VRIJE GOEDEREN- & VERHAALSSIMULATOR
+         ======================================================================= -->
+    <section class="tab-view" id="tabSim" role="tabpanel" aria-labelledby="tabBtnSim">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Vrije Goederen- &amp; Verhaalssimulator</h2>
+          <span class="badge meekrab">Directe toetsing aan art. 3:168–3:193 BW</span>
+        </div>
+
+        <div class="sim-grid">
+          <div class="sim-form">
+            <div class="form-field">
+              <label for="simType">1. Type gemeenschap</label>
+              <select id="simType">
+                <option value="eenvoudig">Eenvoudige gemeenschap (geen afgescheiden vermogen)</option>
+                <option value="bijzonder">Bijzondere gemeenschap (afgescheiden vermogen, bijv. nalatenschap/vof)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="simRegime">2. Beheersregeling (art. 3:168 BW)</label>
+              <select id="simRegime">
+                <option value="geen">Geen beheersregeling (wettelijke regels gelden)</option>
+                <option value="niet_ingeschreven">Overeenkomst (niet ingeschreven in openbare registers)</option>
+                <option value="ingeschreven">Overeenkomst (ingeschreven in openbare registers)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="simActor">3. Actor</label>
+              <select id="simActor">
+                <option value="een_deelgenoot">Één deelgenoot (bijv. Deelgenoot A)</option>
+                <option value="gezamenlijk">Gezamenlijke deelgenoten (A, B en C samen)</option>
+                <option value="prive_crediteur">Privé-crediteur (schuldeiser van één deelgenoot)</option>
+                <option value="gemeenschapscrediteur">Gemeenschapscrediteur (schuld behoort tot gemeenschap)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="simAction">4. Handeling</label>
+              <select id="simAction">
+                <option value="gebruik">Gebruik van een gemeenschapsgoed</option>
+                <option value="onderhoud_spoed">Onderhoud, behoud of spoedhandeling (geen uitstel)</option>
+                <option value="overig_beheer">Overig beheer (exploitatie / inning vordering)</option>
+                <option value="procederen">Procederen t.b.v. gemeenschap / verjaring stuiten</option>
+                <option value="beschikking_geheel">Beschikking over het gehele gemeenschapsgoed (verkoop/levering)</option>
+                <option value="verkoop_aandeel_1goed">Verkoop / overdracht onverdeeld aandeel in 1 afzonderlijk goed</option>
+                <option value="pand_hypotheek_1goed">Pand of hypotheek op eigen aandeel in 1 afzonderlijk goed</option>
+                <option value="beschikking_gehele_gem">Beschikking over onverdeeld aandeel in gehele gemeenschap</option>
+                <option value="uitwinning_1goed">Uitwinning / beslag op 1 afzonderlijk gemeenschapsgoed</option>
+                <option value="uitwinning_geheel">Uitwinning op aandeel in de gehele gemeenschap</option>
+                <option value="verdeling_vorderen">Verdeling van de gemeenschap vorderen</option>
+                <option value="verzet_vernietiging">Verzet tegen verdeling &amp; vernietiging na verzet</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sim-result" id="simResultBox" aria-live="polite">
+            <span class="sim-status-banner" id="simStatusBadge">TOEGESTAAN</span>
+            <h3 id="simResultTitle">Juridisch oordeel</h3>
+            <div class="sim-meta" id="simMetaRow"></div>
+            <p class="sim-rationale" id="simRationale"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         4 START-OFF ANALYTISCHE & NASLAGPANELEN (ALLEMAAL STANDAARD UIT)
+         ======================================================================= -->
+    <section class="layers-bar" aria-label="Analytische en naslagpanelen">
+      <span class="layers-label">Naslag- &amp; analysepanelen (standaard UIT):</span>
+      <div class="toggle-group">
+        <button class="layer-toggle" id="togMatrix" data-panel="matrix" aria-pressed="false">
+          <span class="state-tag">UIT</span> 1. Wetsartikelen-Matrix (3:168–3:193)
+        </button>
+        <button class="layer-toggle" id="togSchema" data-panel="schema" aria-pressed="false">
+          <span class="state-tag">UIT</span> 2. Interactief SVG-Verhaalsschema
+        </button>
+        <button class="layer-toggle" id="togJuris" data-panel="juris" aria-pressed="false">
+          <span class="state-tag">UIT</span> 3. Jurisprudentie-Dossier
+        </button>
+        <button class="layer-toggle" id="togLog" data-panel="log" aria-pressed="false">
+          <span class="state-tag">UIT</span> 4. Casuslogboek &amp; CSV-Export
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEEL 1: WETSARTIKELEN-MATRIX (START OFF) -->
+    <section class="ref-panel" id="panelMatrix" aria-label="Wetsartikelen-Matrix Boek 3 BW">
+      <div class="panel-header">
+        <h3 class="panel-title">1. Wetsartikelen-Matrix (Boek 3 BW, art. 3:168–3:193)</h3>
+        <span class="badge">Nrs. 198, 199 &amp; 200</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Artikel</th>
+              <th>Onderwerp</th>
+              <th>Eenvoudige gemeenschap</th>
+              <th>Bijzondere gemeenschap</th>
+              <th>Aard recht</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>3:168</strong></td>
+              <td>Beheersregeling (overeenkomst / rechter / wijziging / derdenwerking)</td>
+              <td>Regelt genot, gebruik en beheer; bindt rechtsopvolgers (lid 4), maar bij registergoed alleen indien ingeschreven of bekend (3:17/3:24). Wijziging wegens onvoorziene omstandigheden door rechter (lid 3, lex specialis t.o.v. 6:258).</td>
+              <td>Zelfde regeling voor beheer, gebruik en genot.</td>
+              <td><span class="badge info">Regelend / rechterlijk</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:169</strong></td>
+              <td>Gebruik</td>
+              <td>Iedere deelgenoot bevoegd, mits verenigbaar met recht overigen. Bij uitsluiting: schadeloosstelling (HR Harinarain/Kartaram).</td>
+              <td>Zelfde regel.</td>
+              <td><span class="badge">Regelend</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:170 lid 1</strong></td>
+              <td>Onderhoud, behoud, spoed &amp; stuiten verjaring</td>
+              <td>Iedere deelgenoot afzonderlijk bevoegd (ook tot stuiten van verjaring, lid 1 slot).</td>
+              <td>Zelfde regel.</td>
+              <td><span class="badge meekrab">Dwingend recht</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:170 lid 2</strong></td>
+              <td>Overig beheer (exploitatie, inning)</td>
+              <td>Gezamenlijke deelgenoten bevoegd (tenzij anders bij beheersregeling ex 3:168).</td>
+              <td>Zelfde regel.</td>
+              <td><span class="badge">Regelend (via 3:168)</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:170 lid 3</strong></td>
+              <td>Beschikking over geheel gemeenschapsgoed</td>
+              <td>Uitsluitend gezamenlijk bevoegd (uitzondering: beheersdaad ex lid 1/2 of rechterlijke machtiging ex 3:174).</td>
+              <td>Zelfde regel.</td>
+              <td><span class="badge meekrab">Dwingend recht</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:171</strong></td>
+              <td>Procederen t.b.v. gemeenschap</td>
+              <td>Iedere deelgenoot afzonderlijk bevoegd; vonnis bindt alle deelgenoten (HR Sunresorts).</td>
+              <td>Zelfde regel.</td>
+              <td><span class="badge info">Wettelijke bevoegdheid</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:172</strong></td>
+              <td>Genot (vruchten, voordelen &amp; uitgaven)</td>
+              <td>Delen en bijdragen naar evenredigheid van de aandelen.</td>
+              <td>Zelfde regel.</td>
+              <td><span class="badge">Regelend</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:174</strong></td>
+              <td>Rechterlijke machtiging tot te gelde maken / beschikken</td>
+              <td>Rechter kan één deelgenoot machtigen tot beschikking om gewichtige redenen.</td>
+              <td>Zelfde regel.</td>
+              <td><span class="badge info">Rechterlijke uitzondering</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:175 lid 1 &amp; 3</strong></td>
+              <td>Beschikking &amp; verhaal over onverdeeld aandeel</td>
+              <td>Ieder afzonderlijk bevoegd tot beschikking over aandeel in 1 goed én geheel (lid 1). Privé-crediteur wint aandeel in 1 goed of geheel uit (lid 3).</td>
+              <td>Vervangen door art. 3:190–3:192.</td>
+              <td><span class="badge">Lid 1 regelend · Lid 3 dwingend</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:180</strong></td>
+              <td>Verdeling vorderen door privé-crediteur</td>
+              <td>Privé-crediteur kan verdeling vorderen om zich daarna op toebedeeld goed te verhalen.</td>
+              <td>Idem, maar onderworpen aan verzet/vernietiging door gemeenschapscrediteur ex 3:193.</td>
+              <td><span class="badge meekrab">Dwingend recht</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:190 lid 1 &amp; 2</strong></td>
+              <td>Beschikking over aandeel in 1 afzonderlijk goed</td>
+              <td>Niet van toepassing (zie 3:175).</td>
+              <td>Overdracht/beschikking vereist toestemming overigen (lid 1), MAAR pand of hypotheek op eigen aandeel in 1 goed mag wél zelfstandig (lid 1 &amp; 2).</td>
+              <td><span class="badge meekrab">Dwingend (m.b.t. uitwinning)</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:191 lid 1</strong></td>
+              <td>Beschikking &amp; uitwinning aandeel in gehele gemeenschap</td>
+              <td>Niet van toepassing (zie 3:175).</td>
+              <td>Ieder afzonderlijk bevoegd tot beschikking over aandeel in het geheel; privé-crediteur wint alleen aandeel in geheel uit (vervanging deelgenoot), tenzij uitgesloten door rechtsverhouding.</td>
+              <td><span class="badge warn">Afwijking t.n.v. privé-crediteur mogelijk</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:192</strong></td>
+              <td>Gemeenschapscrediteuren (afgescheiden vermogen)</td>
+              <td>Geen echte gemeenschapscrediteuren; gezamenlijke schuldeiser is privé-crediteur van allen (concurrent).</td>
+              <td>Verhalen zich rechtstreeks op gemeenschapsgoederen als geheel; de facto voorrang boven privé-crediteuren.</td>
+              <td><span class="badge meekrab">Dwingend recht</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>3:193</strong></td>
+              <td>Verzet &amp; vernietiging verdeling</td>
+              <td>Niet van toepassing.</td>
+              <td>Gemeenschapscrediteur kan zich verzetten tegen verdeling en na verzet gesloten verdeling relatief vernietigen (uitwerking Pauliana 3:45).</td>
+              <td><span class="badge meekrab">Dwingend recht</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEEL 2: INTERACTIEF SVG-VERHAALSSCHEMA (START OFF) -->
+    <section class="ref-panel" id="panelSchema" aria-label="Interactief SVG-Verhaalsschema">
+      <div class="panel-header">
+        <h3 class="panel-title">2. Interactief SVG-Verhaalsschema</h3>
+        <span class="badge meekrab" id="schemaLiveBadge">Modus: Eenvoudige gemeenschap</span>
+      </div>
+      <p style="margin:0 0 10px; font-size:0.82rem; color:var(--text-muted);">
+        Dit schema reageert live op de schakelaar <strong>Type Gemeenschap</strong> bovenaan (of in Tab 2). Wissel tussen <em>Eenvoudige</em> en <em>Bijzondere gemeenschap</em> om het afgescheiden vermogen en de verhaalsroutes te vergelijken.
+      </p>
+      <svg class="svg-schema" id="verhaalSvg" viewBox="0 0 920 380" role="img" aria-label="Interactief verhaalsschema Boek 3 BW"></svg>
+    </section>
+
+    <!-- PANEEL 3: JURISPRUDENTIE-DOSSIER (START OFF) -->
+    <section class="ref-panel" id="panelJuris" aria-label="Jurisprudentie-Dossier">
+      <div class="panel-header">
+        <h3 class="panel-title">3. Jurisprudentie-Dossier (Nr. 198 BW)</h3>
+        <span class="badge">3 Kernarresten Hoge Raad</span>
+      </div>
+      <div class="juris-grid">
+        <article class="juris-card">
+          <h4>Harinarain / Kartaram (Partycenter)</h4>
+          <span class="juris-cite">HR 22 december 2000, NJ 2001/59 · art. 3:169 BW</span>
+          <p><strong>Kernregel (Ad a):</strong> Een deelgenoot die het gemeenschappelijke goed met uitsluiting van de andere deelgenoten gebruikt, is jegens die andere deelgenoten verplicht tot <em>schadeloosstelling voor het gebruik en genot</em>.</p>
+        </article>
+        <article class="juris-card">
+          <h4>Van Tholen / Nationale-Nederlanden</h4>
+          <span class="juris-cite">HR 18 maart 1994, NJ 1995/410 · art. 3:170 lid 2 jo. 6:34 lid 1 BW</span>
+          <p><strong>Kernregel (Ad b):</strong> Inning van een in de gemeenschap vallende vordering (zoals uit een levensverzekering) is een daad van beheer die in het algemeen slechts door de deelgenoten gezamenlijk kan geschieden. Bij betaling aan één deelgenoot kan de debiteur echter te goeder trouw bevrijdend betalen ex art. 6:34 lid 1 BW.</p>
+        </article>
+        <article class="juris-card">
+          <h4>Sunresorts</h4>
+          <span class="juris-cite">HR 24 april 1992, NJ 1992/461 · art. 3:171 BW</span>
+          <p><strong>Kernregel (Ad d):</strong> Iedere deelgenoot is bevoegd ten behoeve van de gemeenschap rechtsvorderingen in te stellen (art. 3:171). Een op vordering van één bevoegde deelgenoot gewezen vonnis <em>bindt alle deelgenoten</em>.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEEL 4: CASUSLOGBOEK & CSV-EXPORT (START OFF) -->
+    <section class="ref-panel" id="panelLog" aria-label="Casuslogboek en CSV-Export">
+      <div class="panel-header">
+        <h3 class="panel-title">4. Casuslogboek &amp; CSV-Export</h3>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span class="badge" id="logCountBadge">0 beantwoorde casussen</span>
+          <button class="btn primary" id="btnExportCsv">Exporteer CSV</button>
+        </div>
+      </div>
+      <div class="log-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Casus</th>
+              <th>Gemeenschap</th>
+              <th>Gekozen antwoord</th>
+              <th>Oordeel</th>
+              <th>Wetsartikel</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody">
+            <tr>
+              <td colspan="6" style="text-align:center; color:var(--text-muted); padding:14px;">Nog geen casuskaarten beantwoord.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. POOL VAN 16 UNIEKE CASUSKAARTEN (ART. 3:168–3:193 BW)
+       ========================================================================= */
+    const CASE_POOL = [
+      {
+        id: 1,
+        title: 'Lekkend dak op het vakantiehuis tijdens een herfststorm',
+        communityType: 'eenvoudig',
+        regime: 'ingeschreven',
+        article: 'art. 3:170 lid 1 BW',
+        lawNature: 'Dwingend recht',
+        story: 'In de ingeschreven beheersregeling staat dat alleen Deelgenoot A opdrachten mag geven aan aannemers. Tijdens een zware storm waaien dakpannen van het vakantiehuis en stroomt regenwater naar binnen. A is onbereikbaar. Deelgenoot B schakelt direct zelfstandig een dakdekker in voor noodreparatie.',
+        options: [
+          'B is afzonderlijk bevoegd: spoedonderhoud en behoud behoren tot dwingend recht waarvan niet bij beheersregeling kan worden afgeweken.',
+          'B is onbevoegd omdat de ingeschreven beheersregeling uitsluitend A aanwijst als beheerder.',
+          'B had eerst machtiging van de rechter ex art. 3:174 BW moeten vragen.',
+          'B is alleen bevoegd als C ook instemt (meerderheid van personen).'
+        ],
+        correctIndex: 0,
+        explanation: 'Op grond van art. 3:170 lid 1 BW is iedere deelgenoot afzonderlijk bevoegd tot handelingen dienende tot gewoon onderhoud of behoud van een gemeenschappelijk goed, en tot handelingen die geen uitstel kunnen lijden. Dit is dwingend recht waarvan niet bij beheersregeling kan worden afgeweken.'
+      },
+      {
+        id: 2,
+        title: 'Verhuur van de zeilboot zonder beheersregeling',
+        communityType: 'eenvoudig',
+        regime: 'geen',
+        article: 'art. 3:170 lid 2 BW',
+        lawNature: 'Regelend recht (afwijking via 3:168)',
+        story: 'Er is geen beheersregeling getroffen. Deelgenoot A (50% aandeel) besluit op eigen houtje de gemeenschappelijke zeilboot voor de gehele zomer commercieel te verhuren aan een derde om exploitatie-inkomsten te genereren.',
+        options: [
+          'A is zelfstandig bevoegd omdat hij het grootste aandeel (50%) bezit.',
+          'Gewoon beheer en exploitatie geschieden zonder beheersregeling door de deelgenoten gezamenlijk; A is niet alleen bevoegd.',
+          'Verhuur is een daad van behoud ex art. 3:170 lid 1, dus A mag dit zelfstandig.',
+          'Verhuur is altijd een beschikkingshandeling waarvoor rechterlijke machtiging nodig is.'
+        ],
+        correctIndex: 1,
+        explanation: 'Voor zover een beheersregeling ontbreekt, geschiedt het overige beheer (waaronder exploitatie zoals verhuur) op grond van art. 3:170 lid 2 BW door de deelgenoten gezamenlijk.'
+      },
+      {
+        id: 3,
+        title: 'Sloten vervangen en exclusief gebruik van het vakantiehuis',
+        communityType: 'eenvoudig',
+        regime: 'geen',
+        article: 'art. 3:169 BW + HR Harinarain/Kartaram (NJ 2001/59)',
+        lawNature: 'Regelend recht / jurisprudentie',
+        story: 'Deelgenoot A betrekt het gemeenschappelijke vakantiehuis permanent en vervangt de sloten, waardoor B en C het huis feitelijk niet meer kunnen gebruiken. B en C vorderen een vergoeding.',
+        options: [
+          'Iedere deelgenoot mag het goed gebruiken zonder ooit iets te betalen aan de anderen.',
+          'A is als 50%-eigenaar gerechtigd B en C uit te sluiten zonder compensatie.',
+          'Omdat A het goed met uitsluiting van B en C gebruikt, is A verplicht tot schadeloosstelling voor het gemiste gebruik en genot.',
+          'B en C kunnen alleen de verkoop van het huis vorderen, maar geen schadeloosstelling.'
+        ],
+        correctIndex: 2,
+        explanation: 'Art. 3:169 BW geeft iedere deelgenoot gebruiksrecht mits verenigbaar met het recht van de overigen. Volgens HR 22-12-2000, NJ 2001/59 (Harinarain/Kartaram) is een deelgenoot die het goed met uitsluiting van anderen gebruikt, jegens hen verplicht tot schadeloosstelling voor gebruik en genot.'
+      },
+      {
+        id: 4,
+        title: 'Uitkering van de gemeenschappelijke levensverzekering aan één deelgenoot',
+        communityType: 'eenvoudig',
+        regime: 'geen',
+        article: 'art. 3:170 lid 2 jo. 6:34 lid 1 BW + HR Van Tholen/NN (NJ 1995/410)',
+        lawNature: 'Beheer + derdenbescherming',
+        story: 'Een vordering uit een levensverzekering valt in de gemeenschap. De verzekeraar keert het volledige bedrag uit aan Deelgenoot C alleen, zonder dat A en B hebben meegetekend. De verzekeraar verkeerde daarbij op redelijke gronden in de veronderstelling dat C bevoegd was.',
+        options: [
+          'Inning is een gezamenlijke beheersdaad, maar de verzekeraar kan ex art. 6:34 lid 1 BW bevrijdend hebben betaald aan C.',
+          'Iedere deelgenoot mag een vordering zelfstandig innen op grond van art. 3:171 BW.',
+          'De betaling is altijd nietig en de verzekeraar moet altijd nogmaals aan A en B betalen.',
+          'Een vordering valt nooit onder het begrip beheer van art. 3:170 BW.'
+        ],
+        correctIndex: 0,
+        explanation: 'Inning van een vordering is een daad van beheer die in beginsel slechts gezamenlijk kan geschieden (art. 3:170 lid 2). Blijkens HR 18-3-1994, NJ 1995/410 (Van Tholen/Nationale-Nederlanden) kan de debiteur bij betaling aan één deelgenoot echter worden bevrijd op grond van art. 6:34 lid 1 BW.'
+      },
+      {
+        id: 5,
+        title: 'Verdeling van huuropbrengsten en onderhoudskosten',
+        communityType: 'eenvoudig',
+        regime: 'geen',
+        article: 'art. 3:172 BW',
+        lawNature: 'Regelend recht',
+        story: 'Het vakantiehuis levert dit jaar € 12.000 netto huuropbrengst op en er is € 4.000 aan gezamenlijke uitgaven. Deelgenoot A heeft 50%, B heeft 25% en C heeft 25%. Hoe worden vruchten en kosten verdeeld?',
+        options: [
+          'Per hoofd (ieder 1/3 van zowel de huur als de kosten).',
+          'Naar evenredigheid van de aandelen: A 50% (€ 6.000 / € 2.000), B en C ieder 25% (€ 3.000 / € 1.000).',
+          'Vruchten naar aandeel, maar uitgaven altijd per hoofd.',
+          'Alleen degene die het huis beheert ontvangt de vruchten.'
+        ],
+        correctIndex: 1,
+        explanation: 'Op grond van art. 3:172 BW delen de deelgenoten naar evenredigheid van hun aandelen in de vruchten en andere voordelen die het gemeenschappelijke goed oplevert, en moeten zij in dezelfde verhouding bijdragen tot de uitgaven.'
+      },
+      {
+        id: 6,
+        title: 'Zelfstandig procederen en stuiten van verjaring door één deelgenoot',
+        communityType: 'eenvoudig',
+        regime: 'geen',
+        article: 'art. 3:171 & 3:170 lid 1 slot BW + HR Sunresorts (NJ 1992/461)',
+        lawNature: 'Wettelijke bevoegdheid / jurisprudentie',
+        story: 'Een aannemer heeft schade toegebracht aan de gemeenschappelijke zeilboot en de vordering dreigt te verjaren. Deelgenoot B stuit zelfstandig de verjaring en start op eigen initiatief een rechtszaak ten behoeve van de gemeenschap.',
+        options: [
+          'B is niet-ontvankelijk; voor procederen moeten altijd alle deelgenoten samen optreden.',
+          'B mag alleen voor zijn eigen 25%-aandeel procederen.',
+          'B is zelfstandig bevoegd te stuiten (3:170 lid 1 slot) en te procederen t.b.v. de gemeenschap (3:171); het vonnis bindt alle deelgenoten.',
+          'Het vonnis bindt alleen B, niet A en C.'
+        ],
+        correctIndex: 2,
+        explanation: 'Iedere deelgenoot is bevoegd een verjaring te stuiten (art. 3:170 lid 1, slot) en ten behoeve van de gemeenschap rechtsvorderingen in te stellen (art. 3:171). Volgens HR 24-4-1992, NJ 1992/461 (Sunresorts) bindt een op vordering van een bevoegde deelgenoot gewezen vonnis alle deelgenoten.'
+      },
+      {
+        id: 7,
+        title: 'Niet-ingeschreven beheersregeling tegenover nieuwe koper van een aandeel',
+        communityType: 'eenvoudig',
+        regime: 'niet_ingeschreven',
+        article: 'art. 3:168 lid 4 jo. 3:17 lid 1 sub d jo. 3:24 BW',
+        lawNature: 'Derdenbescherming registergoederen',
+        story: 'A, B en C hebben een schriftelijke beheersregeling over het vakantiehuis (registergoed), maar deze is NIET ingeschreven in de openbare registers. C verkoopt en levert zijn 25%-aandeel aan koper D, die de regeling niet kende. Is D gebonden?',
+        options: [
+          'Ja, op grond van art. 3:168 lid 4 bindt elke beheersregeling automatisch alle opvolgers zonder uitzondering.',
+          'Nee: een niet-ingeschreven beheersregeling m.b.t. een registergoed kan niet worden tegengeworpen aan een rechtsopvolger onder bijzondere titel die haar niet kende.',
+          'Ja, maar alleen als D meer dan 50% verkrijgt.',
+          'Nee, een beheersregeling werkt überhaupt nooit tegen rechtsopvolgers.'
+        ],
+        correctIndex: 1,
+        explanation: 'Hoewel art. 3:168 lid 4 bepaalt dat een beheersregeling ook rechtverkrijgenden bindt, kan een beheersregeling m.b.t. een registergoed die niet in de openbare registers is ingeschreven niet worden tegengeworpen aan rechtsopvolgers onder bijzondere titel die haar niet kenden (art. 3:17 lid 1 sub d jo. 3:24 BW).'
+      },
+      {
+        id: 8,
+        title: 'Wijziging van een bestaande beheersregeling door onvoorziene omstandigheden',
+        communityType: 'eenvoudig',
+        regime: 'ingeschreven',
+        article: 'art. 3:168 lid 3 BW',
+        lawNature: 'Lex specialis t.o.v. art. 6:258 BW',
+        story: 'Door ernstige, onvoorziene veranderingen in de omstandigheden is de jaren geleden gesloten beheersregeling voor het vakantiehuis volstrekt onwerkbaar geworden. A wil de regeling door de rechter laten wijzigen.',
+        options: [
+          'De rechter kan de beheersregeling wegens onvoorziene omstandigheden wijzigen of buiten werking stellen ex art. 3:168 lid 3 (lex specialis t.o.v. 6:258).',
+          'Alleen het strengere art. 6:258 BW is van toepassing; art. 3:168 kent geen wijzigingsgrond.',
+          'Een ingeschreven beheersregeling kan uitsluitend met unanieme instemming worden gewijzigd.',
+          'A kan de beheersregeling eenzijdig opzeggen bij aangetekende brief.'
+        ],
+        correctIndex: 0,
+        explanation: 'Op grond van art. 3:168 lid 3 BW kan een bestaande regeling op verzoek van de meest gerede partij door de rechter wegens onvoorziene omstandigheden worden gewijzigd of buiten werking gesteld. Dit artikel is een lex specialis ten opzichte van het meer eisen stellende art. 6:258 BW.'
+      },
+      {
+        id: 9,
+        title: 'Verkoop van het gehele vakantiehuis door één deelgenoot',
+        communityType: 'eenvoudig',
+        regime: 'ingeschreven',
+        article: 'art. 3:170 lid 3 & 3:174 BW',
+        lawNature: 'Dwingend recht',
+        story: 'Deelgenoot A krijgt een topbod op het gehele vakantiehuis en wil het hele pand direct verkopen en leveren zonder medewerking van B en C. In de beheersregeling staat dat A "alle handelingen" alleen mag verrichten.',
+        options: [
+          'A is bevoegd dankzij de ruime formulering in de beheersregeling.',
+          'A is onbevoegd: beschikking over een geheel gemeenschapsgoed komt uitsluitend aan de deelgenoten gezamenlijk toe (dwingend recht, 3:170 lid 3), behoudens beheersdaad of rechterlijke machtiging (3:174).',
+          'A mag verkopen zolang hij B en C achteraf hun 25%-aandeel uitbetaalt.',
+          'Bij een eenvoudige gemeenschap mag iedere deelgenoot over het gehele goed beschikken.'
+        ],
+        correctIndex: 1,
+        explanation: 'Tot andere handelingen dan beheer — met name beschikking over een geheel gemeenschapsgoed — zijn de deelgenoten uitsluitend tezamen bevoegd (art. 3:170 lid 3 BW, dwingend recht waarvan niet bij beheersregeling kan worden afgeweken). Uitzonderingen zijn enkel een beschikkingshandeling die tevens beheersdaad is, of rechterlijke machtiging (art. 3:174).'
+      },
+      {
+        id: 10,
+        title: 'Verkoop van een onverdeeld aandeel in één goed (eenvoudige gemeenschap)',
+        communityType: 'eenvoudig',
+        regime: 'geen',
+        article: 'art. 3:175 lid 1 BW',
+        lawNature: 'Regelend (tenzij rechtsverhouding anders)',
+        story: 'A, B en C hebben samen een zeilboot gekocht (eenvoudige gemeenschap). Deelgenoot B wil zijn eigen onverdeelde 25%-aandeel in uitsluitend de zeilboot overdragen aan een vriend, zonder toestemming van A en C.',
+        options: [
+          'B is onbevoegd; overdracht van een aandeel in één goed vereist altijd toestemming van de overigen.',
+          'B is afzonderlijk bevoegd over zijn onverdeeld aandeel in de zeilboot te beschikken (art. 3:175 lid 1), tenzij uit de onderlinge rechtsverhouding anders voortvloeit.',
+          'B mag alleen pand vestigen, maar zijn aandeel niet verkopen.',
+          'B moet eerst verdeling van de hele gemeenschap vorderen.'
+        ],
+        correctIndex: 1,
+        explanation: 'Bij een eenvoudige gemeenschap is ieder van de deelgenoten op grond van art. 3:175 lid 1 BW afzonderlijk bevoegd over zijn onverdeeld aandeel in een afzonderlijk gemeenschapsgoed te beschikken, tenzij uit de tussen hen bestaande rechtsverhouding anders voortvloeit.'
+      },
+      {
+        id: 11,
+        title: 'Verkoop van een aandeel in één afzonderlijk goed binnen een bijzondere gemeenschap',
+        communityType: 'bijzonder',
+        regime: 'geen',
+        article: 'art. 3:190 lid 1 BW',
+        lawNature: 'Bijzondere gemeenschap (blokkade)',
+        story: 'A, B en C zijn erfgenamen in een onverdeelde nalatenschap (bijzondere gemeenschap) met o.a. een vakantiehuis en een zeilboot. C wil zijn onverdeelde 25%-aandeel in alléén de zeilboot verkopen en overdragen aan een derde zonder toestemming van A en B.',
+        options: [
+          'C is volledig vrij om zijn aandeel in de zeilboot over te dragen ex art. 3:175 lid 1.',
+          'C is niet zelfstandig bevoegd: bij een bijzondere gemeenschap heeft hij voor overdracht van zijn aandeel in één afzonderlijk goed toestemming van A en B nodig (art. 3:190 lid 1).',
+          'C mag dit alleen als de zeilboot een registergoed is.',
+          'Overdracht van een aandeel in een bijzondere gemeenschap is zelfs mét toestemming onmogelijk.'
+        ],
+        correctIndex: 1,
+        explanation: 'In een bijzondere gemeenschap (zoals een nalatenschap of ontbonden huwelijksgemeenschap) is een deelgenoot op grond van art. 3:190 lid 1 BW niet bevoegd zonder toestemming van de overige deelgenoten over zijn aandeel in een afzonderlijk goed te beschikken (behoudens pand/hypotheek).'
+      },
+      {
+        id: 12,
+        title: 'Hypotheek of pand op het eigen aandeel in één goed (bijzondere gemeenschap)',
+        communityType: 'bijzonder',
+        regime: 'geen',
+        article: 'art. 3:190 leden 1 en 2 BW',
+        lawNature: 'Wettelijke uitzondering op 3:190 lid 1',
+        story: 'In dezelfde onverdeelde nalatenschap (bijzondere gemeenschap) wil Deelgenoot A zonder toestemming van B en C een recht van hypotheek vestigen op zijn eigen 50%-aandeel in uitsluitend het vakantiehuis.',
+        options: [
+          'Onmogelijk: in een bijzondere gemeenschap mag nooit zonder toestemming worden beschikt over een aandeel in één goed.',
+          'Toegestaan: op grond van art. 3:190 leden 1 en 2 is een deelgenoot wél zelfstandig bevoegd op zijn aandeel in één afzonderlijk goed pand of hypotheek te vestigen.',
+          'Alleen pand op roerende zaken is toegestaan, geen hypotheek op registergoederen.',
+          'Alleen toegestaan met rechterlijke machtiging ex art. 3:174 BW.'
+        ],
+        correctIndex: 1,
+        explanation: 'Art. 3:190 leden 1 en 2 BW bevatten een belangrijke uitzondering: bij een bijzondere gemeenschap is een afzonderlijke deelgenoot wél bevoegd om zonder toestemming van de anderen op zijn aandeel in één afzonderlijk goed een recht van pand of hypotheek te vestigen.'
+      },
+      {
+        id: 13,
+        title: 'Overdracht van het onverdeeld aandeel in de GEHELE bijzondere gemeenschap',
+        communityType: 'bijzonder',
+        regime: 'geen',
+        article: 'art. 3:191 lid 1 BW (vgl. 3:175 lid 1)',
+        lawNature: 'Regelend (rechtsverhouding kan anders bepalen)',
+        story: 'Deelgenoot B wil volledig uit de onverdeelde nalatenschap (bijzondere gemeenschap) stappen en draagt zijn gehele 25%-erfdeel (zijn aandeel in de gehele gemeenschap) over aan derde X, zonder toestemming van A en C.',
+        options: [
+          'Niet toegestaan zonder toestemming van A en C op grond van art. 3:190 lid 1.',
+          'Toegestaan: ieder der deelgenoten is afzonderlijk bevoegd te beschikken over zijn aandeel in de gehele gemeenschap (art. 3:191 lid 1), tenzij uit de rechtsverhouding anders voortvloeit.',
+          'Alleen toegestaan bij een eenvoudige gemeenschap, nooit bij een bijzondere.',
+          'Alleen toegestaan als de gemeenschapscrediteuren instemmen.'
+        ],
+        correctIndex: 1,
+        explanation: 'Zowel bij een eenvoudige gemeenschap (art. 3:175 lid 1) als bij een bijzondere gemeenschap (art. 3:191 lid 1) is iedere deelgenoot afzonderlijk bevoegd te beschikken over zijn onverdeeld aandeel in de gehele gemeenschap, tenzij uit de tussen hen bestaande rechtsverhouding anders voortvloeit.'
+      },
+      {
+        id: 14,
+        title: 'Privé-crediteur legt beslag op één goed in een bijzondere gemeenschap',
+        communityType: 'bijzonder',
+        regime: 'geen',
+        article: 'art. 3:190 & 3:191 BW (vs. 3:175 lid 3)',
+        lawNature: 'Dwingend recht (uitwinning)',
+        story: 'Een privé-schuldeiser van Deelgenoot C wil zich in de onverdeelde nalatenschap (bijzondere gemeenschap) verhalen door C’s 25%-aandeel in alléén de zeilboot uit te winnen.',
+        options: [
+          'Toegestaan: een privé-crediteur mag altijd het aandeel in elk afzonderlijk goed uitwinnen.',
+          'Niet mogelijk: bij een bijzondere gemeenschap kan een privé-crediteur slechts het aandeel van de schuldenaar in de gehele gemeenschap uitwinnen (3:190/3:191), wat leidt tot vervanging van een deelgenoot.',
+          'Toegestaan, mits de zeilboot minder waard is dan de schuld.',
+          'Een privé-crediteur heeft in een bijzondere gemeenschap überhaupt geen enkel verhaalsrecht.'
+        ],
+        correctIndex: 1,
+        explanation: 'Anders dan bij de eenvoudige gemeenschap (art. 3:175 lid 3) kan een privé-crediteur bij een bijzondere gemeenschap geen aandeel in een afzonderlijk goed uitwinnen, maar uitsluitend het aandeel van de deelgenoot-schuldenaar in de gehele gemeenschap (art. 3:190 en 3:191 BW). Daardoor vindt vervanging van een deelgenoot plaats.'
+      },
+      {
+        id: 15,
+        title: 'Botsing tussen gemeenschapscrediteur en privé-crediteur',
+        communityType: 'bijzonder',
+        regime: 'geen',
+        article: 'art. 3:192 BW',
+        lawNature: 'Dwingend recht (afgescheiden vermogen)',
+        story: 'In de bijzondere gemeenschap (nalatenschap) meldt zich een schuldeiser wiens vordering naar verkeersopvattingen tot de gemeenschap behoort (gemeenschapscrediteur), gelijktijdig met een privé-crediteur van Deelgenoot A.',
+        options: [
+          'Beide crediteuren zijn volledig concurrent en delen pond-pondsgewijs in het vakantiehuis.',
+          'De privé-crediteur van A (50%) gaat voor omdat A het grootste aandeel heeft.',
+          'De bijzondere gemeenschap vormt een afgescheiden vermogen: de gemeenschapscrediteur verhaalt zich rechtstreeks op de goederen als geheel (3:192) en heeft de facto voorrang boven de privé-crediteur.',
+          'De gemeenschapscrediteur moet de aandelen van A, B en C afzonderlijk uitwinnen.'
+        ],
+        correctIndex: 2,
+        explanation: 'Op grond van art. 3:192 BW kunnen gemeenschapscrediteuren van een bijzondere gemeenschap hun vorderingen rechtstreeks op één of meer gemeenschapsgoederen als geheel verhalen. De bijzondere gemeenschap vormt een afgescheiden vermogen, waardoor gemeenschapscrediteuren de facto voorrang hebben boven privé-crediteuren.'
+      },
+      {
+        id: 16,
+        title: 'Privé-crediteur vordert verdeling; gemeenschapscrediteur grijpt in',
+        communityType: 'bijzonder',
+        regime: 'geen',
+        article: 'art. 3:180 & 3:193 BW (vgl. Pauliana 3:45)',
+        lawNature: 'Dwingend recht (relatieve vernietiging)',
+        story: 'Een privé-crediteur van C vordert verdeling van de bijzondere gemeenschap (art. 3:180) zodat hij zich op een aan C toebedeeld goed kan verhalen. De gemeenschapscrediteur vreest zijn voorrangspositie kwijt te raken en verzet zich. Toch gaan de deelgenoten over tot verdeling.',
+        options: [
+          'Een privé-crediteur mag nooit verdeling vorderen.',
+          'De gemeenschapscrediteur is bevoegd zich tegen verdeling te verzetten en de na verzet tot stand gekomen verdeling relatief te vernietigen (art. 3:193, uitwerking Pauliana 3:45).',
+          'De verdeling is van rechtswege absoluut nietig voor iedereen.',
+          'Zodra verdeling is gevorderd ex art. 3:180, verliest de gemeenschapscrediteur al zijn rechten.'
+        ],
+        correctIndex: 1,
+        explanation: 'Hoewel de privé-crediteur verdeling mag vorderen (art. 3:180), kan een verdeling nadelig zijn voor de gemeenschapscrediteur van een bijzondere gemeenschap. Art. 3:193 BW geeft hem daarom het recht zich te verzetten en een na zijn verzet tot stand gekomen verdeling te vernietigen. Die vernietiging werkt relatief (alleen t.b.v. de vernietigende crediteur en niet verder dan nodig).'
+      }
+    ];
+
+    /* =========================================================================
+       2. APPLICATIESTATUS (ALLE 4 NASLAGPANELEN STRIKT START OFF)
+       ========================================================================= */
+    const state = {
+      fontSize: 19,
+      inverted: false,
+      activeTab: 'game', // 'game' | 'sim'
+      communityType: 'eenvoudig', // 'eenvoudig' | 'bijzonder'
+      mgmtRegime: 'geen', // 'geen' | 'niet_ingeschreven' | 'ingeschreven'
+      score: 0,
+      streak: 0,
+      roundsPlayed: 0,
+      deck: [],
+      currentCase: null,
+      answeredCurrent: false,
+      log: [], // { round, title, communityType, chosenText, isCorrect, article }
+      panels: {
+        matrix: false,
+        schema: false,
+        juris: false,
+        log: false
+      }
+    };
+
+    /* =========================================================================
+       3. HULPFUNCTIES
+       ========================================================================= */
+    function getCssVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatCommunityLabel(type) {
+      return type === 'bijzonder'
+        ? 'Bijzondere gemeenschap (afgescheiden vermogen)'
+        : 'Eenvoudige gemeenschap';
+    }
+
+    function formatRegimeLabel(reg) {
+      if (reg === 'ingeschreven') return 'Overeenkomst (ingeschreven)';
+      if (reg === 'niet_ingeschreven') return 'Overeenkomst (niet ingeschreven)';
+      return 'Geen';
+    }
+
+    /* =========================================================================
+       4. TAB 1: CASUSSPEL LOGICA
+       ========================================================================= */
+    function refillDeckIfNeeded() {
+      if (state.deck.length === 0) {
+        state.deck = shuffleArray(CASE_POOL.map(c => c.id));
+      }
+    }
+
+    function drawNextCase() {
+      refillDeckIfNeeded();
+      const nextId = state.deck.pop();
+      const card = CASE_POOL.find(c => c.id === nextId);
+      state.currentCase = card;
+      state.answeredCurrent = false;
+
+      // Synchroniseer visuele gemeenschap met de getrokken casus
+      state.communityType = card.communityType;
+      state.mgmtRegime = card.regime;
+      syncConfigControls();
+      renderCaseCard();
+      renderAllVisuals();
+    }
+
+    function renderCaseCard() {
+      const card = state.currentCase;
+      const metaRow = document.getElementById('caseMetaRow');
+      const titleEl = document.getElementById('caseTitle');
+      const storyEl = document.getElementById('caseStory');
+      const optGrid = document.getElementById('optionsGrid');
+      const fbBox = document.getElementById('feedbackBox');
+      const remBadge = document.getElementById('deckRemainingBadge');
+
+      remBadge.textContent = `${state.deck.length} van ${CASE_POOL.length} resterend in stapel`;
+
+      if (!card) {
+        metaRow.innerHTML = '';
+        titleEl.textContent = 'Druk op "Trek nieuwe casuskaart" of Spatie om te starten';
+        storyEl.textContent = 'Beoordeel 16 realistische casussen over gebruik, beheer, beschikking en verhaal op gemeenschapsgoederen volgens art. 3:168–3:193 BW.';
+        optGrid.innerHTML = '';
+        fbBox.className = 'feedback-box';
+        return;
+      }
+
+      metaRow.innerHTML = `
+        <span class="badge meekrab">Casus #${card.id}</span>
+        <span class="badge ${card.communityType === 'bijzonder' ? 'warn' : 'info'}">${formatCommunityLabel(card.communityType)}</span>
+        <span class="badge">Beheersregeling: ${formatRegimeLabel(card.regime)}</span>
+      `;
+      titleEl.textContent = card.title;
+      storyEl.textContent = card.story;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      optGrid.innerHTML = card.options.map((txt, idx) => `
+        <button class="option-btn" data-opt="${idx}">
+          <span class="opt-letter">${letters[idx]}</span>
+          <span>${txt}</span>
+        </button>
+      `).join('');
+
+      fbBox.className = 'feedback-box';
+      fbBox.querySelector('#feedbackHead').innerHTML = '';
+      fbBox.querySelector('#feedbackText').textContent = '';
+    }
+
+    function handleAnswer(chosenIdx) {
+      if (!state.currentCase || state.answeredCurrent) return;
+      state.answeredCurrent = true;
+      state.roundsPlayed += 1;
+
+      const card = state.currentCase;
+      const isCorrect = chosenIdx === card.correctIndex;
+
+      if (isCorrect) {
+        state.streak += 1;
+        state.score += 10 + (state.streak >= 3 ? 5 : 0);
+      } else {
+        state.streak = 0;
+      }
+
+      // Markeer antwoordknoppen
+      const buttons = document.querySelectorAll('#optionsGrid .option-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === card.correctIndex) {
+          btn.classList.add('correct');
+        } else if (idx === chosenIdx && !isCorrect) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      // Toon juridische toetsing
+      const fbBox = document.getElementById('feedbackBox');
+      const fbHead = document.getElementById('feedbackHead');
+      const fbText = document.getElementById('feedbackText');
+
+      fbBox.className = `feedback-box visible ${isCorrect ? 'is-ok' : 'is-err'}`;
+      fbHead.innerHTML = `
+        <span class="badge ${isCorrect ? 'ok' : 'meekrab'}">${isCorrect ? 'GOED (+10 pt' + (state.streak >= 3 ? ' +5 reeksbonus' : '') + ')' : 'FOUT'}</span>
+        <span class="badge">${card.article}</span>
+        <span class="badge info">${card.lawNature}</span>
+      `;
+      fbText.textContent = card.explanation;
+
+      // Voeg toe aan casuslogboek
+      state.log.unshift({
+        round: state.roundsPlayed,
+        title: card.title,
+        communityType: card.communityType === 'bijzonder' ? 'Bijzonder' : 'Eenvoudig',
+        chosenText: card.options[chosenIdx],
+        isCorrect,
+        article: card.article
+      });
+
+      renderScoreBar();
+      renderLogPanel();
+    }
+
+    /* =========================================================================
+       5. TAB 2: VRIJE GOEDEREN- & VERHAALSSIMULATOR (VOLLEDIGE REGELENGINE)
+       ========================================================================= */
+    function evaluateSimulation(type, regime, actor, action) {
+      const isSpecial = type === 'bijzonder';
+      const hasReg = regime !== 'geen';
+
+      // A. GEMEENSCHAPSCREDITEUR
+      if (actor === 'gemeenschapscrediteur') {
+        if (!isSpecial) {
+          if (action === 'uitwinning_1goed' || action === 'uitwinning_geheel') {
+            return {
+              cls: 'st-cond',
+              status: 'BEPERKT / VOORWAARDELIJK',
+              title: 'Geen echte gemeenschapscrediteur in eenvoudige gemeenschap',
+              article: 'art. 3:175 lid 3 jo. 3:178 lid 2 BW (vgl. 3:192)',
+              nature: 'Dwingend recht',
+              rationale: 'De eenvoudige gemeenschap kent geen echte gemeenschapscrediteuren omdat schulden niet tot de gemeenschap behoren. Een crediteur van een voor rekening van de gezamenlijke deelgenoten komende schuld geldt als privé-crediteur van alle deelgenoten: hij kan de aandelen van alle deelgenoten in een goed uitwinnen, maar is daarbij concurrent met overige privé-crediteuren.'
+            };
+          }
+          if (action === 'verzet_vernietiging') {
+            return {
+              cls: 'st-no',
+              status: 'ONBEVOEGD / NIET MOGELIJK',
+              title: 'Geen verzet of vernietiging ex art. 3:193 bij eenvoudige gemeenschap',
+              article: 'art. 3:193 BW',
+              nature: 'Dwingend recht',
+              rationale: 'Art. 3:193 BW geldt uitsluitend voor gemeenschapscrediteuren van een bijzondere gemeenschap (afgescheiden vermogen).'
+            };
+          }
+          return {
+            cls: 'st-no',
+            status: 'ONBEVOEGD / NIET MOGELIJK',
+            title: 'Geen beheers-, gebruiks- of beschikkingsbevoegdheid voor crediteur',
+            article: 'art. 3:168–3:175 BW',
+            nature: 'Dwingend recht',
+            rationale: 'Een schuldeiser is geen deelgenoot en kan geen gebruiks-, beheers- of beschikkingshandelingen verrichten. Bovendien kent de eenvoudige gemeenschap geen echte gemeenschapscrediteuren.'
+          };
+        } else {
+          // Bijzondere gemeenschap + gemeenschapscrediteur
+          if (action === 'uitwinning_1goed') {
+            return {
+              cls: 'st-ok',
+              status: 'TOEGESTAAN',
+              title: 'Rechtstreeks verhaal op gemeenschapsgoederen als geheel (voorrang)',
+              article: 'art. 3:192 BW',
+              nature: 'Dwingend recht (afgescheiden vermogen)',
+              rationale: 'In een bijzondere gemeenschap verhalen gemeenschapscrediteuren hun vorderingen rechtstreeks op één of meer gemeenschapsgoederen als geheel (niet per aandeel). Zij genieten daarbij de facto voorrang boven privé-crediteuren.'
+            };
+          }
+          if (action === 'uitwinning_geheel') {
+            return {
+              cls: 'st-cond',
+              status: 'BEPERKT / VOORWAARDELIJK',
+              title: 'Gemeenschapscrediteur wint goederen als geheel uit, niet per aandeel',
+              article: 'art. 3:192 BW',
+              nature: 'Dwingend recht',
+              rationale: 'Een gemeenschapscrediteur hoeft geen onverdeeld aandeel uit te winnen; hij verhaalt zich rechtstreeks op de tot de bijzondere gemeenschap behorende goederen als geheel.'
+            };
+          }
+          if (action === 'verzet_vernietiging') {
+            return {
+              cls: 'st-ok',
+              status: 'TOEGESTAAN',
+              title: 'Verzet tegen verdeling en relatieve vernietiging (uitwerking Pauliana)',
+              article: 'art. 3:193 BW (jo. 3:45 BW)',
+              nature: 'Dwingend recht',
+              rationale: 'Omdat verdeling de voorrangspositie van de gemeenschapscrediteur aantast, kan hij zich tegen verdeling verzetten en een na zijn verzet tot stand gekomen verdeling vernietigen. De vernietiging werkt relatief (alleen t.b.v. hem en niet verder dan nodig).'
+            };
+          }
+          return {
+            cls: 'st-no',
+            status: 'ONBEVOEGD / NIET MOGELIJK',
+            title: 'Handeling komt uitsluitend aan deelgenoten (of privé-crediteur) toe',
+            article: 'art. 3:192–3:193 BW',
+            nature: 'Dwingend recht',
+            rationale: 'Een gemeenschapscrediteur heeft rechtstreeks verhaal op de goederen (3:192) en verzet/vernietiging tegen verdeling (3:193), maar kan niet als deelgenoot gebruiken, beheren of beschikken.'
+          };
+        }
+      }
+
+      // B. PRIVÉ-CREDITEUR
+      if (actor === 'prive_crediteur') {
+        if (action === 'uitwinning_1goed') {
+          if (!isSpecial) {
+            return {
+              cls: 'st-ok',
+              status: 'TOEGESTAAN',
+              title: 'Uitwinning van het aandeel in één afzonderlijk goed is toegestaan',
+              article: 'art. 3:175 lid 3 BW',
+              nature: 'Dwingend recht',
+              rationale: 'In een eenvoudige gemeenschap kan een privé-crediteur het onverdeelde aandeel van de deelgenoot-schuldenaar in een afzonderlijk gemeenschapsgoed (en in de gehele gemeenschap) uitwinnen.'
+            };
+          } else {
+            return {
+              cls: 'st-no',
+              status: 'ONBEVOEGD / NIET MOGELIJK',
+              title: 'Uitwinning op één afzonderlijk goed is geblokkeerd in bijzondere gemeenschap',
+              article: 'art. 3:190 & 3:191 BW',
+              nature: 'Dwingend recht (afgescheiden vermogen)',
+              rationale: 'Vóór verdeling kan een privé-crediteur geen afzonderlijke goederen aan de bijzondere gemeenschap onttrekken. Hij kan slechts het aandeel in de gehele gemeenschap uitwinnen (3:191) of verdeling vorderen (3:180).'
+            };
+          }
+        }
+        if (action === 'uitwinning_geheel') {
+          if (!isSpecial) {
+            return {
+              cls: 'st-ok',
+              status: 'TOEGESTAAN',
+              title: 'Uitwinning van het aandeel in de gehele eenvoudige gemeenschap',
+              article: 'art. 3:175 lid 3 BW',
+              nature: 'Dwingend recht',
+              rationale: 'Een privé-crediteur kan het aandeel van zijn schuldenaar in de gehele eenvoudige gemeenschap uitwinnen.'
+            };
+          } else {
+            return {
+              cls: 'st-cond',
+              status: 'BEPERKT / VOORWAARDELIJK',
+              title: 'Alleen aandeel in gehele gemeenschap (vervanging deelgenoot), tenzij uitgesloten',
+              article: 'art. 3:190 & 3:191 lid 1 BW',
+              nature: 'Afwijking ten nadele van privé-crediteur mogelijk',
+              rationale: 'De privé-crediteur kan uitsluitend het aandeel in de gehele bijzondere gemeenschap uitwinnen, waardoor vervanging van een deelgenoot plaatsvindt. Anders dan bij de eenvoudige gemeenschap kan de rechtsverhouding tussen deelgenoten uitwinning door een privé-crediteur uitsluiten (3:191 lid 1).'
+            };
+          }
+        }
+        if (action === 'verdeling_vorderen') {
+          return {
+            cls: isSpecial ? 'st-cond' : 'st-ok',
+            status: isSpecial ? 'BEPERKT / VOORWAARDELIJK' : 'TOEGESTAAN',
+            title: isSpecial
+              ? 'Verdeling vorderen mag, maar gemeenschapscrediteur kan zich verzetten'
+              : 'Privé-crediteur mag verdeling vorderen om zich op toebedeeld goed te verhalen',
+            article: isSpecial ? 'art. 3:180 jo. 3:193 BW' : 'art. 3:180 BW',
+            nature: 'Dwingend recht',
+            rationale: isSpecial
+              ? 'Omdat een onverdeeld aandeel lastig uitwinbaar is, mag de privé-crediteur verdeling vorderen (3:180). In een bijzondere gemeenschap kan een gemeenschapscrediteur zich daar echter tegen verzetten en een toch gesloten verdeling relatief vernietigen (3:193).'
+              : 'Omdat een onverdeeld aandeel vaak geen gemakkelijk verhaalobject is, geeft art. 3:180 BW de privé-crediteur de bevoegdheid verdeling te vorderen, waarna hij zich op een aan de schuldenaar toebedeeld goed in zijn geheel kan verhalen.'
+          };
+        }
+        return {
+          cls: 'st-no',
+          status: 'ONBEVOEGD / NIET MOGELIJK',
+          title: 'Privé-crediteur heeft geen deelgenoten- of gemeenschapscrediteursbevoegdheid',
+          article: 'art. 3:175 lid 3 / 3:180 / 3:191 BW',
+          nature: 'Dwingend recht',
+          rationale: 'Een privé-crediteur kan uitsluitend verhaalsacties ondernemen (uitwinning van het aandeel of verdeling vorderen ex 3:180), niet beheren, gebruiken, beschikken of zich ex art. 3:193 verzetten.'
+        };
+      }
+
+      // C. ÉÉN DEELGENOOT OF GEZAMENLIJKE DEELGENOTEN
+      const isSingle = actor === 'een_deelgenoot';
+
+      switch (action) {
+        case 'gebruik':
+          return {
+            cls: isSingle ? 'st-cond' : 'st-ok',
+            status: isSingle ? 'BEPERKT / VOORWAARDELIJK' : 'TOEGESTAAN',
+            title: isSingle
+              ? 'Gebruik toegestaan mits verenigbaar met recht overigen'
+              : 'Gezamenlijk gebruik volledig toegestaan',
+            article: 'art. 3:169 BW (jo. 3:168 BW)',
+            nature: 'Regelend recht',
+            rationale: hasReg
+              ? `De beheersregeling (${formatRegimeLabel(regime)}) is primair bepalend voor het gebruik (3:168). Zonder afwijking geldt 3:169: gebruik mag mits verenigbaar met het recht van de overigen; bij uitsluiting volgt schadeloosstelling (HR Harinarain/Kartaram).`
+              : 'Iedere deelgenoot is bevoegd tot gebruik, mits dit verenigbaar is met het recht van de overige deelgenoten (3:169). Wie anderen uitsluit, is verplicht tot schadeloosstelling (HR Harinarain/Kartaram, NJ 2001/59).'
+          };
+
+        case 'onderhoud_spoed':
+          return {
+            cls: 'st-ok',
+            status: 'TOEGESTAAN',
+            title: 'Iedere deelgenoot afzonderlijk bevoegd (ook tegen beheersregeling in)',
+            article: 'art. 3:170 lid 1 BW',
+            nature: 'Dwingend recht',
+            rationale: 'Tot handelingen dienende tot gewoon onderhoud, behoud of handelingen die geen uitstel kunnen lijden is iedere deelgenoot afzonderlijk bevoegd (3:170 lid 1). Dit is dwingend recht waarvan niet bij beheersregeling kan worden afgeweken.'
+          };
+
+        case 'overig_beheer':
+          if (isSingle) {
+            if (hasReg) {
+              const regNote = regime === 'niet_ingeschreven'
+                ? 'Let op: bij een registergoed (vakantiehuis) is een niet-ingeschreven regeling niet tegenwerpbaar aan een nieuwe koper onder bijzondere titel die haar niet kende (3:168 lid 4 jo. 3:17/3:24).'
+                : 'Door inschrijving in de openbare registers werkt de regeling ook tegen opvolgers onder bijzondere titel bij het vakantiehuis (3:168 lid 4 jo. 3:17/3:24).';
+              return {
+                cls: 'st-cond',
+                status: 'BEPERKT / VOORWAARDELIJK',
+                title: 'Alleen zelfstandig bevoegd indien aangewezen in de beheersregeling',
+                article: 'art. 3:170 lid 2 jo. 3:168 BW',
+                nature: 'Regelend recht',
+                rationale: `Overig beheer (zoals exploitatie of inning van vorderingen) vereist in beginsel gezamenlijk handelen, maar de beheersregeling kan één deelgenoot bevoegd maken. ${regNote}`
+              };
+            }
+            return {
+              cls: 'st-joint',
+              status: 'UITSLUITEND GEZAMENLIJK',
+              title: 'Overig beheer geschiedt zonder beheersregeling gezamenlijk',
+              article: 'art. 3:170 lid 2 BW (+ HR Van Tholen/NN, NJ 1995/410)',
+              nature: 'Regelend recht (afwijking via 3:168)',
+              rationale: 'Zonder beheersregeling zijn voor exploitatie en inning van vorderingen alle deelgenoten gezamenlijk nodig. Bij inning van een vordering kan een debiteur die te goeder trouw aan één deelgenoot betaalt wél bevrijd zijn (art. 6:34 lid 1).'
+            };
+          }
+          return {
+            cls: 'st-ok',
+            status: 'TOEGESTAAN',
+            title: 'Gezamenlijke deelgenoten zijn volledig bevoegd tot overig beheer',
+            article: 'art. 3:170 lid 2 BW',
+            nature: 'Regelend recht',
+            rationale: 'De deelgenoten gezamenlijk zijn volledig bevoegd tot alle daden van gewoon beheer, exploitatie en inning van vorderingen.'
+          };
+
+        case 'procederen':
+          return {
+            cls: 'st-ok',
+            status: 'TOEGESTAAN',
+            title: isSingle
+              ? 'Iedere deelgenoot mag zelfstandig t.b.v. de gemeenschap procederen en stuiten'
+              : 'Gezamenlijk procederen en stuiten is toegestaan',
+            article: 'art. 3:171 & 3:170 lid 1 slot BW + HR Sunresorts (NJ 1992/461)',
+            nature: 'Wettelijke bevoegdheid',
+            rationale: 'Iedere deelgenoot is afzonderlijk bevoegd ten behoeve van de gemeenschap rechtsvorderingen in te stellen (3:171) en een verjaring te stuiten (3:170 lid 1 slot). Het gewezen vonnis bindt alle deelgenoten (HR Sunresorts).'
+          };
+
+        case 'beschikking_geheel':
+          if (isSingle) {
+            return {
+              cls: 'st-joint',
+              status: 'UITSLUITEND GEZAMENLIJK',
+              title: 'Beschikking over een geheel gemeenschapsgoed vereist alle deelgenoten samen',
+              article: 'art. 3:170 lid 3 BW (uitz. 3:170 lid 1/2 & 3:174)',
+              nature: 'Dwingend recht',
+              rationale: 'Tot beschikking over een geheel gemeenschapsgoed zijn de deelgenoten uitsluitend gezamenlijk bevoegd (dwingend recht waarvan niet bij beheersregeling kan worden afgeweken). Enige uitzonderingen: de beschikking is tevens een beheersdaad waartoe één deelgenoot bevoegd is, of de rechter verleent machtiging (art. 3:174).'
+            };
+          }
+          return {
+            cls: 'st-ok',
+            status: 'TOEGESTAAN',
+            title: 'Gezamenlijke deelgenoten zijn bevoegd tot beschikking over het gehele goed',
+            article: 'art. 3:170 lid 3 BW',
+            nature: 'Dwingend recht',
+            rationale: 'Omdat alle deelgenoten tezamen handelen, zijn zij volledig beschikkingsbevoegd over het gehele gemeenschapsgoed.'
+          };
+
+        case 'verkoop_aandeel_1goed':
+          if (!isSpecial) {
+            return {
+              cls: 'st-ok',
+              status: 'TOEGESTAAN',
+              title: 'Afzonderlijk bevoegd in een eenvoudige gemeenschap',
+              article: 'art. 3:175 lid 1 BW',
+              nature: 'Regelend (tenzij rechtsverhouding anders)',
+              rationale: 'Bij een eenvoudige gemeenschap is iedere deelgenoot afzonderlijk bevoegd zijn onverdeelde aandeel in één afzonderlijk gemeenschapsgoed te verkopen en over te dragen, tenzij uit de tussen deelgenoten bestaande rechtsverhouding anders voortvloeit.'
+            };
+          }
+          if (isSingle) {
+            return {
+              cls: 'st-no',
+              status: 'ONBEVOEGD / NIET MOGELIJK',
+              title: 'Zonder toestemming verboden in een bijzondere gemeenschap',
+              article: 'art. 3:190 lid 1 BW',
+              nature: 'Bijzondere gemeenschap',
+              rationale: 'In een bijzondere gemeenschap mag een afzonderlijke deelgenoot zijn aandeel in één afzonderlijk goed NIET overdragen zonder toestemming van de overige deelgenoten (3:190 lid 1). Alleen pand of hypotheek vestigen mag zelfstandig.'
+            };
+          }
+          return {
+            cls: 'st-ok',
+            status: 'TOEGESTAAN',
+            title: 'Met gezamenlijke toestemming wel mogelijk',
+            article: 'art. 3:190 lid 1 BW',
+            nature: 'Bijzondere gemeenschap',
+            rationale: 'Wanneer de overige deelgenoten toestemming verlenen (gezamenlijk optreden), kan wel worden beschikt over een aandeel in een afzonderlijk goed binnen een bijzondere gemeenschap.'
+          };
+
+        case 'pand_hypotheek_1goed':
+          return {
+            cls: 'st-ok',
+            status: 'TOEGESTAAN',
+            title: isSpecial
+              ? 'Wél zelfstandig bevoegd tot pand/hypotheek in bijzondere gemeenschap!'
+              : 'Afzonderlijk bevoegd tot pand/hypotheek in eenvoudige gemeenschap',
+            article: isSpecial ? 'art. 3:190 leden 1 en 2 BW' : 'art. 3:175 lid 1 BW',
+            nature: isSpecial ? 'Wettelijke uitzondering op 3:190 lid 1' : 'Regelend recht',
+            rationale: isSpecial
+              ? 'Op grond van art. 3:190 leden 1 en 2 BW is een afzonderlijke deelgenoot in een bijzondere gemeenschap uitdrukkelijk bevoegd om zonder toestemming van de anderen pand of hypotheek te vestigen op zijn eigen aandeel in één afzonderlijk goed.'
+              : 'Op grond van art. 3:175 lid 1 BW is iedere deelgenoot in een eenvoudige gemeenschap afzonderlijk bevoegd zijn onverdeeld aandeel te bezwaren met pand of hypotheek.'
+          };
+
+        case 'beschikking_gehele_gem':
+          return {
+            cls: 'st-ok',
+            status: 'TOEGESTAAN',
+            title: 'Iedere deelgenoot is afzonderlijk bevoegd over zijn aandeel in de gehele gemeenschap',
+            article: isSpecial ? 'art. 3:191 lid 1 BW' : 'art. 3:175 lid 1 BW',
+            nature: 'Regelend (rechtsverhouding kan anders bepalen)',
+            rationale: isSpecial
+              ? 'Bij een bijzondere gemeenschap is iedere deelgenoot op grond van art. 3:191 lid 1 BW afzonderlijk bevoegd te beschikken over zijn onverdeeld aandeel in de gehele gemeenschap (tenzij uit de rechtsverhouding anders voortvloeit).'
+              : 'Bij een eenvoudige gemeenschap volgt uit optelling van art. 3:175 lid 1 BW dat iedere deelgenoot afzonderlijk kan beschikken over zijn aandeel in de gehele gemeenschap.'
+          };
+
+        case 'verdeling_vorderen':
+          return {
+            cls: 'st-ok',
+            status: 'TOEGESTAAN',
+            title: 'Deelgenoten kunnen verdeling van de gemeenschap vorderen',
+            article: 'art. 3:178 BW (vgl. 3:180 & 3:193)',
+            nature: 'Wettelijke bevoegdheid',
+            rationale: isSpecial
+              ? 'Iedere deelgenoot kan in beginsel verdeling vorderen, maar in een bijzondere gemeenschap kan een gemeenschapscrediteur zich op grond van art. 3:193 BW tegen de verdeling verzetten indien hij daardoor wordt benadeeld.'
+              : 'Iedere deelgenoot kan in beginsel te allen tijde verdeling van een gemeenschappelijk goed vorderen.'
+          };
+
+        case 'uitwinning_1goed':
+        case 'uitwinning_geheel':
+        case 'verzet_vernietiging':
+          return {
+            cls: 'st-no',
+            status: 'ONBEVOEGD / NIET MOGELIJK',
+            title: 'Verhaals- en verzetsrechten komen toe aan crediteuren, niet aan deelgenoten',
+            article: 'art. 3:175 lid 3 / 3:191–3:193 BW',
+            nature: 'Verhaalsrecht crediteuren',
+            rationale: 'Uitwinning en verzet tegen verdeling ex art. 3:193 BW zijn bevoegdheden van schuldeisers (privé-crediteuren of gemeenschapscrediteuren), niet van deelgenoten zelf.'
+          };
+
+        default:
+          return {
+            cls: 'st-cond',
+            status: 'BEPERKT / VOORWAARDELIJK',
+            title: 'Selecteer een combinatie',
+            article: 'Boek 3 BW',
+            nature: '—',
+            rationale: 'Kies een type gemeenschap, beheersregeling, actor en handeling.'
+          };
+      }
+    }
+
+    function renderSimulator() {
+      const type = document.getElementById('simType').value;
+      const regime = document.getElementById('simRegime').value;
+      const actor = document.getElementById('simActor').value;
+      const action = document.getElementById('simAction').value;
+
+      const res = evaluateSimulation(type, regime, actor, action);
+      const box = document.getElementById('simResultBox');
+      box.className = `sim-result ${res.cls}`;
+      document.getElementById('simStatusBadge').textContent = res.status;
+      document.getElementById('simResultTitle').textContent = res.title;
+      document.getElementById('simMetaRow').innerHTML = `
+        <span class="badge">${res.article}</span>
+        <span class="badge info">${res.nature}</span>
+      `;
+      document.getElementById('simRationale').textContent = res.rationale;
+    }
+
+    /* =========================================================================
+       6. INTERACTIEF SVG-VERHAALSSCHEMA (PANEEL 2)
+       ========================================================================= */
+    function renderVerhaalSvg() {
+      const svg = document.getElementById('verhaalSvg');
+      const isSpecial = state.communityType === 'bijzonder';
+      document.getElementById('schemaLiveBadge').textContent =
+        isSpecial ? 'Modus: Bijzondere gemeenschap (afgescheiden vermogen)' : 'Modus: Eenvoudige gemeenschap';
+
+      const cBg = getCssVar('--bg');
+      const cSurf = getCssVar('--surface');
+      const cBorder = getCssVar('--border-strong');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+      const cSoft = getCssVar('--meekrab-soft');
+      const cOk = getCssVar('--ok');
+      const cOkSoft = getCssVar('--ok-soft');
+      const cInfo = getCssVar('--info');
+      const cInfoSoft = getCssVar('--info-soft');
+
+      const defs = `
+        <defs>
+          <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cMeekrab}" />
+          </marker>
+          <marker id="arrOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cOk}" />
+          </marker>
+          <marker id="arrInfo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cInfo}" />
+          </marker>
+          <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cMuted}" />
+          </marker>
+        </defs>
+      `;
+
+      if (!isSpecial) {
+        // EENVOUDIGE GEMEENSCHAP
+        svg.innerHTML = `
+          ${defs}
+          <rect x="0" y="0" width="920" height="380" fill="${cBg}" />
+
+          <!-- Titelbalk in SVG -->
+          <text x="20" y="28" font-family="Georgia, serif" font-size="16" font-weight="800" fill="${cText}">Eenvoudige gemeenschap — Géén afgescheiden vermogen (art. 3:175 &amp; 3:180 BW)</text>
+
+          <!-- Linkerkolom: Crediteuren -->
+          <rect x="24" y="64" width="225" height="96" rx="8" fill="${cInfoSoft}" stroke="${cInfo}" stroke-width="2" />
+          <text x="136" y="92" text-anchor="middle" font-size="13.5" font-weight="800" fill="${cInfo}">Privé-crediteur</text>
+          <text x="136" y="112" text-anchor="middle" font-size="11.5" fill="${cText}">Schuldeiser van 1 deelgenoot</text>
+          <text x="136" y="132" text-anchor="middle" font-family="monospace" font-size="11" fill="${cMuted}">art. 3:175 lid 3 &amp; 3:180</text>
+
+          <rect x="24" y="216" width="225" height="106" rx="8" fill="${cSurf}" stroke="${cBorder}" stroke-width="1.8" stroke-dasharray="6 4" />
+          <text x="136" y="244" text-anchor="middle" font-size="13" font-weight="800" fill="${cText}">Gezamenlijke schuldeiser</text>
+          <text x="136" y="264" text-anchor="middle" font-size="11" fill="${cMuted}">Géén echte gemeenschapscrediteur</text>
+          <text x="136" y="282" text-anchor="middle" font-size="11" fill="${cMuted}">= privé-crediteur van allen</text>
+          <text x="136" y="302" text-anchor="middle" font-family="monospace" font-size="11" fill="${cMeekrab}">Concurrent (3:175 lid 3)</text>
+
+          <!-- Rechterkolom: Losse goederen (geen rood afgescheiden kader) -->
+          <rect x="445" y="54" width="445" height="288" rx="10" fill="${cSurf}" stroke="${cBorder}" stroke-width="2" stroke-dasharray="8 5" />
+          <text x="668" y="80" text-anchor="middle" font-size="13" font-weight="800" fill="${cMuted}">GEEN AFGESCHEIDEN VERMOGEN (Open structuur)</text>
+
+          <!-- 3 losse goederen -->
+          <rect x="470" y="102" width="125" height="92" rx="6" fill="${cBg}" stroke="${cBorder}" stroke-width="1.5" />
+          <text x="532" y="128" text-anchor="middle" font-size="12.5" font-weight="800" fill="${cText}">Vakantiehuis</text>
+          <text x="532" y="148" text-anchor="middle" font-size="11" fill="${cMuted}">A 50% | B 25% | C 25%</text>
+          <text x="532" y="172" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${cOk}">Aandeel uitwinbaar</text>
+
+          <rect x="606" y="102" width="125" height="92" rx="6" fill="${cBg}" stroke="${cBorder}" stroke-width="1.5" />
+          <text x="668" y="128" text-anchor="middle" font-size="12.5" font-weight="800" fill="${cText}">Zeilboot</text>
+          <text x="668" y="148" text-anchor="middle" font-size="11" fill="${cMuted}">A 50% | B 25% | C 25%</text>
+          <text x="668" y="172" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${cOk}">Aandeel uitwinbaar</text>
+
+          <rect x="742" y="102" width="125" height="92" rx="6" fill="${cBg}" stroke="${cBorder}" stroke-width="1.5" />
+          <text x="804" y="128" text-anchor="middle" font-size="12.5" font-weight="800" fill="${cText}">Vordering</text>
+          <text x="804" y="148" text-anchor="middle" font-size="11" fill="${cMuted}">A 50% | B 25% | C 25%</text>
+          <text x="804" y="172" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${cOk}">Aandeel uitwinbaar</text>
+
+          <!-- Verdeling box -->
+          <rect x="470" y="224" width="397" height="92" rx="6" fill="${cBg}" stroke="${cInfo}" stroke-width="1.5" />
+          <text x="668" y="250" text-anchor="middle" font-size="12.5" font-weight="800" fill="${cInfo}">Verdeling vorderen (art. 3:180 BW)</text>
+          <text x="668" y="272" text-anchor="middle" font-size="11.5" fill="${cText}">Privé-crediteur kan verdeling vorderen en zich daarna op het</text>
+          <text x="668" y="290" text-anchor="middle" font-size="11.5" fill="${cText}">toebedeelde goed in zijn geheel verhalen (géén 3:193-verzet).</text>
+
+          <!-- Pijlen -->
+          <path d="M 249 102 L 465 135" fill="none" stroke="${cOk}" stroke-width="2.6" marker-end="url(#arrOk)" />
+          <text x="348" y="103" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="${cOk}">Direct op aandeel in 1 goed</text>
+
+          <path d="M 249 135 C 330 165, 355 245, 464 260" fill="none" stroke="${cInfo}" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arrInfo)" />
+          <text x="345" y="196" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="${cInfo}">Verdeling (3:180)</text>
+
+          <path d="M 249 268 L 464 172" fill="none" stroke="${cMuted}" stroke-width="2" marker-end="url(#arrMuted)" />
+          <text x="366" y="242" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${cMuted}">Aandelen allen (concurrent)</text>
+        `;
+      } else {
+        // BIJZONDERE GEMEENSCHAP (AFGESCHEIDEN VERMOGEN)
+        svg.innerHTML = `
+          ${defs}
+          <rect x="0" y="0" width="920" height="380" fill="${cBg}" />
+
+          <!-- Titelbalk -->
+          <text x="20" y="28" font-family="Georgia, serif" font-size="16" font-weight="800" fill="${cMeekrab}">Bijzondere gemeenschap — Afgescheiden vermogen met voorrang (art. 3:190–3:193 BW)</text>
+
+          <!-- Gemeenschapscrediteur (boven links) -->
+          <rect x="24" y="58" width="230" height="106" rx="8" fill="${cSoft}" stroke="${cMeekrab}" stroke-width="2.4" />
+          <text x="139" y="86" text-anchor="middle" font-size="13.5" font-weight="800" fill="${cMeekrab}">Gemeenschapscrediteur</text>
+          <text x="139" y="106" text-anchor="middle" font-size="11.5" fill="${cText}">Schuld behoort tot gemeenschap</text>
+          <text x="139" y="126" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="${cMeekrab}">DE FACTO VOORRANG (3:192)</text>
+          <text x="139" y="146" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${cText}">Verzet &amp; vernietiging (3:193)</text>
+
+          <!-- Privé-crediteur (onder links) -->
+          <rect x="24" y="218" width="230" height="114" rx="8" fill="${cInfoSoft}" stroke="${cInfo}" stroke-width="2" />
+          <text x="139" y="246" text-anchor="middle" font-size="13.5" font-weight="800" fill="${cInfo}">Privé-crediteur</text>
+          <text x="139" y="266" text-anchor="middle" font-size="11.5" fill="${cText}">Schuldeiser van 1 deelgenoot</text>
+          <text x="139" y="286" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${cMeekrab}">Geen losse goederen (3:190)</text>
+          <text x="139" y="306" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${cInfo}">Alleen geheel (3:191) of 3:180</text>
+
+          <!-- Rood omkaderd AFGESCHEIDEN VERMOGEN -->
+          <rect x="442" y="50" width="452" height="172" rx="10" fill="${cSoft}" stroke="${cMeekrab}" stroke-width="3" />
+          <rect x="530" y="38" width="276" height="24" rx="5" fill="${cMeekrab}" />
+          <text x="668" y="54" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">AFGESCHEIDEN VERMOGEN (3:192)</text>
+
+          <!-- 3 Goederen binnen afgescheiden vermogen -->
+          <rect x="462" y="76" width="128" height="82" rx="6" fill="${cBg}" stroke="${cMeekrab}" stroke-width="1.4" />
+          <text x="526" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="${cText}">Vakantiehuis</text>
+          <text x="526" y="122" text-anchor="middle" font-size="10.5" fill="${cMuted}">Los aandeel geblokkeerd</text>
+          <text x="526" y="142" text-anchor="middle" font-family="monospace" font-size="10" fill="${cMeekrab}">(wel hypotheek 3:190)</text>
+
+          <rect x="604" y="76" width="128" height="82" rx="6" fill="${cBg}" stroke="${cMeekrab}" stroke-width="1.4" />
+          <text x="668" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="${cText}">Zeilboot</text>
+          <text x="668" y="122" text-anchor="middle" font-size="10.5" fill="${cMuted}">Los aandeel geblokkeerd</text>
+          <text x="668" y="142" text-anchor="middle" font-family="monospace" font-size="10" fill="${cMeekrab}">(wel pand 3:190)</text>
+
+          <rect x="746" y="76" width="128" height="82" rx="6" fill="${cBg}" stroke="${cMeekrab}" stroke-width="1.4" />
+          <text x="810" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="${cText}">Vordering</text>
+          <text x="810" y="122" text-anchor="middle" font-size="10.5" fill="${cMuted}">Goederen als geheel</text>
+          <text x="810" y="142" text-anchor="middle" font-family="monospace" font-size="10" fill="${cMeekrab}">uitwinbaar (3:192)</text>
+
+          <text x="668" y="198" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="${cMeekrab}">Direct verhaal op gehele goederen vóór elke privé-crediteur</text>
+
+          <!-- Onder rechts: Route voor privé-crediteur + 3:193 schild -->
+          <rect x="442" y="244" width="215" height="98" rx="8" fill="${cSurf}" stroke="${cInfo}" stroke-width="1.8" />
+          <text x="549" y="269" text-anchor="middle" font-size="12" font-weight="800" fill="${cInfo}">Aandeel in GEHEEL (3:191)</text>
+          <text x="549" y="290" text-anchor="middle" font-size="11" fill="${cText}">Vervanging van deelgenoot</text>
+          <text x="549" y="309" text-anchor="middle" font-size="10.5" fill="${cMuted}">(geen goed onttrokken;</text>
+          <text x="549" y="325" text-anchor="middle" font-size="10.5" fill="${cMuted}">uitsluiting mogelijk)</text>
+
+          <rect x="675" y="244" width="219" height="98" rx="8" fill="${cSurf}" stroke="${cMeekrab}" stroke-width="1.8" />
+          <text x="784" y="269" text-anchor="middle" font-size="12" font-weight="800" fill="${cMeekrab}">Schild: Verzet 3:193</text>
+          <text x="784" y="290" text-anchor="middle" font-size="11" fill="${cText}">Tegen verdeling ex 3:180</text>
+          <text x="784" y="309" text-anchor="middle" font-size="10.5" fill="${cMuted}">Relatieve vernietiging</text>
+          <text x="784" y="325" text-anchor="middle" font-size="10.5" fill="${cMuted}">(uitwerking Pauliana 3:45)</text>
+
+          <!-- Pijlen -->
+          <!-- Gemeenschapscrediteur -> Afgescheiden vermogen -->
+          <path d="M 254 106 L 434 106" fill="none" stroke="${cMeekrab}" stroke-width="3.2" marker-end="url(#arrRed)" />
+          <text x="344" y="96" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="${cMeekrab}">VOORRANG (3:192)</text>
+
+          <!-- Privé-crediteur geblokkeerd naar afgescheiden vermogen -->
+          <path d="M 254 242 L 424 168" fill="none" stroke="${cMeekrab}" stroke-width="1.8" stroke-dasharray="4 4" />
+          <circle cx="348" cy="201" r="12" fill="${cMeekrab}" />
+          <text x="348" y="205" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#FFFFFF">✕</text>
+          <text x="348" y="182" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="${cMeekrab}">Geblokkeerd (3:190)</text>
+
+          <!-- Privé-crediteur -> Aandeel in geheel (3:191) -->
+          <path d="M 254 288 L 434 288" fill="none" stroke="${cInfo}" stroke-width="2.4" marker-end="url(#arrInfo)" />
+          <text x="344" y="278" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="${cInfo}">Uitwinning 3:191</text>
+
+          <!-- Privé-crediteur -> Verdeling 3:180 naar 3:193 schild -->
+          <path d="M 254 316 C 340 362, 620 368, 725 344" fill="none" stroke="${cMuted}" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrMuted)" />
+          <text x="515" y="366" text-anchor="middle" font-family="monospace" font-size="10.5" fill="${cMuted}">Verdeling vorderen (3:180) botst op 3:193-schild</text>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       7. ALGEMENE RENDERING (BORD, SCORE, LOGBOEK, CSV)
+       ========================================================================= */
+    function renderScoreBar() {
+      document.getElementById('statScore').textContent = state.score;
+      document.getElementById('statStreak').textContent = state.streak;
+      document.getElementById('statRound').textContent = `${state.roundsPlayed} / ${CASE_POOL.length}`;
+    }
+
+    function renderCommunityBoard() {
+      const isSpecial = state.communityType === 'bijzonder';
+      document.getElementById('boardTypeBadge').textContent = formatCommunityLabel(state.communityType);
+      document.getElementById('boardRegBadge').textContent = `Beheersregeling: ${formatRegimeLabel(state.mgmtRegime)}`;
+
+      const goodsBox = document.getElementById('goodsContainer');
+      goodsBox.classList.toggle('segregated', isSpecial);
+
+      const poolBadge = document.getElementById('assetPoolStatus');
+      poolBadge.textContent = isSpecial ? 'Afgescheiden vermogen (3:192)' : 'Geen afgescheiden vermogen';
+      poolBadge.className = isSpecial ? 'badge meekrab' : 'badge';
+
+      const houseBadge = document.getElementById('houseStatusBadge');
+      if (state.mgmtRegime === 'ingeschreven') {
+        houseBadge.textContent = 'Regeling ingeschreven (werkt tegen derden)';
+        houseBadge.className = 'badge ok';
+      } else if (state.mgmtRegime === 'niet_ingeschreven') {
+        houseBadge.textContent = 'Niet ingeschreven (3:17/3:24 risico)';
+        houseBadge.className = 'badge warn';
+      } else {
+        houseBadge.textContent = 'Wettelijke regels (3:169–3:172)';
+        houseBadge.className = 'badge';
+      }
+
+      const boatBadge = document.getElementById('boatStatusBadge');
+      boatBadge.textContent = isSpecial ? 'Los aandeel geblokkeerd (3:190)' : 'Vrij aandeel (3:175 lid 1)';
+      boatBadge.className = isSpecial ? 'badge meekrab' : 'badge ok';
+
+      const claimBadge = document.getElementById('claimStatusBadge');
+      claimBadge.textContent = state.mgmtRegime === 'geen'
+        ? 'Inning: gezamenlijk (3:170 lid 2)'
+        : 'Inning: conform beheersregeling';
+    }
+
+    function renderLogPanel() {
+      document.getElementById('logCountBadge').textContent = `${state.log.length} beantwoorde casussen`;
+      const tbody = document.getElementById('logTableBody');
+      if (state.log.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:14px;">Nog geen casuskaarten beantwoord.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.log.map(row => `
+        <tr>
+          <td class="mono">${row.round}</td>
+          <td><strong>${row.title}</strong></td>
+          <td>${row.communityType}</td>
+          <td>${row.chosenText}</td>
+          <td><span class="badge ${row.isCorrect ? 'ok' : 'meekrab'}">${row.isCorrect ? 'Goed' : 'Fout'}</span></td>
+          <td class="mono">${row.article}</td>
+        </tr>
+      `).join('');
+    }
+
+    function syncConfigControls() {
+      document.getElementById('btnTypeSimple').classList.toggle('active', state.communityType === 'eenvoudig');
+      document.getElementById('btnTypeSpecial').classList.toggle('active', state.communityType === 'bijzonder');
+      document.getElementById('btnRegNone').classList.toggle('active', state.mgmtRegime === 'geen');
+      document.getElementById('btnRegUnreg').classList.toggle('active', state.mgmtRegime === 'niet_ingeschreven');
+      document.getElementById('btnRegReg').classList.toggle('active', state.mgmtRegime === 'ingeschreven');
+
+      document.getElementById('simType').value = state.communityType;
+      document.getElementById('simRegime').value = state.mgmtRegime;
+    }
+
+    function renderAllVisuals() {
+      renderScoreBar();
+      renderCommunityBoard();
+      renderSimulator();
+      if (state.panels.schema) {
+        renderVerhaalSvg();
+      }
+      renderLogPanel();
+    }
+
+    function exportLogCsv() {
+      const header = ['Ronde', 'Casus', 'Type_Gemeenschap', 'Gekozen_Antwoord', 'Oordeel', 'Wetsartikel'];
+      const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+      const lines = [header.join(';')];
+      [...state.log].reverse().forEach(r => {
+        lines.push([
+          r.round,
+          esc(r.title),
+          esc(r.communityType),
+          esc(r.chosenText),
+          r.isCorrect ? 'Goed' : 'Fout',
+          esc(r.article)
+        ].join(';'));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'goederenspel_boek3bw_logboek.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function resetScore() {
+      state.score = 0;
+      state.streak = 0;
+      state.roundsPlayed = 0;
+      state.log = [];
+      state.deck = shuffleArray(CASE_POOL.map(c => c.id));
+      state.currentCase = null;
+      state.answeredCurrent = false;
+      renderCaseCard();
+      renderAllVisuals();
+    }
+
+    /* =========================================================================
+       8. EVENT LISTENERS, TOEGANKELIJKHEID & SNELTOETSEN
+       ========================================================================= */
+    // Tabbladen wisselen
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        state.activeTab = target;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.dataset.tab === target;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        document.getElementById('tabGame').classList.toggle('active', target === 'game');
+        document.getElementById('tabSim').classList.toggle('active', target === 'sim');
+      });
+    });
+
+    // Bovenbalk schakelaars voor Type Gemeenschap & Beheersregeling
+    document.querySelectorAll('[data-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.communityType = btn.dataset.type;
+        syncConfigControls();
+        renderAllVisuals();
+      });
+    });
+
+    document.querySelectorAll('[data-reg]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mgmtRegime = btn.dataset.reg;
+        syncConfigControls();
+        renderAllVisuals();
+      });
+    });
+
+    // Simulator dropdowns
+    document.getElementById('simType').addEventListener('change', (e) => {
+      state.communityType = e.target.value;
+      syncConfigControls();
+      renderAllVisuals();
+    });
+
+    document.getElementById('simRegime').addEventListener('change', (e) => {
+      state.mgmtRegime = e.target.value;
+      syncConfigControls();
+      renderAllVisuals();
+    });
+
+    document.getElementById('simActor').addEventListener('change', renderSimulator);
+    document.getElementById('simAction').addEventListener('change', renderSimulator);
+
+    // Casusspel knoppen
+    document.getElementById('btnNextCase').addEventListener('click', drawNextCase);
+    document.getElementById('optionsGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button.option-btn');
+      if (!btn || btn.disabled) return;
+      handleAnswer(parseInt(btn.dataset.opt, 10));
+    });
+
+    document.getElementById('btnResetScore').addEventListener('click', resetScore);
+    document.getElementById('btnExportCsv').addEventListener('click', exportLogCsv);
+
+    // 4 START-OFF naslagpanelen toggles
+    const panelMap = {
+      matrix: 'panelMatrix',
+      schema: 'panelSchema',
+      juris: 'panelJuris',
+      log: 'panelLog'
+    };
+
+    document.querySelectorAll('.layer-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.panel;
+        state.panels[key] = !state.panels[key];
+        const isOn = state.panels[key];
+        btn.classList.toggle('on', isOn);
+        btn.setAttribute('aria-pressed', String(isOn));
+        btn.querySelector('.state-tag').textContent = isOn ? 'AAN' : 'UIT';
+        document.getElementById(panelMap[key]).classList.toggle('visible', isOn);
+        if (key === 'schema' && isOn) {
+          renderVerhaalSvg();
+        }
+      });
+    });
+
+    // Lettergrootte A- / A+ (15px t/m 26px) & Invert
+    function applyFontSize() {
+      document.documentElement.style.setProperty('--base-font', `${state.fontSize}px`);
+      document.getElementById('fontSizeBadge').textContent = `${state.fontSize}px`;
+    }
+
+    document.getElementById('btnFontDown').addEventListener('click', () => {
+      state.fontSize = Math.max(15, state.fontSize - 1);
+      applyFontSize();
+    });
+
+    document.getElementById('btnFontUp').addEventListener('click', () => {
+      state.fontSize = Math.min(26, state.fontSize + 1);
+      applyFontSize();
+    });
+
+    document.getElementById('btnInvert').addEventListener('click', (e) => {
+      state.inverted = !state.inverted;
+      document.body.classList.toggle('inverted', state.inverted);
+      e.target.classList.toggle('active', state.inverted);
+      if (state.panels.schema) {
+        renderVerhaalSvg();
+      }
+    });
+
+    // Sneltoetsen: Spatie voor volgende casus (op Tab 1), R voor reset score
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space' && state.activeTab === 'game') {
+        e.preventDefault();
+        drawNextCase();
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        resetScore();
+      }
+    });
+
+    // Initialisatie
+    state.deck = shuffleArray(CASE_POOL.map(c => c.id));
+    syncConfigControls();
+    renderAllVisuals();
+    drawNextCase();
+  </script>
+</body>
+</html>
