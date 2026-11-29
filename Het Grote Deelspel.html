@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Het Grote Deelspel — Verdeling, Overbedeling &amp; Boek 3 BW</title>
+  <style>
+    /* =========================================================================
+       VISUELE STIJL & TOEGANKELIJKHEID
+       Heldere witte achtergrond (#FFFFFF), donkere tekst (#1A1A1A),
+       strakke lichtgrijze randen (#D4D4D4) en Zeeuws meekrab-rood (#A31C1C).
+       Basislettergrootte: 19px (schaalbaar via A- / A+ tussen 15px en 26px).
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F7;
+      --surface-alt: #EFEFEF;
+      --border: #D4D4D4;
+      --border-strong: #A3A3A3;
+      --text: #1A1A1A;
+      --text-muted: #525252;
+      --meekrab: #A31C1C;
+      --meekrab-hover: #821414;
+      --meekrab-soft: #FBF0F0;
+      --meekrab-mid: #D89494;
+      --ok: #156235;
+      --ok-soft: #ECF7F0;
+      --warn: #8A5400;
+      --warn-soft: #FFF6E5;
+      --info: #1E4B7A;
+      --info-soft: #EDF4FB;
+      --radius: 8px;
+      --base-font: 19px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Hoge-contrast kleurinversie (Invert knop) */
+    body.inverted {
+      --bg: #121212;
+      --surface: #1D1D1D;
+      --surface-alt: #282828;
+      --border: #3B3B3B;
+      --border-strong: #6B6B6B;
+      --text: #F4F4F4;
+      --text-muted: #B8B8B8;
+      --meekrab: #E85D5D;
+      --meekrab-hover: #F57A7A;
+      --meekrab-soft: #361919;
+      --meekrab-mid: #A33E3E;
+      --ok: #58D68D;
+      --ok-soft: #152E1E;
+      --warn: #F5B041;
+      --warn-soft: #332610;
+      --info: #6CB4EE;
+      --info-soft: #162738;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-font);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.46;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .app-shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 20px 56px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* =========================================================================
+       KOPBALK & TOEGANKELIJKHEIDSCONTROLES
+       ========================================================================= */
+    header.top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 4px double var(--meekrab);
+      margin-bottom: 16px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.16;
+    }
+
+    .title-block h1 .accent {
+      color: var(--meekrab);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .a11y-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       KNOPPEN & BADGES
+       ========================================================================= */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+      line-height: 1.25;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--text);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--meekrab-hover);
+      border-color: var(--meekrab-hover);
+    }
+
+    .btn.a11y {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      background: var(--surface);
+    }
+
+    .btn.a11y.active {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .badge.meekrab {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab-mid);
+      color: var(--meekrab);
+    }
+
+    .badge.ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .badge.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .badge.info {
+      background: var(--info-soft);
+      border-color: var(--info);
+      color: var(--info);
+    }
+
+    /* =========================================================================
+       DEEL-UITDAGINGEN BALK (SPELMODUS MET SCORE)
+       ========================================================================= */
+    .challenge-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--meekrab);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .challenge-bar.solved {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      border-left-color: var(--ok);
+    }
+
+    .challenge-info {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .challenge-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .challenge-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+    }
+
+    .challenge-desc {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .challenge-bar.solved .challenge-desc {
+      color: var(--text);
+    }
+
+    .challenge-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       SCENARIO-KIEZER & WAARDERINGSMODEL
+       ========================================================================= */
+    .config-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      margin-bottom: 16px;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .config-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .config-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .config-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .seg-control {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 140px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .seg-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .seg-btn.active {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    /* Vrije boedel editor (Preset 3) */
+    .custom-editor {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      flex-direction: column;
+    }
+
+    .custom-editor.visible {
+      display: flex;
+    }
+
+    .custom-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .field-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-mini label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .field-mini input {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      width: 110px;
+    }
+
+    .field-mini input.wide {
+      font-family: var(--font-sans);
+      width: 210px;
+    }
+
+    /* =========================================================================
+       PANELEN & GOEDERENKAARTEN
+       ========================================================================= */
+    .panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .goods-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1060px) {
+      .goods-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .goods-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .good-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .good-card.st-assigned {
+      border-top: 4px solid var(--meekrab);
+    }
+
+    .good-card.st-undivided {
+      border-top: 4px solid var(--warn);
+    }
+
+    .good-card.st-sold {
+      border-top: 4px solid var(--info);
+    }
+
+    .good-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .good-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px;
+    }
+
+    .good-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .good-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .good-name {
+      font-weight: 800;
+      font-size: 0.9rem;
+      line-height: 1.2;
+    }
+
+    .good-values {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.76rem;
+    }
+
+    .euro-edit {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .euro-edit input {
+      width: 82px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .assign-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .assign-btns-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .a-btn {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+    }
+
+    .a-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .a-btn.active-p {
+      background: var(--meekrab);
+      border-color: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .a-btn.active-u {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #FFFFFF;
+    }
+
+    .a-btn.active-s {
+      background: var(--info);
+      border-color: var(--info);
+      color: #FFFFFF;
+    }
+
+    /* Sub-optie bij Onverdeeld (3:169 / Harinarain-Kartaram) */
+    .undivided-box {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn);
+      border-radius: 6px;
+      padding: 8px 9px;
+      font-size: 0.74rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .undivided-box.hk-active {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+    }
+
+    .usage-toggle {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .usage-toggle label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .usage-toggle input {
+      accent-color: var(--meekrab);
+    }
+
+    /* =========================================================================
+       LIVE VERDELINGSBALANS & VERREKENINGEN
+       ========================================================================= */
+    .balance-layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .balance-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    table.data-table thead th {
+      background: var(--surface);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.data-table tfoot td {
+      background: var(--surface);
+      font-weight: 800;
+      border-top: 2px solid var(--border-strong);
+    }
+
+    .diff-pos {
+      color: var(--meekrab);
+      font-weight: 800;
+    }
+
+    .diff-neg {
+      color: var(--info);
+      font-weight: 800;
+    }
+
+    .diff-zero {
+      color: var(--ok);
+      font-weight: 800;
+    }
+
+    .settlement-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settlement-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .settlement-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--meekrab);
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .settlement-item.clear {
+      border-left-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .extra-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+    }
+
+    /* =========================================================================
+       STRIKTE "START OFF" ANALYTISCHE & JURIDISCHE PANELEN
+       ========================================================================= */
+    .layers-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .layers-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .layer-toggle {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .layer-toggle .state-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .layer-toggle.on {
+      background: var(--meekrab-soft);
+      border-color: var(--meekrab);
+      color: var(--meekrab);
+    }
+
+    .layer-toggle.on .state-tag {
+      background: var(--meekrab);
+      color: #FFFFFF;
+    }
+
+    .ref-panel {
+      display: none; /* STRIKT START OFF */
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 16px;
+    }
+
+    .ref-panel.visible {
+      display: block;
+    }
+
+    .svg-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+    }
+
+    .legal-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .legal-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .legal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.81rem;
+    }
+
+    .legal-card.active-rule {
+      border-left-color: var(--meekrab);
+      background: var(--meekrab-soft);
+    }
+
+    .legal-card.active-ok {
+      border-left-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .legal-card h4 {
+      margin: 0 0 4px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .legal-card p {
+      margin: 0;
+      line-height: 1.44;
+    }
+
+    pre.deed-box {
+      margin: 0;
+      padding: 13px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .inline-toast {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ok);
+      margin-left: 8px;
+    }
+
+    .del-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--meekrab);
+      cursor: pointer;
+    }
+
+    .del-btn:hover {
+      background: var(--meekrab);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =======================================================================
+         BOVENBALK: TITEL, A-/A+, INVERT EN RESET (R)
+         ======================================================================= -->
+    <header class="top-bar">
+      <div class="title-block">
+        <h1>Het Grote Deelspel <span class="accent">— Verdeling &amp; Overbedeling</span></h1>
+        <p class="subtitle">Verdeling, Overbedeling &amp; Gemeenschap (art. 3:168–3:193 BW)</p>
+      </div>
+      <div class="a11y-controls" role="group" aria-label="Weergave en reset">
+        <button class="btn a11y" id="btnFontDown" title="Lettergrootte verkleinen">A-</button>
+        <span class="badge" id="fontSizeBadge">19px</span>
+        <button class="btn a11y" id="btnFontUp" title="Lettergrootte vergroten">A+</button>
+        <button class="btn a11y" id="btnInvert" title="Kleurinversie (hoge contrastmodus)">Invert</button>
+        <button class="btn" id="btnReset" title="Zet het huidige scenario terug naar beginstand (R)">Reset (R)</button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         DEEL-UITDAGINGEN BALK (6 OPDRACHTEN MET LIVE CONTROLE & SCORE)
+         ======================================================================= -->
+    <section class="challenge-bar" id="challengeBar" aria-live="polite">
+      <div class="challenge-info">
+        <div class="challenge-meta">
+          <span class="badge meekrab" id="challengeNumBadge">Uitdaging 1 / 6</span>
+          <span class="badge" id="challengeStatusBadge">Open</span>
+          <span class="challenge-title" id="challengeTitle">Sluitende Beddenverdeling (Model B)</span>
+        </div>
+        <p class="challenge-desc" id="challengeDesc"></p>
+      </div>
+      <div class="challenge-actions">
+        <span class="badge ok" id="scoreBadge">Score: 0 / 6</span>
+        <button class="btn primary" id="btnNextChallenge">Volgende uitdaging</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SCENARIO-KIEZER & WAARDERINGSMODEL
+         ======================================================================= -->
+    <section class="config-panel" aria-label="Scenario en waarderingsmodel">
+      <div class="config-grid">
+        <div class="config-group">
+          <span class="config-label">1. Scenario-kiezer (Boedel)</span>
+          <div class="seg-control" role="group" aria-label="Kies scenario">
+            <button class="seg-btn active" data-preset="bedden">Preset 1: De Bedden-Erfenis</button>
+            <button class="seg-btn" data-preset="trimmer">Preset 2: Gemeenschap &amp; Neushaartrimmer</button>
+            <button class="seg-btn" data-preset="eigen">Preset 3: Eigen Boedel (Vrij)</button>
+          </div>
+        </div>
+        <div class="config-group">
+          <span class="config-label">2. Waarderingsmodel</span>
+          <div class="seg-control" role="group" aria-label="Kies waarderingsmodel">
+            <button class="seg-btn" data-model="A">Model A: Euro-waarde (€)</button>
+            <button class="seg-btn active" data-model="B">Model B: Per eenheid / Slaapplaats (Breuken)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vrije Boedel-editor (alleen zichtbaar in Preset 3) -->
+      <div class="custom-editor" id="customEditor">
+        <div class="custom-row">
+          <div class="field-mini">
+            <label for="w1">Gewicht D1</label>
+            <input type="number" id="w1" min="1" max="99" value="2">
+          </div>
+          <div class="field-mini">
+            <label for="w2">Gewicht D2</label>
+            <input type="number" id="w2" min="1" max="99" value="1">
+          </div>
+          <div class="field-mini">
+            <label for="w3">Gewicht D3</label>
+            <input type="number" id="w3" min="1" max="99" value="1">
+          </div>
+          <button class="btn" id="btnApplyWeights">Aandelen bijwerken</button>
+          <span class="badge info" id="customFracPreview">2/4 · 1/4 · 1/4</span>
+        </div>
+
+        <div class="custom-row">
+          <div class="field-mini">
+            <label for="newGoodName">Nieuw goed (naam)</label>
+            <input type="text" id="newGoodName" class="wide" placeholder="Bijv. Antieke tafel" maxlength="40">
+          </div>
+          <div class="field-mini">
+            <label for="newGoodEuro">Waarde (€)</label>
+            <input type="number" id="newGoodEuro" min="0" step="10" value="800">
+          </div>
+          <div class="field-mini">
+            <label for="newGoodUnits">Eenheden</label>
+            <input type="number" id="newGoodUnits" min="1" max="100" value="2">
+          </div>
+          <button class="btn primary" id="btnAddGood">+ Goed toevoegen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         INTERACTIEVE GOEDERENKAARTEN (TOEDELEN)
+         ======================================================================= -->
+    <section class="panel" aria-label="Goederenkaarten toedelen">
+      <div class="panel-header">
+        <h2 class="panel-title">Goederenkaarten — Toedelen, Onverdeeld laten of Verkopen</h2>
+        <span class="badge meekrab" id="boedelSummaryBadge">Boedel: 3 goederen · € 3.000,00 · 5 eenheden</span>
+      </div>
+      <div class="goods-grid" id="goodsGrid"></div>
+    </section>
+
+    <!-- =======================================================================
+         LIVE VERDELINGSBALANS & OVERBEDELING
+         ======================================================================= -->
+    <section class="panel" aria-label="Live verdelingsbalans en verrekening">
+      <div class="panel-header">
+        <h2 class="panel-title">Live Verdelingsbalans &amp; Overbedeling</h2>
+        <span class="badge" id="modelActiveBadge">Model B: Exacte breuken (per eenheid)</span>
+      </div>
+
+      <div class="balance-layout">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Deelgenoot</th>
+                <th>Aandeel</th>
+                <th>Rechtmatig aandeel</th>
+                <th>Toebedeeld</th>
+                <th>Verschil (Over-/Onderbedeling)</th>
+              </tr>
+            </thead>
+            <tbody id="balanceBody"></tbody>
+            <tfoot id="balanceFoot"></tfoot>
+          </table>
+        </div>
+
+        <div class="settlement-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size:0.88rem;">Automatische Verrekening (Wie betaalt wie?)</strong>
+            <span class="badge meekrab" id="settlementCountBadge">0 betalingen</span>
+          </div>
+          <ul class="settlement-list" id="settlementList"></ul>
+          <div class="extra-status-row" id="extraStatusRow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         STRIKTE "START OFF" SCHAKELBALK (ALLE 4 STANDAARD UIT)
+         ======================================================================= -->
+    <section class="layers-bar" aria-label="Analytische en juridische panelen">
+      <span class="layers-label">Analytische &amp; juridische panelen (standaard UIT):</span>
+      <div class="toggle-group">
+        <button class="layer-toggle" data-panel="diagram" aria-pressed="false">
+          <span class="state-tag">UIT</span> Breuken- &amp; Verrekeningsdiagram (SVG)
+        </button>
+        <button class="layer-toggle" data-panel="matrix" aria-pressed="false">
+          <span class="state-tag">UIT</span> Matrix Model A vs. Model B
+        </button>
+        <button class="layer-toggle" data-panel="legal" aria-pressed="false">
+          <span class="state-tag">UIT</span> Boek 3 BW Juridische Toets
+        </button>
+        <button class="layer-toggle" data-panel="deed" aria-pressed="false">
+          <span class="state-tag">UIT</span> Verdelingsakte &amp; CSV-Export
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEEL 1: BREUKEN- & VERREKENINGSDIAGRAM (SVG) - START OFF -->
+    <section class="ref-panel" id="panelDiagram" aria-label="Breuken en Verrekeningsdiagram">
+      <div class="panel-header">
+        <h3 class="panel-title">1. Breuken- &amp; Verrekeningsdiagram (SVG)</h3>
+        <span class="badge meekrab" id="diagramModeBadge">Live gekoppeld aan huidige verdeling</span>
+      </div>
+      <svg class="svg-chart" id="diagramSvg" viewBox="0 0 920 330" role="img" aria-label="Staafdiagram van rechtmatig aandeel versus toebedeeld en verrekeningspijlen"></svg>
+    </section>
+
+    <!-- PANEEL 2: MATRIX MODEL A VS. MODEL B - START OFF -->
+    <section class="ref-panel" id="panelMatrix" aria-label="Matrix Model A versus Model B">
+      <div class="panel-header">
+        <h3 class="panel-title">2. Matrix Model A vs. Model B — De Bedden-Erfenis (2/3 · 1/6 · 1/6)</h3>
+        <span class="badge">2 tweepersoonsbedden + 1 eenpersoonsbed</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Deelgenoot</th>
+              <th>Erfdeel</th>
+              <th>Model A: Per bed (3 bedden totaal)</th>
+              <th>Model B: Per slaapplaats (5 slaapplaatsen totaal)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Deelgenoot 1</strong></td>
+              <td class="mono"><strong>2/3</strong> (66,7%)</td>
+              <td>Recht op <strong>2 bedden</strong>. Krijgt 2 tweepersoonsbedden &rarr; verschil <span class="diff-zero">0</span> (exact sluitend).</td>
+              <td>Recht op <strong>3 1/3 plaats</strong>. Krijgt 2 tweepersoonsbedden (4 plaatsen) &rarr; overbedeling <span class="diff-pos">+2/3 plaats</span>.</td>
+            </tr>
+            <tr>
+              <td><strong>Deelgenoot 2</strong></td>
+              <td class="mono"><strong>1/6</strong> (16,7%)</td>
+              <td>Recht op <strong>1/2 bed</strong>. Samen met D3 op 1 eenpersoonsbed (50/50 onverdeeld) of uitkoop van <span class="diff-pos">+1/2 bed</span>.</td>
+              <td>Recht op <strong>5/6 plaats</strong>. Krijgt het eenpersoonsbed (1 plaats) &rarr; overbedeling <span class="diff-pos">+1/6 plaats</span>.</td>
+            </tr>
+            <tr>
+              <td><strong>Deelgenoot 3</strong></td>
+              <td class="mono"><strong>1/6</strong> (16,7%)</td>
+              <td>Recht op <strong>1/2 bed</strong>. Bij toedeling aan D2: onderbedeling <span class="diff-neg">-1/2 bed</span> (uitkoop door D2).</td>
+              <td>Recht op <strong>5/6 plaats</strong>. Krijgt geen bed (0 plaatsen) &rarr; onderbedeling <span class="diff-neg">-5/6 plaats</span> (ontvangt 2/3 van D1 + 1/6 van D2).</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Som / Controle</td>
+              <td class="mono">1 (100%)</td>
+              <td>3 bedden = 3 bedden · Verrekening som = 0</td>
+              <td>5 plaatsen = 5 plaatsen · (+2/3) + (+1/6) + (-5/6) = 0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEEL 3: BOEK 3 BW JURIDISCHE TOETS - START OFF -->
+    <section class="ref-panel" id="panelLegal" aria-label="Boek 3 BW Juridische Toets">
+      <div class="panel-header">
+        <h3 class="panel-title">3. Boek 3 BW Juridische Toets (Live op huidige verdeling)</h3>
+        <span class="badge meekrab" id="legalSummaryBadge">Live beoordeling</span>
+      </div>
+      <div class="legal-list" id="legalList"></div>
+    </section>
+
+    <!-- PANEEL 4: VERDELINGSAKTE & CSV-EXPORT - START OFF -->
+    <section class="ref-panel" id="panelDeed" aria-label="Verdelingsakte en CSV-Export">
+      <div class="panel-header">
+        <h3 class="panel-title">4. Verdelingsakte &amp; CSV-Export</h3>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button class="btn" id="btnCopyDeed">Kopieer Akte</button>
+          <button class="btn primary" id="btnDownloadCsv">Download CSV</button>
+          <span class="inline-toast" id="copyToast" aria-live="polite"></span>
+        </div>
+      </div>
+      <pre class="deed-box" id="deedText"></pre>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. EXACTE BREUKENREKENKUNDE (GEEN ZWEVENDE-KOMMA-RUIS)
+       ========================================================================= */
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function frac(n, d = 1) {
+      if (d === 0) return { n: 0, d: 1 };
+      if (d < 0) {
+        n = -n;
+        d = -d;
+      }
+      if (n === 0) return { n: 0, d: 1 };
+      const g = gcd(n, d);
+      return { n: Math.round(n / g), d: Math.round(d / g) };
+    }
+
+    const Frac = {
+      fromInt: (k) => frac(Math.round(k), 1),
+      add: (a, b) => frac(a.n * b.d + b.n * a.d, a.d * b.d),
+      sub: (a, b) => frac(a.n * b.d - b.n * a.d, a.d * b.d),
+      mul: (a, b) => frac(a.n * b.n, a.d * b.d),
+      div: (a, b) => frac(a.n * b.d, a.d * b.n),
+      neg: (a) => frac(-a.n, a.d),
+      abs: (a) => frac(Math.abs(a.n), a.d),
+      cmp: (a, b) => (a.n * b.d) - (b.n * a.d),
+      isZero: (a) => a.n === 0,
+      toNumber: (a) => a.n / a.d,
+      // Geef eenvoudige breuk terug zoals 2/3 of 1/6
+      toSimple: (a) => (a.d === 1 ? String(a.n) : `${a.n}/${a.d}`),
+      // Geef gemengd getal terug zoals "3 1/3", "+2/3", "-5/6", "0"
+      toMixed: (a, showSign = false) => {
+        if (a.n === 0) return '0';
+        const sign = a.n < 0 ? '-' : (showSign ? '+' : '');
+        const absN = Math.abs(a.n);
+        const whole = Math.floor(absN / a.d);
+        const rem = absN % a.d;
+        if (rem === 0) return `${sign}${whole}`;
+        if (whole === 0) return `${sign}${rem}/${a.d}`;
+        return `${sign}${whole} ${rem}/${a.d}`;
+      }
+    };
+
+    function fmtEuro(val, showSign = false) {
+      const rounded = Math.round(val * 100) / 100;
+      if (Math.abs(rounded) < 0.005) return '€ 0,00';
+      const sign = rounded < 0 ? '-' : (showSign ? '+' : '');
+      const abs = Math.abs(rounded).toFixed(2);
+      const [intPart, decPart] = abs.split('.');
+      const withDots = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return `${sign}€ ${withDots},${decPart}`;
+    }
+
+    function fmtPct(f) {
+      return ((f.n / f.d) * 100).toFixed(1).replace('.', ',') + '%';
+    }
+
+    /* =========================================================================
+       2. INLINE SVG-ICONEN VOOR GOEDEREN
+       ========================================================================= */
+    function getGoodIconSvg(iconType) {
+      const stroke = 'currentColor';
+      switch (iconType) {
+        case 'bed2':
+          return `<svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="10" width="36" height="28" rx="3"/>
+            <rect x="10" y="14" width="12" height="7" rx="2"/>
+            <rect x="26" y="14" width="12" height="7" rx="2"/>
+            <line x1="6" y1="25" x2="42" y2="25"/>
+            <line x1="10" y1="38" x2="10" y2="42"/>
+            <line x1="38" y1="38" x2="38" y2="42"/>
+          </svg>`;
+        case 'bed1':
+          return `<svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="13" y="10" width="22" height="28" rx="3"/>
+            <rect x="17" y="14" width="14" height="7" rx="2"/>
+            <line x1="13" y1="25" x2="35" y2="25"/>
+            <line x1="16" y1="38" x2="16" y2="42"/>
+            <line x1="32" y1="38" x2="32" y2="42"/>
+          </svg>`;
+        case 'house':
+          return `<svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 23 L24 9 L40 23"/>
+            <path d="M12 20 V39 H36 V20"/>
+            <rect x="20" y="27" width="8" height="12"/>
+          </svg>`;
+        case 'boat':
+          return `<svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M24 8 V30"/>
+            <path d="M24 10 L36 27 H24"/>
+            <path d="M21 14 L12 27 H21"/>
+            <path d="M8 32 H40 L35 39 H13 Z"/>
+          </svg>`;
+        case 'trimmer':
+          return `<svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="19" y="17" width="10" height="23" rx="4"/>
+            <path d="M21 17 L22 9 H26 L27 17"/>
+            <line x1="24" y1="24" x2="24" y2="30"/>
+            <circle cx="24" cy="34" r="1.5"/>
+          </svg>`;
+        default:
+          return `<svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 17 L24 9 L38 17 V31 L24 39 L10 31 Z"/>
+            <path d="M10 17 L24 25 L38 17"/>
+            <line x1="24" y1="25" x2="24" y2="39"/>
+          </svg>`;
+      }
+    }
+
+    /* =========================================================================
+       3. SCENARIO-PRESETS & DEEL-UITDAGINGEN
+       ========================================================================= */
+    const PRESETS = {
+      bedden: {
+        name: 'De Bedden-Erfenis',
+        weights: [4, 1, 1], // exact 2/3, 1/6, 1/6
+        names: ['Deelgenoot 1', 'Deelgenoot 2', 'Deelgenoot 3'],
+        defaultModel: 'B',
+        goods: [
+          { id: 'b1', name: 'Tweepersoonsbed A', euro: 1200, units: 2, unitLabel: 'slaapplaatsen', icon: 'bed2', assign: 'U', usage: 'joint' },
+          { id: 'b2', name: 'Tweepersoonsbed B', euro: 1200, units: 2, unitLabel: 'slaapplaatsen', icon: 'bed2', assign: 'U', usage: 'joint' },
+          { id: 'b3', name: 'Eenpersoonsbed C',  euro: 600,  units: 1, unitLabel: 'slaapplaats',   icon: 'bed1', assign: 'U', usage: 'joint' }
+        ]
+      },
+      trimmer: {
+        name: 'Gemeenschap & Neushaartrimmer',
+        weights: [2, 1, 1], // exact 1/2, 1/4, 1/4
+        names: ['Deelgenoot 1', 'Deelgenoot 2', 'Deelgenoot 3'],
+        defaultModel: 'A',
+        goods: [
+          { id: 't1', name: 'Vakantiehuis',    euro: 120000, units: 10, unitLabel: 'eenheden', icon: 'house',   assign: 'U', usage: 'joint' },
+          { id: 't2', name: 'Zeilboot',        euro: 24000,  units: 4,  unitLabel: 'eenheden', icon: 'boat',    assign: 'U', usage: 'joint' },
+          { id: 't3', name: 'Tweepersoonsbed', euro: 1200,   units: 2,  unitLabel: 'eenheden', icon: 'bed2',    assign: 'U', usage: 'joint' },
+          { id: 't4', name: 'Neushaartrimmer', euro: 40,     units: 1,  unitLabel: 'eenheid',  icon: 'trimmer', assign: 'U', usage: 'joint' }
+        ]
+      },
+      eigen: {
+        name: 'Eigen Boedel (Vrij)',
+        weights: [2, 1, 1],
+        names: ['Deelgenoot 1', 'Deelgenoot 2', 'Deelgenoot 3'],
+        defaultModel: 'A',
+        goods: [
+          { id: 'e1', name: 'Gemeenschappelijk goed 1', euro: 1200, units: 2, unitLabel: 'eenheden', icon: 'box', assign: 'U', usage: 'joint' },
+          { id: 'e2', name: 'Gemeenschappelijk goed 2', euro: 600,  units: 1, unitLabel: 'eenheid',  icon: 'box', assign: 'U', usage: 'joint' }
+        ]
+      }
+    };
+
+    const CHALLENGES = [
+      {
+        id: 1,
+        title: 'Sluitende Beddenverdeling (Model B)',
+        desc: 'Kies Preset 1 (Bedden-Erfenis) en Model B. Verdeel alle drie de bedden onder D1, D2 en D3 zodat niets onverdeeld blijft en de exacte overbedeling (+2/3, +1/6, -5/6) zichtbaar wordt.',
+        check: (st, calc) => {
+          if (st.preset !== 'bedden' || st.model !== 'B') return false;
+          const allAssigned = st.goods.every(g => g.assign === 'D1' || g.assign === 'D2' || g.assign === 'D3');
+          if (!allAssigned) return false;
+          const diffs = calc.rows.map(r => Frac.toMixed(r.diffFrac, true));
+          return diffs.includes('+2/3') && diffs.includes('+1/6') && diffs.includes('-5/6');
+        }
+      },
+      {
+        id: 2,
+        title: 'Minimale Contante Verrekening (Model A)',
+        desc: 'Verdeel de Bedden-Erfenis (Preset 1) onder Model A zonder iets te verkopen met de kleinst mogelijke geldstroom: geef D1 beide tweepersoonsbedden en D2 of D3 het eenpersoonsbed.',
+        check: (st) => {
+          if (st.preset !== 'bedden' || st.model !== 'A') return false;
+          const b1 = st.goods.find(g => g.id === 'b1');
+          const b2 = st.goods.find(g => g.id === 'b2');
+          const b3 = st.goods.find(g => g.id === 'b3');
+          if (!b1 || !b2 || !b3) return false;
+          return b1.assign === 'D1' && b2.assign === 'D1' && (b3.assign === 'D2' || b3.assign === 'D3');
+        }
+      },
+      {
+        id: 3,
+        title: 'De Onverdeelde Patstelling',
+        desc: 'Geef in de Bedden-Erfenis (Preset 1) beide tweepersoonsbedden aan D1 en laat het eenpersoonsbed op "Onverdeeld" achter voor D2 en D3 (art. 3:168/3:169 BW).',
+        check: (st) => {
+          if (st.preset !== 'bedden') return false;
+          const b1 = st.goods.find(g => g.id === 'b1');
+          const b2 = st.goods.find(g => g.id === 'b2');
+          const b3 = st.goods.find(g => g.id === 'b3');
+          return Boolean(b1 && b2 && b3 && b1.assign === 'D1' && b2.assign === 'D1' && b3.assign === 'U');
+        }
+      },
+      {
+        id: 4,
+        title: 'Harinarain/Kartaram Trigger',
+        desc: 'Laat minimaal één goed op "Onverdeeld" staan en zet het gebruik op "Uitsluitend door D1" om de schadeloosstellingsplicht (HR 22-12-2000) te activeren.',
+        check: (st) => st.goods.some(g => g.assign === 'U' && g.usage === 'exclusive_d1')
+      },
+      {
+        id: 5,
+        title: 'Verkoop-Arbitrage (art. 3:185 BW)',
+        desc: 'Los de hele Bedden-Erfenis (Preset 1) op zonder enige overbedeling door alle drie de bedden op "Verkopen" te zetten.',
+        check: (st) => st.preset === 'bedden' && st.goods.length >= 3 && st.goods.every(g => g.assign === 'S')
+      },
+      {
+        id: 6,
+        title: 'Vrije Boedel-proef',
+        desc: 'Ga naar Preset 3 (Eigen Boedel), voeg een eigen goed toe en zorg dat de volledige boedel zonder onverdeelde resten wordt verdeeld (toedelen of verkopen).',
+        check: (st) => st.preset === 'eigen' && st.customAdded && st.goods.length > 0 && st.goods.every(g => g.assign !== 'U')
+      }
+    ];
+
+    /* =========================================================================
+       4. APPLICATIESTATUS (ALLE 4 PANELEN STRIKT START OFF)
+       ========================================================================= */
+    const state = {
+      fontSize: 19,
+      inverted: false,
+      preset: 'bedden',
+      model: 'B', // 'A' = Euro, 'B' = Per eenheid (breuken)
+      weights: [4, 1, 1],
+      names: ['Deelgenoot 1', 'Deelgenoot 2', 'Deelgenoot 3'],
+      goods: [],
+      customAdded: false,
+      nextGoodId: 100,
+      challengeIdx: 0,
+      solvedIds: new Set(),
+      panels: {
+        diagram: false,
+        matrix: false,
+        legal: false,
+        deed: false
+      }
+    };
+
+    /* =========================================================================
+       5. BEREKENINGSMOTOR: BALANS, OVERBEDELING & MINIMALE VERREKENING
+       ========================================================================= */
+    function computeDistribution() {
+      const totalWeight = state.weights.reduce((s, w) => s + w, 0);
+      const shares = state.weights.map(w => frac(w, totalWeight));
+
+      let totalAllEuro = 0;
+      let totalAllUnits = 0;
+      let distEuro = 0;      // Verdeelde boedel (toebedeeld + verkocht)
+      let distUnits = 0;
+      let soldEuro = 0;
+      let soldUnits = 0;
+      let undividedCount = 0;
+      let undividedEuro = 0;
+      let undividedUnits = 0;
+      let exclusiveD1Count = 0;
+
+      const assignedEuro = [0, 0, 0];
+      const assignedUnits = [0, 0, 0];
+      const assignedGoods = [[], [], []];
+
+      state.goods.forEach(g => {
+        const eur = Math.max(0, Number(g.euro) || 0);
+        const u = Math.max(1, Math.round(Number(g.units) || 1));
+        totalAllEuro += eur;
+        totalAllUnits += u;
+
+        if (g.assign === 'D1' || g.assign === 'D2' || g.assign === 'D3') {
+          const idx = g.assign === 'D1' ? 0 : (g.assign === 'D2' ? 1 : 2);
+          assignedEuro[idx] += eur;
+          assignedUnits[idx] += u;
+          assignedGoods[idx].push(g.name);
+          distEuro += eur;
+          distUnits += u;
+        } else if (g.assign === 'S') {
+          soldEuro += eur;
+          soldUnits += u;
+          distEuro += eur;
+          distUnits += u;
+        } else {
+          undividedCount += 1;
+          undividedEuro += eur;
+          undividedUnits += u;
+          if (g.usage === 'exclusive_d1') exclusiveD1Count += 1;
+        }
+      });
+
+      // Exacte berekening per deelgenoot (zowel in Euro als in exacte eenheden-breuken)
+      // Verkochte goederen worden exact naar aandeel uitgekeerd (0 overbedeling).
+      const distEuroCentsFrac = Frac.fromInt(Math.round(distEuro * 100));
+      const soldEuroCentsFrac = Frac.fromInt(Math.round(soldEuro * 100));
+      const distUnitsFrac = Frac.fromInt(distUnits);
+      const soldUnitsFrac = Frac.fromInt(soldUnits);
+
+      const rows = [0, 1, 2].map(i => {
+        const share = shares[i];
+
+        // Model A (Euro in exacte centen-breuk om afrondfouten te voorkomen)
+        const entitledCents = Frac.mul(share, distEuroCentsFrac);
+        const receivedCents = Frac.add(
+          Frac.fromInt(Math.round(assignedEuro[i] * 100)),
+          Frac.mul(share, soldEuroCentsFrac)
+        );
+        const diffCents = Frac.sub(receivedCents, entitledCents);
+
+        // Model B (Exacte eenheden-breuk)
+        const entitledFrac = Frac.mul(share, distUnitsFrac);
+        const receivedFrac = Frac.add(
+          Frac.fromInt(assignedUnits[i]),
+          Frac.mul(share, soldUnitsFrac)
+        );
+        const diffFrac = Frac.sub(receivedFrac, entitledFrac);
+
+        return {
+          idx: i,
+          name: state.names[i],
+          share,
+          assignedGoods: assignedGoods[i],
+          entitledEuro: Frac.toNumber(entitledCents) / 100,
+          receivedEuro: Frac.toNumber(receivedCents) / 100,
+          diffEuro: Frac.toNumber(diffCents) / 100,
+          diffCents,
+          entitledFrac,
+          receivedFrac,
+          diffFrac
+        };
+      });
+
+      // Minimale verrekeningen (greedy matching met exacte breuken)
+      const settlements = computeMinimalSettlements(rows, state.model);
+
+      return {
+        shares,
+        totalAllEuro,
+        totalAllUnits,
+        distEuro,
+        distUnits,
+        soldEuro,
+        soldUnits,
+        undividedCount,
+        undividedEuro,
+        undividedUnits,
+        exclusiveD1Count,
+        rows,
+        settlements
+      };
+    }
+
+    function computeMinimalSettlements(rows, model) {
+      // Overbedeeld (diff > 0) betaalt aan onderbedeeld (diff < 0)
+      const debtors = [];
+      const creditors = [];
+
+      rows.forEach(r => {
+        const f = model === 'B' ? r.diffFrac : r.diffCents;
+        if (f.n > 0) {
+          debtors.push({ idx: r.idx, name: r.name, amt: f });
+        } else if (f.n < 0) {
+          creditors.push({ idx: r.idx, name: r.name, amt: Frac.neg(f) });
+        }
+      });
+
+      // Sorteer van groot naar klein voor minimaal aantal transacties
+      debtors.sort((a, b) => Frac.cmp(b.amt, a.amt));
+      creditors.sort((a, b) => Frac.cmp(b.amt, a.amt));
+
+      const transfers = [];
+      let di = 0, ci = 0;
+
+      while (di < debtors.length && ci < creditors.length) {
+        const d = debtors[di];
+        const c = creditors[ci];
+        const pay = Frac.cmp(d.amt, c.amt) <= 0 ? d.amt : c.amt;
+
+        if (!Frac.isZero(pay)) {
+          transfers.push({
+            fromIdx: d.idx,
+            from: d.name,
+            toIdx: c.idx,
+            to: c.name,
+            amountFrac: pay,
+            amountEuro: Frac.toNumber(pay) / 100
+          });
+        }
+
+        d.amt = Frac.sub(d.amt, pay);
+        c.amt = Frac.sub(c.amt, pay);
+
+        if (Frac.isZero(d.amt)) di++;
+        if (Frac.isZero(c.amt)) ci++;
+      }
+
+      return transfers;
+    }
+
+    /* =========================================================================
+       6. LADEN VAN PRESET & RENDEREN VAN HET DEELBORD
+       ========================================================================= */
+    function loadPreset(presetKey, keepModel = false) {
+      const p = PRESETS[presetKey];
+      state.preset = presetKey;
+      state.weights = [...p.weights];
+      state.names = [...p.names];
+      state.goods = p.goods.map(g => ({ ...g }));
+      state.customAdded = false;
+      if (!keepModel) {
+        state.model = p.defaultModel;
+      }
+
+      document.getElementById('w1').value = state.weights[0];
+      document.getElementById('w2').value = state.weights[1];
+      document.getElementById('w3').value = state.weights[2];
+
+      renderAll();
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function renderConfigUI() {
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === state.preset);
+      });
+      document.querySelectorAll('[data-model]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.model === state.model);
+      });
+
+      const isCustom = state.preset === 'eigen';
+      document.getElementById('customEditor').classList.toggle('visible', isCustom);
+
+      const totW = state.weights.reduce((s, w) => s + w, 0);
+      const preview = state.weights.map(w => Frac.toSimple(frac(w, totW))).join(' · ');
+      document.getElementById('customFracPreview').textContent = preview;
+    }
+
+    function renderGoodsGrid(calc) {
+      document.getElementById('boedelSummaryBadge').textContent =
+        `Boedel: ${state.goods.length} goederen · ${fmtEuro(calc.totalAllEuro)} · ${calc.totalAllUnits} eenheden`;
+
+      const grid = document.getElementById('goodsGrid');
+      const isCustom = state.preset === 'eigen';
+
+      grid.innerHTML = state.goods.map(g => {
+        const stCls = g.assign === 'U' ? 'st-undivided' : (g.assign === 'S' ? 'st-sold' : 'st-assigned');
+        const unitTxt = g.units === 1
+          ? (g.unitLabel.endsWith('en') ? g.unitLabel.slice(0, -2) : g.unitLabel)
+          : g.unitLabel;
+
+        const undividedHtml = g.assign === 'U' ? `
+          <div class="undivided-box ${g.usage === 'exclusive_d1' ? 'hk-active' : ''}">
+            <div style="font-weight:700;">Blijft in onverdeelde gemeenschap (art. 3:168/3:169):</div>
+            <div class="usage-toggle">
+              <label>
+                <input type="radio" name="usage_${g.id}" value="joint" data-usage-id="${g.id}" ${g.usage === 'joint' ? 'checked' : ''}>
+                Gebruik: Gezamenlijk (3:169)
+              </label>
+              <label>
+                <input type="radio" name="usage_${g.id}" value="exclusive_d1" data-usage-id="${g.id}" ${g.usage === 'exclusive_d1' ? 'checked' : ''}>
+                Uitsluitend door D1 (Harinarain/Kartaram &rarr; schadeloosstelling)
+              </label>
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <article class="good-card ${stCls}">
+            <div class="good-top">
+              <div class="good-icon" aria-hidden="true">${getGoodIconSvg(g.icon)}</div>
+              <div class="good-meta">
+                <div class="good-name-row">
+                  <span class="good-name">${g.name}</span>
+                  ${isCustom && state.goods.length > 1 ? `<button class="del-btn" data-del-id="${g.id}" title="Verwijder goed">✕</button>` : ''}
+                </div>
+                <div class="good-values">
+                  <label class="euro-edit" title="Pas euro-waarde aan">
+                    <span>€</span>
+                    <input type="number" min="0" step="10" value="${g.euro}" data-euro-id="${g.id}" aria-label="Waarde in euro voor ${g.name}">
+                  </label>
+                  <span class="badge">${g.units} ${unitTxt}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="assign-btns" role="group" aria-label="Toedelen aan deelgenoot">
+              <button class="a-btn ${g.assign === 'D1' ? 'active-p' : ''}" data-assign-id="${g.id}" data-target="D1">Deelgenoot 1</button>
+              <button class="a-btn ${g.assign === 'D2' ? 'active-p' : ''}" data-assign-id="${g.id}" data-target="D2">Deelgenoot 2</button>
+              <button class="a-btn ${g.assign === 'D3' ? 'active-p' : ''}" data-assign-id="${g.id}" data-target="D3">Deelgenoot 3</button>
+            </div>
+
+            <div class="assign-btns-bottom" role="group" aria-label="Onverdeeld of verkopen">
+              <button class="a-btn ${g.assign === 'U' ? 'active-u' : ''}" data-assign-id="${g.id}" data-target="U">Onverdeeld (3:168)</button>
+              <button class="a-btn ${g.assign === 'S' ? 'active-s' : ''}" data-assign-id="${g.id}" data-target="S">Verkopen (3:185)</button>
+            </div>
+
+            ${undividedHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderBalance(calc) {
+      const isB = state.model === 'B';
+      document.getElementById('modelActiveBadge').textContent = isB
+        ? 'Model B: Per eenheid / Slaapplaats (exacte breuken)'
+        : 'Model A: Euro-waarde (€)';
+
+      const tbody = document.getElementById('balanceBody');
+      tbody.innerHTML = calc.rows.map(r => {
+        const shareStr = `${Frac.toSimple(r.share)} (${fmtPct(r.share)})`;
+        let entitledStr, receivedStr, diffStr, diffCls;
+
+        if (isB) {
+          entitledStr = Frac.toMixed(r.entitledFrac);
+          receivedStr = Frac.toMixed(r.receivedFrac);
+          diffStr = Frac.toMixed(r.diffFrac, true);
+          diffCls = r.diffFrac.n > 0 ? 'diff-pos' : (r.diffFrac.n < 0 ? 'diff-neg' : 'diff-zero');
+          if (r.diffFrac.n > 0) diffStr += ' (Overbedeling)';
+          else if (r.diffFrac.n < 0) diffStr += ' (Onderbedeling)';
+          else diffStr = '0 (Sluitend)';
+        } else {
+          entitledStr = fmtEuro(r.entitledEuro);
+          receivedStr = fmtEuro(r.receivedEuro);
+          const dc = r.diffCents.n;
+          diffCls = dc > 0 ? 'diff-pos' : (dc < 0 ? 'diff-neg' : 'diff-zero');
+          if (dc > 0) diffStr = `${fmtEuro(r.diffEuro, true)} (Overbedeling)`;
+          else if (dc < 0) diffStr = `${fmtEuro(r.diffEuro, true)} (Onderbedeling)`;
+          else diffStr = '€ 0,00 (Sluitend)';
+        }
+
+        const goodsNote = r.assignedGoods.length > 0
+          ? `<div style="font-size:0.7rem; color:var(--text-muted);">${r.assignedGoods.join(', ')}</div>`
+          : '';
+
+        return `
+          <tr>
+            <td><strong>${r.name}</strong>${goodsNote}</td>
+            <td class="mono">${shareStr}</td>
+            <td class="mono">${entitledStr}</td>
+            <td class="mono">${receivedStr}</td>
+            <td class="mono ${diffCls}">${diffStr}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const tfoot = document.getElementById('balanceFoot');
+      tfoot.innerHTML = `
+        <tr>
+          <td>Totaal verdeelde boedel</td>
+          <td class="mono">1 (100%)</td>
+          <td class="mono">${isB ? calc.distUnits + ' eenh.' : fmtEuro(calc.distEuro)}</td>
+          <td class="mono">${isB ? calc.distUnits + ' eenh.' : fmtEuro(calc.distEuro)}</td>
+          <td class="mono diff-zero">${isB ? '0 (Sluitend)' : '€ 0,00 (Sluitend)'}</td>
+        </tr>
+      `;
+
+      // Verrekeningslijst
+      const sList = document.getElementById('settlementList');
+      document.getElementById('settlementCountBadge').textContent =
+        `${calc.settlements.length} ${calc.settlements.length === 1 ? 'betaling' : 'betalingen'}`;
+
+      if (calc.settlements.length === 0) {
+        sList.innerHTML = `<li class="settlement-item clear">Geen contante verrekening nodig — het verdeelde saldo sluit exact op 0.</li>`;
+      } else {
+        sList.innerHTML = calc.settlements.map(t => {
+          const valStr = isB
+            ? `${Frac.toMixed(t.amountFrac)} eenheid`
+            : fmtEuro(t.amountEuro);
+          return `
+            <li class="settlement-item">
+              <span><strong>${t.from}</strong> &rarr; <strong>${t.to}</strong></span>
+              <span class="badge meekrab">${valStr}</span>
+            </li>
+          `;
+        }).join('');
+      }
+
+      // Status onverdeeld & verkocht
+      const extraRow = document.getElementById('extraStatusRow');
+      const pills = [];
+      if (calc.undividedCount > 0) {
+        pills.push(`<span class="badge warn">Onverdeeld: ${calc.undividedCount} goed(eren) (${isB ? calc.undividedUnits + ' eenh.' : fmtEuro(calc.undividedEuro)})</span>`);
+      } else {
+        pills.push(`<span class="badge ok">Niets onverdeeld</span>`);
+      }
+      if (calc.soldEuro > 0 || calc.soldUnits > 0) {
+        pills.push(`<span class="badge info">Verkocht (3:185): ${isB ? calc.soldUnits + ' eenh.' : fmtEuro(calc.soldEuro)} (verdeeld naar aandeel)</span>`);
+      }
+      if (calc.exclusiveD1Count > 0) {
+        pills.push(`<span class="badge meekrab">Harinarain/Kartaram actief (${calc.exclusiveD1Count}×)</span>`);
+      }
+      extraRow.innerHTML = pills.join('');
+    }
+
+    /* =========================================================================
+       7. DEEL-UITDAGINGEN CONTROLEREN
+       ========================================================================= */
+    function renderChallengeBar(calc) {
+      // Controleer alle uitdagingen (zodat score direct optelt bij behalen)
+      const current = CHALLENGES[state.challengeIdx];
+      const currentSolvedNow = current.check(state, calc);
+      if (currentSolvedNow) {
+        state.solvedIds.add(current.id);
+      }
+
+      const isSolved = state.solvedIds.has(current.id);
+      const bar = document.getElementById('challengeBar');
+      bar.classList.toggle('solved', isSolved);
+
+      document.getElementById('challengeNumBadge').textContent = `Uitdaging ${current.id} / ${CHALLENGES.length}`;
+      const stBadge = document.getElementById('challengeStatusBadge');
+      stBadge.textContent = isSolved ? 'Voltooid ✓' : 'Actief';
+      stBadge.className = isSolved ? 'badge ok' : 'badge';
+
+      document.getElementById('challengeTitle').textContent = current.title;
+      document.getElementById('challengeDesc').textContent = current.desc;
+      document.getElementById('scoreBadge').textContent = `Score: ${state.solvedIds.size} / ${CHALLENGES.length}`;
+    }
+
+    /* =========================================================================
+       8. DE 4 START-OFF ANALYTISCHE & JURIDISCHE PANELEN
+       ========================================================================= */
+    function renderDiagramSvg(calc) {
+      if (!state.panels.diagram) return;
+      const svg = document.getElementById('diagramSvg');
+      const isB = state.model === 'B';
+
+      const cBg = getCssVar('--bg');
+      const cSurf = getCssVar('--surface');
+      const cBorder = getCssVar('--border-strong');
+      const cText = getCssVar('--text');
+      const cMuted = getCssVar('--text-muted');
+      const cMeekrab = getCssVar('--meekrab');
+      const cSoft = getCssVar('--meekrab-soft');
+      const cOk = getCssVar('--ok');
+      const cInfo = getCssVar('--info');
+
+      const W = 920, H = 330;
+      const chartLeft = 58, chartRight = 560, chartTop = 44, chartBottom = 250;
+      const plotW = chartRight - chartLeft;
+      const plotH = chartBottom - chartTop;
+
+      const vals = calc.rows.flatMap(r => isB
+        ? [Frac.toNumber(r.entitledFrac), Frac.toNumber(r.receivedFrac)]
+        : [r.entitledEuro, r.receivedEuro]
+      );
+      const maxV = Math.max(1, ...vals) * 1.15;
+      const yMap = (v) => chartBottom - (v / maxV) * plotH;
+
+      let barsHtml = '';
+      const groupW = plotW / 3;
+
+      calc.rows.forEach((r, idx) => {
+        const gx = chartLeft + idx * groupW;
+        const barW = 54;
+        const xEnt = gx + groupW * 0.16;
+        const xRec = xEnt + barW + 10;
+
+        const vEnt = isB ? Frac.toNumber(r.entitledFrac) : r.entitledEuro;
+        const vRec = isB ? Frac.toNumber(r.receivedFrac) : r.receivedEuro;
+        const yEnt = yMap(vEnt);
+        const yRec = yMap(vRec);
+
+        const lblEnt = isB ? Frac.toMixed(r.entitledFrac) : fmtEuro(r.entitledEuro);
+        const lblRec = isB ? Frac.toMixed(r.receivedFrac) : fmtEuro(r.receivedEuro);
+        const diffSign = isB ? r.diffFrac.n : r.diffCents.n;
+        const recColor = diffSign > 0 ? cMeekrab : (diffSign < 0 ? cInfo : cOk);
+
+        barsHtml += `
+          <rect x="${xEnt.toFixed(1)}" y="${yEnt.toFixed(1)}" width="${barW}" height="${Math.max(2, chartBottom - yEnt).toFixed(1)}" fill="${cBorder}" rx="3" />
+          <text x="${(xEnt + barW / 2).toFixed(1)}" y="${(yEnt - 6).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="11" fill="${cMuted}">${lblEnt}</text>
+
+          <rect x="${xRec.toFixed(1)}" y="${yRec.toFixed(1)}" width="${barW}" height="${Math.max(2, chartBottom - yRec).toFixed(1)}" fill="${recColor}" rx="3" />
+          <text x="${(xRec + barW / 2).toFixed(1)}" y="${(yRec - 6).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="${recColor}">${lblRec}</text>
+
+          <text x="${(gx + groupW / 2).toFixed(1)}" y="${chartBottom + 20}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${cText}">${r.name}</text>
+          <text x="${(gx + groupW / 2).toFixed(1)}" y="${chartBottom + 37}" text-anchor="middle" font-family="monospace" font-size="11" fill="${cMuted}">Aandeel ${Frac.toSimple(r.share)}</text>
+        `;
+      });
+
+      // Rechterzijde: Verrekeningsstroomdiagram (3 nodes + pijlen)
+      const fx = 600, fw = 298;
+      const nodeY = [78, 158, 238];
+      let flowNodes = '';
+      calc.rows.forEach((r, idx) => {
+        const diffNum = isB ? r.diffFrac.n : r.diffCents.n;
+        const diffTxt = isB ? Frac.toMixed(r.diffFrac, true) : fmtEuro(r.diffEuro, true);
+        const strokeC = diffNum > 0 ? cMeekrab : (diffNum < 0 ? cInfo : cOk);
+        flowNodes += `
+          <rect x="${fx}" y="${nodeY[idx] - 24}" width="132" height="46" rx="6" fill="${cSurf}" stroke="${strokeC}" stroke-width="2" />
+          <text x="${fx + 66}" y="${nodeY[idx] - 4}" text-anchor="middle" font-size="12" font-weight="800" fill="${cText}">${r.name}</text>
+          <text x="${fx + 66}" y="${nodeY[idx] + 13}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="${strokeC}">${diffTxt}</text>
+        `;
+      });
+
+      let arrowsHtml = '';
+      if (calc.settlements.length === 0) {
+        arrowsHtml = `
+          <rect x="${fx + 148}" y="128" width="146" height="58" rx="6" fill="${cSurf}" stroke="${cOk}" stroke-width="1.6" />
+          <text x="${fx + 221}" y="153" text-anchor="middle" font-size="12" font-weight="800" fill="${cOk}">Sluitend (0)</text>
+          <text x="${fx + 221}" y="171" text-anchor="middle" font-size="11" fill="${cMuted}">Geen betalingen</text>
+        `;
+      } else {
+        calc.settlements.forEach((t, i) => {
+          const y1 = nodeY[t.fromIdx];
+          const y2 = nodeY[t.toIdx];
+          const ctrlX = fx + 195 + i * 32;
+          const midY = (y1 + y2) / 2;
+          const valTxt = isB ? Frac.toMixed(t.amountFrac) : fmtEuro(t.amountEuro);
+
+          arrowsHtml += `
+            <path d="M ${fx + 132} ${y1} Q ${ctrlX} ${midY}, ${fx + 136} ${y2}" fill="none" stroke="${cMeekrab}" stroke-width="2.4" marker-end="url(#arrM)" />
+            <rect x="${ctrlX - 42}" y="${midY - 12}" width="84" height="22" rx="4" fill="${cSoft}" stroke="${cMeekrab}" stroke-width="1.2" />
+            <text x="${ctrlX}" y="${midY + 3}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="${cMeekrab}">${valTxt}</text>
+          `;
+        });
+      }
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cMeekrab}" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}" />
+
+        <text x="${chartLeft}" y="24" font-family="Georgia, serif" font-size="14.5" font-weight="800" fill="${cText}">Rechtmatig aandeel (grijs) vs. Toebedeeld (gekleurd)</text>
+        <text x="${fx}" y="24" font-family="Georgia, serif" font-size="14.5" font-weight="800" fill="${cMeekrab}">Verrekeningsstroom</text>
+
+        <line x1="${chartLeft}" y1="${chartTop}" x2="${chartLeft}" y2="${chartBottom}" stroke="${cText}" stroke-width="1.3" />
+        <line x1="${chartLeft}" y1="${chartBottom}" x2="${chartRight}" y2="${chartBottom}" stroke="${cText}" stroke-width="1.3" />
+        ${barsHtml}
+
+        <line x1="580" y1="36" x2="580" y2="305" stroke="${cBorder}" stroke-dasharray="4 4" />
+        ${flowNodes}
+        ${arrowsHtml}
+
+        <text x="${chartLeft}" y="314" font-family="monospace" font-size="11" fill="${cMuted}">Legenda: Grijs = Rechtmatig | Rood = Overbedeling (+) | Blauw = Onderbedeling (-) | Groen = Sluitend (0)</text>
+      `;
+    }
+
+    function renderLegalPanel(calc) {
+      if (!state.panels.legal) return;
+
+      const hasUndivided = calc.undividedCount > 0;
+      const hasHK = calc.exclusiveD1Count > 0;
+      const hasSold = calc.soldEuro > 0 || calc.soldUnits > 0;
+      const hasSettlement = calc.settlements.length > 0;
+
+      document.getElementById('legalSummaryBadge').textContent = hasHK
+        ? 'Let op: Schadeloosstelling (Harinarain/Kartaram) actief'
+        : (hasUndivided ? 'Gedeeltelijk onverdeeld (art. 3:168–3:172)' : 'Volledig verdeeld / afgewikkeld');
+
+      const cards = [
+        {
+          art: 'Art. 3:168 BW',
+          title: 'Beheersregeling bij onverdeeldheid',
+          cls: hasUndivided ? 'active-rule' : '',
+          text: hasUndivided
+            ? `Er blijven ${calc.undividedCount} goed(eren) onverdeeld. De deelgenoten kunnen het genot, gebruik en beheer bij overeenkomst (of via de rechter ex lid 2) regelen.`
+            : 'Alle goederen zijn verdeeld of verkocht; een beheersregeling voor onverdeelde goederen is nu niet meer nodig.'
+        },
+        {
+          art: 'Art. 3:169 BW + HR 22-12-2000',
+          title: 'Gebruik & Harinarain/Kartaram',
+          cls: hasHK ? 'active-rule' : (hasUndivided ? 'active-ok' : ''),
+          text: hasHK
+            ? `ACTIEF: Op ${calc.exclusiveD1Count} onverdeeld goed sluit Deelgenoot 1 de overigen uit. Volgens HR 22-12-2000 (Harinarain/Kartaram, NJ 2001/59) is D1 verplicht tot schadeloosstelling voor het gemiste gebruik en genot.`
+            : 'Iedere deelgenoot is bevoegd tot gebruik van onverdeelde goederen, mits verenigbaar met het recht van de overigen (art. 3:169 BW).'
+        },
+        {
+          art: 'Art. 3:170 BW',
+          title: 'Beheer (lid 1–2) & Beschikking (lid 3)',
+          cls: '',
+          text: 'Onderhoud, behoud en spoedhandelingen mogen zelfstandig (lid 1, dwingend recht). Overig beheer geschiedt gezamenlijk (lid 2). Beschikking over een geheel gemeenschapsgoed vereist altijd gezamenlijk handelen (lid 3, dwingend recht).'
+        },
+        {
+          art: 'Art. 3:172 BW',
+          title: 'Vruchten, voordelen & uitgaven',
+          cls: '',
+          text: `De deelgenoten delen naar evenredigheid van hun aandelen (${calc.shares.map(s => Frac.toSimple(s)).join(', ')}) in de vruchten en voordelen, en dragen in dezelfde verhouding bij tot de uitgaven.`
+        },
+        {
+          art: 'Art. 3:175 & 3:180 BW',
+          title: 'Verdeling door deelgenoot of privé-crediteur',
+          cls: hasSettlement ? 'active-ok' : '',
+          text: 'Bij een eenvoudige gemeenschap kan ieder zijn aandeel vrij overdragen (3:175 lid 1). Ook een privé-crediteur kan verdeling vorderen (3:180) om zich daarna op een toebedeeld goed in zijn geheel te verhalen.'
+        },
+        {
+          art: 'Art. 3:185 BW',
+          title: 'Wijze van verdeling, overbedeling & verkoop',
+          cls: hasSold || hasSettlement ? 'active-rule' : '',
+          text: hasSold
+            ? 'ACTIEF: Verkoop en verdeling van de netto-opbrengst lost ondeelbaarheid zonder overbedeling op (art. 3:185 lid 2 sub c BW).'
+            : (hasSettlement
+              ? 'ACTIEF: Ondeelbare goederen zijn toebedeeld met geldelijke verrekening wegens overbedeling (art. 3:185 lid 2 sub b BW).'
+              : 'De rechter of deelgenoten kunnen verdelen door toedeling met overbedelingsuitkering of door verkoop en verdeling van de opbrengst.')
+        },
+        {
+          art: 'Art. 3:192 & 3:193 BW',
+          title: 'Bijzondere gemeenschap: verhaal & verzet',
+          cls: state.preset === 'bedden' ? 'active-ok' : '',
+          text: 'In een bijzondere gemeenschap (zoals een nalatenschap) vormt de boedel een afgescheiden vermogen: gemeenschapscrediteuren hebben de facto voorrang (3:192) en kunnen zich tegen een benadelende verdeling verzetten en deze relatief vernietigen (3:193).'
+        }
+      ];
+
+      document.getElementById('legalList').innerHTML = cards.map(c => `
+        <article class="legal-card ${c.cls}">
+          <h4><span>${c.title}</span><span class="badge">${c.art}</span></h4>
+          <p>${c.text}</p>
+        </article>
+      `).join('');
+    }
+
+    function buildDeedText(calc) {
+      const isB = state.model === 'B';
+      const lines = [];
+      lines.push('=== VERDELINGSAKTE — HET GROTE DEELSPEL (BOEK 3 BW) ===');
+      lines.push(`Scenario          : ${PRESETS[state.preset].name}`);
+      lines.push(`Waarderingsmodel  : ${isB ? 'Model B (Per eenheid / exacte breuken)' : 'Model A (Euro-waarde)'}`);
+      lines.push(`Datum             : ${new Date().toLocaleDateString('nl-NL')}`);
+      lines.push('');
+      lines.push('1. GOEDEREN & TOEDELING');
+      state.goods.forEach(g => {
+        const dest = g.assign === 'U'
+          ? `Onverdeeld (${g.usage === 'exclusive_d1' ? 'Uitsluitend D1 -> Harinarain/Kartaram' : 'Gezamenlijk 3:169'})`
+          : (g.assign === 'S' ? 'Verkocht (opbrengst naar aandeel, art. 3:185)' : state.names[g.assign === 'D1' ? 0 : (g.assign === 'D2' ? 1 : 2)]);
+        lines.push(`- ${g.name} | ${fmtEuro(g.euro)} | ${g.units} eenh. => ${dest}`);
+      });
+      lines.push('');
+      lines.push('2. BALANS PER DEELGENOOT (VERDEELDE BOEDEL)');
+      calc.rows.forEach(r => {
+        const ent = isB ? Frac.toMixed(r.entitledFrac) : fmtEuro(r.entitledEuro);
+        const rec = isB ? Frac.toMixed(r.receivedFrac) : fmtEuro(r.receivedEuro);
+        const dif = isB ? Frac.toMixed(r.diffFrac, true) : fmtEuro(r.diffEuro, true);
+        lines.push(`- ${r.name} (${Frac.toSimple(r.share)} / ${fmtPct(r.share)}): Recht ${ent} | Toebedeeld ${rec} | Verschil ${dif}`);
+      });
+      lines.push('');
+      lines.push('3. VERREKENING (OVERBEDELING -> ONDERBEDELING)');
+      if (calc.settlements.length === 0) {
+        lines.push('- Geen verrekening verschuldigd (saldo sluit exact op 0).');
+      } else {
+        calc.settlements.forEach(t => {
+          const val = isB ? `${Frac.toMixed(t.amountFrac)} eenheid` : fmtEuro(t.amountEuro);
+          lines.push(`- ${t.from} betaalt ${val} aan ${t.to}`);
+        });
+      }
+      return lines.join('\n');
+    }
+
+    function renderDeedPanel(calc) {
+      if (!state.panels.deed) return;
+      document.getElementById('deedText').textContent = buildDeedText(calc);
+    }
+
+    function copyDeedToClipboard(calc) {
+      const text = buildDeedText(calc);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById('copyToast').textContent = 'Akte gekopieerd ✓';
+      } catch (err) {
+        document.getElementById('copyToast').textContent = 'Kopiëren mislukt';
+      }
+      document.body.removeChild(ta);
+      setTimeout(() => {
+        document.getElementById('copyToast').textContent = '';
+      }, 2400);
+    }
+
+    function downloadCsv(calc) {
+      const isB = state.model === 'B';
+      const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+      const lines = [];
+
+      lines.push('=== GOEDEREN ===');
+      lines.push('Goed;Waarde_EUR;Eenheden;Toedeling;Gebruik_Onverdeeld');
+      state.goods.forEach(g => {
+        const dest = g.assign === 'U' ? 'Onverdeeld' : (g.assign === 'S' ? 'Verkocht' : g.assign);
+        const use = g.assign === 'U' ? (g.usage === 'exclusive_d1' ? 'Uitsluitend_D1' : 'Gezamenlijk') : '-';
+        lines.push([esc(g.name), g.euro.toFixed(2), g.units, dest, use].join(';'));
+      });
+
+      lines.push('');
+      lines.push('=== DEELGENOTEN & OVERBEDELING ===');
+      lines.push('Deelgenoot;Aandeel_Breuk;Aandeel_Pct;Rechtmatig;Toebedeeld;Verschil');
+      calc.rows.forEach(r => {
+        const ent = isB ? Frac.toMixed(r.entitledFrac) : r.entitledEuro.toFixed(2);
+        const rec = isB ? Frac.toMixed(r.receivedFrac) : r.receivedEuro.toFixed(2);
+        const dif = isB ? Frac.toMixed(r.diffFrac, true) : r.diffEuro.toFixed(2);
+        lines.push([esc(r.name), esc(Frac.toSimple(r.share)), esc(fmtPct(r.share)), esc(ent), esc(rec), esc(dif)].join(';'));
+      });
+
+      lines.push('');
+      lines.push('=== VERREKENINGEN ===');
+      lines.push('Betaler;Ontvanger;Bedrag_of_Eenheid');
+      if (calc.settlements.length === 0) {
+        lines.push('Geen;Geen;0');
+      } else {
+        calc.settlements.forEach(t => {
+          const val = isB ? Frac.toMixed(t.amountFrac) : t.amountEuro.toFixed(2);
+          lines.push([esc(t.from), esc(t.to), esc(val)].join(';'));
+        });
+      }
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `het_grote_deelspel_${state.preset}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      const calc = computeDistribution();
+      renderConfigUI();
+      renderGoodsGrid(calc);
+      renderBalance(calc);
+      renderChallengeBar(calc);
+      renderDiagramSvg(calc);
+      renderLegalPanel(calc);
+      renderDeedPanel(calc);
+    }
+
+    /* =========================================================================
+       9. EVENT LISTENERS, TOEGANKELIJKHEID & SNELTOETSEN
+       ========================================================================= */
+    // Scenario-kiezer
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => loadPreset(btn.dataset.preset, false));
+    });
+
+    // Waarderingsmodel
+    document.querySelectorAll('[data-model]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.model = btn.dataset.model;
+        renderAll();
+      });
+    });
+
+    // Preset 3: Aandelen bijwerken & Goed toevoegen
+    document.getElementById('btnApplyWeights').addEventListener('click', () => {
+      const w1 = Math.max(1, Math.round(Number(document.getElementById('w1').value) || 1));
+      const w2 = Math.max(1, Math.round(Number(document.getElementById('w2').value) || 1));
+      const w3 = Math.max(1, Math.round(Number(document.getElementById('w3').value) || 1));
+      state.weights = [w1, w2, w3];
+      renderAll();
+    });
+
+    document.getElementById('btnAddGood').addEventListener('click', () => {
+      const nameInput = document.getElementById('newGoodName');
+      const euroInput = document.getElementById('newGoodEuro');
+      const unitsInput = document.getElementById('newGoodUnits');
+
+      const name = nameInput.value.trim() || `Eigen goed ${state.goods.length + 1}`;
+      const euro = Math.max(0, Number(euroInput.value) || 0);
+      const units = Math.max(1, Math.round(Number(unitsInput.value) || 1));
+
+      state.goods.push({
+        id: 'c' + (++state.nextGoodId),
+        name,
+        euro,
+        units,
+        unitLabel: units === 1 ? 'eenheid' : 'eenheden',
+        icon: 'box',
+        assign: 'U',
+        usage: 'joint'
+      });
+      state.customAdded = true;
+      nameInput.value = '';
+      renderAll();
+    });
+
+    // Interactie op Goederenkaarten (delegatie)
+    const goodsGrid = document.getElementById('goodsGrid');
+
+    goodsGrid.addEventListener('click', (e) => {
+      const assignBtn = e.target.closest('button[data-assign-id]');
+      if (assignBtn) {
+        const g = state.goods.find(item => item.id === assignBtn.dataset.assignId);
+        if (g) {
+          g.assign = assignBtn.dataset.target;
+          if (g.assign !== 'U') g.usage = 'joint';
+          renderAll();
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('button[data-del-id]');
+      if (delBtn && state.goods.length > 1) {
+        state.goods = state.goods.filter(item => item.id !== delBtn.dataset.delId);
+        renderAll();
+      }
+    });
+
+    goodsGrid.addEventListener('change', (e) => {
+      if (e.target.matches('input[data-usage-id]')) {
+        const g = state.goods.find(item => item.id === e.target.dataset.usageId);
+        if (g) {
+          g.usage = e.target.value;
+          renderAll();
+        }
+      } else if (e.target.matches('input[data-euro-id]')) {
+        const g = state.goods.find(item => item.id === e.target.dataset.euroId);
+        if (g) {
+          g.euro = Math.max(0, Number(e.target.value) || 0);
+          renderAll();
+        }
+      }
+    });
+
+    // Volgende uitdaging
+    document.getElementById('btnNextChallenge').addEventListener('click', () => {
+      state.challengeIdx = (state.challengeIdx + 1) % CHALLENGES.length;
+      renderAll();
+    });
+
+    // 4 START-OFF panelen toggles
+    const panelDomMap = {
+      diagram: 'panelDiagram',
+      matrix: 'panelMatrix',
+      legal: 'panelLegal',
+      deed: 'panelDeed'
+    };
+
+    document.querySelectorAll('.layer-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.panel;
+        state.panels[key] = !state.panels[key];
+        const isOn = state.panels[key];
+        btn.classList.toggle('on', isOn);
+        btn.setAttribute('aria-pressed', String(isOn));
+        btn.querySelector('.state-tag').textContent = isOn ? 'AAN' : 'UIT';
+        document.getElementById(panelDomMap[key]).classList.toggle('visible', isOn);
+        renderAll();
+      });
+    });
+
+    // Akte kopiëren & CSV downloaden
+    document.getElementById('btnCopyDeed').addEventListener('click', () => {
+      copyDeedToClipboard(computeDistribution());
+    });
+
+    document.getElementById('btnDownloadCsv').addEventListener('click', () => {
+      downloadCsv(computeDistribution());
+    });
+
+    // Reset (R)
+    function resetCurrentScenario() {
+      loadPreset(state.preset, true);
+    }
+
+    document.getElementById('btnReset').addEventListener('click', resetCurrentScenario);
+
+    // Lettergrootte A- / A+ (15px t/m 26px) & Invert
+    function applyFontSize() {
+      document.documentElement.style.setProperty('--base-font', `${state.fontSize}px`);
+      document.getElementById('fontSizeBadge').textContent = `${state.fontSize}px`;
+    }
+
+    document.getElementById('btnFontDown').addEventListener('click', () => {
+      state.fontSize = Math.max(15, state.fontSize - 1);
+      applyFontSize();
+    });
+
+    document.getElementById('btnFontUp').addEventListener('click', () => {
+      state.fontSize = Math.min(26, state.fontSize + 1);
+      applyFontSize();
+    });
+
+    document.getElementById('btnInvert').addEventListener('click', (e) => {
+      state.inverted = !state.inverted;
+      document.body.classList.toggle('inverted', state.inverted);
+      e.target.classList.toggle('active', state.inverted);
+      if (state.panels.diagram) {
+        renderDiagramSvg(computeDistribution());
+      }
+    });
+
+    // Sneltoets R voor reset (niet tijdens typen in invoervelden)
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        resetCurrentScenario();
+      }
+    });
+
+    // Initialisatie met Preset 1 (De Bedden-Erfenis) onder Model B
+    loadPreset('bedden', false);
+  </script>
+</body>
+</html>
