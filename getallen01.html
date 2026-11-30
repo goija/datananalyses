@@ -3198,6 +3198,218 @@
       }
 
       /* ========================================================================
+         9. MODULE 5: PRIEMTELFUNCTIE π(x), Li(x) & RIEMANNS R(x) CANVAS
+         ======================================================================== */
+      const primeCanvas = document.getElementById("prime-canvas");
+      const primeTooltip = document.getElementById("prime-tooltip");
+      let primeLayout = null;
+
+      function updatePrimeLegend() {
+        const legend = document.getElementById("prime-legend");
+        legend.querySelector('[data-legend="gauss"]').style.display = state.prime.showGauss ? "inline-flex" : "none";
+        legend.querySelector('[data-legend="li"]').style.display = state.prime.showLi ? "inline-flex" : "none";
+        legend.querySelector('[data-legend="riemannr"]').style.display = state.prime.showRiemannR ? "inline-flex" : "none";
+      }
+
+      function drawPrimeChart() {
+        try {
+          const { ctx, width, height } = setupCanvas(primeCanvas);
+          const xMax = state.prime.xMax;
+          const pad = { top: 22, right: 22, bottom: 38, left: 54 };
+          const plotW = width - pad.left - pad.right;
+          const plotH = height - pad.top - pad.bottom;
+
+          let yMax = Math.max(5, piArr[xMax]);
+          if (state.prime.showLi) yMax = Math.max(yMax, liOffsetArr[xMax]);
+          if (state.prime.showRiemannR) yMax = Math.max(yMax, riemannRArr[xMax]);
+          if (state.prime.showGauss && xMax >= 2) yMax = Math.max(yMax, xMax / Math.log(xMax));
+          yMax *= 1.08;
+
+          const yMin = 0;
+          const xToPx = (x) => pad.left + ((x - 1) / Math.max(1, xMax - 1)) * plotW;
+          const yToPx = (y) => pad.top + ((yMax - y) / Math.max(1e-9, yMax - yMin)) * plotH;
+
+          primeLayout = { pad, plotW, plotH, xMax, xToPx, yToPx, width, height };
+
+          ctx.clearRect(0, 0, width, height);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, width, height);
+
+          const yTicks = computeNiceTicks(yMin, yMax, 6);
+          const xTicks = computeNiceTicks(0, xMax, Math.min(8, Math.floor(plotW / 80)));
+
+          ctx.font = "11px " + getComputedStyle(document.body).fontFamily;
+          ctx.textBaseline = "middle";
+
+          yTicks.forEach((yv) => {
+            const py = yToPx(yv);
+            if (py < pad.top - 2 || py > pad.top + plotH + 2) return;
+            ctx.beginPath();
+            ctx.strokeStyle = yv === 0 ? "#71717A" : "#ECEFF2";
+            ctx.lineWidth = yv === 0 ? 1.3 : 1;
+            ctx.moveTo(pad.left, py);
+            ctx.lineTo(pad.left + plotW, py);
+            ctx.stroke();
+
+            ctx.fillStyle = "#52525B";
+            ctx.textAlign = "right";
+            ctx.fillText(Math.round(yv).toString(), pad.left - 8, py);
+          });
+
+          ctx.textBaseline = "top";
+          ctx.textAlign = "center";
+          xTicks.forEach((xv) => {
+            if (xv < 1) return;
+            const px = xToPx(xv);
+            ctx.beginPath();
+            ctx.strokeStyle = "#F1F3F5";
+            ctx.lineWidth = 1;
+            ctx.moveTo(px, pad.top);
+            ctx.lineTo(px, pad.top + plotH);
+            ctx.stroke();
+
+            ctx.fillStyle = "#52525B";
+            ctx.fillText(String(Math.round(xv)), px, pad.top + plotH + 7);
+          });
+
+          // Optioneel: Gauss x / ln(x)
+          if (state.prime.showGauss) {
+            const samples = Math.min(xMax, 400);
+            ctx.save();
+            ctx.strokeStyle = "#1D4ED8";
+            ctx.lineWidth = 1.7;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            let started = false;
+            for (let i = 0; i <= samples; i++) {
+              const x = 2 + ((xMax - 2) * i) / samples;
+              if (x < 2) continue;
+              const px = xToPx(x);
+              const py = yToPx(x / Math.log(x));
+              if (!started) {
+                ctx.moveTo(px, py);
+                started = true;
+              } else {
+                ctx.lineTo(px, py);
+              }
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Optioneel: Logaritmische integraal Li(x)
+          if (state.prime.showLi) {
+            const step = Math.max(1, Math.floor(xMax / 500));
+            ctx.beginPath();
+            ctx.strokeStyle = "#A31C1C";
+            ctx.lineWidth = 1.7;
+            for (let x = 2; x <= xMax; x += step) {
+              const px = xToPx(x);
+              const py = yToPx(liOffsetArr[x]);
+              if (x === 2) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.lineTo(xToPx(xMax), yToPx(liOffsetArr[xMax]));
+            ctx.stroke();
+          }
+
+          // Optioneel: Riemanns R(x)
+          if (state.prime.showRiemannR) {
+            const step = Math.max(1, Math.floor(xMax / 500));
+            ctx.beginPath();
+            ctx.strokeStyle = "#047857";
+            ctx.lineWidth = 1.8;
+            for (let x = 2; x <= xMax; x += step) {
+              const px = xToPx(x);
+              const py = yToPx(riemannRArr[x]);
+              if (x === 2) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.lineTo(xToPx(xMax), yToPx(riemannRArr[xMax]));
+            ctx.stroke();
+          }
+
+          // Exacte trapfunctie π(x)
+          ctx.beginPath();
+          ctx.strokeStyle = "#1A1A1A";
+          ctx.lineWidth = xMax > 2500 ? 1.4 : 2;
+          ctx.moveTo(xToPx(1), yToPx(piArr[1]));
+          for (let n = 2; n <= xMax; n++) {
+            const px = xToPx(n);
+            const pyPrev = yToPx(piArr[n - 1]);
+            const pyCur = yToPx(piArr[n]);
+            ctx.lineTo(px, pyPrev);
+            if (pyCur !== pyPrev) ctx.lineTo(px, pyCur);
+          }
+          ctx.stroke();
+
+          // Hover-kruisdraad
+          if (state.prime.hoverX !== null) {
+            const hx = state.prime.hoverX;
+            const px = xToPx(hx);
+            const py = yToPx(piArr[hx]);
+            ctx.save();
+            ctx.strokeStyle = "rgba(26, 26, 26, 0.3)";
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(px, pad.top);
+            ctx.lineTo(px, pad.top + plotH);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = "#1A1A1A";
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        } catch (err) {
+          console.error("Fout in Priemtelfunctie-canvas:", err);
+        }
+      }
+
+      function handlePrimePointer(clientX, clientY) {
+        if (!primeLayout) return;
+        const rect = primeCanvas.getBoundingClientRect();
+        const xPx = clientX - rect.left;
+        const { pad, plotW, xMax } = primeLayout;
+
+        if (xPx < pad.left || xPx > pad.left + plotW) {
+          state.prime.hoverX = null;
+          drawPrimeChart();
+          primeTooltip.style.display = "none";
+          return;
+        }
+
+        const n = Math.max(1, Math.min(xMax, Math.round(1 + ((xPx - pad.left) / plotW) * (xMax - 1))));
+        state.prime.hoverX = n;
+        drawPrimeChart();
+
+        const gaussVal = n >= 2 ? (n / Math.log(n)).toFixed(2) : "—";
+        const liVal = n >= 2 ? liOffsetArr[n].toFixed(2) : "0.00";
+        const rVal = n >= 2 ? riemannRArr[n].toFixed(2) : "0.00";
+
+        primeTooltip.innerHTML =
+          '<div class="tt-title">x = ' + n + (isPrime[n] ? " (priem)" : "") + '</div>' +
+          '<div class="tt-row"><span class="tt-label">&pi;(x):</span><span class="tt-val">' + piArr[n] + '</span></div>' +
+          '<div class="tt-row"><span class="tt-label">x / ln(x):</span><span class="tt-val">' + gaussVal + '</span></div>' +
+          '<div class="tt-row"><span class="tt-label">Li(x):</span><span class="tt-val">' + liVal + '</span></div>' +
+          '<div class="tt-row"><span class="tt-label">Riemann R(x):</span><span class="tt-val">' + rVal + '</span></div>';
+
+        primeTooltip.style.display = "block";
+        const ttW = primeTooltip.offsetWidth;
+        const ttH = primeTooltip.offsetHeight;
+        let left = xPx + 14;
+        if (left + ttW > rect.width - 8) left = xPx - ttW - 14;
+        let top = Math.max(8, Math.min(rect.height - ttH - 8, (clientY - rect.top) - ttH / 2));
+        primeTooltip.style.left = Math.max(8, left) + "px";
+        primeTooltip.style.top = top + "px";
+      }
+
+      /* ========================================================================
          10. MODULE 6: LOKALE CWI-AUDIT & TEKST-IMPORTMODULE
          ======================================================================== */
       function escapeHtml(str) {
