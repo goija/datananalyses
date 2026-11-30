@@ -1,0 +1,4040 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riemanns Vermoeden &amp; Mertens-conjectuur — Werkstation</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASISSTIJLEN (Zelfstandig, zonder externe bronnen)
+       ========================================================================== */
+    :root {
+      --bg-page: #FAFAFA;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F5F5F7;
+      --bg-neutral: #EFEFF2;
+      --border-color: #E2E4E8;
+      --border-strong: #C8CCD2;
+      --text-primary: #1A1A1A;
+      --text-secondary: #4B4E54;
+      --text-muted: #6E7178;
+      --accent: #A31C1C;          /* Zeeuws meekrabrood */
+      --accent-hover: #831515;
+      --accent-soft: #FDF2F2;
+      --accent-border: #E5B4B4;
+      --dark-ink: #232529;
+      --blue-ref: #1D4ED8;
+      --green-ref: #047857;
+      --amber-ref: #B45309;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(26, 26, 26, 0.05);
+      --shadow-md: 0 6px 18px rgba(26, 26, 26, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --base-font-size: 19px;     /* Standaardwaarde A+ */
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. KOPBALK & ALGEMENE LAY-OUT
+       ========================================================================== */
+    .app-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem 3rem;
+    }
+
+    .top-header {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.4rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .header-title-group {
+      flex: 1 1 340px;
+    }
+
+    .header-kicker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 0 0 0.2rem 0;
+    }
+
+    .header-title {
+      font-size: 1.38rem;
+      font-weight: 750;
+      line-height: 1.22;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .header-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0.25rem 0 0 0;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .source-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.78rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-link:hover,
+    .btn-link:focus-visible {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      outline: none;
+    }
+
+    .btn-link svg {
+      width: 0.88em;
+      height: 0.88em;
+      flex-shrink: 0;
+    }
+
+    /* Tekstgrootte-regelaar (A-, A, A+, A++) */
+    .font-size-control {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.18rem;
+      gap: 0.12rem;
+    }
+
+    .font-size-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 0 0.4rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .font-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.28rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      min-width: 2rem;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .font-btn:hover {
+      background-color: var(--bg-neutral);
+      color: var(--text-primary);
+    }
+
+    .font-btn.active {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       3. MODULAIRE VIEWPORT-GRID (SLEEPBARE & INKLAPBARE PANELEN)
+       ========================================================================== */
+    .workspace-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding: 0.55rem 0.9rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .mini-btn {
+      appearance: none;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.3rem 0.6rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .panel-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .panel-card.dragging {
+      opacity: 0.55;
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel-card.drag-over {
+      border: 2px dashed var(--accent);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1.05rem 1.35rem;
+      border-bottom: 1px solid var(--border-color);
+      background-color: #FFFFFF;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .panel-card.collapsed .panel-header {
+      border-bottom: none;
+      border-radius: var(--radius-lg);
+    }
+
+    .panel-title-wrap {
+      flex: 1 1 280px;
+    }
+
+    .module-badge {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      margin-bottom: 0.25rem;
+    }
+
+    .panel-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .panel-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin: 0.2rem 0 0 0;
+    }
+
+    .panel-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .panel-icon-btn {
+      appearance: none;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      width: 1.9rem;
+      height: 1.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .panel-icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .drag-handle {
+      cursor: grab;
+      user-select: none;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .panel-body {
+      padding: 1.15rem 1.35rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel-card.collapsed .panel-body {
+      display: none;
+    }
+
+    /* ==========================================================================
+       4. BEDIENINGSELEMENTEN, SLIDERS & TOGGLE-KNOPPEN (STRIKT START UIT)
+       ========================================================================== */
+    .controls-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      flex: 1 1 200px;
+      min-width: 175px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 1.15rem;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      align-items: center;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.18rem;
+      gap: 0.15rem;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.34rem 0.68rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-neutral);
+    }
+
+    .seg-btn.active {
+      background-color: var(--dark-ink);
+      color: #FFFFFF;
+    }
+
+    .toggles-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin: 0 0 0.3rem 0;
+    }
+
+    .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .toggle-btn .status-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background-color: #D4D4D8;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn .status-text {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding-left: 0.25rem;
+      border-left: 1px solid var(--border-color);
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-btn[aria-pressed="true"] .status-dot {
+      background-color: var(--accent);
+    }
+
+    .toggle-btn[aria-pressed="true"] .status-text {
+      color: var(--accent);
+      border-left-color: var(--accent-border);
+    }
+
+    .preset-btn {
+      appearance: none;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.36rem 0.7rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .inline-range {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.65rem;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+    }
+
+    .inline-range input[type="range"] {
+      width: 96px;
+      height: 0.95rem;
+    }
+
+    .inline-range.dimmed {
+      opacity: 0.55;
+    }
+
+    /* ==========================================================================
+       5. MODULE 1: 5x11 MATRIX EXPLORER
+       ========================================================================== */
+    .block-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.2rem 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .block-nav button {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border-radius: 4px;
+      padding: 0.22rem 0.55rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .block-nav button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .block-nav button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .inspector-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem 1rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+    }
+
+    .inspector-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .inspector-label {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .inspector-value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      word-break: break-word;
+    }
+
+    .matrix-5x11-scroll {
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    .matrix-5x11-table {
+      display: grid;
+      grid-template-columns: 78px repeat(11, minmax(56px, 1fr));
+      gap: 5px;
+      min-width: 720px;
+      align-items: stretch;
+    }
+
+    .matrix-col-head {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0.25rem 0;
+    }
+
+    .matrix-row-head {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0.25rem 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+    }
+
+    .matrix-row-head span {
+      font-size: 0.6rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* Standaard neutrale celstijl (strikte START UIT regel voor kleurcodering) */
+    .m55-cell {
+      appearance: none;
+      position: relative;
+      border: 1.5px solid var(--border-color);
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 0.35rem 0.2rem;
+      min-height: 3.1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.08rem;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .m55-cell:hover {
+      transform: translateY(-1px);
+      border-color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      z-index: 2;
+    }
+
+    .m55-cell.selected {
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--accent);
+      border-color: var(--accent);
+      z-index: 3;
+    }
+
+    .m55-n {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .m55-main {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .m55-sub {
+      font-size: 0.62rem;
+      color: var(--text-secondary);
+      line-height: 1.05;
+    }
+
+    /* Optionele laag 1: Kleurcodering (-1 / 0 / +1) */
+    .matrix-5x11-table.opt-color .m55-cell.mu-neg {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .matrix-5x11-table.opt-color .m55-cell.mu-neg .m55-n,
+    .matrix-5x11-table.opt-color .m55-cell.mu-neg .m55-sub {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .matrix-5x11-table.opt-color .m55-cell.mu-pos {
+      background-color: var(--dark-ink);
+      border-color: var(--dark-ink);
+      color: #FFFFFF;
+    }
+    .matrix-5x11-table.opt-color .m55-cell.mu-pos .m55-n,
+    .matrix-5x11-table.opt-color .m55-cell.mu-pos .m55-sub {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .matrix-5x11-table.opt-color .m55-cell.mu-zero {
+      background-color: #EFEFF2;
+      border-color: #D4D4D8;
+      color: #52525B;
+    }
+
+    /* Optionele laag 2: Priemgetallen markeren */
+    .matrix-5x11-table.opt-primes .m55-cell.is-prime {
+      box-shadow: inset 0 0 0 2.5px #D97706;
+    }
+    .matrix-5x11-table.opt-primes .m55-cell.is-prime::after {
+      content: "P";
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 0.52rem;
+      font-weight: 800;
+      color: #D97706;
+      background-color: rgba(255, 255, 255, 0.9);
+      padding: 0 2px;
+      border-radius: 2px;
+      line-height: 1.2;
+    }
+
+    /* Optionele laag 3: Kwadraatdeelbare getallen (μ = 0) markeren */
+    .matrix-5x11-table.opt-sqfree .m55-cell.mu-zero {
+      outline: 2px dashed var(--blue-ref);
+      outline-offset: -3px;
+    }
+    .matrix-5x11-table.opt-sqfree .m55-cell.mu-zero::before {
+      content: "p²";
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 0.5rem;
+      font-weight: 700;
+      color: var(--blue-ref);
+      line-height: 1.1;
+    }
+
+    .matrix-summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding: 0.5rem 0.75rem;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    /* ==========================================================================
+       6. MODULE 2: 1/ζ(s) & COMPLEXE EVALUATOR
+       ========================================================================== */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .formula-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+    }
+
+    .formula-title {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .formula-math {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .complex-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 960px) {
+      .complex-layout {
+        grid-template-columns: 1.05fr 1.25fr;
+        align-items: start;
+      }
+    }
+
+    .eval-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .eval-box {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+    }
+
+    .eval-box.highlight-eq {
+      border-left: 4px solid var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .eval-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 0.18rem;
+    }
+
+    .eval-value {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .eval-meta {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.18rem;
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       7. MODULE 3: REDHEFFER-MATRIX R_n
+       ========================================================================== */
+    .redheffer-status-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+    }
+
+    .redheffer-badge-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--green-ref);
+      font-weight: 700;
+    }
+
+    .redheffer-scroll {
+      overflow: auto;
+      max-height: 460px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      padding: 0.6rem;
+    }
+
+    .redheffer-grid {
+      display: inline-grid;
+      gap: 2px;
+      font-family: var(--font-mono);
+    }
+
+    .rh-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #EAECEF;
+      border-radius: 3px;
+      font-weight: 600;
+      user-select: none;
+      background-color: #FFFFFF;
+      color: #9CA3AF;
+    }
+
+    .rh-cell.val-1 {
+      color: var(--text-primary);
+      background-color: #F4F4F6;
+      font-weight: 700;
+    }
+
+    .rh-cell.rh-header {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    /* Optionele markering (standaard UIT): hoofddiagonaal en eerste kolom */
+    .redheffer-grid.opt-diag-col1 .rh-cell.is-col1 {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .redheffer-grid.opt-diag-col1 .rh-cell.is-diag {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       8. CANVASES & TOOLTIPS (MODULES 2, 4, 5)
+       ========================================================================== */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .canvas-wrapper.tall-argand {
+      height: 360px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background-color: rgba(26, 26, 26, 0.95);
+      color: #FFFFFF;
+      padding: 0.55rem 0.78rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      box-shadow: var(--shadow-md);
+      z-index: 15;
+      min-width: 185px;
+      max-width: 280px;
+      display: none;
+    }
+
+    .chart-tooltip .tt-title {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 0.2rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .chart-tooltip .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .chart-tooltip .tt-label {
+      color: #D4D4D8;
+    }
+
+    .chart-tooltip .tt-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .legend-swatch {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-swatch.dashed {
+      height: 0;
+      border-top: 2.5px dashed currentColor;
+      background: none !important;
+    }
+
+    .legend-swatch.dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* ==========================================================================
+       9. REFERENTIEKAARTEN & VOETTEKST
+       ========================================================================== */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 0.25rem;
+    }
+
+    .ref-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .ref-box h3 {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    .ref-box ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    /* ==========================================================================
+       10. MODULE 6: LOKALE CWI-AUDIT & TEKST-IMPORTMODULE
+       ========================================================================== */
+    .cwi-dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      padding: 1.15rem 1rem;
+      text-align: center;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .cwi-dropzone:hover,
+    .cwi-dropzone.drag-active {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .cwi-dropzone-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      margin: 0 0 0.25rem 0;
+    }
+
+    .cwi-dropzone-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin: 0 0 0.7rem 0;
+    }
+
+    .cwi-drop-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .cwi-file-input {
+      display: none;
+    }
+
+    .cwi-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+    }
+
+    .cwi-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      min-width: 760px;
+    }
+
+    .cwi-table th {
+      text-align: left;
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--border-strong);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .cwi-table th:hover {
+      background-color: var(--bg-neutral);
+      color: var(--accent);
+    }
+
+    .cwi-table td {
+      padding: 0.5rem 0.65rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    .cwi-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cwi-table tr:hover td {
+      background-color: #FAFAFC;
+    }
+
+    .sha-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .copy-sha-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background-color: #FFFFFF;
+      color: var(--text-secondary);
+      border-radius: 4px;
+      padding: 0.14rem 0.4rem;
+      font-size: 0.66rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-sha-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .pdf-tag-warn {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.16rem 0.48rem;
+      border-radius: 999px;
+    }
+
+    .pdf-tag-clean {
+      display: inline-block;
+      background-color: var(--bg-neutral);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    .txt-inspector-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      background-color: #FFFFFF;
+    }
+
+    .txt-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .cwi-select,
+    .cwi-input {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      padding: 0.38rem 0.6rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+    }
+
+    .cwi-select {
+      min-width: 220px;
+      flex: 1 1 220px;
+    }
+
+    .cwi-input {
+      min-width: 220px;
+      flex: 2 1 260px;
+    }
+
+    .cwi-input-sm {
+      width: 66px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 0.22rem 0.4rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    .txt-viewer {
+      max-height: 340px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      padding: 0.75rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .txt-context-block {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 0.45rem 0.65rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .txt-line-num {
+      color: var(--text-muted);
+      margin-right: 0.55rem;
+      user-select: none;
+    }
+
+    mark.hl-search {
+      background-color: #FDE68A;
+      color: #1A1A1A;
+      padding: 0 2px;
+      border-radius: 2px;
+      font-weight: 700;
+    }
+
+    mark.hl-riemann {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      padding: 0 2px;
+      border-radius: 2px;
+      font-weight: 700;
+    }
+
+    .cwi-status-msg {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      padding: 0.35rem 0.6rem;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .app-footer {
+      margin-top: 1.75rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .app-container {
+        padding: 0.7rem 0.65rem 2rem;
+      }
+      .top-header, .panel-header, .panel-body {
+        padding-left: 0.9rem;
+        padding-right: 0.9rem;
+      }
+      .canvas-wrapper {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ========================================================================
+         BOVENBALK: TITEL, BRONVERWIJZINGEN & TEKSTGROOTTE (STANDAARD A+ / 19px)
+         ======================================================================== -->
+    <header class="top-header">
+      <div class="header-title-group">
+        <p class="header-kicker">Interactief Getaltheorie-Werkstation</p>
+        <h1 class="header-title">Riemanns Vermoeden &amp; Mertens-conjectuur — Werkstation</h1>
+        <p class="header-sub">
+          Geïntegreerde verkenner van &mu;(n), M(n), Redheffer-determinanten, 1/&zeta;(s), &pi;(x) en lokale CWI-audits — 100% lokaal.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <nav class="source-links" aria-label="Externe wiskundebronnen">
+          <a
+            class="btn-link"
+            href="https://mathworld.wolfram.com/MertensConjecture.html"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>MathWorld: Mertens</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+          <a
+            class="btn-link"
+            href="https://robreijerkerk.com/Riemanns%20vermoeden.htm"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Rob Reijerkerk: Riemann</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </nav>
+
+        <div class="font-size-control" role="group" aria-label="Tekstgrootte instellen">
+          <span class="font-size-label">Tekst</span>
+          <button type="button" class="font-btn" data-size="15" aria-label="Kleiner (15px)">A-</button>
+          <button type="button" class="font-btn" data-size="17" aria-label="Normaal (17px)">A</button>
+          <button type="button" class="font-btn active" data-size="19" aria-label="Groot, standaard (19px)">A+</button>
+          <button type="button" class="font-btn" data-size="22" aria-label="Extra groot (22px)">A++</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Werkstation-balk voor inklappen / herordenen -->
+    <div class="workspace-toolbar">
+      <span>
+        <strong>Modulaire panelen:</strong> sleep een paneel via &#8942;&#8942; of gebruik de pijltjes om de volgorde te wijzigen. Alle optionele visuele lagen starten op <strong>UIT</strong>.
+      </span>
+      <div class="toolbar-actions">
+        <button type="button" class="mini-btn" id="btn-expand-all">Alles uitklappen</button>
+        <button type="button" class="mini-btn" id="btn-collapse-all">Alles inklappen</button>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         MODULAIRE VIEWPORT-GRID (5 HERORDENBARE & INKLAPBARE PANELEN)
+         ======================================================================== -->
+    <main class="workspace-grid" id="workspace-grid">
+
+      <!-- ======================================================================
+           PANEEL 1: 5×11-MATRIX EXPLORER: μ(n) EN M(n)
+           ====================================================================== -->
+      <section class="panel-card" data-panel-id="panel-matrix55" draggable="false" aria-labelledby="p1-title">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="module-badge">Module 1 &middot; 5&times;11 Matrix</span>
+            <h2 id="p1-title" class="panel-title">5&times;11-Matrix Explorer: &mu;(n) en M(n)</h2>
+            <p class="panel-subtitle">
+              Exacte 5&times;11-structuur voor blokken van 55 getallen (standaard n = 1 t/m 55 met M(55) = &minus;2). Klik of zweef over een cel voor de directe Dirichlet-term &mu;(n)/n<sup>s</sup>.
+            </p>
+          </div>
+          <div class="panel-controls">
+            <button type="button" class="panel-icon-btn drag-handle" title="Sleep om paneel te herordenen" aria-label="Sleep paneel">&#8942;&#8942;</button>
+            <button type="button" class="panel-icon-btn btn-move-up" title="Verplaats omhoog" aria-label="Verplaats omhoog">&uarr;</button>
+            <button type="button" class="panel-icon-btn btn-move-down" title="Verplaats omlaag" aria-label="Verplaats omlaag">&darr;</button>
+            <button type="button" class="panel-icon-btn btn-collapse" title="In- of uitklappen" aria-label="Inklappen" aria-expanded="true">&minus;</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="controls-box">
+            <div class="controls-row">
+              <!-- Modus-schakelaar -->
+              <div class="segmented-group" role="group" aria-label="Matrix weergavemodus">
+                <button type="button" class="seg-btn active" data-matrix-mode="mu">Möbius &mu;(n)</button>
+                <button type="button" class="seg-btn" data-matrix-mode="mertens">Sommatrix M(n)</button>
+                <button type="button" class="seg-btn" data-matrix-mode="both">Gecombineerd (&mu; &amp; M)</button>
+              </div>
+
+              <!-- Blok-navigatie (blokken van 55) -->
+              <div class="block-nav" aria-label="Bladeren door blokken van 55">
+                <button type="button" id="m55-prev" disabled>&lsaquo; Vorige</button>
+                <span id="m55-block-label">Blok 1 (n = 1 .. 55)</span>
+                <label for="m55-block-jump" style="font-size:0.7rem;color:var(--text-muted);margin-left:0.25rem;">Blok:</label>
+                <input type="number" id="m55-block-jump" class="cwi-input-sm" min="1" max="90" value="1" aria-label="Ga direct naar bloknummer" />
+                <button type="button" id="m55-next">Volgende &rsaquo;</button>
+              </div>
+            </div>
+
+            <div>
+              <p class="toggles-hint">Optionele visuele lagen (standaard UIT):</p>
+              <div class="toggles-row">
+                <button type="button" class="toggle-btn" id="toggle-m55-color" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Kleurcodering (&minus;1 / 0 / +1)</span>
+                  <span class="status-text">UIT</span>
+                </button>
+                <button type="button" class="toggle-btn" id="toggle-m55-primes" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Markeer priemgetallen</span>
+                  <span class="status-text">UIT</span>
+                </button>
+                <button type="button" class="toggle-btn" id="toggle-m55-sqfree" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Markeer kwadraatdeelbaar (&mu;=0)</span>
+                  <span class="status-text">UIT</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailbalk voor geselecteerde/gezweefde cel -->
+          <div class="inspector-bar" aria-live="polite">
+            <div class="inspector-item">
+              <span class="inspector-label">Getal n</span>
+              <span class="inspector-value" id="m55-insp-n">n = 19</span>
+            </div>
+            <div class="inspector-item">
+              <span class="inspector-label">Priemfactorisatie</span>
+              <span class="inspector-value" id="m55-insp-factors">19 (priemgetal)</span>
+            </div>
+            <div class="inspector-item">
+              <span class="inspector-label">Möbius &mu;(n)</span>
+              <span class="inspector-value" id="m55-insp-mu">&minus;1</span>
+            </div>
+            <div class="inspector-item">
+              <span class="inspector-label">Mertens M(n)</span>
+              <span class="inspector-value" id="m55-insp-m">&minus;3</span>
+            </div>
+            <div class="inspector-item">
+              <span class="inspector-label">Dirichlet-term &mu;(n)/n<sup>s</sup> (huidige s)</span>
+              <span class="inspector-value" id="m55-insp-dirichlet">&minus;0.002770 + 0.000000i</span>
+            </div>
+          </div>
+
+          <!-- De 5×11-matrix -->
+          <div class="matrix-5x11-scroll">
+            <div class="matrix-5x11-table" id="matrix-5x11-table" role="grid" aria-label="5 bij 11 matrix van Möbius en Mertens"></div>
+          </div>
+
+          <div class="matrix-summary-strip" id="m55-summary">
+            <span>Blokcontrole: <strong>M(55) = &minus;2</strong></span>
+            <span>Rij-sommen &mu;: [R1: &minus;2, R2: +1, R3: &minus;2, R4: 0, R5: +1]</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           PANEEL 2: DIRECTE KOPPELING MET 1/ζ(s) & COMPLEXE EVALUATOR
+           ====================================================================== -->
+      <section class="panel-card" data-panel-id="panel-zeta" draggable="false" aria-labelledby="p2-title">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="module-badge">Module 2 &middot; Complexe Analyse</span>
+            <h2 id="p2-title" class="panel-title">Directe Koppeling met 1/&zeta;(s) &amp; Complexe Evaluator (s = &sigma; + it)</h2>
+            <p class="panel-subtitle">
+              Exacte verificatie van partiële sommatie tussen de Dirichlet-reeks van &mu;(n) en de integraal over M(x), met Argand-spiraal.
+            </p>
+          </div>
+          <div class="panel-controls">
+            <button type="button" class="panel-icon-btn drag-handle" title="Sleep om paneel te herordenen" aria-label="Sleep paneel">&#8942;&#8942;</button>
+            <button type="button" class="panel-icon-btn btn-move-up" title="Verplaats omhoog" aria-label="Verplaats omhoog">&uarr;</button>
+            <button type="button" class="panel-icon-btn btn-move-down" title="Verplaats omlaag" aria-label="Verplaats omlaag">&darr;</button>
+            <button type="button" class="panel-icon-btn btn-collapse" title="In- of uitklappen" aria-label="Inklappen" aria-expanded="true">&minus;</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <!-- Formules -->
+          <div class="formula-grid">
+            <div class="formula-card">
+              <div class="formula-title">Dirichlet-reeks (uit &mu;(n))</div>
+              <div class="formula-math">1/&zeta;(s) = &sum;<sub>n=1</sub><sup>&infin;</sup> &mu;(n)/n<sup>s</sup> = 1 &minus; 2<sup>&minus;s</sup> &minus; 3<sup>&minus;s</sup> + 0&middot;4<sup>&minus;s</sup> &minus; 5<sup>&minus;s</sup> + &hellip;</div>
+            </div>
+            <div class="formula-card">
+              <div class="formula-title">Partiële sommatie / Integraalformule</div>
+              <div class="formula-math">1/&zeta;(s) = s &int;<sub>1</sub><sup>&infin;</sup> (M(x) / x<sup>s+1</sup>) dx &nbsp;&harr;&nbsp; S<sub>N</sub>(s) = I<sub>N</sub>(s) + M(N)(N+1)<sup>&minus;s</sup></div>
+            </div>
+          </div>
+
+          <!-- Regelaars & Presets -->
+          <div class="controls-box">
+            <div class="controls-row">
+              <div class="slider-group">
+                <label class="slider-header" for="zeta-sigma">
+                  <span>Reëel deel &sigma; = Re(s)</span>
+                  <span id="zeta-sigma-val" class="slider-val">2.00</span>
+                </label>
+                <input type="range" id="zeta-sigma" min="0.50" max="3.00" step="0.01" value="2.00" />
+              </div>
+
+              <div class="slider-group">
+                <label class="slider-header" for="zeta-t">
+                  <span>Imaginair deel t = Im(s)</span>
+                  <span id="zeta-t-val" class="slider-val">0.00</span>
+                </label>
+                <input type="range" id="zeta-t" min="0.00" max="35.00" step="0.01" value="0.00" />
+              </div>
+
+              <div class="slider-group">
+                <label class="slider-header" for="zeta-n">
+                  <span>Bovengrens N</span>
+                  <span id="zeta-n-val" class="slider-val">19</span>
+                </label>
+                <input type="range" id="zeta-n" min="1" max="500" step="1" value="19" />
+              </div>
+            </div>
+
+            <div class="toggles-row">
+              <span class="toggles-hint" style="margin: 0 0.35rem 0 0;">Presets:</span>
+              <button type="button" class="preset-btn" id="preset-s2">s = 2 (6/&pi;&sup2; &approx; 0,6079)</button>
+              <button type="button" class="preset-btn" id="preset-z1">1e Riemann-nulpunt (0,5 + 14,1347i)</button>
+              <button type="button" class="preset-btn" id="preset-z2">2e Riemann-nulpunt (0,5 + 21,0220i)</button>
+            </div>
+
+            <div>
+              <p class="toggles-hint">Optionele lagen op het complexe vlak (standaard UIT):</p>
+              <div class="toggles-row">
+                <button type="button" class="toggle-btn" id="toggle-argand-unit" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Eenheidscirkel |z| = 1</span>
+                  <span class="status-text">UIT</span>
+                </button>
+                <button type="button" class="toggle-btn" id="toggle-argand-ref" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Referentiewaarde 6/&pi;&sup2; (bij s = 2)</span>
+                  <span class="status-text">UIT</span>
+                </button>
+                <button type="button" class="toggle-btn" id="toggle-argand-vec" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Vectoren per stap</span>
+                  <span class="status-text">UIT</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Numerieke uitkomsten + Argand-canvas naast elkaar -->
+          <div class="complex-layout">
+            <div class="eval-cards">
+              <div class="eval-box">
+                <div class="eval-label">1. Partiële Dirichlet-som S<sub>N</sub>(s) = &sum;<sub>n=1..N</sub> &mu;(n) n<sup>&minus;s</sup></div>
+                <div class="eval-value" id="eval-sn">0.608090 + 0.000000i</div>
+                <div class="eval-meta" id="eval-sn-mod">|S_N(s)| = 0.608090</div>
+              </div>
+
+              <div class="eval-box">
+                <div class="eval-label">2. Stapsgewijze integraal I<sub>N</sub>(s) = &sum;<sub>n=1..N</sub> M(n)(n<sup>&minus;s</sup> &minus; (n+1)<sup>&minus;s</sup>)</div>
+                <div class="eval-value" id="eval-in">0.608728 + 0.000000i</div>
+                <div class="eval-meta">Exact gelijk aan s &int;<sub>1</sub><sup>N+1</sup> M(x) x<sup>&minus;s&minus;1</sup> dx</div>
+              </div>
+
+              <div class="eval-box">
+                <div class="eval-label">3. Randterm B<sub>N</sub>(s) = M(N)(N+1)<sup>&minus;s</sup></div>
+                <div class="eval-value" id="eval-bn">&minus;0.000638 + 0.000000i</div>
+                <div class="eval-meta" id="eval-bn-meta">M(55) = &minus;2</div>
+              </div>
+
+              <div class="eval-box highlight-eq">
+                <div class="eval-label">4. Exacte gelijkheid: I<sub>N</sub>(s) + B<sub>N</sub>(s) &equiv; S<sub>N</sub>(s)</div>
+                <div class="eval-value" id="eval-sum">0.608090 + 0.000000i</div>
+                <div class="eval-meta" id="eval-diff">|S_N &minus; (I_N + B_N)| = 0.00e+0 (exact)</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="canvas-wrapper tall-argand">
+                <canvas id="argand-canvas" aria-label="Argand-diagram van de partiële sommen S_k(s) in het complexe vlak"></canvas>
+                <div class="chart-tooltip" id="argand-tooltip" role="status" aria-live="polite"></div>
+              </div>
+              <div class="chart-legend" id="argand-legend" style="margin-top: 0.45rem;">
+                <span class="legend-item">
+                  <span class="legend-swatch" style="background-color: #A31C1C;"></span>
+                  <span>Pad S<sub>1</sub>(s) &rarr; S<sub>N</sub>(s)</span>
+                </span>
+                <span class="legend-item" data-legend="unit" style="display: none;">
+                  <span class="legend-swatch dashed" style="color: #52525B;"></span>
+                  <span>Eenheidscirkel |z| = 1</span>
+                </span>
+                <span class="legend-item" data-legend="ref" style="display: none;">
+                  <span class="legend-swatch dot" style="background-color: #047857;"></span>
+                  <span>6/&pi;&sup2; &approx; 0.607927</span>
+                </span>
+                <span class="legend-item" data-legend="vec" style="display: none;">
+                  <span class="legend-swatch" style="background-color: #1D4ED8;"></span>
+                  <span>Stapvectoren &mu;(n)n<sup>&minus;s</sup></span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           PANEEL 3: REDHEFFER-MATRIX R_n MET LIVE DETERMINANT-CONTROLE
+           ====================================================================== -->
+      <section class="panel-card" data-panel-id="panel-redheffer" draggable="false" aria-labelledby="p3-title">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="module-badge">Module 3 &middot; Lineaire Algebra</span>
+            <h2 id="p3-title" class="panel-title">Redheffer-matrix R<sub>n</sub> &amp; Exacte Determinant-controle</h2>
+            <p class="panel-subtitle">
+              R<sub>i,j</sub> = 1 als j = 1 of i deelt j, anders 0. De determinant van deze binaire matrix is exact gelijk aan de Mertensfunctie: det(R<sub>n</sub>) = M(n).
+            </p>
+          </div>
+          <div class="panel-controls">
+            <button type="button" class="panel-icon-btn drag-handle" title="Sleep om paneel te herordenen" aria-label="Sleep paneel">&#8942;&#8942;</button>
+            <button type="button" class="panel-icon-btn btn-move-up" title="Verplaats omhoog" aria-label="Verplaats omhoog">&uarr;</button>
+            <button type="button" class="panel-icon-btn btn-move-down" title="Verplaats omlaag" aria-label="Verplaats omlaag">&darr;</button>
+            <button type="button" class="panel-icon-btn btn-collapse" title="In- of uitklappen" aria-label="Inklappen" aria-expanded="true">&minus;</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="controls-box">
+            <div class="controls-row">
+              <div class="slider-group">
+                <label class="slider-header" for="redheffer-n">
+                  <span>Matrixgrootte n &times; n</span>
+                  <span id="redheffer-n-val" class="slider-val">19 &times; 19</span>
+                </label>
+                <input type="range" id="redheffer-n" min="1" max="55" step="1" value="19" />
+              </div>
+
+              <div class="toggles-row">
+                <button type="button" class="toggle-btn" id="toggle-rh-highlight" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Markeer hoofddiagonaal &amp; 1e kolom</span>
+                  <span class="status-text">UIT</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="redheffer-status-bar" aria-live="polite">
+            <div class="inspector-item">
+              <span class="inspector-label">Exacte det(R<sub>n</sub>) via Bareiss (BigInt)</span>
+              <span class="inspector-value" id="rh-det-val">&minus;3</span>
+            </div>
+            <div class="inspector-item">
+              <span class="inspector-label">Mertensfunctie M(n)</span>
+              <span class="inspector-value" id="rh-mertens-val">&minus;3</span>
+            </div>
+            <div class="inspector-item">
+              <span class="inspector-label">Mertensfunctie M(n)</span>
+              <span class="inspector-value" id="rh-mertens-val">&minus;2</span>
+            </div>
+            <div class="inspector-item">
+              <span class="inspector-label">Verificatie det(R<sub>n</sub>) === M(n)</span>
+              <span class="inspector-value" id="rh-verify-val"><span class="redheffer-badge-ok">&#10003; Exact gelijk</span></span>
+            </div>
+            <div class="inspector-item">
+              <span class="inspector-label">Aantal enen in R<sub>n</sub></span>
+              <span class="inspector-value" id="rh-ones-val">39 / 121</span>
+            </div>
+          </div>
+
+          <div class="redheffer-scroll">
+            <div class="redheffer-grid" id="redheffer-grid" role="grid" aria-label="Redheffer-matrix"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           PANEEL 4: MERTENSFUNCTIE M(x) & MERTENS-CONJECTUUR (WOLFRAM MATHWORLD)
+           ====================================================================== -->
+      <section class="panel-card" data-panel-id="panel-mertens" draggable="false" aria-labelledby="p4-title">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="module-badge">Module 4 &middot; Wolfram MathWorld</span>
+            <h2 id="p4-title" class="panel-title">Mertensfunctie M(x) &amp; Mertens-conjectuur</h2>
+            <p class="panel-subtitle">
+              Verloop van M(x) = &sum;<sub>n&le;x</sub> &mu;(n) en vergelijking met de weerlegde grens &plusmn;&radic;x (Odlyzko &amp; te Riele, 1985) en de Riemann-grens &plusmn;x<sup>0,5+&epsilon;</sup>.
+            </p>
+          </div>
+          <div class="panel-controls">
+            <button type="button" class="panel-icon-btn drag-handle" title="Sleep om paneel te herordenen" aria-label="Sleep paneel">&#8942;&#8942;</button>
+            <button type="button" class="panel-icon-btn btn-move-up" title="Verplaats omhoog" aria-label="Verplaats omhoog">&uarr;</button>
+            <button type="button" class="panel-icon-btn btn-move-down" title="Verplaats omlaag" aria-label="Verplaats omlaag">&darr;</button>
+            <button type="button" class="panel-icon-btn btn-collapse" title="In- of uitklappen" aria-label="Inklappen" aria-expanded="true">&minus;</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="controls-box">
+            <div class="controls-row">
+              <div class="slider-group">
+                <label class="slider-header" for="mertens-xmax">
+                  <span>Bereik x<sub>max</sub></span>
+                  <span id="mertens-xmax-val" class="slider-val">1000</span>
+                </label>
+                <input type="range" id="mertens-xmax" min="50" max="5000" step="5" value="1000" />
+              </div>
+            </div>
+
+            <div>
+              <p class="toggles-hint">Optionele grafieklagen (standaard UIT):</p>
+              <div class="toggles-row">
+                <button type="button" class="toggle-btn" id="toggle-sqrt" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>&plusmn;&radic;x (Mertens-conjectuur, weerlegd 1985)</span>
+                  <span class="status-text">UIT</span>
+                </button>
+
+                <button type="button" class="toggle-btn" id="toggle-riemann-bound" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>&plusmn;x<sup>0,5 + &epsilon;</sup> (Riemann-grens)</span>
+                  <span class="status-text">UIT</span>
+                </button>
+
+                <div class="inline-range dimmed" id="epsilon-control-wrap">
+                  <label for="mertens-eps">&epsilon; = <strong id="mertens-eps-val">0.10</strong></label>
+                  <input type="range" id="mertens-eps" min="0.00" max="0.30" step="0.01" value="0.10" />
+                </div>
+
+                <button type="button" class="toggle-btn" id="toggle-zero-axis" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Nul-as (y = 0)</span>
+                  <span class="status-text">UIT</span>
+                </button>
+
+                <button type="button" class="toggle-btn" id="toggle-zeros" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Nulpunten M(x) = 0</span>
+                  <span class="status-text">UIT</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="mertens-canvas" aria-label="Grafiek van de Mertensfunctie M(x)"></canvas>
+            <div class="chart-tooltip" id="mertens-tooltip" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="chart-legend" id="mertens-legend">
+            <span class="legend-item">
+              <span class="legend-swatch" style="background-color: #A31C1C;"></span>
+              <span>M(x) hoofdlijn</span>
+            </span>
+            <span class="legend-item" data-legend="sqrt" style="display: none;">
+              <span class="legend-swatch dashed" style="color: #232529;"></span>
+              <span>&plusmn;&radic;x (Mertens-conjectuur)</span>
+            </span>
+            <span class="legend-item" data-legend="riemann" style="display: none;">
+              <span class="legend-swatch dashed" style="color: #1D4ED8;"></span>
+              <span>&plusmn;x<sup>0,5 + &epsilon;</sup> (Riemann-grens)</span>
+            </span>
+            <span class="legend-item" data-legend="zeros" style="display: none;">
+              <span class="legend-swatch dot" style="background-color: #B45309;"></span>
+              <span>Nulpunten M(x) = 0</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           PANEEL 5: PRIEMTELFUNCTIE π(x), Li(x) & RIEMANNS R(x) (ROB REIJERKERK)
+           ====================================================================== -->
+      <section class="panel-card" data-panel-id="panel-primes" draggable="false" aria-labelledby="p5-title">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="module-badge">Module 5 &middot; Rob Reijerkerk</span>
+            <h2 id="p5-title" class="panel-title">Priemtelfunctie &pi;(x), Li(x) &amp; Riemanns R(x)</h2>
+            <p class="panel-subtitle">
+              Trapfunctie &pi;(x) naast Gauss x/ln(x), de logaritmische integraal Li(x) en Riemanns R(x) = &sum; (&mu;(k)/k) li(x<sup>1/k</sup>).
+            </p>
+          </div>
+          <div class="panel-controls">
+            <button type="button" class="panel-icon-btn drag-handle" title="Sleep om paneel te herordenen" aria-label="Sleep paneel">&#8942;&#8942;</button>
+            <button type="button" class="panel-icon-btn btn-move-up" title="Verplaats omhoog" aria-label="Verplaats omhoog">&uarr;</button>
+            <button type="button" class="panel-icon-btn btn-move-down" title="Verplaats omlaag" aria-label="Verplaats omlaag">&darr;</button>
+            <button type="button" class="panel-icon-btn btn-collapse" title="In- of uitklappen" aria-label="Inklappen" aria-expanded="true">&minus;</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="controls-box">
+            <div class="controls-row">
+              <div class="slider-group">
+                <label class="slider-header" for="prime-xmax">
+                  <span>Bereik x<sub>max</sub></span>
+                  <span id="prime-xmax-val" class="slider-val">1000</span>
+                </label>
+                <input type="range" id="prime-xmax" min="20" max="5000" step="10" value="1000" />
+              </div>
+            </div>
+
+            <div>
+              <p class="toggles-hint">Optionele schattingslagen (standaard UIT):</p>
+              <div class="toggles-row">
+                <button type="button" class="toggle-btn" id="toggle-gauss" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Gauss: x / ln(x)</span>
+                  <span class="status-text">UIT</span>
+                </button>
+                <button type="button" class="toggle-btn" id="toggle-li" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Logaritmische integraal Li(x)</span>
+                  <span class="status-text">UIT</span>
+                </button>
+                <button type="button" class="toggle-btn" id="toggle-riemann-r" aria-pressed="false">
+                  <span class="status-dot"></span>
+                  <span>Riemanns R(x) = &sum; (&mu;(k)/k) li(x<sup>1/k</sup>)</span>
+                  <span class="status-text">UIT</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="prime-canvas" aria-label="Grafiek van de priemtelfunctie pi(x)"></canvas>
+            <div class="chart-tooltip" id="prime-tooltip" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="chart-legend" id="prime-legend">
+            <span class="legend-item">
+              <span class="legend-swatch" style="background-color: #1A1A1A;"></span>
+              <span>&pi;(x) exacte trapfunctie</span>
+            </span>
+            <span class="legend-item" data-legend="gauss" style="display: none;">
+              <span class="legend-swatch dashed" style="color: #1D4ED8;"></span>
+              <span>Gauss: x / ln(x)</span>
+            </span>
+            <span class="legend-item" data-legend="li" style="display: none;">
+              <span class="legend-swatch" style="background-color: #A31C1C;"></span>
+              <span>Li(x) = &int;<sub>2</sub><sup>x</sup> dt / ln(t)</span>
+            </span>
+            <span class="legend-item" data-legend="riemannr" style="display: none;">
+              <span class="legend-swatch" style="background-color: #047857;"></span>
+              <span>Riemanns R(x)</span>
+            </span>
+          </div>
+
+          <!-- Compacte referentieteksten -->
+          <div class="ref-grid">
+            <div class="ref-box">
+              <h3>Rob Reijerkerk — Riemanns Vermoeden</h3>
+              <ul>
+                <li><strong>Van &pi;(x) naar R(x):</strong> Via Möbius-omkering met de waarden &mu;(k) &isin; {&minus;1, 0, 1} verbetert Riemanns functie R(x) = &sum; (&mu;(k)/k) li(x<sup>1/k</sup>) de logaritmische integraal Li(x) drastisch.</li>
+                <li><strong>Kritieke lijn:</strong> Alle niet-triviale nulpunten van &zeta;(s) liggen volgens het vermoeden op Re(s) = &frac12;, wat de foutterm in de priemgetalverdeling strak begrenst.</li>
+              </ul>
+              <div>
+                <a class="btn-link" href="https://robreijerkerk.com/Riemanns%20vermoeden.htm" target="_blank" rel="noopener noreferrer">
+                  <span>Open artikel Rob Reijerkerk</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="ref-box">
+              <h3>Wolfram MathWorld — Mertens Conjecture</h3>
+              <ul>
+                <li><strong>Vermoeden (1897):</strong> Franz Mertens stelde |M(x)| &lt; &radic;x voor alle x &gt; 1, wat sterker is dan de Riemann-hypothese.</li>
+                <li><strong>Weerlegging (1985):</strong> Odlyzko &amp; te Riele bewezen via LLL-roosterreductie dat lim sup M(x)/&radic;x &gt; 1,06. Desondanks blijft M(x) = O(x<sup>1/2+&epsilon;</sup>) exact equivalent aan Riemanns hypothese.</li>
+              </ul>
+              <div>
+                <a class="btn-link" href="https://mathworld.wolfram.com/MertensConjecture.html" target="_blank" rel="noopener noreferrer">
+                  <span>Open Wolfram MathWorld</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           PANEEL 6: LOKALE CWI-AUDIT & TEKST-IMPORTMODULE (CSV & .TXT)
+           ====================================================================== -->
+      <section class="panel-card" data-panel-id="panel-cwi-audit" draggable="false" aria-labelledby="p6-title">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="module-badge">Module 6 &middot; Lokale Bestandsaudit</span>
+            <h2 id="p6-title" class="panel-title">Lokale CWI-Audit &amp; Tekst-Importmodule (CSV &amp; .txt)</h2>
+            <p class="panel-subtitle">
+              Importeer <code>cwi_riemann_audit.csv</code> en geëxtraheerde <code>.txt</code>-rapporten volledig lokaal via FileReader (geen serverupload).
+            </p>
+          </div>
+          <div class="panel-controls">
+            <button type="button" class="panel-icon-btn drag-handle" title="Sleep om paneel te herordenen" aria-label="Sleep paneel">&#8942;&#8942;</button>
+            <button type="button" class="panel-icon-btn btn-move-up" title="Verplaats omhoog" aria-label="Verplaats omhoog">&uarr;</button>
+            <button type="button" class="panel-icon-btn btn-move-down" title="Verplaats omlaag" aria-label="Verplaats omlaag">&darr;</button>
+            <button type="button" class="panel-icon-btn btn-collapse" title="In- of uitklappen" aria-label="Inklappen" aria-expanded="true">&minus;</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <!-- Drag & Drop Zone + Bestandskiezer -->
+          <div class="cwi-dropzone" id="cwi-dropzone" role="region" aria-label="Bestanden slepen of kiezen">
+            <p class="cwi-dropzone-title">Sleep <code>cwi_riemann_audit.csv</code> en/of meerdere <code>.txt</code>-bestanden hierheen</p>
+            <p class="cwi-dropzone-sub">Alle verwerking gebeurt 100% lokaal in uw browsergeheugen via de FileReader API.</p>
+            <div class="cwi-drop-actions">
+              <button type="button" class="preset-btn" id="cwi-btn-pick">Kies .csv / .txt bestanden</button>
+              <button type="button" class="preset-btn" id="cwi-btn-demo">Laad voorbeelddata</button>
+              <button type="button" class="mini-btn" id="cwi-btn-clear">Wis ingeladen data</button>
+            </div>
+            <input type="file" id="cwi-file-input" class="cwi-file-input" accept=".csv,.txt,text/csv,text/plain" multiple />
+          </div>
+
+          <div class="cwi-status-msg" id="cwi-status-msg" aria-live="polite">
+            Nog geen bestanden ingeladen. Sleep bestanden hierboven of klik op <strong>Laad voorbeelddata</strong>.
+          </div>
+
+          <!-- Deel A: CSV-Audittabel -->
+          <div class="controls-box">
+            <p class="toggles-hint">Optionele CSV-filters (standaard UIT):</p>
+            <div class="toggles-row">
+              <button type="button" class="toggle-btn" id="toggle-cwi-tags" aria-pressed="false">
+                <span class="status-dot"></span>
+                <span>Alleen bestanden met actieve PDF-tags</span>
+                <span class="status-text">UIT</span>
+              </button>
+              <button type="button" class="toggle-btn" id="toggle-cwi-hits" aria-pressed="false">
+                <span class="status-dot"></span>
+                <span>Alleen bestanden met Riemann/Mertens-treffers</span>
+                <span class="status-text">UIT</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cwi-table-wrap">
+            <table class="cwi-table" id="cwi-audit-table">
+              <thead>
+                <tr>
+                  <th data-sort="bestand">Bestand &#8597;</th>
+                  <th data-sort="sha256">SHA-256 &#8597;</th>
+                  <th data-sort="riemann_zeta_hits">Riemann/&zeta; &#8597;</th>
+                  <th data-sort="mertens_hits">Mertens &#8597;</th>
+                  <th data-sort="mobius_hits">Möbius &#8597;</th>
+                  <th data-sort="actieve_pdf_tags">Actieve PDF-tags &#8597;</th>
+                  <th data-sort="bijlagen">Bijlagen &#8597;</th>
+                </tr>
+              </thead>
+              <tbody id="cwi-table-body">
+                <tr>
+                  <td colspan="7" style="text-align:center;color:var(--text-muted);padding:1rem;">
+                    Geen CSV-audittabel geladen.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Deel B: Lokale Tekst-Inspecteur -->
+          <div class="txt-inspector-box">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;">
+              <strong style="font-size:0.9rem;">Lokale Tekst-Inspecteur (<code>cwi_riemann_extracts/*.txt</code>)</strong>
+              <span id="txt-match-counter" style="font-family:var(--font-mono);font-size:0.76rem;color:var(--accent);font-weight:700;">0 treffers</span>
+            </div>
+
+            <div class="txt-controls-row">
+              <select id="txt-file-select" class="cwi-select" aria-label="Kies een ingeladen tekstbestand">
+                <option value="">— Geen tekstbestanden geladen —</option>
+              </select>
+              <input type="text" id="txt-search-input" class="cwi-input" placeholder="Zoek tekst of regex (bijv. 1\.06|Mertens)..." aria-label="Zoek in geselecteerd tekstbestand" />
+              <button type="button" class="toggle-btn" id="toggle-txt-highlight" aria-pressed="false">
+                <span class="status-dot"></span>
+                <span>Markeer Riemann/Mertens/Möbius-termen automatisch</span>
+                <span class="status-text">UIT</span>
+              </button>
+            </div>
+
+            <div class="txt-viewer" id="txt-viewer" aria-live="polite">
+              Selecteer een geïmporteerd .txt-bestand of laad de voorbeelddata om contextregels en treffers te bekijken.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="app-footer">
+      <span>Zelfstandige HTML5/CSS3/JS-applicatie (geen CDN&rsquo;s, geen iframes) &mdash; Zeeuws meekrabrood (#A31C1C).</span>
+      <span>Verificatie: M(55) = &minus;2 &middot; det(R<sub>n</sub>) = M(n) &middot; 1/&zeta;(s) = s &int;<sub>1</sub><sup>&infin;</sup> M(x)x<sup>&minus;s&minus;1</sup>dx.</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. WISKUNDIGE VOORBEREKENINGEN (PRIEMEN, μ(n), M(n), π(n), li(x), R(x))
+         ======================================================================== */
+      const MAX_N = 5000;
+      const EULER_GAMMA = 0.5772156649015328606;
+      const SIX_OVER_PI2 = 6 / (Math.PI * Math.PI); // ≈ 0.607927101854
+
+      const isPrime = new Uint8Array(MAX_N + 1);
+      const spf = new Int32Array(MAX_N + 1);
+      const mu = new Int8Array(MAX_N + 1);
+      const mertens = new Int32Array(MAX_N + 1);
+      const piArr = new Int32Array(MAX_N + 1);
+      const liOffsetArr = new Float64Array(MAX_N + 1); // Li(x) = li(x) - li(2)
+      const riemannRArr = new Float64Array(MAX_N + 1); // R(x) = Σ (μ(k)/k) li(x^(1/k))
+
+      /**
+       * Bereken de Cauchy-hoofdwaarde van de logaritmische integraal li(y) voor y > 1
+       * via de snel convergerende Ramanujan-Soldner reeks:
+       * li(y) = γ + ln(ln(y)) + Σ_{m=1..∞} (ln(y))^m / (m * m!)
+       */
+      function liPrincipal(y) {
+        if (y <= 1.0000000001) return 0;
+        const lnY = Math.log(y);
+        let sum = EULER_GAMMA + Math.log(Math.abs(lnY));
+        let term = lnY; // m = 1: (ln y)^1 / 1!
+        for (let m = 1; m <= 60; m++) {
+          const add = term / m;
+          sum += add;
+          if (Math.abs(add) < 1e-14 * Math.abs(sum)) break;
+          term *= lnY / (m + 1);
+        }
+        return sum;
+      }
+
+      const LI_OF_2 = liPrincipal(2);
+
+      function precomputeAll() {
+        isPrime.fill(1);
+        isPrime[0] = 0;
+        isPrime[1] = 0;
+
+        for (let i = 2; i <= MAX_N; i++) {
+          if (spf[i] === 0) {
+            spf[i] = i;
+            isPrime[i] = 1;
+            if (i * i <= MAX_N) {
+              for (let j = i * i; j <= MAX_N; j += i) {
+                isPrime[j] = 0;
+                if (spf[j] === 0) spf[j] = i;
+              }
+            }
+          }
+        }
+
+        let runningM = 0;
+        let runningPi = 0;
+        for (let n = 1; n <= MAX_N; n++) {
+          if (n === 1) {
+            mu[1] = 1;
+          } else {
+            const p = spf[n];
+            const prev = n / p;
+            mu[n] = (prev % p === 0) ? 0 : -mu[prev];
+          }
+          runningM += mu[n];
+          mertens[n] = runningM;
+
+          if (isPrime[n]) runningPi++;
+          piArr[n] = runningPi;
+        }
+
+        // Bereken Li(x) = li(x) - li(2) en Riemanns R(x) = Σ_{k=1}^{K} (μ(k)/k) li(x^(1/k))
+        for (let x = 2; x <= MAX_N; x++) {
+          liOffsetArr[x] = liPrincipal(x) - LI_OF_2;
+
+          let rSum = 0;
+          for (let k = 1; k <= 30; k++) {
+            const muk = mu[k];
+            if (muk === 0) continue;
+            const root = Math.pow(x, 1 / k);
+            if (root <= 1.0005) break;
+            rSum += (muk / k) * liPrincipal(root);
+          }
+          riemannRArr[x] = rSum;
+        }
+      }
+
+      /**
+       * Leesbare priemfactorisatie voor n (bijv. "2² × 3")
+       */
+      function formatPrimeFactorization(n) {
+        if (n <= 1) return "1 (eenheid)";
+        if (isPrime[n]) return n + " (priemgetal)";
+
+        const sups = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+        const toSup = (num) => String(num).split("").map((d) => sups[d] || d).join("");
+
+        let temp = n;
+        const parts = [];
+        while (temp > 1) {
+          const p = spf[temp];
+          let exp = 0;
+          while (temp % p === 0) {
+            temp = Math.floor(temp / p);
+            exp++;
+          }
+          parts.push(exp > 1 ? p + toSup(exp) : String(p));
+        }
+        return parts.join(" × ");
+      }
+
+      function formatSignedInt(val) {
+        if (val > 0) return "+" + val;
+        if (val < 0) return "−" + Math.abs(val);
+        return "0";
+      }
+
+      function formatComplex(re, im, digits = 6) {
+        const reStr = (re < 0 ? "−" : "") + Math.abs(re).toFixed(digits);
+        const imSign = im < 0 ? " − " : " + ";
+        return reStr + imSign + Math.abs(im).toFixed(digits) + "i";
+      }
+
+      /**
+       * Bereken n^(-s) voor s = sigma + i*t
+       */
+      function powNegS(n, sigma, t) {
+        const mag = Math.pow(n, -sigma);
+        const angle = -t * Math.log(n);
+        return {
+          re: mag * Math.cos(angle),
+          im: mag * Math.sin(angle)
+        };
+      }
+
+      /**
+       * Exacte determinant van een n×n Redheffer-matrix via het fraction-free Bareiss-algoritme met BigInt.
+       * R_{i,j} = 1 als j = 1 of i deelt j, anders 0 (1-geïndexeerd).
+       */
+      function computeRedhefferDetExact(n) {
+        if (n <= 0) return 0n;
+        if (n === 1) return 1n;
+
+        // Bouw matrix in BigInt
+        const A = new Array(n);
+        for (let i = 0; i < n; i++) {
+          const row = new Array(n);
+          const ii = i + 1;
+          for (let j = 0; j < n; j++) {
+            const jj = j + 1;
+            row[j] = (jj === 1 || jj % ii === 0) ? 1n : 0n;
+          }
+          A[i] = row;
+        }
+
+        let sign = 1n;
+        let prevPivot = 1n;
+
+        for (let k = 0; k < n - 1; k++) {
+          if (A[k][k] === 0n) {
+            let swapRow = -1;
+            for (let r = k + 1; r < n; r++) {
+              if (A[r][k] !== 0n) {
+                swapRow = r;
+                break;
+              }
+            }
+            if (swapRow === -1) return 0n;
+            const tmp = A[k];
+            A[k] = A[swapRow];
+            A[swapRow] = tmp;
+            sign = -sign;
+          }
+
+          const pivot = A[k][k];
+          for (let i = k + 1; i < n; i++) {
+            for (let j = k + 1; j < n; j++) {
+              A[i][j] = (A[i][j] * pivot - A[i][k] * A[k][j]) / prevPivot;
+            }
+          }
+          prevPivot = pivot;
+        }
+
+        return sign * A[n - 1][n - 1];
+      }
+
+      /* ========================================================================
+         2. CENTRALE APPLICATIESTATUS (STRIKT 'START UIT' VOOR ALLE OVERLAYS)
+         ======================================================================== */
+      const state = {
+        matrix55: {
+          blockIndex: 0,       // Blok 0 => n = 1..55
+          mode: "mu",          // "mu" | "mertens" | "both"
+          selectedN: 19,
+          optColor: false,     // Standaard UIT
+          optPrimes: false,    // Standaard UIT
+          optSqFree: false     // Standaard UIT
+        },
+        zeta: {
+          sigma: 2.00,
+          t: 0.00,
+          N: 19,
+          showUnitCircle: false, // Standaard UIT
+          showRef6Pi2: false,    // Standaard UIT
+          showStepVecs: false,   // Standaard UIT
+          path: [],
+          hoverIdx: null
+        },
+        redheffer: {
+          n: 19,
+          highlightDiagCol1: false // Standaard UIT
+        },
+        mertens: {
+          xMax: 1000,
+          epsilon: 0.10,
+          showSqrt: false,         // Standaard UIT
+          showRiemannBound: false, // Standaard UIT
+          showZeroAxis: false,     // Standaard UIT
+          showZeros: false,        // Standaard UIT
+          hoverX: null
+        },
+        prime: {
+          xMax: 1000,
+          showGauss: false,        // Standaard UIT
+          showLi: false,           // Standaard UIT
+          showRiemannR: false,     // Standaard UIT
+          hoverX: null
+        },
+        cwiAudit: {
+          rows: [],
+          sortKey: "riemann_zeta_hits",
+          sortDir: -1,
+          filterActiveTags: false, // Standaard UIT
+          filterHitsOnly: false,   // Standaard UIT
+          txtFiles: {},            // { filename: textContent }
+          selectedTxt: "",
+          searchQuery: "",
+          autoHighlight: false     // Standaard UIT
+        }
+      };
+
+      /* ========================================================================
+         3. HULPFUNCTIES VOOR TOGGLES, TEKSTGROOTTE & CANVAS
+         ======================================================================== */
+      function bindToggleButton(id, onChange) {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.addEventListener("click", () => {
+          const next = btn.getAttribute("aria-pressed") !== "true";
+          btn.setAttribute("aria-pressed", String(next));
+          const st = btn.querySelector(".status-text");
+          if (st) st.textContent = next ? "AAN" : "UIT";
+          onChange(next);
+        });
+      }
+
+      function initFontSizeControls() {
+        const buttons = document.querySelectorAll(".font-btn");
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const size = btn.getAttribute("data-size");
+            document.documentElement.style.setProperty("--base-font-size", size + "px");
+            buttons.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            requestAnimationFrame(redrawAllCanvases);
+          });
+        });
+      }
+
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(200, Math.floor(rect.width));
+        const height = Math.max(200, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, width, height };
+      }
+
+      function computeNiceTicks(min, max, targetCount) {
+        const range = max - min;
+        if (range <= 0 || !Number.isFinite(range)) return [min];
+        const roughStep = range / targetCount;
+        const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+        const norm = roughStep / mag;
+        let step;
+        if (norm < 1.5) step = 1 * mag;
+        else if (norm < 3) step = 2 * mag;
+        else if (norm < 7) step = 5 * mag;
+        else step = 10 * mag;
+
+        const ticks = [];
+        const start = Math.ceil(min / step) * step;
+        for (let v = start; v <= max + step * 1e-6; v += step) {
+          ticks.push(Math.abs(v) < 1e-9 ? 0 : Number(v.toFixed(6)));
+        }
+        return ticks;
+      }
+
+      function redrawAllCanvases() {
+        drawArgandChart();
+        drawMertensChart();
+        drawPrimeChart();
+      }
+
+      /* ========================================================================
+         4. MODULAIRE PANELEN: INKLAPPEN & HERORDENEN (DRAG-AND-DROP + PIJLTJES)
+         ======================================================================== */
+      function initModularPanels() {
+        const grid = document.getElementById("workspace-grid");
+        let draggedPanel = null;
+
+        grid.querySelectorAll(".panel-card").forEach((panel) => {
+          const handle = panel.querySelector(".drag-handle");
+          const btnUp = panel.querySelector(".btn-move-up");
+          const btnDown = panel.querySelector(".btn-move-down");
+          const btnCollapse = panel.querySelector(".btn-collapse");
+
+          // Alleen draggable maken via de sleephendel zodat sliders soepel blijven werken
+          handle.addEventListener("mousedown", () => panel.setAttribute("draggable", "true"));
+          handle.addEventListener("mouseup", () => panel.setAttribute("draggable", "false"));
+
+          panel.addEventListener("dragstart", (e) => {
+            draggedPanel = panel;
+            panel.classList.add("dragging");
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", panel.getAttribute("data-panel-id") || "");
+          });
+
+          panel.addEventListener("dragend", () => {
+            panel.classList.remove("dragging");
+            panel.setAttribute("draggable", "false");
+            grid.querySelectorAll(".panel-card").forEach((p) => p.classList.remove("drag-over"));
+            draggedPanel = null;
+          });
+
+          panel.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            if (draggedPanel && draggedPanel !== panel) {
+              panel.classList.add("drag-over");
+            }
+          });
+
+          panel.addEventListener("dragleave", () => {
+            panel.classList.remove("drag-over");
+          });
+
+          panel.addEventListener("drop", (e) => {
+            e.preventDefault();
+            panel.classList.remove("drag-over");
+            if (!draggedPanel || draggedPanel === panel) return;
+            const panels = Array.from(grid.children);
+            const fromIdx = panels.indexOf(draggedPanel);
+            const toIdx = panels.indexOf(panel);
+            if (fromIdx < toIdx) {
+              grid.insertBefore(draggedPanel, panel.nextSibling);
+            } else {
+              grid.insertBefore(draggedPanel, panel);
+            }
+            requestAnimationFrame(redrawAllCanvases);
+          });
+
+          btnUp.addEventListener("click", () => {
+            const prev = panel.previousElementSibling;
+            if (prev) {
+              grid.insertBefore(panel, prev);
+              requestAnimationFrame(redrawAllCanvases);
+            }
+          });
+
+          btnDown.addEventListener("click", () => {
+            const next = panel.nextElementSibling;
+            if (next) {
+              grid.insertBefore(next, panel);
+              requestAnimationFrame(redrawAllCanvases);
+            }
+          });
+
+          btnCollapse.addEventListener("click", () => {
+            const collapsed = panel.classList.toggle("collapsed");
+            btnCollapse.setAttribute("aria-expanded", String(!collapsed));
+            btnCollapse.textContent = collapsed ? "+" : "−";
+            if (!collapsed) {
+              requestAnimationFrame(redrawAllCanvases);
+            }
+          });
+        });
+
+        document.getElementById("btn-expand-all").addEventListener("click", () => {
+          grid.querySelectorAll(".panel-card").forEach((p) => {
+            p.classList.remove("collapsed");
+            const btn = p.querySelector(".btn-collapse");
+            if (btn) {
+              btn.setAttribute("aria-expanded", "true");
+              btn.textContent = "−";
+            }
+          });
+          requestAnimationFrame(redrawAllCanvases);
+        });
+
+        document.getElementById("btn-collapse-all").addEventListener("click", () => {
+          grid.querySelectorAll(".panel-card").forEach((p) => {
+            p.classList.add("collapsed");
+            const btn = p.querySelector(".btn-collapse");
+            if (btn) {
+              btn.setAttribute("aria-expanded", "false");
+              btn.textContent = "+";
+            }
+          });
+        });
+      }
+
+      /* ========================================================================
+         5. MODULE 1: 5×11-MATRIX EXPLORER (μ(n) EN M(n))
+         ======================================================================== */
+      const matrix55El = document.getElementById("matrix-5x11-table");
+
+      function updateMatrix55Inspector(n) {
+        state.matrix55.selectedN = n;
+        const mVal = mertens[n];
+        const term = powNegS(n, state.zeta.sigma, state.zeta.t);
+        const dRe = mu[n] * term.re;
+        const dIm = mu[n] * term.im;
+
+        document.getElementById("m55-insp-n").textContent = "n = " + n;
+        document.getElementById("m55-insp-factors").textContent = formatPrimeFactorization(n);
+        document.getElementById("m55-insp-mu").textContent = formatSignedInt(mu[n]);
+        document.getElementById("m55-insp-m").textContent = formatSignedInt(mVal);
+        document.getElementById("m55-insp-dirichlet").textContent =
+          mu[n] === 0 ? "0.000000 + 0.000000i (μ=0)" : formatComplex(dRe, dIm, 6);
+
+        const prev = matrix55El.querySelector(".m55-cell.selected");
+        if (prev) prev.classList.remove("selected");
+        const next = matrix55El.querySelector('[data-n="' + n + '"]');
+        if (next) next.classList.add("selected");
+      }
+
+      function renderMatrix55() {
+        const startN = state.matrix55.blockIndex * 55 + 1;
+        const endN = startN + 54;
+        const mode = state.matrix55.mode;
+
+        document.getElementById("m55-block-label").textContent =
+          "Blok " + (state.matrix55.blockIndex + 1) + " (n = " + startN + " .. " + endN + ")";
+        const jumpEl = document.getElementById("m55-block-jump");
+        if (jumpEl) jumpEl.value = String(state.matrix55.blockIndex + 1);
+        document.getElementById("m55-prev").disabled = state.matrix55.blockIndex === 0;
+        document.getElementById("m55-next").disabled = endN + 55 > MAX_N;
+
+        const frag = document.createDocumentFragment();
+
+        // Kolomkoppen
+        const corner = document.createElement("div");
+        corner.className = "matrix-col-head";
+        corner.textContent = "Rij \\ Kol";
+        frag.appendChild(corner);
+
+        for (let c = 1; c <= 11; c++) {
+          const ch = document.createElement("div");
+          ch.className = "matrix-col-head";
+          ch.textContent = "K" + c;
+          frag.appendChild(ch);
+        }
+
+        const rowSums = [];
+
+        for (let r = 0; r < 5; r++) {
+          const rStart = startN + r * 11;
+          const rEnd = rStart + 10;
+          const rh = document.createElement("div");
+          rh.className = "matrix-row-head";
+          rh.innerHTML = "Rij " + (r + 1) + "<span>" + rStart + ".." + rEnd + "</span>";
+          frag.appendChild(rh);
+
+          let rSum = 0;
+          for (let c = 0; c < 11; c++) {
+            const n = rStart + c;
+            const muVal = mu[n];
+            const mVal = mertens[n];
+            rSum += muVal;
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "m55-cell";
+            btn.setAttribute("data-n", String(n));
+            btn.setAttribute("aria-label", "n=" + n + ", mu=" + muVal + ", M=" + mVal);
+
+            if (muVal === -1) btn.classList.add("mu-neg");
+            else if (muVal === 1) btn.classList.add("mu-pos");
+            else btn.classList.add("mu-zero");
+
+            if (isPrime[n]) btn.classList.add("is-prime");
+            if (n === state.matrix55.selectedN) btn.classList.add("selected");
+
+            let mainText = "";
+            let subText = "";
+            if (mode === "mu") {
+              mainText = formatSignedInt(muVal);
+            } else if (mode === "mertens") {
+              mainText = formatSignedInt(mVal);
+            } else {
+              mainText = "μ:" + formatSignedInt(muVal);
+              subText = "M:" + formatSignedInt(mVal);
+            }
+
+            btn.innerHTML =
+              '<span class="m55-n">' + n + '</span>' +
+              '<span class="m55-main">' + mainText + '</span>' +
+              (subText ? '<span class="m55-sub">' + subText + '</span>' : '');
+
+            frag.appendChild(btn);
+          }
+          rowSums.push("R" + (r + 1) + ": " + formatSignedInt(rSum));
+        }
+
+        matrix55El.innerHTML = "";
+        matrix55El.appendChild(frag);
+
+        // Werk samenvattingsbalk bij
+        document.getElementById("m55-summary").innerHTML =
+          "<span>Eindpositie blok: <strong>M(" + endN + ") = " + formatSignedInt(mertens[endN]) + "</strong></span>" +
+          "<span>Rij-sommen &mu;: [" + rowSums.join(", ") + "]</span>";
+
+        // Zorg dat geselecteerde cel in beeld blijft of op eindpositie staat
+        if (state.matrix55.selectedN < startN || state.matrix55.selectedN > endN) {
+          updateMatrix55Inspector(endN);
+        } else {
+          updateMatrix55Inspector(state.matrix55.selectedN);
+        }
+      }
+
+      /* ========================================================================
+         6. MODULE 2: DIRECTE KOPPELING 1/ζ(s) & ARGAND-SPIRAAL
+         ======================================================================== */
+      const argandCanvas = document.getElementById("argand-canvas");
+      const argandTooltip = document.getElementById("argand-tooltip");
+      let argandLayout = null;
+
+      function updateArgandLegend() {
+        const legend = document.getElementById("argand-legend");
+        legend.querySelector('[data-legend="unit"]').style.display = state.zeta.showUnitCircle ? "inline-flex" : "none";
+        legend.querySelector('[data-legend="ref"]').style.display = state.zeta.showRef6Pi2 ? "inline-flex" : "none";
+        legend.querySelector('[data-legend="vec"]').style.display = state.zeta.showStepVecs ? "inline-flex" : "none";
+      }
+
+      function computeZetaEvaluation() {
+        const sigma = state.zeta.sigma;
+        const t = state.zeta.t;
+        const N = state.zeta.N;
+
+        let snRe = 0, snIm = 0;
+        let inRe = 0, inIm = 0;
+        const path = [];
+
+        // Bereken n^(-s) voor n = 1..N+1 efficiënt
+        let curPow = powNegS(1, sigma, t);
+        for (let n = 1; n <= N; n++) {
+          const nextPow = powNegS(n + 1, sigma, t);
+
+          // S_N(s) += μ(n) * n^(-s)
+          const muN = mu[n];
+          if (muN !== 0) {
+            snRe += muN * curPow.re;
+            snIm += muN * curPow.im;
+          }
+
+          // I_N(s) += M(n) * (n^(-s) - (n+1)^(-s))
+          const mN = mertens[n];
+          if (mN !== 0) {
+            inRe += mN * (curPow.re - nextPow.re);
+            inIm += mN * (curPow.im - nextPow.im);
+          }
+
+          path.push({ n, re: snRe, im: snIm, mu: muN });
+          curPow = nextPow;
+        }
+
+        // Randterm B_N(s) = M(N) * (N+1)^(-s) (curPow is nu (N+1)^(-s))
+        const mEnd = mertens[N];
+        const bnRe = mEnd * curPow.re;
+        const bnIm = mEnd * curPow.im;
+
+        const sumRe = inRe + bnRe;
+        const sumIm = inIm + bnIm;
+        const diff = Math.hypot(snRe - sumRe, snIm - sumIm);
+        const modSn = Math.hypot(snRe, snIm);
+
+        state.zeta.path = path;
+
+        // Update UI-kaarten
+        document.getElementById("eval-sn").textContent = formatComplex(snRe, snIm, 6);
+        document.getElementById("eval-sn-mod").textContent = "|S_N(s)| = " + modSn.toFixed(6) +
+          (Math.abs(sigma - 2) < 1e-6 && Math.abs(t) < 1e-6 ? "  (6/π² ≈ " + SIX_OVER_PI2.toFixed(6) + ")" : "");
+        document.getElementById("eval-in").textContent = formatComplex(inRe, inIm, 6);
+        document.getElementById("eval-bn").textContent = formatComplex(bnRe, bnIm, 6);
+        document.getElementById("eval-bn-meta").textContent = "M(" + N + ") = " + formatSignedInt(mEnd);
+        document.getElementById("eval-sum").textContent = formatComplex(sumRe, sumIm, 6);
+        document.getElementById("eval-diff").textContent = "|S_N − (I_N + B_N)| = " + diff.toExponential(2) + " (exacte identiteit)";
+
+        // Werk ook de Dirichlet-term in Module 1 bij voor huidige s
+        updateMatrix55Inspector(state.matrix55.selectedN);
+        drawArgandChart();
+      }
+
+      function drawArgandChart() {
+        try {
+          const { ctx, width, height } = setupCanvas(argandCanvas);
+          const path = state.zeta.path;
+          if (!path.length) return;
+
+          const pad = { top: 24, right: 24, bottom: 38, left: 52 };
+          const plotW = width - pad.left - pad.right;
+          const plotH = height - pad.top - pad.bottom;
+
+          let minX = 0, maxX = 1.05, minY = -0.3, maxY = 0.3;
+          for (let i = 0; i < path.length; i++) {
+            if (path[i].re < minX) minX = path[i].re;
+            if (path[i].re > maxX) maxX = path[i].re;
+            if (path[i].im < minY) minY = path[i].im;
+            if (path[i].im > maxY) maxY = path[i].im;
+          }
+          if (state.zeta.showUnitCircle) {
+            minX = Math.min(minX, -1.05);
+            maxX = Math.max(maxX, 1.05);
+            minY = Math.min(minY, -1.05);
+            maxY = Math.max(maxY, 1.05);
+          }
+
+          // Voeg marge toe en behoud gelijke schaalverhouding (aspect ratio 1:1)
+          const cx = (minX + maxX) / 2;
+          const cy = (minY + maxY) / 2;
+          const spanX = Math.max(0.4, (maxX - minX) * 1.18);
+          const spanY = Math.max(0.4, (maxY - minY) * 1.18);
+          const scale = Math.min(plotW / spanX, plotH / spanY);
+
+          const xToPx = (re) => pad.left + plotW / 2 + (re - cx) * scale;
+          const yToPx = (im) => pad.top + plotH / 2 - (im - cy) * scale;
+
+          const visMinX = cx - (plotW / 2) / scale;
+          const visMaxX = cx + (plotW / 2) / scale;
+          const visMinY = cy - (plotH / 2) / scale;
+          const visMaxY = cy + (plotH / 2) / scale;
+
+          argandLayout = { pad, plotW, plotH, xToPx, yToPx, scale, width, height };
+
+          ctx.clearRect(0, 0, width, height);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, width, height);
+
+          // Raster & assen
+          ctx.font = "11px " + getComputedStyle(document.body).fontFamily;
+          const xTicks = computeNiceTicks(visMinX, visMaxX, 6);
+          const yTicks = computeNiceTicks(visMinY, visMaxY, 5);
+
+          xTicks.forEach((xv) => {
+            const px = xToPx(xv);
+            if (px < pad.left || px > pad.left + plotW) return;
+            ctx.beginPath();
+            ctx.strokeStyle = xv === 0 ? "#71717A" : "#ECEFF2";
+            ctx.lineWidth = xv === 0 ? 1.3 : 1;
+            ctx.moveTo(px, pad.top);
+            ctx.lineTo(px, pad.top + plotH);
+            ctx.stroke();
+
+            ctx.fillStyle = "#52525B";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(xv.toFixed(2), px, pad.top + plotH + 6);
+          });
+
+          yTicks.forEach((yv) => {
+            const py = yToPx(yv);
+            if (py < pad.top || py > pad.top + plotH) return;
+            ctx.beginPath();
+            ctx.strokeStyle = yv === 0 ? "#71717A" : "#ECEFF2";
+            ctx.lineWidth = yv === 0 ? 1.3 : 1;
+            ctx.moveTo(pad.left, py);
+            ctx.lineTo(pad.left + plotW, py);
+            ctx.stroke();
+
+            ctx.fillStyle = "#52525B";
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            ctx.fillText(yv.toFixed(2) + "i", pad.left - 6, py);
+          });
+
+          // As-labels
+          ctx.fillStyle = "#6E7178";
+          ctx.font = "600 11px " + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = "right";
+          ctx.textBaseline = "top";
+          ctx.fillText("Re(z)", pad.left + plotW, pad.top + plotH + 22);
+          ctx.textAlign = "left";
+          ctx.fillText("Im(z)", pad.left + 4, pad.top - 16);
+
+          // Clip naar plotgebied
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(pad.left, pad.top, plotW, plotH);
+          ctx.clip();
+
+          // Optioneel: Eenheidscirkel
+          if (state.zeta.showUnitCircle) {
+            ctx.save();
+            ctx.strokeStyle = "#52525B";
+            ctx.lineWidth = 1.3;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.arc(xToPx(0), yToPx(0), scale, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Optioneel: Vectoren per stap
+          if (state.zeta.showStepVecs) {
+            ctx.strokeStyle = "rgba(29, 78, 216, 0.55)";
+            ctx.lineWidth = 1.2;
+            const maxVecs = Math.min(path.length, 300);
+            for (let i = 0; i < maxVecs; i++) {
+              const prevRe = i === 0 ? 0 : path[i - 1].re;
+              const prevIm = i === 0 ? 0 : path[i - 1].im;
+              const cur = path[i];
+              if (cur.mu === 0) continue;
+              const x1 = xToPx(prevRe), y1 = yToPx(prevIm);
+              const x2 = xToPx(cur.re), y2 = yToPx(cur.im);
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.stroke();
+
+              // Kleine pijlpunt als segment lang genoeg is
+              const len = Math.hypot(x2 - x1, y2 - y1);
+              if (len > 9) {
+                const ang = Math.atan2(y2 - y1, x2 - x1);
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 - 6 * Math.cos(ang - 0.4), y2 - 6 * Math.sin(ang - 0.4));
+                ctx.lineTo(x2 - 6 * Math.cos(ang + 0.4), y2 - 6 * Math.sin(ang + 0.4));
+                ctx.closePath();
+                ctx.fillStyle = "rgba(29, 78, 216, 0.65)";
+                ctx.fill();
+              }
+            }
+          }
+
+          // Hoofdpad van S_1(s) naar S_N(s)
+          ctx.beginPath();
+          ctx.strokeStyle = "#A31C1C";
+          ctx.lineWidth = path.length > 500 ? 1.2 : 1.8;
+          ctx.lineJoin = "round";
+          ctx.moveTo(xToPx(0), yToPx(0));
+          for (let i = 0; i < path.length; i++) {
+            ctx.lineTo(xToPx(path[i].re), yToPx(path[i].im));
+          }
+          ctx.stroke();
+
+          // Startpunt (0,0) en eindpunt S_N(s)
+          ctx.fillStyle = "#52525B";
+          ctx.beginPath();
+          ctx.arc(xToPx(0), yToPx(0), 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          const last = path[path.length - 1];
+          ctx.fillStyle = "#A31C1C";
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(xToPx(last.re), yToPx(last.im), 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Optioneel: Referentiewaarde 6/π²
+          if (state.zeta.showRef6Pi2) {
+            const rx = xToPx(SIX_OVER_PI2);
+            const ry = yToPx(0);
+            ctx.fillStyle = "#047857";
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(rx, ry, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#047857";
+            ctx.font = "700 11px " + getComputedStyle(document.body).fontFamily;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "bottom";
+            ctx.fillText("6/π²", rx + 7, ry - 4);
+          }
+
+          // Hover-punt
+          if (state.zeta.hoverIdx !== null && path[state.zeta.hoverIdx]) {
+            const pt = path[state.zeta.hoverIdx];
+            ctx.fillStyle = "#1A1A1A";
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(xToPx(pt.re), yToPx(pt.im), 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        } catch (err) {
+          console.error("Fout in Argand-canvas:", err);
+        }
+      }
+
+      function handleArgandPointer(clientX, clientY) {
+        if (!argandLayout || !state.zeta.path.length) return;
+        const rect = argandCanvas.getBoundingClientRect();
+        const mx = clientX - rect.left;
+        const my = clientY - rect.top;
+        const { xToPx, yToPx } = argandLayout;
+
+        let bestIdx = -1;
+        let bestDist = 24;
+        const path = state.zeta.path;
+        for (let i = 0; i < path.length; i++) {
+          const d = Math.hypot(xToPx(path[i].re) - mx, yToPx(path[i].im) - my);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+
+        if (bestIdx === -1) {
+          if (state.zeta.hoverIdx !== null) {
+            state.zeta.hoverIdx = null;
+            drawArgandChart();
+          }
+          argandTooltip.style.display = "none";
+          return;
+        }
+
+        state.zeta.hoverIdx = bestIdx;
+        drawArgandChart();
+
+        const pt = path[bestIdx];
+        argandTooltip.innerHTML =
+          '<div class="tt-title">Stap k = ' + pt.n + '</div>' +
+          '<div class="tt-row"><span class="tt-label">&mu;(' + pt.n + '):</span><span class="tt-val">' + formatSignedInt(pt.mu) + '</span></div>' +
+          '<div class="tt-row"><span class="tt-label">S<sub>k</sub>(s):</span><span class="tt-val">' + formatComplex(pt.re, pt.im, 4) + '</span></div>' +
+          '<div class="tt-row"><span class="tt-label">|S<sub>k</sub>(s)|:</span><span class="tt-val">' + Math.hypot(pt.re, pt.im).toFixed(4) + '</span></div>';
+
+        argandTooltip.style.display = "block";
+        const ttW = argandTooltip.offsetWidth;
+        const ttH = argandTooltip.offsetHeight;
+        let left = mx + 14;
+        if (left + ttW > rect.width - 8) left = mx - ttW - 14;
+        let top = Math.max(8, Math.min(rect.height - ttH - 8, my - ttH / 2));
+        argandTooltip.style.left = Math.max(8, left) + "px";
+        argandTooltip.style.top = top + "px";
+      }
+
+      /* ========================================================================
+         7. MODULE 3: REDHEFFER-MATRIX R_n & EXACT DETERMINANT
+         ======================================================================== */
+      const redhefferGridEl = document.getElementById("redheffer-grid");
+
+      function renderRedhefferMatrix() {
+        const n = state.redheffer.n;
+        document.getElementById("redheffer-n-val").textContent = n + " × " + n;
+
+        const detBig = computeRedhefferDetExact(n);
+        const mVal = mertens[n];
+        const isMatch = detBig === BigInt(mVal);
+
+        document.getElementById("rh-det-val").textContent = formatSignedInt(Number(detBig));
+        document.getElementById("rh-mertens-val").textContent = formatSignedInt(mVal);
+        document.getElementById("rh-verify-val").innerHTML = isMatch
+          ? '<span class="redheffer-badge-ok">&#10003; Exact gelijk</span>'
+          : '<span style="color:#A31C1C;">Afwijking gedetecteerd</span>';
+
+        // Celgrootte dynamisch aanpassen zodat grote matrices compact blijven
+        const cellPx = n <= 16 ? 28 : (n <= 30 ? 22 : 17);
+        const fontPx = n <= 16 ? 12 : (n <= 30 ? 10 : 9);
+
+        redhefferGridEl.style.gridTemplateColumns = "repeat(" + (n + 1) + ", " + cellPx + "px)";
+        redhefferGridEl.style.fontSize = fontPx + "px";
+
+        const frag = document.createDocumentFragment();
+        let onesCount = 0;
+
+        // Kolomkoppen
+        const corner = document.createElement("div");
+        corner.className = "rh-cell rh-header";
+        corner.style.height = cellPx + "px";
+        corner.textContent = "i\\j";
+        frag.appendChild(corner);
+
+        for (let j = 1; j <= n; j++) {
+          const ch = document.createElement("div");
+          ch.className = "rh-cell rh-header";
+          ch.style.height = cellPx + "px";
+          ch.textContent = String(j);
+          frag.appendChild(ch);
+        }
+
+        for (let i = 1; i <= n; i++) {
+          const rh = document.createElement("div");
+          rh.className = "rh-cell rh-header";
+          rh.style.height = cellPx + "px";
+          rh.textContent = String(i);
+          frag.appendChild(rh);
+
+          for (let j = 1; j <= n; j++) {
+            const val = (j === 1 || j % i === 0) ? 1 : 0;
+            if (val === 1) onesCount++;
+
+            const cell = document.createElement("div");
+            cell.className = "rh-cell" + (val === 1 ? " val-1" : "");
+            if (j === 1) cell.classList.add("is-col1");
+            if (i === j) cell.classList.add("is-diag");
+            cell.style.height = cellPx + "px";
+            cell.textContent = String(val);
+            cell.title = "R(" + i + "," + j + ") = " + val;
+            frag.appendChild(cell);
+          }
+        }
+
+        redhefferGridEl.innerHTML = "";
+        redhefferGridEl.appendChild(frag);
+        document.getElementById("rh-ones-val").textContent = onesCount + " / " + (n * n);
+      }
+
+      /* ========================================================================
+         8. MODULE 4: MERTENSFUNCTIE M(x) CANVAS
+         ======================================================================== */
+      const mertensCanvas = document.getElementById("mertens-canvas");
+      const mertensTooltip = document.getElementById("mertens-tooltip");
+      let mertensLayout = null;
+
+      function updateMertensLegend() {
+        const legend = document.getElementById("mertens-legend");
+        legend.querySelector('[data-legend="sqrt"]').style.display = state.mertens.showSqrt ? "inline-flex" : "none";
+        legend.querySelector('[data-legend="riemann"]').style.display = state.mertens.showRiemannBound ? "inline-flex" : "none";
+        legend.querySelector('[data-legend="zeros"]').style.display = state.mertens.showZeros ? "inline-flex" : "none";
+      }
+
+      function drawMertensChart() {
+        try {
+          const { ctx, width, height } = setupCanvas(mertensCanvas);
+          const xMax = state.mertens.xMax;
+          const pad = { top: 22, right: 22, bottom: 38, left: 54 };
+          const plotW = width - pad.left - pad.right;
+          const plotH = height - pad.top - pad.bottom;
+
+          let yAbsMax = 4;
+          for (let n = 1; n <= xMax; n++) {
+            const absM = Math.abs(mertens[n]);
+            if (absM > yAbsMax) yAbsMax = absM;
+          }
+          if (state.mertens.showSqrt) yAbsMax = Math.max(yAbsMax, Math.sqrt(xMax));
+          if (state.mertens.showRiemannBound) yAbsMax = Math.max(yAbsMax, Math.pow(xMax, 0.5 + state.mertens.epsilon));
+          yAbsMax *= 1.12;
+
+          const yMin = -yAbsMax;
+          const yMax = yAbsMax;
+          const xToPx = (x) => pad.left + ((x - 1) / Math.max(1, xMax - 1)) * plotW;
+          const yToPx = (y) => pad.top + ((yMax - y) / (yMax - yMin)) * plotH;
+
+          mertensLayout = { pad, plotW, plotH, xMax, xToPx, yToPx, width, height };
+
+          ctx.clearRect(0, 0, width, height);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, width, height);
+
+          const yTicks = computeNiceTicks(yMin, yMax, 6);
+          const xTicks = computeNiceTicks(0, xMax, Math.min(8, Math.floor(plotW / 80)));
+
+          ctx.font = "11px " + getComputedStyle(document.body).fontFamily;
+          ctx.textBaseline = "middle";
+
+          yTicks.forEach((yv) => {
+            const py = yToPx(yv);
+            if (py < pad.top - 2 || py > pad.top + plotH + 2) return;
+            ctx.beginPath();
+            ctx.strokeStyle = (yv === 0 && state.mertens.showZeroAxis) ? "#1A1A1A" : "#ECEFF2";
+            ctx.lineWidth = (yv === 0 && state.mertens.showZeroAxis) ? 1.8 : 1;
+            ctx.moveTo(pad.left, py);
+            ctx.lineTo(pad.left + plotW, py);
+            ctx.stroke();
+
+            ctx.fillStyle = "#52525B";
+            ctx.textAlign = "right";
+            ctx.fillText(Math.round(yv).toString(), pad.left - 8, py);
+          });
+
+          ctx.textBaseline = "top";
+          ctx.textAlign = "center";
+          xTicks.forEach((xv) => {
+            if (xv < 1) return;
+            const px = xToPx(xv);
+            ctx.beginPath();
+            ctx.strokeStyle = "#F1F3F5";
+            ctx.lineWidth = 1;
+            ctx.moveTo(px, pad.top);
+            ctx.lineTo(px, pad.top + plotH);
+            ctx.stroke();
+
+            ctx.fillStyle = "#52525B";
+            ctx.fillText(String(Math.round(xv)), px, pad.top + plotH + 7);
+          });
+
+          // Optioneel: ±x^(0.5 + ε)
+          if (state.mertens.showRiemannBound) {
+            const exp = 0.5 + state.mertens.epsilon;
+            const samples = Math.min(xMax, 400);
+            ctx.save();
+            ctx.strokeStyle = "#1D4ED8";
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([6, 4]);
+            for (const sign of [1, -1]) {
+              ctx.beginPath();
+              for (let i = 0; i <= samples; i++) {
+                const x = 1 + ((xMax - 1) * i) / samples;
+                const px = xToPx(x);
+                const py = yToPx(sign * Math.pow(x, exp));
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Optioneel: ±√x
+          if (state.mertens.showSqrt) {
+            const samples = Math.min(xMax, 400);
+            ctx.save();
+            ctx.strokeStyle = "#232529";
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([5, 4]);
+            for (const sign of [1, -1]) {
+              ctx.beginPath();
+              for (let i = 0; i <= samples; i++) {
+                const x = 1 + ((xMax - 1) * i) / samples;
+                const px = xToPx(x);
+                const py = yToPx(sign * Math.sqrt(x));
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Hoofdlijn M(x)
+          ctx.beginPath();
+          ctx.strokeStyle = "#A31C1C";
+          ctx.lineWidth = xMax > 3000 ? 1.3 : 1.9;
+          ctx.lineJoin = "round";
+          for (let n = 1; n <= xMax; n++) {
+            const px = xToPx(n);
+            const py = yToPx(mertens[n]);
+            if (n === 1) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Optioneel: Nulpunten M(x) = 0
+          if (state.mertens.showZeros) {
+            const yZero = yToPx(0);
+            ctx.fillStyle = "#B45309";
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 1;
+            const r = xMax > 2500 ? 2.5 : 3.6;
+            for (let n = 1; n <= xMax; n++) {
+              if (mertens[n] === 0) {
+                ctx.beginPath();
+                ctx.arc(xToPx(n), yZero, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+              }
+            }
+          }
+
+          // Hover-kruisdraad
+          if (state.mertens.hoverX !== null) {
+            const hx = state.mertens.hoverX;
+            const px = xToPx(hx);
+            const py = yToPx(mertens[hx]);
+            ctx.save();
+            ctx.strokeStyle = "rgba(26, 26, 26, 0.3)";
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(px, pad.top);
+            ctx.lineTo(px, pad.top + plotH);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = "#A31C1C";
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        } catch (err) {
+          console.error("Fout in Mertens-canvas:", err);
+        }
+      }
+
+      function handleMertensPointer(clientX, clientY) {
+        if (!mertensLayout) return;
+        const rect = mertensCanvas.getBoundingClientRect();
+        const xPx = clientX - rect.left;
+        const { pad, plotW, xMax } = mertensLayout;
+
+        if (xPx < pad.left || xPx > pad.left + plotW) {
+          state.mertens.hoverX = null;
+          drawMertensChart();
+          mertensTooltip.style.display = "none";
+          return;
+        }
+
+        const n = Math.max(1, Math.min(xMax, Math.round(1 + ((xPx - pad.left) / plotW) * (xMax - 1))));
+        state.mertens.hoverX = n;
+        drawMertensChart();
+
+        const sqrtN = Math.sqrt(n);
+        mertensTooltip.innerHTML =
+          '<div class="tt-title">x = ' + n + '</div>' +
+          '<div class="tt-row"><span class="tt-label">&mu;(x):</span><span class="tt-val">' + formatSignedInt(mu[n]) + '</span></div>' +
+          '<div class="tt-row"><span class="tt-label">M(x):</span><span class="tt-val">' + formatSignedInt(mertens[n]) + '</span></div>' +
+          '<div class="tt-row"><span class="tt-label">&radic;x:</span><span class="tt-val">' + sqrtN.toFixed(3) + '</span></div>' +
+          '<div class="tt-row"><span class="tt-label">M(x) / &radic;x:</span><span class="tt-val">' + (mertens[n] / sqrtN).toFixed(4) + '</span></div>';
+
+        mertensTooltip.style.display = "block";
+        const ttW = mertensTooltip.offsetWidth;
+        const ttH = mertensTooltip.offsetHeight;
+        let left = xPx + 14;
+        if (left + ttW > rect.width - 8) left = xPx - ttW - 14;
+        let top = Math.max(8, Math.min(rect.height - ttH - 8, (clientY - rect.top) - ttH / 2));
+        mertensTooltip.style.left = Math.max(8, left) + "px";
+        mertensTooltip.style.top = top + "px";
+      }
+
+      /* ========================================================================
+         9. MODULE 5: PRIEMTELFUNCTIE π(x), Li(x) & RIEMANNS R(x) CANVAS
+         ======================================================================== */
+      const primeCanvas = document.getElementById("prime-canvas");
+      const primeTooltip = document.getElementById("prime-tooltip");
+      let primeLayout = null;
+
+      function updatePrimeLegend() {
+        const legend = document.getElementById("prime-legend");
+        legend.querySelector('[data-legend="gauss"]').style.display = state.prime.showGauss ? "inline-flex" : "none";
+        legend.querySelector('[data-legend="li"]').style.display = state.prime.showLi ? "inline-flex" : "none";
+        legend.querySelector('[data-legend="riemannr"]').style.display = state.prime.showRiemannR ? "inline-flex" : "none";
+      }
+
+      function drawPrimeChart() {
+        try {
+          const { ctx, width, height } = setupCanvas(primeCanvas);
+          const xMax = state.prime.xMax;
+          const pad = { top: 22, right: 22, bottom: 38, left: 54 };
+          const plotW = width - pad.left - pad.right;
+          const plotH = height - pad.top - pad.bottom;
+
+          let yMax = Math.max(5, piArr[xMax]);
+          if (state.prime.showLi) yMax = Math.max(yMax, liOffsetArr[xMax]);
+          if (state.prime.showRiemannR) yMax = Math.max(yMax, riemannRArr[xMax]);
+          if (state.prime.showGauss && xMax >= 2) yMax = Math.max(yMax, xMax / Math.log(xMax));
+          yMax *= 1.08;
+
+          const yMin = 0;
+          const xToPx = (x) => pad.left + ((x - 1) / Math.max(1, xMax - 1)) * plotW;
+          const yToPx = (y) => pad.top + ((yMax - y) / Math.max(1e-9, yMax - yMin)) * plotH;
+
+          primeLayout = { pad, plotW, plotH, xMax, xToPx, yToPx, width, height };
+
+          ctx.clearRect(0, 0, width, height);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, width, height);
+
+          const yTicks = computeNiceTicks(yMin, yMax, 6);
+          const xTicks = computeNiceTicks(0, xMax, Math.min(8, Math.floor(plotW / 80)));
+
+          ctx.font = "11px " + getComputedStyle(document.body).fontFamily;
+          ctx.textBaseline = "middle";
+
+          yTicks.forEach((yv) => {
+            const py = yToPx(yv);
+            if (py < pad.top - 2 || py > pad.top + plotH + 2) return;
+            ctx.beginPath();
+            ctx.strokeStyle = yv === 0 ? "#71717A" : "#ECEFF2";
+            ctx.lineWidth = yv === 0 ? 1.3 : 1;
+            ctx.moveTo(pad.left, py);
+            ctx.lineTo(pad.left + plotW, py);
+            ctx.stroke();
+
+            ctx.fillStyle = "#52525B";
+            ctx.textAlign = "right";
+            ctx.fillText(Math.round(yv).toString(), pad.left - 8, py);
+          });
+
+          ctx.textBaseline = "top";
+          ctx.textAlign = "center";
+          xTicks.forEach((xv) => {
+            if (xv < 1) return;
+            const px = xToPx(xv);
+            ctx.beginPath();
+            ctx.strokeStyle = "#F1F3F5";
+            ctx.lineWidth = 1;
+            ctx.moveTo(px, pad.top);
+            ctx.lineTo(px, pad.top + plotH);
+            ctx.stroke();
+
+            ctx.fillStyle = "#52525B";
+            ctx.fillText(String(Math.round(xv)), px, pad.top + plotH + 7);
+          });
+
+          // Optioneel: Gauss x / ln(x)
+          if (state.prime.showGauss) {
+            const samples = Math.min(xMax, 400);
+            ctx.save();
+            ctx.strokeStyle = "#1D4ED8";
+            ctx.lineWidth = 1.7;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            let started = false;
+            for (let i = 0; i <= samples; i++) {
+              const x = 2 + ((xMax - 2) * i) / samples;
+              if (x < 2) continue;
+              const px = xToPx(x);
+              const py = yToPx(x / Math.log(x));
+              if (!started) {
+                ctx.moveTo(px, py);
+                started = true;
+              } else {
+                ctx.lineTo(px, py);
+              }
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Optioneel: Logaritmische integraal Li(x)
+          if (state.prime.showLi) {
+            const step = Math.max(1, Math.floor(xMax / 500));
+            ctx.beginPath();
+            ctx.strokeStyle = "#A31C1C";
+            ctx.lineWidth = 1.7;
+            for (let x = 2; x <= xMax; x += step) {
+              const px = xToPx(x);
+              const py = yToPx(liOffsetArr[x]);
+              if (x === 2) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.lineTo(xToPx(xMax), yToPx(liOffsetArr[xMax]));
+            ctx.stroke();
+          }
+
+          // Optioneel: Riemanns R(x)
+          if (state.prime.showRiemannR) {
+            const step = Math.max(1, Math.floor(xMax / 500));
+            ctx.beginPath();
+            ctx.strokeStyle = "#047857";
+            ctx.lineWidth = 1.8;
+            for (let x = 2; x <= xMax; x += step) {
+              const px = xToPx(x);
+              const py = yToPx(riemannRArr[x]);
+              if (x === 2) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.lineTo(xToPx(xMax), yToPx(riemannRArr[xMax]));
+            ctx.stroke();
+          }
+
+          // Exacte trapfunctie π(x)
+          ctx.beginPath();
+          ctx.strokeStyle = "#1A1A1A";
+          ctx.lineWidth = xMax > 2500 ? 1.4 : 2;
+          ctx.moveTo(xToPx(1), yToPx(piArr[1]));
+          for (let n = 2; n <= xMax; n++) {
+            const px = xToPx(n);
+            const pyPrev = yToPx(piArr[n - 1]);
+            const pyCur = yToPx(piArr[n]);
+            ctx.lineTo(px, pyPrev);
+            if (pyCur !== pyPrev) ctx.lineTo(px, pyCur);
+          }
+          ctx.stroke();
+
+          // Hover-kruisdraad
+          if (state.prime.hoverX !== null) {
+            const hx = state.prime.hoverX;
+            const px = xToPx(hx);
+            const py = yToPx(piArr[hx]);
+            ctx.save();
+            ctx.strokeStyle = "rgba(26, 26, 26, 0.3)";
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(px, pad.top);
+            ctx.lineTo(px, pad.top + plotH);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = "#1A1A1A";
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        } catch (err) {
+          console.error("Fout in Priemtelfunctie-canvas:", err);
+        }
+      }
+
+      function handlePrimePointer(clientX, clientY) {
+        if (!primeLayout) return;
+        const rect = primeCanvas.getBoundingClientRect();
+        const xPx = clientX - rect.left;
+        const { pad, plotW, xMax } = primeLayout;
+
+        if (xPx < pad.left || xPx > pad.left + plotW) {
+          state.prime.hoverX = null;
+          drawPrimeChart();
+          primeTooltip.style.display = "none";
+          return;
+        }
+
+        const n = Math.max(1, Math.min(xMax, Math.round(1 + ((xPx - pad.left) / plotW) * (xMax - 1))));
+        state.prime.hoverX = n;
+        drawPrimeChart();
+
+        const gaussVal = n >= 2 ? (n / Math.log(n)).toFixed(2) : "—";
+        const liVal = n >= 2 ? liOffsetArr[n].toFixed(2) : "0.00";
+        const rVal = n >= 2 ? riemannRArr[n].toFixed(2) : "0.00";
+
+        primeTooltip.innerHTML =
+          '<div class="tt-title">x = ' + n + (isPrime[n] ? " (priem)" : "") + '</div>' +
+          '<div class="tt-row"><span class="tt-label">&pi;(x):</span><span class="tt-val">' + piArr[n] + '</span></div>' +
+          '<div class="tt-row"><span class="tt-label">x / ln(x):</span><span class="tt-val">' + gaussVal + '</span></div>' +
+          '<div class="tt-row"><span class="tt-label">Li(x):</span><span class="tt-val">' + liVal + '</span></div>' +
+          '<div class="tt-row"><span class="tt-label">Riemann R(x):</span><span class="tt-val">' + rVal + '</span></div>';
+
+        primeTooltip.style.display = "block";
+        const ttW = primeTooltip.offsetWidth;
+        const ttH = primeTooltip.offsetHeight;
+        let left = xPx + 14;
+        if (left + ttW > rect.width - 8) left = xPx - ttW - 14;
+        let top = Math.max(8, Math.min(rect.height - ttH - 8, (clientY - rect.top) - ttH / 2));
+        primeTooltip.style.left = Math.max(8, left) + "px";
+        primeTooltip.style.top = top + "px";
+      }
+
+      /* ========================================================================
+         10. MODULE 6: LOKALE CWI-AUDIT & TEKST-IMPORTMODULE
+         ======================================================================== */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function copyTextSafe(text, btn) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = "Gekopieerd";
+            setTimeout(() => { btn.textContent = orig; }, 1200);
+          }
+        } catch (err) {
+          console.error("Kopiëren mislukt:", err);
+        }
+        document.body.removeChild(ta);
+      }
+
+      function parseCsvLine(line) {
+        const res = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === "," && !inQuotes) {
+            res.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        res.push(cur.trim());
+        return res;
+      }
+
+      function parseAuditCsv(text) {
+        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length < 2) return [];
+        const rows = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (cols.length < 7) continue;
+          rows.push({
+            bestand: cols[0],
+            sha256: cols[1],
+            riemann_zeta_hits: parseInt(cols[2], 10) || 0,
+            mertens_hits: parseInt(cols[3], 10) || 0,
+            mobius_hits: parseInt(cols[4], 10) || 0,
+            actieve_pdf_tags: cols[5] || "geen",
+            bijlagen: cols[6] || "0"
+          });
+        }
+        return rows;
+      }
+
+      function renderCwiTable() {
+        const tbody = document.getElementById("cwi-table-body");
+        let rows = state.cwiAudit.rows.slice();
+
+        if (state.cwiAudit.filterActiveTags) {
+          rows = rows.filter((r) => r.actieve_pdf_tags.toLowerCase() !== "geen");
+        }
+        if (state.cwiAudit.filterHitsOnly) {
+          rows = rows.filter((r) => (r.riemann_zeta_hits + r.mertens_hits) > 0);
+        }
+
+        const key = state.cwiAudit.sortKey;
+        const dir = state.cwiAudit.sortDir;
+        rows.sort((a, b) => {
+          const va = a[key];
+          const vb = b[key];
+          if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+          return String(va).localeCompare(String(vb), "nl") * dir;
+        });
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:1rem;">Geen rijen die voldoen aan de huidige selectie.</td></tr>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        rows.forEach((r) => {
+          const tr = document.createElement("tr");
+          const shortSha = r.sha256.length > 14 ? r.sha256.slice(0, 12) + "…" : r.sha256;
+          const isWarn = r.actieve_pdf_tags.toLowerCase() !== "geen";
+
+          tr.innerHTML =
+            "<td><strong>" + escapeHtml(r.bestand) + "</strong></td>" +
+            '<td><span class="sha-cell"><span title="' + escapeHtml(r.sha256) + '">' + escapeHtml(shortSha) + '</span>' +
+            '<button type="button" class="copy-sha-btn" data-sha="' + escapeHtml(r.sha256) + '">Kopieer</button></span></td>' +
+            '<td style="font-family:var(--font-mono);font-weight:700;">' + r.riemann_zeta_hits + "</td>" +
+            '<td style="font-family:var(--font-mono);font-weight:700;">' + r.mertens_hits + "</td>" +
+            '<td style="font-family:var(--font-mono);">' + r.mobius_hits + "</td>" +
+            '<td><span class="' + (isWarn ? "pdf-tag-warn" : "pdf-tag-clean") + '">' + escapeHtml(r.actieve_pdf_tags) + "</span></td>" +
+            "<td>" + escapeHtml(r.bijlagen) + "</td>";
+
+          frag.appendChild(tr);
+        });
+
+        tbody.innerHTML = "";
+        tbody.appendChild(frag);
+      }
+
+      function updateTxtSelectOptions() {
+        const sel = document.getElementById("txt-file-select");
+        const names = Object.keys(state.cwiAudit.txtFiles).sort();
+        sel.innerHTML = "";
+        if (!names.length) {
+          sel.innerHTML = '<option value="">— Geen tekstbestanden geladen —</option>';
+          state.cwiAudit.selectedTxt = "";
+          renderTxtInspector();
+          return;
+        }
+        names.forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          sel.appendChild(opt);
+        });
+        if (!state.cwiAudit.selectedTxt || !state.cwiAudit.txtFiles[state.cwiAudit.selectedTxt]) {
+          state.cwiAudit.selectedTxt = names[0];
+        }
+        sel.value = state.cwiAudit.selectedTxt;
+        renderTxtInspector();
+      }
+
+      function highlightLine(rawLine, searchRe, autoHighlight) {
+        let html = escapeHtml(rawLine);
+        if (autoHighlight) {
+          html = html.replace(/\b(riemann|zeta|mertens|odlyzko|te riele|möbius|mobius|moebius|redheffer)\b/gi, '<mark class="hl-riemann">$1</mark>');
+        }
+        if (searchRe) {
+          html = html.replace(searchRe, '<mark class="hl-search">$&</mark>');
+        }
+        return html;
+      }
+
+      function renderTxtInspector() {
+        const viewer = document.getElementById("txt-viewer");
+        const counter = document.getElementById("txt-match-counter");
+        const name = state.cwiAudit.selectedTxt;
+        const content = state.cwiAudit.txtFiles[name];
+
+        if (!content) {
+          counter.textContent = "0 treffers";
+          viewer.textContent = "Selecteer een geïmporteerd .txt-bestand of laad de voorbeelddata om contextregels en treffers te bekijken.";
+          return;
+        }
+
+        const lines = content.split(/\r?\n/);
+        const q = state.cwiAudit.searchQuery.trim();
+        let searchRe = null;
+        if (q) {
+          try {
+            searchRe = new RegExp(q, "gi");
+          } catch (e) {
+            const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            searchRe = new RegExp(escaped, "gi");
+          }
+        }
+
+        const autoRe = /\b(riemann|zeta|mertens|odlyzko|te riele|möbius|mobius|moebius|redheffer)\b/gi;
+        let totalMatches = 0;
+        const matchedLineIndices = [];
+
+        lines.forEach((line, idx) => {
+          let lineHasHit = false;
+          if (searchRe) {
+            const m = line.match(searchRe);
+            if (m) {
+              totalMatches += m.length;
+              lineHasHit = true;
+            }
+          } else if (state.cwiAudit.autoHighlight) {
+            const m = line.match(autoRe);
+            if (m) {
+              totalMatches += m.length;
+              lineHasHit = true;
+            }
+          }
+          if (lineHasHit) matchedLineIndices.push(idx);
+        });
+
+        counter.textContent = totalMatches + (totalMatches === 1 ? " treffer" : " treffers");
+
+        // Toon contextregels bij zoekopdracht, anders volledige tekst
+        if (q) {
+          if (!matchedLineIndices.length) {
+            viewer.textContent = "Geen treffers gevonden voor: " + q;
+            return;
+          }
+          const blocks = [];
+          const shown = new Set();
+          matchedLineIndices.forEach((idx) => {
+            const start = Math.max(0, idx - 1);
+            const end = Math.min(lines.length - 1, idx + 1);
+            let blockHtml = "";
+            for (let i = start; i <= end; i++) {
+              if (shown.has(i)) continue;
+              shown.add(i);
+              blockHtml += '<div><span class="txt-line-num">' + String(i + 1).padStart(3, " ") + '</span>' +
+                highlightLine(lines[i], searchRe, state.cwiAudit.autoHighlight) + "</div>";
+            }
+            if (blockHtml) blocks.push('<div class="txt-context-block">' + blockHtml + "</div>");
+          });
+          viewer.innerHTML = blocks.join("");
+        } else {
+          viewer.innerHTML = lines.map((line, i) =>
+            '<div><span class="txt-line-num">' + String(i + 1).padStart(3, " ") + '</span>' +
+            highlightLine(line, null, state.cwiAudit.autoHighlight) + "</div>"
+          ).join("");
+        }
+      }
+
+      function handleCwiFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        let csvCount = 0;
+        let txtCount = 0;
+
+        files.forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const text = String(ev.target.result || "");
+            if (file.name.toLowerCase().endsWith(".csv")) {
+              state.cwiAudit.rows = parseAuditCsv(text);
+              csvCount++;
+              renderCwiTable();
+            } else {
+              state.cwiAudit.txtFiles[file.name] = text;
+              txtCount++;
+              updateTxtSelectOptions();
+            }
+            document.getElementById("cwi-status-msg").textContent =
+              "Lokaal ingeladen: " + state.cwiAudit.rows.length + " CSV-rijen en " +
+              Object.keys(state.cwiAudit.txtFiles).length + " tekstbestand(en).";
+          };
+          reader.readAsText(file, "UTF-8");
+        });
+      }
+
+      function loadCwiDemoData() {
+        const demoCsv = [
+          "bestand,sha256,riemann_zeta_hits,mertens_hits,mobius_hits,actieve_pdf_tags,bijlagen",
+          '"CWI_NM-R8501_Odlyzko_teRiele_Mertens.pdf","e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",48,92,31,"geen","0 embedded files"',
+          '"CWI_NM-R8612_teRiele_Riemann_Zeros.pdf","8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",114,19,14,"geen","0 embedded files"',
+          '"CWI_SC-2004_Redheffer_Spectral_Notes.pdf","2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",27,41,22,"/OpenAction (1); /JavaScript (1)","0 embedded files"',
+          '"CWI_SC-2019_Numerical_PDE_Report.pdf","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",0,0,0,"geen","0 embedded files"'
+        ].join("\n");
+
+        state.cwiAudit.rows = parseAuditCsv(demoCsv);
+        state.cwiAudit.txtFiles = {
+          "CWI_NM-R8501_Odlyzko_teRiele_Mertens.txt": [
+            "CWI Report NM-R8501 — Disproof of the Mertens Conjecture",
+            "Authors: A.M. Odlyzko & H.J.J. te Riele (1985)",
+            "",
+            "Abstract:",
+            "The Mertens conjecture states that |M(x)| < sqrt(x) for all x > 1,",
+            "where M(x) is the summatory function of the Möbius function mu(n).",
+            "Using the first 2000 non-trivial zeros of the Riemann zeta function",
+            "and the LLL lattice basis reduction algorithm, we prove that",
+            "lim sup M(x)/sqrt(x) > 1.06 and lim inf M(x)/sqrt(x) < -1.009.",
+            "",
+            "Note on equivalence:",
+            "Although the Mertens conjecture is false, the weaker bound",
+            "M(x) = O(x^(1/2 + eps)) remains equivalent to the Riemann Hypothesis."
+          ].join("\n"),
+          "CWI_SC-2004_Redheffer_Spectral_Notes.txt": [
+            "CWI Scientific Computing Notes — Redheffer Matrices & Mobius Inversion",
+            "",
+            "Let R_n be the n x n Redheffer matrix with R_{i,j} = 1 if i divides j or j = 1.",
+            "It is a classical identity that det(R_n) = M(n), linking linear algebra",
+            "directly to the Mertens function and the zeros of the Riemann zeta function.",
+            "For n = 55, the 5x11 Möbius block yields M(55) = -2."
+          ].join("\n")
+        };
+
+        renderCwiTable();
+        updateTxtSelectOptions();
+        document.getElementById("cwi-status-msg").textContent =
+          "Voorbeelddata geladen: 4 CWI-auditrijen en 2 tekstextracten (volledig lokaal).";
+      }
+
+      /* ========================================================================
+         11. EVENT LISTENERS & INITIALISATIE
+         ======================================================================== */
+      function initEvents() {
+        // Module 1: 5×11-matrix
+        document.querySelectorAll("[data-matrix-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.matrix55.mode = btn.getAttribute("data-matrix-mode");
+            document.querySelectorAll("[data-matrix-mode]").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderMatrix55();
+          });
+        });
+
+        document.getElementById("m55-prev").addEventListener("click", () => {
+          if (state.matrix55.blockIndex > 0) {
+            state.matrix55.blockIndex--;
+            renderMatrix55();
+          }
+        });
+
+        document.getElementById("m55-next").addEventListener("click", () => {
+          if ((state.matrix55.blockIndex + 2) * 55 <= MAX_N) {
+            state.matrix55.blockIndex++;
+            renderMatrix55();
+          }
+        });
+
+        document.getElementById("m55-block-jump").addEventListener("change", (e) => {
+          const maxBlock = Math.floor(MAX_N / 55);
+          let b = parseInt(e.target.value, 10);
+          if (Number.isNaN(b) || b < 1) b = 1;
+          if (b > maxBlock) b = maxBlock;
+          state.matrix55.blockIndex = b - 1;
+          renderMatrix55();
+        });
+
+        matrix55El.addEventListener("mouseover", (e) => {
+          const cell = e.target.closest(".m55-cell");
+          if (!cell) return;
+          updateMatrix55Inspector(parseInt(cell.getAttribute("data-n"), 10));
+        });
+
+        bindToggleButton("toggle-m55-color", (on) => {
+          state.matrix55.optColor = on;
+          matrix55El.classList.toggle("opt-color", on);
+        });
+        bindToggleButton("toggle-m55-primes", (on) => {
+          state.matrix55.optPrimes = on;
+          matrix55El.classList.toggle("opt-primes", on);
+        });
+        bindToggleButton("toggle-m55-sqfree", (on) => {
+          state.matrix55.optSqFree = on;
+          matrix55El.classList.toggle("opt-sqfree", on);
+        });
+
+        // Module 2: 1/ζ(s) & Complexe Evaluator
+        const zSigma = document.getElementById("zeta-sigma");
+        const zT = document.getElementById("zeta-t");
+        const zN = document.getElementById("zeta-n");
+
+        function syncZetaSliders() {
+          state.zeta.sigma = parseFloat(zSigma.value);
+          state.zeta.t = parseFloat(zT.value);
+          state.zeta.N = parseInt(zN.value, 10);
+          document.getElementById("zeta-sigma-val").textContent = state.zeta.sigma.toFixed(2);
+          document.getElementById("zeta-t-val").textContent = state.zeta.t.toFixed(2);
+          document.getElementById("zeta-n-val").textContent = String(state.zeta.N);
+          state.zeta.hoverIdx = null;
+          argandTooltip.style.display = "none";
+          computeZetaEvaluation();
+        }
+
+        zSigma.addEventListener("input", syncZetaSliders);
+        zT.addEventListener("input", syncZetaSliders);
+        zN.addEventListener("input", syncZetaSliders);
+
+        function applyPreset(sigma, t) {
+          zSigma.value = sigma.toFixed(2);
+          zT.value = t.toFixed(2);
+          state.zeta.sigma = sigma;
+          state.zeta.t = t;
+          document.getElementById("zeta-sigma-val").textContent = sigma.toFixed(2);
+          document.getElementById("zeta-t-val").textContent = t.toFixed(4);
+          computeZetaEvaluation();
+        }
+
+        document.getElementById("preset-s2").addEventListener("click", () => applyPreset(2.0, 0.0));
+        document.getElementById("preset-z1").addEventListener("click", () => applyPreset(0.5, 14.1347));
+        document.getElementById("preset-z2").addEventListener("click", () => applyPreset(0.5, 21.0220));
+
+        bindToggleButton("toggle-argand-unit", (on) => {
+          state.zeta.showUnitCircle = on;
+          updateArgandLegend();
+          drawArgandChart();
+        });
+        bindToggleButton("toggle-argand-ref", (on) => {
+          state.zeta.showRef6Pi2 = on;
+          updateArgandLegend();
+          drawArgandChart();
+        });
+        bindToggleButton("toggle-argand-vec", (on) => {
+          state.zeta.showStepVecs = on;
+          updateArgandLegend();
+          drawArgandChart();
+        });
+
+        argandCanvas.addEventListener("mousemove", (e) => handleArgandPointer(e.clientX, e.clientY));
+        argandCanvas.addEventListener("mouseleave", () => {
+          state.zeta.hoverIdx = null;
+          argandTooltip.style.display = "none";
+          drawArgandChart();
+        });
+        argandCanvas.addEventListener("touchstart", (e) => {
+          if (e.touches.length) handleArgandPointer(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        argandCanvas.addEventListener("touchmove", (e) => {
+          if (e.touches.length) handleArgandPointer(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        // Module 3: Redheffer-matrix
+        const rhN = document.getElementById("redheffer-n");
+        rhN.addEventListener("input", () => {
+          state.redheffer.n = parseInt(rhN.value, 10);
+          renderRedhefferMatrix();
+        });
+        bindToggleButton("toggle-rh-highlight", (on) => {
+          state.redheffer.highlightDiagCol1 = on;
+          redhefferGridEl.classList.toggle("opt-diag-col1", on);
+        });
+
+        // Module 4: Mertensfunctie M(x)
+        const mXMax = document.getElementById("mertens-xmax");
+        const mEps = document.getElementById("mertens-eps");
+        const epsWrap = document.getElementById("epsilon-control-wrap");
+
+        mXMax.addEventListener("input", () => {
+          state.mertens.xMax = parseInt(mXMax.value, 10);
+          document.getElementById("mertens-xmax-val").textContent = String(state.mertens.xMax);
+          state.mertens.hoverX = null;
+          mertensTooltip.style.display = "none";
+          drawMertensChart();
+        });
+        mEps.addEventListener("input", () => {
+          state.mertens.epsilon = parseFloat(mEps.value);
+          document.getElementById("mertens-eps-val").textContent = state.mertens.epsilon.toFixed(2);
+          if (state.mertens.showRiemannBound) drawMertensChart();
+        });
+
+        bindToggleButton("toggle-sqrt", (on) => {
+          state.mertens.showSqrt = on;
+          updateMertensLegend();
+          drawMertensChart();
+        });
+        bindToggleButton("toggle-riemann-bound", (on) => {
+          state.mertens.showRiemannBound = on;
+          epsWrap.classList.toggle("dimmed", !on);
+          updateMertensLegend();
+          drawMertensChart();
+        });
+        bindToggleButton("toggle-zero-axis", (on) => {
+          state.mertens.showZeroAxis = on;
+          drawMertensChart();
+        });
+        bindToggleButton("toggle-zeros", (on) => {
+          state.mertens.showZeros = on;
+          updateMertensLegend();
+          drawMertensChart();
+        });
+
+        mertensCanvas.addEventListener("mousemove", (e) => handleMertensPointer(e.clientX, e.clientY));
+        mertensCanvas.addEventListener("mouseleave", () => {
+          state.mertens.hoverX = null;
+          mertensTooltip.style.display = "none";
+          drawMertensChart();
+        });
+        mertensCanvas.addEventListener("touchstart", (e) => {
+          if (e.touches.length) handleMertensPointer(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        mertensCanvas.addEventListener("touchmove", (e) => {
+          if (e.touches.length) handleMertensPointer(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        // Module 5: Priemtelfunctie π(x)
+        const pXMax = document.getElementById("prime-xmax");
+        pXMax.addEventListener("input", () => {
+          state.prime.xMax = parseInt(pXMax.value, 10);
+          document.getElementById("prime-xmax-val").textContent = String(state.prime.xMax);
+          state.prime.hoverX = null;
+          primeTooltip.style.display = "none";
+          drawPrimeChart();
+        });
+
+        bindToggleButton("toggle-gauss", (on) => {
+          state.prime.showGauss = on;
+          updatePrimeLegend();
+          drawPrimeChart();
+        });
+        bindToggleButton("toggle-li", (on) => {
+          state.prime.showLi = on;
+          updatePrimeLegend();
+          drawPrimeChart();
+        });
+        bindToggleButton("toggle-riemann-r", (on) => {
+          state.prime.showRiemannR = on;
+          updatePrimeLegend();
+          drawPrimeChart();
+        });
+
+        primeCanvas.addEventListener("mousemove", (e) => handlePrimePointer(e.clientX, e.clientY));
+        primeCanvas.addEventListener("mouseleave", () => {
+          state.prime.hoverX = null;
+          primeTooltip.style.display = "none";
+          drawPrimeChart();
+        });
+        primeCanvas.addEventListener("touchstart", (e) => {
+          if (e.touches.length) handlePrimePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        primeCanvas.addEventListener("touchmove", (e) => {
+          if (e.touches.length) handlePrimePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        // Module 6: Lokale CWI-Audit & Tekst-Importmodule
+        const dropzone = document.getElementById("cwi-dropzone");
+        const fileInput = document.getElementById("cwi-file-input");
+
+        document.getElementById("cwi-btn-pick").addEventListener("click", () => fileInput.click());
+        document.getElementById("cwi-btn-demo").addEventListener("click", loadCwiDemoData);
+        document.getElementById("cwi-btn-clear").addEventListener("click", () => {
+          state.cwiAudit.rows = [];
+          state.cwiAudit.txtFiles = {};
+          state.cwiAudit.selectedTxt = "";
+          state.cwiAudit.searchQuery = "";
+          document.getElementById("txt-search-input").value = "";
+          renderCwiTable();
+          updateTxtSelectOptions();
+          document.getElementById("cwi-status-msg").textContent = "Ingeladen auditdata gewist.";
+        });
+
+        fileInput.addEventListener("change", (e) => {
+          handleCwiFiles(e.target.files);
+          fileInput.value = "";
+        });
+
+        dropzone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dropzone.classList.add("drag-active");
+        });
+        dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag-active"));
+        dropzone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("drag-active");
+          handleCwiFiles(e.dataTransfer.files);
+        });
+
+        bindToggleButton("toggle-cwi-tags", (on) => {
+          state.cwiAudit.filterActiveTags = on;
+          renderCwiTable();
+        });
+        bindToggleButton("toggle-cwi-hits", (on) => {
+          state.cwiAudit.filterHitsOnly = on;
+          renderCwiTable();
+        });
+
+        document.querySelectorAll("#cwi-audit-table th[data-sort]").forEach((th) => {
+          th.addEventListener("click", () => {
+            const key = th.getAttribute("data-sort");
+            if (state.cwiAudit.sortKey === key) {
+              state.cwiAudit.sortDir *= -1;
+            } else {
+              state.cwiAudit.sortKey = key;
+              state.cwiAudit.sortDir = (key === "bestand" || key === "sha256") ? 1 : -1;
+            }
+            renderCwiTable();
+          });
+        });
+
+        document.getElementById("cwi-table-body").addEventListener("click", (e) => {
+          const btn = e.target.closest(".copy-sha-btn");
+          if (!btn) return;
+          copyTextSafe(btn.getAttribute("data-sha") || "", btn);
+        });
+
+        document.getElementById("txt-file-select").addEventListener("change", (e) => {
+          state.cwiAudit.selectedTxt = e.target.value;
+          renderTxtInspector();
+        });
+
+        document.getElementById("txt-search-input").addEventListener("input", (e) => {
+          state.cwiAudit.searchQuery = e.target.value;
+          renderTxtInspector();
+        });
+
+        bindToggleButton("toggle-txt-highlight", (on) => {
+          state.cwiAudit.autoHighlight = on;
+          renderTxtInspector();
+        });
+
+        // Responsive hertekenen
+        let resizeTimer = null;
+        window.addEventListener("resize", () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(redrawAllCanvases, 80);
+        });
+      }
+
+      // Start applicatie
+      window.addEventListener("DOMContentLoaded", () => {
+        precomputeAll();
+        initFontSizeControls();
+        initModularPanels();
+        initEvents();
+        renderMatrix55();
+        computeZetaEvaluation();
+        renderRedhefferMatrix();
+        drawMertensChart();
+        drawPrimeChart();
+      });
+    })();
+  </script>
+</body>
+</html>
