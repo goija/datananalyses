@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ternaire Inversies (−1, 0, +1) op n = 12 &amp; Oslo 1947 vs. 70 BRT Simulator</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #141414;
+      --muted: #4a4a4a;
+      --accent: #a31c1c; /* Meekraprood */
+      --accent-soft: #f9eded;
+      --blue: #1f4e78;
+      --blue-soft: #edf3f9;
+      --green: #1f6e3d;
+      --green-soft: #eef8f1;
+      --neutral-soft: #f2f2f2;
+      --border: #d4d4d4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.5rem;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 19px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      margin: 0 0 0.35rem 0;
+    }
+
+    h2 {
+      font-size: 1.32rem;
+      margin: 0 0 0.75rem 0;
+      color: var(--fg);
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      margin: 1rem 0 0.5rem 0;
+    }
+
+    .subtitle {
+      font-size: 1.04rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .section-divider {
+      border: 0;
+      border-top: 2px solid var(--accent);
+      margin: 2.25rem 0 1.75rem 0;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      padding: 1.25rem 1.35rem;
+      background: #ffffff;
+      margin-bottom: 1.5rem;
+    }
+
+    .banner {
+      background: var(--accent-soft);
+      border-left: 5px solid var(--accent);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.98rem;
+    }
+
+    .banner.blue {
+      background: var(--blue-soft);
+      border-left-color: var(--blue);
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+    }
+
+    button {
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button.active, button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .shared-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+      .shared-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Ternaire 12 eenheden */
+    .units-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.7rem;
+      margin: 0.85rem 0 1.1rem 0;
+    }
+
+    .unit-tile {
+      border: 2px solid var(--border);
+      padding: 0.65rem 0.45rem;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+
+    .unit-tile:active { transform: scale(0.97); }
+
+    .unit-tile[data-state="-1"] {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .unit-tile[data-state="0"] {
+      background: var(--neutral-soft);
+      border-color: #888888;
+      color: var(--fg);
+    }
+
+    .unit-tile[data-state="1"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .unit-idx {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .unit-val {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 0.1rem;
+    }
+
+    .unit-tag {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      padding: 0.65rem;
+      text-align: center;
+      background: #fafafa;
+    }
+
+    .stat-card.neg { border-top: 4px solid var(--green); }
+    .stat-card.zero { border-top: 4px solid #666666; }
+    .stat-card.pos { border-top: 4px solid var(--accent); }
+
+    .stat-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .balance-box {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-left: 5px solid var(--accent);
+      background: #fafafa;
+      font-size: 0.95rem;
+    }
+
+    .balance-box.balanced {
+      border-left-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .coupling-box {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border: 2px solid var(--blue);
+      background: var(--blue-soft);
+      font-size: 0.94rem;
+    }
+
+    .coupling-box label {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Formules & Oslo 1947 */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    @media (max-width: 800px) {
+      .formula-grid { grid-template-columns: 1fr; }
+    }
+
+    .formula-box {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: #fafafa;
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    .formula-math {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--fg);
+      margin-top: 0.35rem;
+      display: block;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .ship-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .verdict {
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border: 2px solid;
+    }
+
+    .verdict.ban {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .verdict.allow {
+      color: var(--green);
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid #eeeeee;
+      background: #fcfcfc;
+      margin-top: 0.85rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+      font-size: 0.92rem;
+    }
+
+    .metric-box {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      background: #fafafa;
+    }
+
+    .metric-val {
+      display: block;
+      font-size: 1.24rem;
+      font-weight: 800;
+    }
+
+    .bar-wrap { margin-top: 0.9rem; }
+
+    .bar-track {
+      position: relative;
+      height: 24px;
+      background: #ececec;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.12s ease;
+    }
+
+    .bar-limit {
+      position: absolute;
+      top: -6px;
+      bottom: -6px;
+      width: 3px;
+      background: #141414;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-top: 0.5rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.6rem;
+      text-align: left;
+    }
+
+    th { background: #f5f5f5; }
+
+    tr.active-config {
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+
+    ul.legal-list {
+      margin: 0.5rem 0 0.75rem 0;
+      padding-left: 1.35rem;
+    }
+
+    ul.legal-list li {
+      margin-bottom: 0.6rem;
+    }
+
+    code {
+      font-family: "Fira Code", "Consolas", monospace;
+      font-size: 0.92em;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ternaire Inversies (&minus;1, 0, +1) op n = 12 &amp; Oslo 1947 vs. 70 BRT Simulator</h1>
+      <p class="subtitle">Geïntegreerd &Zopf;<sub>3</sub>-balansmodel met technische en wiskundige analyse van het Verdrag van Oslo (1947), Verordening (EEG) nr. 171/83 (Art. 14, lid 3) en het Verdrag van Londen (1969)</p>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- DEEL 1 & 2: TERNAIRE INVERSIES (-1, 0, +1) OP n = 12 EENHEDEN       -->
+    <!-- =================================================================== -->
+    <section>
+      <h2>1. Ternaire Inversies (&minus;1, 0, +1) op n = 12 Spant-/Meetsecties</h2>
+      <p style="margin-top:0; font-size:0.98rem;">
+        De 12 eenheden vormen een gesloten &Zopf;<sub>3</sub>-systeem met kansverdeling <code>1/6 : 2/3 : 1/6</code>.
+        Elke eenheid vertegenwoordigt een meetsectie over de lengte van de romp:
+        <strong style="color:var(--green);">&minus;1</strong> verlaagt het Oslo-meetvolume (dieper spant / hogere vrang),
+        <strong>0</strong> houdt de standaard maatvoering aan, en
+        <strong style="color:var(--accent);">+1</strong> vergroot het binnenvolume (smaller spant / lagere vrang).
+      </p>
+
+      <div class="preset-bar">
+        <span><strong>Ternaire presets:</strong></span>
+        <button id="btnWeighted" class="active" onclick="applyTernaryPreset([2, 8, 2], this)">Kansgewogen (2, 8, 2)</button>
+        <button id="btnUniform" onclick="applyTernaryPreset([4, 4, 4], this)">Uniform (4, 4, 4)</button>
+        <button id="btnZero" onclick="applyTernaryPreset([0, 12, 0], this)">Rustpool (0, 12, 0)</button>
+        <button id="btnOsloMin" onclick="applyTernaryPreset([8, 4, 0], this)">Oslo-reductie (8, 4, 0) &rarr; S = &minus;8</button>
+        <button id="btnOsloMax" onclick="applyTernaryPreset([0, 4, 8], this)">Ruime romp (0, 4, 8) &rarr; S = +8</button>
+        <button class="primary" onclick="rollDice12()">🎲 Worp 12 dobbelstenen (1/6 : 2/3 : 1/6)</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;">12 Eenheden (klik om toestand te schakelen: &minus;1 &rarr; 0 &rarr; +1)</h3>
+          <div class="units-grid" id="unitsGrid"></div>
+
+          <div class="summary-strip">
+            <div class="stat-card neg">
+              <span class="stat-num" id="countNeg">2</span>
+              <span class="stat-label">Inversie &minus;1 (Oslo-aftrek)</span>
+            </div>
+            <div class="stat-card zero">
+              <span class="stat-num" id="countZero">8</span>
+              <span class="stat-label">Rustpool 0 (Standaard)</span>
+            </div>
+            <div class="stat-card pos">
+              <span class="stat-num" id="countPos">2</span>
+              <span class="stat-label">Inversie +1 (Volumegroei)</span>
+            </div>
+          </div>
+
+          <div class="balance-box" id="balanceBox"></div>
+
+          <div class="coupling-box">
+            <label>
+              <input type="checkbox" id="chkCouple" checked onchange="updateAll()" />
+              Koppel netto ternaire inversie S = k<sub>+1</sub> &minus; k<sub>&minus;1</sub> live aan Schip B (Oslo 1947 spant/vrang-verschuiving)
+            </label>
+            <div id="couplingReadout" style="margin-top:0.35rem; font-size:0.9rem; color:var(--fg);"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">De 7 Exacte Balansregimes (S = 0) &amp; &Zopf;<sub>3</sub>-Fasor</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Partitie (k<sub>&minus;1</sub>, k<sub>0</sub>, k<sub>+1</sub>)</th>
+                <th>Rangschikkingen</th>
+                <th>Kans (1/6:2/3:1/6)</th>
+                <th>Kans (1/3:1/3:1/3)</th>
+              </tr>
+            </thead>
+            <tbody id="balanceTable"></tbody>
+          </table>
+
+          <svg id="phasorSvg" viewBox="-185 -135 370 270" role="img" aria-label="Complexe Z3 fasorprojectie"></svg>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- =================================================================== -->
+    <!-- SECTIE 3: TECHNISCHE & WISKUNDIGE ANALYSE (OSLO 1947 VS. 70 BRT)    -->
+    <!-- =================================================================== -->
+    <section>
+      <h2>3. Technische &amp; Wiskundige Analyse (Oslo 1947 vs. 70 BRT)</h2>
+
+      <div class="banner">
+        Onder het <strong>Verdrag van Oslo (20 juni 1947)</strong> wordt één Bruto Register Ton (<strong>1 BRT</strong>) gedefinieerd als exact
+        <code>100 Engelse kubieke voet = 2,831685 m&sup3;</code>. De strafrechtelijke volumegrens uit artikel 14, lid 3 van Verordening (EEG) nr. 171/83 lag daarmee op
+        <strong>198,22 m&sup3;</strong>.
+      </div>
+
+      <div class="formula-grid">
+        <div class="formula-box">
+          <strong>Wettelijke volumegrens (70 BRT)</strong>
+          <span class="formula-math">V<sub>limiet</sub> = 70 &times; 2,831685 m&sup3; = 198,22 m&sup3;</span>
+        </div>
+        <div class="formula-box">
+          <strong>Inwendig Oslo-meetvolume (spanten &amp; vrangen)</strong>
+          <span class="formula-math">V<sub>Oslo</sub> = L &middot; (B &minus; 2w<sub>spant</sub>) &middot; (D &minus; h<sub>vrang</sub>) &middot; C<sub>vol</sub> + V<sub>boven</sub></span>
+        </div>
+        <div class="formula-box">
+          <strong>Oslo 1947 Bruto Register Tonnage (BRT)</strong>
+          <span class="formula-math">BRT = V<sub>Oslo</sub> / 2,831685</span>
+        </div>
+        <div class="formula-box">
+          <strong>Londen 1969 Uniforme Bruto Tonnage (GT)</strong>
+          <span class="formula-math">GT = (0,2 + 0,02 &middot; log<sub>10</sub> V<sub>moulded</sub>) &middot; V<sub>moulded</sub></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Gevolg in de praktijk — Identieke buitenromp voor Schip A &amp; Schip B</h3>
+        <p style="margin-top:0; font-size:0.95rem;">
+          Twee boomkorkotters met identieke buitenmaten (<em>L, B, D</em>) en identieke waterverplaatsing kunnen door het plaatsen van diepere spanten of hogere vrangen aanzienlijk in gemeten BRT verschillen. Hierdoor kon het ene schip legaal onder de <strong>70 BRT</strong> blijven en binnen de 12-mijlszone vissen, terwijl het identieke zusterschip boven de 70 BRT uitkwam en strafbaar was.
+        </p>
+
+        <div class="preset-bar">
+          <span><strong>Scheepsscenario's:</strong></span>
+          <button onclick="applyHullPreset('bout')">Bout-grensgeval (72,39 vs. 62,38 BRT)</button>
+          <button onclick="applyHullPreset('th36')">TH 36 Isabella-profiel (70,33 &rarr; 68,49 BRT)</button>
+          <button onclick="applyHullPreset('th42')">TH 42 Jacomina Carolina (69,38 BRT / hoog GT)</button>
+        </div>
+
+        <div class="shared-grid">
+          <div class="control-group">
+            <label for="inL">Tonnagelengte L: <span id="lblL">21,50</span> m</label>
+            <input type="range" id="inL" min="16" max="28" step="0.5" value="21.5" oninput="updateAll()" />
+          </div>
+          <div class="control-group">
+            <label for="inB">Buitenbreedte B: <span id="lblB">5,80</span> m</label>
+            <input type="range" id="inB" min="4.5" max="7.5" step="0.1" value="5.8" oninput="updateAll()" />
+          </div>
+          <div class="control-group">
+            <label for="inD">Holte op de zijde D: <span id="lblD">2,85</span> m</label>
+            <input type="range" id="inD" min="2.2" max="4.0" step="0.05" value="2.85" oninput="updateAll()" />
+          </div>
+          <div class="control-group">
+            <label for="inC">Rompvolheid C<sub>vol</sub>: <span id="lblC">0,62</span></label>
+            <input type="range" id="inC" min="0.50" max="0.75" step="0.01" value="0.62" oninput="updateAll()" />
+          </div>
+          <div class="control-group">
+            <label for="inV">Opbouw V<sub>boven</sub>: <span id="lblV">16,0</span> m&sup3;</label>
+            <input type="range" id="inV" min="0" max="45" step="1" value="16" oninput="updateAll()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-equal">
+        <!-- Schip A -->
+        <div class="card">
+          <div class="ship-header">
+            <h3 style="margin:0; color:var(--accent);">Schip A — Referentie (Standaard Spanten)</h3>
+            <span class="verdict ban" id="verdictA">OVERTREDING (&gt; 70 BRT)</span>
+          </div>
+
+          <div class="grid-equal" style="gap:0.9rem;">
+            <div class="control-group">
+              <label for="inWa">Spantbreedte w<sub>A</sub> (per zijde): <span id="lblWa">12</span> cm</label>
+              <input type="range" id="inWa" min="6" max="45" step="1" value="12" oninput="updateAll()" />
+            </div>
+            <div class="control-group">
+              <label for="inHa">Vranghoogte h<sub>A</sub> (bodem): <span id="lblHa">30</span> cm</label>
+              <input type="range" id="inHa" min="15" max="80" step="1" value="30" oninput="updateAll()" />
+            </div>
+          </div>
+
+          <svg id="svgA" viewBox="0 0 420 225" role="img" aria-label="Grootspant Schip A"></svg>
+          <div class="metrics" id="metricsA"></div>
+          <div class="bar-wrap">
+            <div style="font-size:0.85rem; margin-bottom:0.2rem;">Positie t.o.v. <strong>70 BRT</strong> (198,22 m&sup3;):</div>
+            <div class="bar-track">
+              <div class="bar-fill" id="barA"></div>
+              <div class="bar-limit" style="left:70%;" title="70 BRT limiet"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schip B -->
+        <div class="card">
+          <div class="ship-header">
+            <h3 style="margin:0; color:var(--blue);">Schip B — Zusterschip (Oslo-constructie + Ternair S)</h3>
+            <span class="verdict allow" id="verdictB">TOEGESTAAN (&le; 70 BRT)</span>
+          </div>
+
+          <div class="grid-equal" style="gap:0.9rem;">
+            <div class="control-group">
+              <label for="inWb">Basis spant w<sub>B</sub>: <span id="lblWb">28</span> cm <span id="effWb" style="color:var(--blue);"></span></label>
+              <input type="range" id="inWb" min="6" max="45" step="1" value="28" oninput="updateAll()" />
+            </div>
+            <div class="control-group">
+              <label for="inHb">Basis vrang h<sub>B</sub>: <span id="lblHb">55</span> cm <span id="effHb" style="color:var(--blue);"></span></label>
+              <input type="range" id="inHb" min="15" max="80" step="1" value="55" oninput="updateAll()" />
+            </div>
+          </div>
+
+          <svg id="svgB" viewBox="0 0 420 225" role="img" aria-label="Grootspant Schip B"></svg>
+          <div class="metrics" id="metricsB"></div>
+          <div class="bar-wrap">
+            <div style="font-size:0.85rem; margin-bottom:0.2rem;">Positie t.o.v. <strong>70 BRT</strong> (198,22 m&sup3;):</div>
+            <div class="bar-track">
+              <div class="bar-fill" id="barB"></div>
+              <div class="bar-limit" style="left:70%;" title="70 BRT limiet"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner blue" id="compBox"></div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- =================================================================== -->
+    <!-- SECTIE 4: GEVOLGEN VOOR NEDERLANDSE VISSERIJRECHTSPRAAK & REGELG.   -->
+    <!-- =================================================================== -->
+    <section>
+      <h2>4. Gevolgen voor de Nederlandse Visserijrechtspraak &amp; Regelgeving</h2>
+
+      <div class="card">
+        <ul class="legal-list">
+          <li>
+            <strong>Handhaving op nationale meetbrieven:</strong>
+            De Nederlandse strafrechter (Arrondissementsrechtbank Middelburg) en het Openbaar Ministerie mochten zich voor de handhaving van artikel 14, lid 3 van Verordening (EEG) nr. 171/83 rechtstreeks baseren op de nationale meetbrieven opgesteld volgens het Verdrag van Oslo (1947). Het Hof van Justitie (Arrest 21 maart 1985, Gevoegde zaken 86 en 87/84, <em>I. Bout en Zonen B.V.</em>) bevestigde dat het ontbreken van een uniforme EEG-meetmethode meebracht dat de lidstaten zelf bevoegd waren de berekeningswijze van de 70 BRT vast te stellen.
+          </li>
+          <li>
+            <strong>Overgang naar uniforme EU-tonnagemeting (Londen 1969):</strong>
+            De problematiek rondom nationale meetverschillen (zoals blootgelegd in <em>Bout en Zonen</em>) droeg bij aan de latere harmonisatie binnen het Gemeenschappelijk Visserijbeleid, waarbij de Europese Unie geleidelijk is overgestapt op de uniforme <strong>GT-meting (Gross Tonnage)</strong> volgens het <em>Internationaal Verdrag betreffende de meting van schepen (Londen, 1969)</em>. Deze formule gaat uit van het totale ingesloten rompvolume (<code>V<sub>moulded</sub></code>) en is volledig ongevoelig voor de dikte van spanten en vrangen:
+            <div style="margin-top:0.5rem; font-family:'Cambria Math', Georgia, serif; font-size:1.12rem; font-weight:700;">
+              GT = (0,2 + 0,02 &middot; log<sub>10</sub> V) &middot; V
+            </div>
+          </li>
+        </ul>
+
+        <h3 style="margin-top:1.1rem;">Live Vergelijkingstabel: Oslo 1947 (BRT) vs. Londen 1969 (GT)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Grootheid</th>
+              <th>Wiskundige Definitie</th>
+              <th>Schip A</th>
+              <th>Schip B</th>
+              <th>Verschil (A &minus; B)</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TERNAIRE INVERSIES (-1, 0, +1) OP n = 12 EENHEDEN
+    // =========================================================================
+    let states = [-1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1];
+    const BRT_M3 = 100 * 0.028316846592; // 2.8316846592 m^3 per BRT
+    const LIMIT_BRT = 70.0;
+
+    const balanceConfigs = [
+      [0, 12, 0],
+      [1, 10, 1],
+      [2, 8, 2],
+      [3, 6, 3],
+      [4, 4, 4],
+      [5, 2, 5],
+      [6, 0, 6]
+    ];
+
+    function fact(n) {
+      let r = 1;
+      for (let i = 2; i <= n; i++) r *= i;
+      return r;
+    }
+
+    function multinomial(a, b, c) {
+      return fact(12) / (fact(a) * fact(b) * fact(c));
+    }
+
+    function applyTernaryPreset(counts, btn) {
+      document.querySelectorAll(".preset-bar button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      states = [
+        ...Array(counts[0]).fill(-1),
+        ...Array(counts[1]).fill(0),
+        ...Array(counts[2]).fill(1)
+      ];
+      updateAll();
+    }
+
+    function rollDice12() {
+      document.querySelectorAll(".preset-bar button").forEach(b => b.classList.remove("active"));
+      states = Array.from({ length: 12 }, () => {
+        const d = Math.floor(Math.random() * 6) + 1;
+        if (d === 1) return -1;
+        if (d === 6) return 1;
+        return 0;
+      });
+      updateAll();
+    }
+
+    function cycleState(idx) {
+      document.querySelectorAll(".preset-bar button").forEach(b => b.classList.remove("active"));
+      const cur = states[idx];
+      states[idx] = cur === -1 ? 0 : (cur === 0 ? 1 : -1);
+      updateAll();
+    }
+
+    // =========================================================================
+    // 2. OSLO 1947 & LONDEN 1969 BEREKENINGEN
+    // =========================================================================
+    function applyHullPreset(key) {
+      if (key === "bout") {
+        document.getElementById("inL").value = 21.5;
+        document.getElementById("inB").value = 5.8;
+        document.getElementById("inD").value = 2.85;
+        document.getElementById("inC").value = 0.62;
+        document.getElementById("inV").value = 16;
+        document.getElementById("inWa").value = 12;
+        document.getElementById("inHa").value = 30;
+        document.getElementById("inWb").value = 28;
+        document.getElementById("inHb").value = 55;
+      } else if (key === "th36") {
+        document.getElementById("inL").value = 22.5;
+        document.getElementById("inB").value = 5.6;
+        document.getElementById("inD").value = 2.60;
+        document.getElementById("inC").value = 0.63;
+        document.getElementById("inV").value = 14;
+        document.getElementById("inWa").value = 12;
+        document.getElementById("inHa").value = 28;
+        document.getElementById("inWb").value = 17;
+        document.getElementById("inHb").value = 32;
+      } else if (key === "th42") {
+        document.getElementById("inL").value = 24.5;
+        document.getElementById("inB").value = 6.0;
+        document.getElementById("inD").value = 2.80;
+        document.getElementById("inC").value = 0.63;
+        document.getElementById("inV").value = 22;
+        document.getElementById("inWa").value = 12;
+        document.getElementById("inHa").value = 30;
+        document.getElementById("inWb").value = 34;
+        document.getElementById("inHb").value = 62;
+      }
+      updateAll();
+    }
+
+    function computeShip(L, B, D, Cvol, Vboven, wCm, hCm) {
+      const w = wCm / 100;
+      const h = hCm / 100;
+      const bIn = Math.max(0.5, B - 2 * w);
+      const dIn = Math.max(0.5, D - h);
+      const vHullIn = L * bIn * dIn * Cvol;
+      const vTotIn = vHullIn + Vboven;
+      const brt = vTotIn / BRT_M3;
+      return { w, h, wCm, hCm, bIn, dIn, vHullIn, vTotIn, brt };
+    }
+
+    function fmt(n, dec = 2) {
+      return n.toFixed(dec).replace(".", ",");
+    }
+
+    // =========================================================================
+    // 3. SVG VISUALISATIES (Z3 FASOR + GROOTSPANT SCHIP A & B)
+    // =========================================================================
+    function renderPhasor(kNeg, kZero, kPos) {
+      const svg = document.getElementById("phasorSvg");
+      svg.innerHTML = "";
+      const R = 88;
+
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", "0");
+      circle.setAttribute("cy", "0");
+      circle.setAttribute("r", R);
+      circle.setAttribute("fill", "none");
+      circle.setAttribute("stroke", "#cccccc");
+      circle.setAttribute("stroke-width", "1.5");
+      svg.appendChild(circle);
+
+      const poles = [
+        { label: "0 (Rust)", count: kZero, deg: 0, color: "#555555" },
+        { label: "+1 (Groei)", count: kPos, deg: -120, color: "#a31c1c" },
+        { label: "-1 (Aftrek)", count: kNeg, deg: 120, color: "#1f6e3d" }
+      ];
+
+      let sumX = 0, sumY = 0;
+
+      poles.forEach(p => {
+        const rad = (p.deg * Math.PI) / 180;
+        const px = R * Math.cos(rad);
+        const py = R * Math.sin(rad);
+
+        sumX += (p.count / 12) * px;
+        sumY += (p.count / 12) * py;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", "0");
+        line.setAttribute("y1", "0");
+        line.setAttribute("x2", px.toFixed(1));
+        line.setAttribute("y2", py.toFixed(1));
+        line.setAttribute("stroke", p.color);
+        line.setAttribute("stroke-width", (1.5 + p.count * 0.38).toFixed(1));
+        svg.appendChild(line);
+
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", px.toFixed(1));
+        dot.setAttribute("cy", py.toFixed(1));
+        dot.setAttribute("r", (5.5 + p.count * 0.75).toFixed(1));
+        dot.setAttribute("fill", p.color);
+        svg.appendChild(dot);
+
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", (px * 1.32).toFixed(1));
+        txt.setAttribute("y", (py * 1.24 + 4).toFixed(1));
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("font-size", "11px");
+        txt.setAttribute("font-weight", "bold");
+        txt.setAttribute("fill", p.color);
+        txt.textContent = `${p.label}: ${p.count}`;
+        svg.appendChild(txt);
+      });
+
+      const resDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      resDot.setAttribute("cx", sumX.toFixed(1));
+      resDot.setAttribute("cy", sumY.toFixed(1));
+      resDot.setAttribute("r", "6");
+      resDot.setAttribute("fill", "#141414");
+      svg.appendChild(resDot);
+    }
+
+    function drawHullSvg(svgId, B, D, w, h, brt) {
+      const svg = document.getElementById(svgId);
+      svg.innerHTML = "";
+
+      const cx = 210;
+      const deckY = 38;
+      const scale = 35;
+
+      const halfW = (B / 2) * scale;
+      const depthPx = D * scale;
+      const wPx = w * scale;
+      const hPx = h * scale;
+
+      const leftX = cx - halfW;
+      const rightX = cx + halfW;
+      const keelY = deckY + depthPx;
+      const bilgeR = 24;
+
+      const outerPath = `M ${leftX} ${deckY}
+        L ${rightX} ${deckY}
+        L ${rightX} ${keelY - bilgeR}
+        Q ${rightX} ${keelY} ${rightX - bilgeR} ${keelY}
+        L ${leftX + bilgeR} ${keelY}
+        Q ${leftX} ${keelY} ${leftX} ${keelY - bilgeR} Z`;
+
+      const pOuter = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      pOuter.setAttribute("d", outerPath);
+      pOuter.setAttribute("fill", "#e8e8e8");
+      pOuter.setAttribute("stroke", "#141414");
+      pOuter.setAttribute("stroke-width", "3");
+      svg.appendChild(pOuter);
+
+      const inLeft = leftX + wPx;
+      const inRight = rightX - wPx;
+      const inKeel = keelY - hPx;
+      const inBilge = Math.max(8, bilgeR - 8);
+
+      const innerPath = `M ${inLeft} ${deckY}
+        L ${inRight} ${deckY}
+        L ${inRight} ${Math.max(deckY + 12, inKeel - inBilge)}
+        Q ${inRight} ${Math.max(deckY + 18, inKeel)} ${inRight - inBilge} ${Math.max(deckY + 18, inKeel)}
+        L ${inLeft + inBilge} ${Math.max(deckY + 18, inKeel)}
+        Q ${inLeft} ${Math.max(deckY + 18, inKeel)} ${inLeft} ${Math.max(deckY + 12, inKeel - inBilge)} Z`;
+
+      const over = brt > LIMIT_BRT;
+      const pInner = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      pInner.setAttribute("d", innerPath);
+      pInner.setAttribute("fill", over ? "rgba(163, 28, 28, 0.22)" : "rgba(31, 110, 61, 0.22)");
+      pInner.setAttribute("stroke", over ? "#a31c1c" : "#1f6e3d");
+      pInner.setAttribute("stroke-width", "2.5");
+      pInner.setAttribute("stroke-dasharray", "5,3");
+      svg.appendChild(pInner);
+
+      const addText = (x, y, txt, fill = "#141414", size = "12px") => {
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", x);
+        t.setAttribute("y", y);
+        t.setAttribute("text-anchor", "middle");
+        t.setAttribute("fill", fill);
+        t.setAttribute("font-size", size);
+        t.setAttribute("font-weight", "bold");
+        t.textContent = txt;
+        svg.appendChild(t);
+      };
+
+      addText(cx, 22, `Buitenbreedte B = ${fmt(B)} m (identiek)`, "#141414", "12px");
+      addText(cx, deckY + (inKeel - deckY) / 2 - 4, `Oslo-meetvolume`, over ? "#a31c1c" : "#1f6e3d", "13px");
+      addText(cx, deckY + (inKeel - deckY) / 2 + 14, `B_in = ${fmt(B - 2*w)} m × D_in = ${fmt(D - h)} m`, "#141414", "11px");
+      addText(cx, keelY + 20, `Spant w = ${(w*100).toFixed(0)} cm (2×) | Vrang h = ${(h*100).toFixed(0)} cm`, "#4a4a4a", "11px");
+    }
+
+    // =========================================================================
+    // 4. MASTER RENDER LOOP
+    // =========================================================================
+    function updateAll() {
+      // --- Deel 1: Ternaire 12 eenheden ---
+      const grid = document.getElementById("unitsGrid");
+      grid.innerHTML = "";
+      states.forEach((val, idx) => {
+        const tile = document.createElement("div");
+        tile.className = "unit-tile";
+        tile.dataset.state = val;
+        const roleTag = val === -1 ? "Oslo-aftrek" : (val === 1 ? "Volumegroei" : "Standaard");
+        tile.innerHTML = `
+          <span class="unit-idx">Sectie #${idx + 1}</span>
+          <span class="unit-val">${val === 1 ? "+1" : val}</span>
+          <span class="unit-tag">${roleTag}</span>
+        `;
+        tile.addEventListener("click", () => cycleState(idx));
+        grid.appendChild(tile);
+      });
+
+      const kNeg = states.filter(v => v === -1).length;
+      const kZero = states.filter(v => v === 0).length;
+      const kPos = states.filter(v => v === 1).length;
+      const netSum = kPos - kNeg;
+      const mod3 = ((netSum % 3) + 3) % 3;
+      const ways = multinomial(kNeg, kZero, kPos);
+      const probWeighted = ways * Math.pow(1/6, kNeg) * Math.pow(2/3, kZero) * Math.pow(1/6, kPos);
+
+      document.getElementById("countNeg").textContent = kNeg;
+      document.getElementById("countZero").textContent = kZero;
+      document.getElementById("countPos").textContent = kPos;
+
+      const box = document.getElementById("balanceBox");
+      box.className = "balance-box" + (netSum === 0 ? " balanced" : "");
+      box.innerHTML = `
+        <p style="margin:0 0 0.3rem 0;">
+          <strong>Actieve partitie:</strong> <code>(${kNeg}, ${kZero}, ${kPos})</code> &nbsp;|&nbsp;
+          <strong>Netto som S:</strong> <code>${netSum > 0 ? "+" + netSum : netSum}</code>
+          (${netSum === 0 ? "Exact evenwicht" : "Asymmetrische verschuiving"})
+        </p>
+        <p style="margin:0;">
+          <strong>Modulaire klasse:</strong> <code>S &equiv; ${mod3} (mod 3)</code> &nbsp;|&nbsp;
+          <strong>Rangschikkingen:</strong> ${ways.toLocaleString("nl-NL")} &nbsp;|&nbsp;
+          <strong>Kans (1/6:2/3:1/6):</strong> ${(probWeighted * 100).toFixed(4)}%
+        </p>
+      `;
+
+      const tbodyBal = document.getElementById("balanceTable");
+      tbodyBal.innerHTML = "";
+      balanceConfigs.forEach(([a, b, c]) => {
+        const w = multinomial(a, b, c);
+        const pW = w * Math.pow(1/6, a) * Math.pow(2/3, b) * Math.pow(1/6, c) * 100;
+        const pU = w * Math.pow(1/3, 12) * 100;
+        const tr = document.createElement("tr");
+        if (a === kNeg && b === kZero && c === kPos) tr.className = "active-config";
+        tr.innerHTML = `
+          <td>(${a}, ${b}, ${c})</td>
+          <td>${w.toLocaleString("nl-NL")}</td>
+          <td>${pW < 0.01 ? pW.toFixed(5) + "%" : pW.toFixed(2) + "%"}</td>
+          <td>${pU < 0.01 ? pU.toFixed(4) + "%" : pU.toFixed(2) + "%"}</td>
+        `;
+        tbodyBal.appendChild(tr);
+      });
+
+      renderPhasor(kNeg, kZero, kPos);
+
+      // --- Deel 2: Oslo 1947 vs 70 BRT + Londen 1969 GT ---
+      const L = parseFloat(document.getElementById("inL").value);
+      const B = parseFloat(document.getElementById("inB").value);
+      const D = parseFloat(document.getElementById("inD").value);
+      const Cvol = parseFloat(document.getElementById("inC").value);
+      const Vboven = parseFloat(document.getElementById("inV").value);
+
+      const wa = parseFloat(document.getElementById("inWa").value);
+      const ha = parseFloat(document.getElementById("inHa").value);
+      const wbBase = parseFloat(document.getElementById("inWb").value);
+      const hbBase = parseFloat(document.getElementById("inHb").value);
+
+      const coupled = document.getElementById("chkCouple").checked;
+      // Koppeling: elke +1 in S verlaagt effectieve spantbreedte met 1.5 cm en vrang met 2.5 cm (groter Oslo-volume);
+      // elke -1 in S verhoogt spantbreedte met 1.5 cm en vrang met 2.5 cm (kleiner Oslo-volume).
+      const dwCoupled = coupled ? (-netSum * 1.5) : 0;
+      const dhCoupled = coupled ? (-netSum * 2.5) : 0;
+
+      const wbEff = Math.min(55, Math.max(4, wbBase + dwCoupled));
+      const hbEff = Math.min(95, Math.max(10, hbBase + dhCoupled));
+
+      document.getElementById("lblL").textContent = fmt(L, 2);
+      document.getElementById("lblB").textContent = fmt(B, 2);
+      document.getElementById("lblD").textContent = fmt(D, 2);
+      document.getElementById("lblC").textContent = fmt(Cvol, 2);
+      document.getElementById("lblV").textContent = fmt(Vboven, 1);
+      document.getElementById("lblWa").textContent = wa;
+      document.getElementById("lblHa").textContent = ha;
+      document.getElementById("lblWb").textContent = wbBase;
+      document.getElementById("lblHb").textContent = hbBase;
+
+      document.getElementById("effWb").textContent = coupled && netSum !== 0 ? `(eff: ${fmt(wbEff, 1)} cm)` : "";
+      document.getElementById("effHb").textContent = coupled && netSum !== 0 ? `(eff: ${fmt(hbEff, 1)} cm)` : "";
+
+      document.getElementById("couplingReadout").innerHTML = coupled
+        ? `Actieve ternaire correctie op Schip B bij <code>S = ${netSum > 0 ? "+" + netSum : netSum}</code>: spant <code>${dwCoupled >= 0 ? "+" : ""}${fmt(dwCoupled, 1)} cm</code>, vrang <code>${dhCoupled >= 0 ? "+" : ""}${fmt(dhCoupled, 1)} cm</code> &rarr; effectief <strong>w<sub>B</sub> = ${fmt(wbEff, 1)} cm</strong>, <strong>h<sub>B</sub> = ${fmt(hbEff, 1)} cm</strong>.`
+        : `Koppeling uitgeschakeld: Schip B gebruikt uitsluitend de handmatige schuifregelaars.`;
+
+      const sA = computeShip(L, B, D, Cvol, Vboven, wa, ha);
+      const sB = computeShip(L, B, D, Cvol, Vboven, wbEff, hbEff);
+
+      const vMouldedTot = L * B * D * Cvol + Vboven;
+      const k1 = 0.2 + 0.02 * Math.log10(vMouldedTot);
+      const gt1969 = k1 * vMouldedTot;
+
+      drawHullSvg("svgA", B, D, sA.w, sA.h, sA.brt);
+      drawHullSvg("svgB", B, D, sB.w, sB.h, sB.brt);
+
+      const setShipUi = (suffix, s) => {
+        const over = s.brt > LIMIT_BRT;
+        const vEl = document.getElementById("verdict" + suffix);
+        vEl.className = "verdict " + (over ? "ban" : "allow");
+        vEl.textContent = over ? "OVERTREDING (> 70 BRT)" : "TOEGESTAAN (≤ 70 BRT)";
+
+        document.getElementById("metrics" + suffix).innerHTML = `
+          <div class="metric-box">
+            <span>Oslo 1947 Tonnage</span>
+            <span class="metric-val" style="color:${over ? "var(--accent)" : "var(--green)"};">${fmt(s.brt)} BRT</span>
+          </div>
+          <div class="metric-box">
+            <span>Gemeten volume V<sub>Oslo</sub></span>
+            <span class="metric-val">${fmt(s.vTotIn)} m&sup3;</span>
+          </div>
+          <div class="metric-box">
+            <span>Binnenbreedte B<sub>in</sub></span>
+            <span class="metric-val">${fmt(s.bIn)} m</span>
+          </div>
+          <div class="metric-box">
+            <span>Binnendiepte D<sub>in</sub></span>
+            <span class="metric-val">${fmt(s.dIn)} m</span>
+          </div>
+        `;
+
+        const bar = document.getElementById("bar" + suffix);
+        bar.style.width = Math.min(100, s.brt).toFixed(1) + "%";
+        bar.style.background = over ? "#a31c1c" : "#1f6e3d";
+      };
+
+      setShipUi("A", sA);
+      setShipUi("B", sB);
+
+      const diffBrt = sA.brt - sB.brt;
+      const diffM3 = sA.vTotIn - sB.vTotIn;
+      const splitVerdict = (sA.brt > LIMIT_BRT && sB.brt <= LIMIT_BRT) || (sB.brt > LIMIT_BRT && sA.brt <= LIMIT_BRT);
+
+      document.getElementById("compBox").innerHTML = `
+        <strong>Directe vergelijking (Oslo 1947 vs. Londen 1969):</strong><br>
+        Beide schepen hebben exact hetzelfde buitenrompvolume (<strong>${fmt(vMouldedTot)} m&sup3;</strong>) en exact dezelfde Londen-1969 tonnage (<strong>${fmt(gt1969)} GT</strong>, verschil = <strong>0,00 GT</strong>).
+        Onder de Oslo-1947 meetbrief bedraagt het verschil door spanten, vrangen en de ternaire inversie echter <strong>${fmt(Math.abs(diffBrt))} BRT</strong> (<strong>${fmt(Math.abs(diffM3))} m&sup3;</strong>).
+        ${splitVerdict
+          ? `<br><span style="color:var(--accent); font-weight:700;">Grensoverschrijding actief: het ene zusterschip mag legaal in de 12-mijlszone vissen (&le; 70 BRT), terwijl het identieke zusterschip strafbaar is (&gt; 70 BRT).</span>`
+          : `<br>Beide schepen liggen momenteel aan dezelfde kant van de 70 BRT-grens.`}
+      `;
+
+      const dBrtSpant10 = (-2 * L * sA.dIn * Cvol / BRT_M3) * 0.10;
+      const dBrtVrang10 = (-1 * L * sA.bIn * Cvol / BRT_M3) * 0.10;
+
+      document.getElementById("summaryTable").innerHTML = `
+        <tr>
+          <td>Totale ingesloten rompvolume (V<sub>moulded</sub>)</td>
+          <td><code>L &middot; B &middot; D &middot; C<sub>vol</sub> + V<sub>boven</sub></code></td>
+          <td>${fmt(vMouldedTot)} m&sup3;</td>
+          <td>${fmt(vMouldedTot)} m&sup3;</td>
+          <td><strong>0,00 m&sup3;</strong> (identiek)</td>
+        </tr>
+        <tr>
+          <td><strong>Londen 1969 Gross Tonnage (GT)</strong></td>
+          <td><code>(0,2 + 0,02 log<sub>10</sub> V) &middot; V</code></td>
+          <td><strong>${fmt(gt1969)} GT</strong></td>
+          <td><strong>${fmt(gt1969)} GT</strong></td>
+          <td><strong>0,00 GT</strong> (invariant)</td>
+        </tr>
+        <tr>
+          <td>Oslo 1947 Meetvolume (V<sub>Oslo</sub>)</td>
+          <td><code>L(B &minus; 2w)(D &minus; h)C<sub>vol</sub> + V<sub>boven</sub></code></td>
+          <td>${fmt(sA.vTotIn)} m&sup3;</td>
+          <td>${fmt(sB.vTotIn)} m&sup3;</td>
+          <td><strong>${diffM3 >= 0 ? "+" : ""}${fmt(diffM3)} m&sup3;</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Oslo 1947 Bruto Register Tonnage (BRT)</strong></td>
+          <td><code>V<sub>Oslo</sub> / 2,831685</code></td>
+          <td><strong>${fmt(sA.brt)} BRT</strong></td>
+          <td><strong>${fmt(sB.brt)} BRT</strong></td>
+          <td><strong>${diffBrt >= 0 ? "+" : ""}${fmt(diffBrt)} BRT</strong></td>
+        </tr>
+        <tr>
+          <td>Wettelijke status Art. 14 lid 3 Vo. 171/83 (limiet 70 BRT)</td>
+          <td><code>V<sub>limiet</sub> = 198,22 m&sup3;</code></td>
+          <td>${sA.brt > LIMIT_BRT ? "Overtreding (> 70 BRT)" : "Toegestaan (≤ 70 BRT)"}</td>
+          <td>${sB.brt > LIMIT_BRT ? "Overtreding (> 70 BRT)" : "Toegestaan (≤ 70 BRT)"}</td>
+          <td>${splitVerdict ? "<strong>Ongelijke behandeling</strong>" : "Gelijke status"}</td>
+        </tr>
+        <tr>
+          <td>Gevoeligheid rond Schip A</td>
+          <td><code>&part;(BRT)/&part;w</code> &amp; <code>&part;(BRT)/&part;h</code></td>
+          <td colspan="3">+10 cm spant (per zijde) = <strong>${fmt(dBrtSpant10)} BRT</strong> &nbsp;|&nbsp; +10 cm vrang = <strong>${fmt(dBrtVrang10)} BRT</strong></td>
+        </tr>
+      `;
+    }
+
+    updateAll();
+  </script>
+</body>
+</html>
