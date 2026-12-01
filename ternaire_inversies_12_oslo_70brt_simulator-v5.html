@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ternaire Inversies (−1, 0, +1), Oslo 1947 vs. 70 BRT &amp; Snelle Dataset-Zoekmachine (v5)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #141414;
+      --muted: #4a4a4a;
+      --accent: #a31c1c; /* Meekraprood */
+      --accent-soft: #f9eded;
+      --blue: #1f4e78;
+      --blue-soft: #edf3f9;
+      --green: #1f6e3d;
+      --green-soft: #eef8f1;
+      --amber: #8a5300;
+      --amber-soft: #fdf6e7;
+      --neutral-soft: #f2f2f2;
+      --border: #d4d4d4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.5rem;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 19px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      margin: 0 0 0.35rem 0;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 0 0 0.75rem 0;
+      color: var(--fg);
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      margin: 0.9rem 0 0.5rem 0;
+    }
+
+    .subtitle {
+      font-size: 1.04rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .section-divider {
+      border: 0;
+      border-top: 2px solid var(--accent);
+      margin: 2.25rem 0 1.75rem 0;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      padding: 1.25rem 1.35rem;
+      background: #ffffff;
+      margin-bottom: 1.5rem;
+    }
+
+    .banner {
+      background: var(--accent-soft);
+      border-left: 5px solid var(--accent);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.98rem;
+    }
+
+    .banner.blue {
+      background: var(--blue-soft);
+      border-left-color: var(--blue);
+    }
+
+    .banner.green {
+      background: var(--green-soft);
+      border-left-color: var(--green);
+    }
+
+    .banner.amber {
+      background: var(--amber-soft);
+      border-left-color: var(--amber);
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.15rem;
+      align-items: center;
+    }
+
+    button {
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 0.48rem 0.9rem;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button.active, button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.small-btn {
+      font-size: 0.82rem;
+      padding: 0.28rem 0.58rem;
+    }
+
+    button.btn-blue {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    button.btn-blue:hover {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    /* ======================================================= */
+    /* SUPERSNELLE ZOEKMACHINE                                 */
+    /* ======================================================= */
+    .search-engine-card {
+      border: 2px solid var(--accent);
+      background: #ffffff;
+      padding: 1.35rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .search-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: stretch;
+      margin-bottom: 0.85rem;
+    }
+
+    .search-input-wrap {
+      flex: 1 1 380px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    #searchInput {
+      width: 100%;
+      font-size: 1.08rem;
+      padding: 0.7rem 2.6rem 0.7rem 0.95rem;
+      border: 2px solid #141414;
+      background: #ffffff;
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    #searchInput:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(163, 28, 28, 0.15);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      font-size: 1.15rem;
+      color: var(--muted);
+      padding: 0.2rem 0.45rem;
+      cursor: pointer;
+    }
+
+    .search-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.55rem 0.85rem;
+      background: #f6f6f6;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .speed-badge {
+      font-family: "Fira Code", "Consolas", monospace;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .chip {
+      font-size: 0.86rem;
+      padding: 0.34rem 0.72rem;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      font-weight: 600;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .search-hints {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin: 0 0 0.85rem 0;
+    }
+
+    .search-results-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+    }
+
+    .search-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .search-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #141414;
+      color: #ffffff;
+      padding: 0.55rem 0.6rem;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .search-table th:hover {
+      background: var(--accent);
+    }
+
+    .search-table td {
+      border-bottom: 1px solid #e4e4e4;
+      padding: 0.5rem 0.6rem;
+      vertical-align: top;
+    }
+
+    .search-table tbody tr:hover {
+      background: #fdf7f7;
+    }
+
+    mark {
+      background: #ffe08a;
+      color: #141414;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.14rem 0.48rem;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    .tag-ban {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tag-ok {
+      color: var(--green);
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .tag-re {
+      color: var(--amber);
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .tag-info {
+      color: var(--blue);
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    /* Layout grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 1rem 0 1.25rem 0;
+    }
+
+    .shared-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-equal, .grid-3 { grid-template-columns: 1fr; }
+      .shared-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Ternaire 12 eenheden */
+    .units-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.7rem;
+      margin: 0.85rem 0 1.1rem 0;
+    }
+
+    .unit-tile {
+      border: 2px solid var(--border);
+      padding: 0.65rem 0.45rem;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+
+    .unit-tile:active { transform: scale(0.97); }
+
+    .unit-tile[data-state="-1"] {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .unit-tile[data-state="0"] {
+      background: var(--neutral-soft);
+      border-color: #888888;
+      color: var(--fg);
+    }
+
+    .unit-tile[data-state="1"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .unit-idx { display: block; font-size: 0.8rem; color: var(--muted); }
+    .unit-val { display: block; font-size: 1.45rem; font-weight: 800; margin-top: 0.1rem; }
+    .unit-tag { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.1rem; }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      padding: 0.65rem;
+      text-align: center;
+      background: #fafafa;
+    }
+
+    .stat-card.neg { border-top: 4px solid var(--green); }
+    .stat-card.zero { border-top: 4px solid #666666; }
+    .stat-card.pos { border-top: 4px solid var(--accent); }
+
+    .stat-num { font-size: 1.45rem; font-weight: 800; display: block; }
+    .stat-label { font-size: 0.84rem; color: var(--muted); }
+
+    .balance-box {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-left: 5px solid var(--accent);
+      background: #fafafa;
+      font-size: 0.95rem;
+    }
+
+    .balance-box.balanced {
+      border-left-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .coupling-box {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border: 2px solid var(--blue);
+      background: var(--blue-soft);
+      font-size: 0.94rem;
+    }
+
+    .coupling-box label {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Ongelijke Behandeling 3-traps audit */
+    .audit-step {
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--blue);
+      padding: 0.95rem 1.05rem;
+      background: #fafafa;
+    }
+
+    .audit-step.alert { border-top-color: var(--accent); background: var(--accent-soft); }
+    .audit-step.ok { border-top-color: var(--green); background: var(--green-soft); }
+    .audit-step.warn { border-top-color: var(--amber); background: var(--amber-soft); }
+
+    .audit-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+    }
+
+    .audit-val { font-size: 1.22rem; font-weight: 800; margin: 0.25rem 0; display: block; }
+    .audit-desc { font-size: 0.9rem; color: var(--fg); margin: 0; }
+
+    .quote-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      margin: 1rem 0;
+    }
+
+    @media (max-width: 860px) {
+      .quote-grid { grid-template-columns: 1fr; }
+    }
+
+    blockquote {
+      margin: 0;
+      padding: 0.95rem 1.15rem;
+      border-left: 5px solid var(--blue);
+      background: #f9fafc;
+      font-size: 0.94rem;
+    }
+
+    blockquote.court-eu { border-left-color: var(--accent); background: #fcf8f8; }
+
+    /* Formules & Oslo 1947 */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    @media (max-width: 800px) {
+      .formula-grid { grid-template-columns: 1fr; }
+    }
+
+    .formula-box {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: #fafafa;
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    .formula-math {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--fg);
+      margin-top: 0.35rem;
+      display: block;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .control-group input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .ship-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .verdict { font-size: 0.86rem; font-weight: 800; padding: 0.25rem 0.65rem; border: 2px solid; }
+    .verdict.ban { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .verdict.allow { color: var(--green); border-color: var(--green); background: var(--green-soft); }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid #eeeeee;
+      background: #fcfcfc;
+      margin-top: 0.85rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+      font-size: 0.92rem;
+    }
+
+    .metric-box { border: 1px solid var(--border); padding: 0.55rem 0.7rem; background: #fafafa; }
+    .metric-val { display: block; font-size: 1.24rem; font-weight: 800; }
+
+    .bar-wrap { margin-top: 0.9rem; }
+    .bar-track { position: relative; height: 24px; background: #ececec; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; transition: width 0.12s ease; }
+    .bar-limit { position: absolute; top: -6px; bottom: -6px; width: 3px; background: #141414; }
+
+    table.std-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-top: 0.5rem;
+    }
+
+    table.std-table th, table.std-table td {
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.6rem;
+      text-align: left;
+    }
+
+    table.std-table th { background: #f5f5f5; }
+    tr.active-config { background: var(--accent-soft); font-weight: 700; }
+
+    ul.legal-list { margin: 0.5rem 0 0.75rem 0; padding-left: 1.35rem; }
+    ul.legal-list li { margin-bottom: 0.6rem; }
+
+    code { font-family: "Fira Code", "Consolas", monospace; font-size: 0.92em; }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ternaire Inversies (&minus;1, 0, +1), Oslo 1947 vs. 70 BRT &amp; Dataset-Zoekmachine</h1>
+      <p class="subtitle">Sub-milliseconde geïndexeerde zoekmachine op het KG/TH-visserijregister (1980–1992), Arrest 61984J0086 (<em>I. Bout en Zonen B.V.</em>) en live &Zopf;<sub>3</sub> / Oslo-simulator</p>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- SECTIE 0: SUPERSNELLE IN-MEMORY DATASET-ZOEKMACHINE                 -->
+    <!-- =================================================================== -->
+    <section class="search-engine-card" id="searchSection">
+      <h2 style="margin-top:0; color:var(--accent);">0. Supersnelle Dataset-Zoekmachine (Geïndexeerde Prefix- &amp; Operatorzoekmotor)</h2>
+
+      <div class="search-input-row">
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Zoek direct (sneltoets '/'): bijv. 'Bout', 'TH 36', 'brt>70', 'brt<=70', 'hermeten', 'reg:KG', '6179', 'Oslo'..."
+            autocomplete="off"
+            spellcheck="false"
+            oninput="runInstantSearch()"
+          />
+          <button class="clear-btn" onclick="clearSearch()" title="Wis zoekopdracht">&times;</button>
+        </div>
+        <button onclick="exportFiltered('csv')" title="Exporteer huidige zoekresultaten als CSV">Exporteer CSV</button>
+        <button onclick="exportFiltered('json')" title="Exporteer huidige zoekresultaten als JSON">Exporteer JSON</button>
+      </div>
+
+      <p class="search-hints">
+        <strong>Slimme operatoren:</strong>
+        <code>brt&gt;70</code> &bull; <code>brt&lt;=70</code> &bull; <code>gt&gt;=80</code> &bull;
+        <code>reg:KG</code> &bull; <code>reg:TH</code> &bull; <code>cat:juridisch</code> &bull; <code>cat:wiskunde</code> &bull;
+        <code>hermeten</code> &mdash; Combineer vrij met namen, roepletters, EU-ID's of jaartallen (AND-logica).
+      </p>
+
+      <div class="chip-bar" id="chipBar">
+        <button class="chip active" onclick="setFacet('all', this)">Alle records (<span id="cntAll">0</span>)</button>
+        <button class="chip" onclick="setFacet('KG', this)">Register KG (Colijnsplaat)</button>
+        <button class="chip" onclick="setFacet('TH', this)">Register TH (Tholen)</button>
+        <button class="chip" onclick="setFacet('over70', this)">&gt; 70 BRT (Overtreding)</button>
+        <button class="chip" onclick="setFacet('under70', this)">&le; 70 BRT (Toegestaan)</button>
+        <button class="chip" onclick="setFacet('hermeten', this)">Hermeten rond 70 BRT</button>
+        <button class="chip" onclick="setFacet('juridisch', this)">Juridisch &amp; Arresten</button>
+        <button class="chip" onclick="setFacet('wiskunde', this)">Wiskunde (&Zopf;<sub>3</sub> / 671 / 6179)</button>
+      </div>
+
+      <div class="search-meta-bar">
+        <div>
+          <strong>Resultaten:</strong> <span id="resCount">0</span> van <span id="resTotal">0</span> records &nbsp;|&nbsp;
+          <span class="speed-badge" id="searchSpeed">0,00 ms</span>
+          <span id="indexInfo" style="color:var(--muted); margin-left:0.5rem;"></span>
+        </div>
+        <div id="loadedNotice" style="font-weight:700; color:var(--blue);"></div>
+      </div>
+
+      <div class="search-results-wrap">
+        <table class="search-table">
+          <thead>
+            <tr>
+              <th onclick="sortSearch('code')" style="width:11%;">Code / Nr.</th>
+              <th onclick="sortSearch('naam')" style="width:19%;">Naam / Onderwerp</th>
+              <th onclick="sortSearch('eigenaar')" style="width:18%;">Eigenaar / Instantie</th>
+              <th onclick="sortSearch('periode')" style="width:11%;">Periode</th>
+              <th onclick="sortSearch('brt')" style="width:12%;">BRT / GT</th>
+              <th style="width:16%;">Kenmerken &amp; Status</th>
+              <th style="width:13%;">Simulator</th>
+            </tr>
+          </thead>
+          <tbody id="searchResultsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTIE 1: TERNAIRE INVERSIES (-1, 0, +1) OP n = 12 EENHEDEN         -->
+    <!-- =================================================================== -->
+    <section>
+      <h2>1. Ternaire Inversies (&minus;1, 0, +1) op n = 12 Spant-/Meetsecties</h2>
+      <p style="margin-top:0; font-size:0.98rem;">
+        De 12 eenheden vormen een gesloten &Zopf;<sub>3</sub>-systeem met kansverdeling <code>1/6 : 2/3 : 1/6</code>.
+        Elke eenheid vertegenwoordigt een meetsectie over de lengte van de romp:
+        <strong style="color:var(--green);">&minus;1</strong> verlaagt het Oslo-meetvolume (dieper spant / hogere vrang),
+        <strong>0</strong> houdt de standaard maatvoering aan, en
+        <strong style="color:var(--accent);">+1</strong> vergroot het binnenvolume (smaller spant / lagere vrang).
+      </p>
+
+      <div class="preset-bar">
+        <span><strong>Ternaire presets:</strong></span>
+        <button id="btnWeighted" class="active" onclick="applyTernaryPreset([2, 8, 2], this)">Kansgewogen (2, 8, 2)</button>
+        <button id="btnUniform" onclick="applyTernaryPreset([4, 4, 4], this)">Uniform (4, 4, 4)</button>
+        <button id="btnZero" onclick="applyTernaryPreset([0, 12, 0], this)">Rustpool (0, 12, 0)</button>
+        <button id="btnOsloMin" onclick="applyTernaryPreset([8, 4, 0], this)">Oslo-reductie (8, 4, 0) &rarr; S = &minus;8</button>
+        <button id="btnOsloMax" onclick="applyTernaryPreset([0, 4, 8], this)">Ruime romp (0, 4, 8) &rarr; S = +8</button>
+        <button class="primary" onclick="rollDice12()">🎲 Worp 12 dobbelstenen (1/6 : 2/3 : 1/6)</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;">12 Eenheden (klik om toestand te schakelen: &minus;1 &rarr; 0 &rarr; +1)</h3>
+          <div class="units-grid" id="unitsGrid"></div>
+
+          <div class="summary-strip">
+            <div class="stat-card neg">
+              <span class="stat-num" id="countNeg">2</span>
+              <span class="stat-label">Inversie &minus;1 (Oslo-aftrek)</span>
+            </div>
+            <div class="stat-card zero">
+              <span class="stat-num" id="countZero">8</span>
+              <span class="stat-label">Rustpool 0 (Standaard)</span>
+            </div>
+            <div class="stat-card pos">
+              <span class="stat-num" id="countPos">2</span>
+              <span class="stat-label">Inversie +1 (Volumegroei)</span>
+            </div>
+          </div>
+
+          <div class="balance-box" id="balanceBox"></div>
+
+          <div class="coupling-box">
+            <label>
+              <input type="checkbox" id="chkCouple" checked onchange="updateAll()" />
+              Koppel netto ternaire inversie S = k<sub>+1</sub> &minus; k<sub>&minus;1</sub> live aan Schip B (Oslo 1947 spant/vrang-verschuiving)
+            </label>
+            <div id="couplingReadout" style="margin-top:0.35rem; font-size:0.9rem; color:var(--fg);"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">De 7 Exacte Balansregimes (S = 0) &amp; &Zopf;<sub>3</sub>-Fasor</h3>
+          <table class="std-table">
+            <thead>
+              <tr>
+                <th>Partitie (k<sub>&minus;1</sub>, k<sub>0</sub>, k<sub>+1</sub>)</th>
+                <th>Rangschikkingen</th>
+                <th>Kans (1/6:2/3:1/6)</th>
+                <th>Kans (1/3:1/3:1/3)</th>
+              </tr>
+            </thead>
+            <tbody id="balanceTable"></tbody>
+          </table>
+
+          <svg id="phasorSvg" viewBox="-185 -135 370 270" role="img" aria-label="Complexe Z3 fasorprojectie"></svg>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- =================================================================== -->
+    <!-- SECTIE 2: CONTEXT VAN DE ONGELIJKE BEHANDELING                      -->
+    <!-- =================================================================== -->
+    <section>
+      <h2>2. Context van de Ongelijke Behandeling (Arrest 61984J0086 — Overwegingen 4 &amp; 6)</h2>
+
+      <div class="card">
+        <p style="margin-top:0; font-size:0.97rem;">
+          De kern van het juridische conflict in de strafzaken tegen <strong>I. Bout en Zonen B.V.</strong> (Arrondissementsrechtbank Middelburg / Hof van Justitie EG, 21 maart 1985, Gevoegde zaken 86 &amp; 87/84) is dat een <strong>harde binaire strafgrens</strong> (<code>70 BRT</code> in Art. 14, lid 3 van Verordening (EEG) nr. 171/83) werd gekoppeld aan een <strong>constructiegevoelige nationale meetmethode</strong> (Verdrag van Oslo, 1947).
+        </p>
+
+        <div class="quote-grid">
+          <blockquote>
+            <strong>Standpunt Rechtbank Middelburg (Overweging 4):</strong><br>
+            De Nederlandse meetmethode (Verdrag van Oslo 1947) maakt het mogelijk dat de BRT-tonnage voor <em>identieke vissersschepen met dezelfde grondmaten</em> verschilt — niet op grond van waterverplaatsing, snelheid of werkelijke inhoud, maar enkel door de <strong>breedte van spanten en vrangen</strong>. Dit leidt tot <strong>discriminatie tussen Nederlandse vaartuigen</strong>: het ene mag in de 12-mijlszone vissen, terwijl dat voor het identieke zusterschip strafbaar is.
+          </blockquote>
+          <blockquote class="court-eu">
+            <strong>Oordeel Hof van Justitie EG (Overweging 5 &amp; 6):</strong><br>
+            Het Hof erkent het risico van ongelijke behandeling van identieke vaartuigen, maar verklaart dat dit risico <em>niet voortvloeit uit de in Verordening 171/83 gestelde limiet van 70 BRT</em>, doch <strong>uitsluitend uit de door het nationale recht voorgeschreven berekeningsmethode</strong>. Bij gebrek aan een uniforme EEG-meetregeling mochten de lidstaten zelf de meetmethode blijven bepalen.
+          </blockquote>
+        </div>
+
+        <h3>Live 3-Traps Audit: Ongelijke Behandeling tussen Schip A en Schip B</h3>
+        <div class="grid-3" id="auditGrid"></div>
+
+        <div class="banner amber" id="marginBox" style="margin-bottom:1.1rem;"></div>
+
+        <h3>Binaire Strafgrens (70 BRT) vs. Invariante Scheepsgrootte (Londen 1969 GT)</h3>
+        <p style="margin:0 0 0.4rem 0; font-size:0.93rem; color:var(--muted);">
+          De grafiek toont hoe de gemeten <strong>Oslo-1947 BRT</strong> daalt naarmate de spantbreedte <code>w</code> toeneemt en daarbij de harde strafgrens van <strong>70 BRT</strong> doorsnijdt, terwijl de werkelijke <strong>Londen-1969 GT</strong> (stippellijn) volkomen horizontaal en onveranderlijk blijft.
+        </p>
+        <svg id="disparityChart" viewBox="0 0 820 290" role="img" aria-label="Grafiek Oslo BRT versus spantbreedte en 70 BRT grens"></svg>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- =================================================================== -->
+    <!-- SECTIE 3: TECHNISCHE & WISKUNDIGE ANALYSE (OSLO 1947 VS. 70 BRT)    -->
+    <!-- =================================================================== -->
+    <section id="simulatorSection">
+      <h2>3. Technische &amp; Wiskundige Analyse (Oslo 1947 vs. 70 BRT)</h2>
+
+      <div class="banner">
+        Onder het <strong>Verdrag van Oslo (20 juni 1947)</strong> wordt één Bruto Register Ton (<strong>1 BRT</strong>) gedefinieerd als exact
+        <code>100 Engelse kubieke voet = 2,831685 m&sup3;</code>. De strafrechtelijke volumegrens uit artikel 14, lid 3 van Verordening (EEG) nr. 171/83 lag daarmee op
+        <strong>198,22 m&sup3;</strong>.
+      </div>
+
+      <div class="formula-grid">
+        <div class="formula-box">
+          <strong>Wettelijke volumegrens (70 BRT)</strong>
+          <span class="formula-math">V<sub>limiet</sub> = 70 &times; 2,831685 m&sup3; = 198,22 m&sup3;</span>
+        </div>
+        <div class="formula-box">
+          <strong>Inwendig Oslo-meetvolume (spanten &amp; vrangen)</strong>
+          <span class="formula-math">V<sub>Oslo</sub> = L &middot; (B &minus; 2w<sub>spant</sub>) &middot; (D &minus; h<sub>vrang</sub>) &middot; C<sub>vol</sub> + V<sub>boven</sub></span>
+        </div>
+        <div class="formula-box">
+          <strong>Oslo 1947 Bruto Register Tonnage (BRT)</strong>
+          <span class="formula-math">BRT = V<sub>Oslo</sub> / 2,831685</span>
+        </div>
+        <div class="formula-box">
+          <strong>Londen 1969 Uniforme Bruto Tonnage (GT)</strong>
+          <span class="formula-math">GT = (0,2 + 0,02 &middot; log<sub>10</sub> V<sub>moulded</sub>) &middot; V<sub>moulded</sub></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Identieke buitenromp voor Schip A &amp; Schip B (of laad elk schip direct vanuit de zoekmachine)</h3>
+
+        <div class="preset-bar">
+          <span><strong>Scheepsscenario's:</strong></span>
+          <button onclick="applyHullPreset('bout')">Bout-grensgeval (72,39 vs. 62,38 BRT)</button>
+          <button onclick="applyHullPreset('kg7_th42')">KG 7 vs. TH 42 (83,7 vs. 69,0 BRT)</button>
+          <button onclick="applyHullPreset('th36')">TH 36 Isabella-profiel (~70,4 &rarr; 68,6 BRT)</button>
+          <button onclick="applyHullPreset('th7')">TH 7 Neeltje Jacoba (~70,7 &rarr; 69,5 BRT)</button>
+        </div>
+
+        <div class="shared-grid">
+          <div class="control-group">
+            <label for="inL">Tonnagelengte L: <span id="lblL">21,50</span> m</label>
+            <input type="range" id="inL" min="14" max="40" step="0.05" value="21.5" oninput="updateAll()" />
+          </div>
+          <div class="control-group">
+            <label for="inB">Buitenbreedte B: <span id="lblB">5,80</span> m</label>
+            <input type="range" id="inB" min="3.5" max="9.0" step="0.05" value="5.8" oninput="updateAll()" />
+          </div>
+          <div class="control-group">
+            <label for="inD">Holte op de zijde D: <span id="lblD">2,85</span> m</label>
+            <input type="range" id="inD" min="1.4" max="4.2" step="0.05" value="2.85" oninput="updateAll()" />
+          </div>
+          <div class="control-group">
+            <label for="inC">Rompvolheid C<sub>vol</sub>: <span id="lblC">0,62</span></label>
+            <input type="range" id="inC" min="0.50" max="0.75" step="0.01" value="0.62" oninput="updateAll()" />
+          </div>
+          <div class="control-group">
+            <label for="inV">Opbouw V<sub>boven</sub>: <span id="lblV">16,0</span> m&sup3;</label>
+            <input type="range" id="inV" min="0" max="60" step="1" value="16" oninput="updateAll()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-equal">
+        <!-- Schip A -->
+        <div class="card">
+          <div class="ship-header">
+            <h3 style="margin:0; color:var(--accent);" id="titleShipA">Schip A — Referentie (Standaard Spanten)</h3>
+            <span class="verdict ban" id="verdictA">OVERTREDING (&gt; 70 BRT)</span>
+          </div>
+
+          <div class="grid-equal" style="gap:0.9rem;">
+            <div class="control-group">
+              <label for="inWa">Spantbreedte w<sub>A</sub> (per zijde): <span id="lblWa">12</span> cm</label>
+              <input type="range" id="inWa" min="6" max="45" step="1" value="12" oninput="updateAll()" />
+            </div>
+            <div class="control-group">
+              <label for="inHa">Vranghoogte h<sub>A</sub> (bodem): <span id="lblHa">30</span> cm</label>
+              <input type="range" id="inHa" min="15" max="80" step="1" value="30" oninput="updateAll()" />
+            </div>
+          </div>
+
+          <svg id="svgA" viewBox="0 0 420 225" role="img" aria-label="Grootspant Schip A"></svg>
+          <div class="metrics" id="metricsA"></div>
+          <div class="bar-wrap">
+            <div style="font-size:0.85rem; margin-bottom:0.2rem;">Positie t.o.v. <strong>70 BRT</strong> (198,22 m&sup3;):</div>
+            <div class="bar-track">
+              <div class="bar-fill" id="barA"></div>
+              <div class="bar-limit" style="left:70%;" title="70 BRT limiet"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schip B -->
+        <div class="card">
+          <div class="ship-header">
+            <h3 style="margin:0; color:var(--blue);" id="titleShipB">Schip B — Zusterschip (Oslo-constructie + Ternair S)</h3>
+            <span class="verdict allow" id="verdictB">TOEGESTAAN (&le; 70 BRT)</span>
+          </div>
+
+          <div class="grid-equal" style="gap:0.9rem;">
+            <div class="control-group">
+              <label for="inWb">Basis spant w<sub>B</sub>: <span id="lblWb">28</span> cm <span id="effWb" style="color:var(--blue);"></span></label>
+              <input type="range" id="inWb" min="6" max="45" step="1" value="28" oninput="updateAll()" />
+            </div>
+            <div class="control-group">
+              <label for="inHb">Basis vrang h<sub>B</sub>: <span id="lblHb">55</span> cm <span id="effHb" style="color:var(--blue);"></span></label>
+              <input type="range" id="inHb" min="15" max="80" step="1" value="55" oninput="updateAll()" />
+            </div>
+          </div>
+
+          <svg id="svgB" viewBox="0 0 420 225" role="img" aria-label="Grootspant Schip B"></svg>
+          <div class="metrics" id="metricsB"></div>
+          <div class="bar-wrap">
+            <div style="font-size:0.85rem; margin-bottom:0.2rem;">Positie t.o.v. <strong>70 BRT</strong> (198,22 m&sup3;):</div>
+            <div class="bar-track">
+              <div class="bar-fill" id="barB"></div>
+              <div class="bar-limit" style="left:70%;" title="70 BRT limiet"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner blue" id="compBox"></div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- =================================================================== -->
+    <!-- SECTIE 4: GEVOLGEN VOOR NEDERLANDSE VISSERIJRECHTSPRAAK & REGELG.   -->
+    <!-- =================================================================== -->
+    <section>
+      <h2>4. Gevolgen voor de Nederlandse Visserijrechtspraak &amp; Regelgeving</h2>
+
+      <div class="card">
+        <ul class="legal-list">
+          <li>
+            <strong>Handhaving op nationale meetbrieven:</strong>
+            De Nederlandse strafrechter (Arrondissementsrechtbank Middelburg) en het Openbaar Ministerie mochten zich voor de handhaving van artikel 14, lid 3 van Verordening (EEG) nr. 171/83 rechtstreeks baseren op de nationale meetbrieven opgesteld volgens het Verdrag van Oslo (1947). Het Hof van Justitie (Arrest 21 maart 1985, Gevoegde zaken 86 en 87/84, <em>I. Bout en Zonen B.V.</em>) bevestigde dat het ontbreken van een uniforme EEG-meetmethode meebracht dat de lidstaten zelf bevoegd waren de berekeningswijze van de 70 BRT vast te stellen.
+          </li>
+          <li>
+            <strong>Structurele oorzaak van de rechtsongelijkheid weggenomen door Londen 1969:</strong>
+            De Europese Unie stapte geleidelijk over op de uniforme <strong>GT-meting (Gross Tonnage)</strong> volgens het <em>Internationaal Verdrag betreffende de meting van schepen (Londen, 1969)</em>, dat uitgaat van het totale ingesloten rompvolume (<code>V<sub>moulded</sub></code>) en ongevoelig is voor spanten en vrangen:
+            <div style="margin-top:0.5rem; font-family:'Cambria Math', Georgia, serif; font-size:1.12rem; font-weight:700;">
+              GT = (0,2 + 0,02 &middot; log<sub>10</sub> V) &middot; V
+            </div>
+          </li>
+        </ul>
+
+        <h3 style="margin-top:1.1rem;">Live Vergelijkingstabel: Oslo 1947 (BRT) vs. Londen 1969 (GT)</h3>
+        <table class="std-table">
+          <thead>
+            <tr>
+              <th>Grootheid</th>
+              <th>Wiskundige Definitie</th>
+              <th>Schip A</th>
+              <th>Schip B</th>
+              <th>Verschil (A &minus; B)</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. GEÏNTEGREERDE DATASET (KG & TH 1980-1992 + JURIDISCH + WISKUNDE)
+    // =========================================================================
+    const DATASET = [
+      // --- REGISTER KG (Kortgene-Colijnsplaat, 1980-1992) ---
+      {
+        id: "kg1", cat: "schip", reg: "KG", code: "KG 1", naam: "Barracuda",
+        eigenaar: "J.L. Minneboo e.a. (Colijnsplaat)", periode: "1964–1981", jaarStart: 1964, jaarEind: 1981,
+        brt: 39.61, brtOud: null, gt: 37, L: 19.03, B: 5.02, D: 2.14, pk: 230,
+        callsign: "PCYJ", euid: "NLD196400575", hermeten: false,
+        notitie: "Bouw Gebr. v.d. Sande Breskens (1964). In 8-1981 naar ZK 5 Ora et Labora (Zoutkamp)."
+      },
+      {
+        id: "kg5_1", cat: "schip", reg: "KG", code: "KG 5", naam: "Zeearend (I)",
+        eigenaar: "H. Bout (Colijnsplaat)", periode: "1979–1981", jaarStart: 1979, jaarEind: 1981,
+        brt: 54.14, brtOud: null, gt: null, L: 21.51, B: 5.50, D: 2.35, pk: 300,
+        callsign: "", euid: "", hermeten: false,
+        notitie: "In 5-1981 omgenummerd naar TH 5 Adriana Maatje (Tholen), later TH 15 Lena Elizabeth."
+      },
+      {
+        id: "kg5_2", cat: "schip", reg: "KG", code: "KG 5", naam: "Zeearend (II)",
+        eigenaar: "H. Bout (Colijnsplaat)", periode: "1981–1990", jaarStart: 1981, jaarEind: 1990,
+        brt: null, brtOud: null, gt: null, L: 23.00, B: 6.00, D: 2.60, pk: 300,
+        callsign: "", euid: "", hermeten: false,
+        notitie: "300 pk / 221 kW kustkotter. In 10-1990 verkocht als SCH 10 Drie Gebroeders."
+      },
+      {
+        id: "kg6_1", cat: "schip", reg: "KG", code: "KG 6", naam: "Imantje (I)",
+        eigenaar: "I. Bout & zn. / Gebr. Bout (Colijnsplaat)", periode: "1981–1988", jaarStart: 1981, jaarEind: 1988,
+        brt: 67.09, brtOud: null, gt: 74, L: 22.50, B: 5.62, D: 2.25, pk: 300,
+        callsign: "PEVQ", euid: "NLD196700023", hermeten: true,
+        notitie: "Ex-KG 7 Christina (1967, De Klerk / Padmos). Onder 70 BRT-grens. In 2-1988 BR 25 Marleen, in 1991 WR 224 (GT 74 -> 63)."
+      },
+      {
+        id: "kg6_2", cat: "schip", reg: "KG", code: "KG 6", naam: "Imantje (II)",
+        eigenaar: "Gebr. Bout B.V. (Colijnsplaat)", periode: "1988–1992+", jaarStart: 1988, jaarEind: 2002,
+        brt: null, brtOud: null, gt: 89, L: 23.54, B: 6.00, D: 2.60, pk: 300,
+        callsign: "PEVK", euid: "", hermeten: false,
+        notitie: "Nieuwbouw Bodewes Hoogezand / Padmos Stellendam b.nr. 127, 300 pk Mitsubishi. Later KW 72 / WR 123."
+      },
+      {
+        id: "kg7_1", cat: "schip", reg: "KG", code: "KG 7", naam: "Christina (I)",
+        eigenaar: "I. Bout & zn. (Colijnsplaat)", periode: "1967–1980", jaarStart: 1967, jaarEind: 1980,
+        brt: 67.09, brtOud: null, gt: 74, L: 22.50, B: 5.62, D: 2.25, pk: 300,
+        callsign: "PEVQ", euid: "NLD196700023", hermeten: false,
+        notitie: "Opgelegd 1-8-1980, heringeschreven 31-10-1981 als KG 6 Imantje (I)."
+      },
+      {
+        id: "kg7_2", cat: "schip", reg: "KG", code: "KG 7", naam: "Christina (II)",
+        eigenaar: "Gebr. Bout B.V. (Yerseke / Colijnsplaat)", periode: "1980–1992+", jaarStart: 1980, jaarEind: 2002,
+        brt: 83.52, brtOud: null, gt: 102, L: 24.45, B: 6.03, D: 2.70, pk: 300,
+        callsign: "PDKC", euid: "NLD198000187", hermeten: false,
+        notitie: "Nieuwbouw Veldthuis Zuidbroek / Padmos Stellendam (8-7-1980). Boven 70 BRT-grens (83,52 BRT; 1989 GT 87/102). Vrijwel identieke buitenromp aan TH 42 (69,38 BRT)."
+      },
+      {
+        id: "kg8_1", cat: "schip", reg: "KG", code: "KG 8", naam: "Hubbenada",
+        eigenaar: "I. Bout & zn. (Colijnsplaat)", periode: "1984–1987", jaarStart: 1984, jaarEind: 1987,
+        brt: 102.00, brtOud: null, gt: null, L: 24.50, B: 6.20, D: 2.85, pk: 300,
+        callsign: "", euid: "", hermeten: false,
+        notitie: "Ex-LO 31 Geesje. Ruim boven de 70 BRT-grens; genoemd in 12-mijlszone-handhaving."
+      },
+      {
+        id: "kg8_2", cat: "schip", reg: "KG", code: "KG 8", naam: "Klaasje Johannes",
+        eigenaar: "Gebr. Bout B.V. (Colijnsplaat)", periode: "1990–1992+", jaarStart: 1990, jaarEind: 1996,
+        brt: null, brtOud: null, gt: null, L: null, B: null, D: null, pk: null,
+        callsign: "", euid: "", hermeten: false,
+        notitie: "Ingeschreven vanaf feb. 1990 onder havencode KG 8."
+      },
+      {
+        id: "kg9", cat: "schip", reg: "KG", code: "KG 9", naam: "Pieternella",
+        eigenaar: "B.V. Visserijbedrijf A. Mol (Colijnsplaat)", periode: "1985–1992+", jaarStart: 1985, jaarEind: 2010,
+        brt: null, brtOud: null, gt: 100, L: 23.01, B: 6.40, D: 2.63, pk: 300,
+        callsign: "PGTD", euid: "NLD198500189", hermeten: false,
+        notitie: "Bouw Scheepswerf De Schroef Sluiskil (11-1985), 300 pk Cummins."
+      },
+      {
+        id: "kg17", cat: "schip", reg: "KG", code: "KG 17", naam: "Johanna",
+        eigenaar: "H. Siereveld & zn. (Colijnsplaat)", periode: "1991", jaarStart: 1991, jaarEind: 1991,
+        brt: 22.19, brtOud: null, gt: 21, L: 16.82, B: 4.03, D: 1.60, pk: 150,
+        callsign: "", euid: "NLD194700926", hermeten: false,
+        notitie: "Papieren nummer 27-8-1991 t/m 20-11-1991 (ex-TH 19 Johanna / ZK 25, daarna ZK 36 Lauwers)."
+      },
+
+      // --- REGISTER TH (Tholen, 1980-1992) ---
+      {
+        id: "th1", cat: "schip", reg: "TH", code: "TH 1", naam: "Tannetje Johanna Cornelia",
+        eigenaar: "fa. J.C. Schot & Kooistra (Tholen)", periode: "1988–1992+", jaarStart: 1988, jaarEind: 2010,
+        brt: 25.42, brtOud: null, gt: 23, L: 16.00, B: 4.40, D: 1.40, pk: 128,
+        callsign: "", euid: "NLD198800348", hermeten: true,
+        notitie: "Bouw JMB Sint-Annaland (10-1988), 128 pk Lister. Hermeten 1998: 15,87 × 4,50 × 1,61 m, 23 GT."
+      },
+      {
+        id: "th4", cat: "schip", reg: "TH", code: "TH 4", naam: "Elizabeth",
+        eigenaar: "fa. S.L. Schot & zn. / Gebr. A.J. Schot (Tholen)", periode: "1980–1992+", jaarStart: 1953, jaarEind: 2010,
+        brt: 117.63, brtOud: 25.73, gt: null, L: 29.70, B: 6.16, D: 2.34, pk: 300,
+        callsign: "PDXN", euid: "", hermeten: true,
+        notitie: "Schelpdiervisserij (bouw 1903 Boot). In 6-1984 verlengd en hermeten van 25,73 BRT naar 117,63 BRT (300 pk Mitsubishi)."
+      },
+      {
+        id: "th5_1", cat: "schip", reg: "TH", code: "TH 5", naam: "Adriana Maatje (I)",
+        eigenaar: "J.C. Bout (Tholen)", periode: "1981–1985", jaarStart: 1981, jaarEind: 1985,
+        brt: 54.14, brtOud: null, gt: null, L: 21.51, B: 5.50, D: 2.35, pk: 300,
+        callsign: "", euid: "", hermeten: false,
+        notitie: "Ex-KG 5 Zeearend. In 4-1985 omgenummerd naar TH 15 Lena Elizabeth."
+      },
+      {
+        id: "th5_2", cat: "schip", reg: "TH", code: "TH 5", naam: "Adriana Maatje (II)",
+        eigenaar: "J.C. Bout (Tholen)", periode: "1985–1992+", jaarStart: 1985, jaarEind: 2014,
+        brt: null, brtOud: null, gt: 83, L: 22.97, B: 6.00, D: 2.60, pk: 300,
+        callsign: "PCDG", euid: "NLD198500414", hermeten: false,
+        notitie: "Nieuwbouw Van Santen Sliedrecht / Padmos Bruinisse (15-3-1985), 300 pk Mitsubishi."
+      },
+      {
+        id: "th6", cat: "schip", reg: "TH", code: "TH 6", naam: "Johanna Cornelia",
+        eigenaar: "K.J. Bout & zn. (Tholen)", periode: "1981–1990", jaarStart: 1981, jaarEind: 1990,
+        brt: 83.52, brtOud: null, gt: 88, L: 24.45, B: 6.03, D: 2.70, pk: 300,
+        callsign: "PFDD", euid: "NLD198100422", hermeten: false,
+        notitie: "Bouw Veldthuis / Padmos (25-5-1981), zusterschip KG 7 Christina (83,52 BRT > 70 BRT). In 4-1990 naar TH 61."
+      },
+      {
+        id: "th7_nj", cat: "schip", reg: "TH", code: "TH 7", naam: "Neeltje Jacoba",
+        eigenaar: "A.P. Baaij (Tholen)", periode: "1980–1983", jaarStart: 1980, jaarEind: 1983,
+        brt: 69.48, brtOud: 70.67, gt: null, L: 22.50, B: 5.60, D: 2.70, pk: 300,
+        callsign: "", euid: "", hermeten: true,
+        notitie: "KLASSIEK OSLO-HERMETINGSGEVAL: van 70,67 BRT (>70) in mei 1982 hermeten naar 69,48 BRT (<=70). In 9-1983 naar TH 42 Jacomina."
+      },
+      {
+        id: "th7_eend", cat: "schip", reg: "TH", code: "TH 7 / YE 36", naam: "Eendracht",
+        eigenaar: "ex-Gebr. Baaij-Schot / Roem van Yerseke B.V.", periode: "1980–1992+", jaarStart: 1961, jaarEind: 2002,
+        brt: 101.90, brtOud: 74.96, gt: 186, L: 36.54, B: 5.54, D: 2.00, pk: 307,
+        callsign: "ONB8", euid: "NLD196100804", hermeten: true,
+        notitie: "Oorspronkelijk TH 7 (74,96 BRT), als YE 36 in 11-1987 verlengd naar 36,54 m / 186 GT."
+      },
+      {
+        id: "th8", cat: "schip", reg: "TH", code: "TH 8", naam: "Hermelijn (naamloos 1987)",
+        eigenaar: "Visserijbedrijf J.M. Zwagemaker (Tholen)", periode: "1987–1992+", jaarStart: 1987, jaarEind: 2013,
+        brt: 20.86, brtOud: null, gt: 19, L: 17.00, B: 3.70, D: 1.80, pk: 120,
+        callsign: "PH6546", euid: "NLD191800434", hermeten: false,
+        notitie: "Bouw 1918, ex-WR 65 Breezanddijk. Vanaf 2-11-1987 TH 8 (120 pk GM)."
+      },
+      {
+        id: "th10", cat: "schip", reg: "TH", code: "TH 10", naam: "Dirkje",
+        eigenaar: "P.A. Baaij (Tholen)", periode: "1990–1992+", jaarStart: 1990, jaarEind: 2010,
+        brt: null, brtOud: null, gt: 83, L: 22.97, B: 6.00, D: 2.60, pk: 300,
+        callsign: "PDQX", euid: "NLD199001065", hermeten: false,
+        notitie: "Bouw Van Santen / Padmos (25-6-1990), 300 pk Mitsubishi."
+      },
+      {
+        id: "th15", cat: "schip", reg: "TH", code: "TH 15", naam: "Lena Elizabeth",
+        eigenaar: "A.K. Bout (Tholen)", periode: "1985–1988", jaarStart: 1985, jaarEind: 1988,
+        brt: 54.14, brtOud: null, gt: null, L: 21.51, B: 5.50, D: 2.35, pk: 300,
+        callsign: "", euid: "", hermeten: false,
+        notitie: "Voormalige TH 5 Adriana Maatje / KG 5 Zeearend. Ruim onder 70 BRT."
+      },
+      {
+        id: "th19", cat: "schip", reg: "TH", code: "TH 19", naam: "Johanna",
+        eigenaar: "A. / G. & J.W.F. Verkamman (Tholen)", periode: "1977–1990", jaarStart: 1977, jaarEind: 1990,
+        brt: 22.19, brtOud: null, gt: 21, L: 16.82, B: 4.03, D: 1.60, pk: 150,
+        callsign: "", euid: "NLD194700926", hermeten: false,
+        notitie: "Bouw Amels Makkum 1947. In 6-1990 naar ZK 25 Johanna en 8-1991 KG 17 Johanna."
+      },
+      {
+        id: "th25", cat: "schip", reg: "TH", code: "TH 25", naam: "Pieternella Johanna",
+        eigenaar: "Zeevisserijbedrijf I. Deurlo (Tholen)", periode: "1984–1992+", jaarStart: 1984, jaarEind: 2005,
+        brt: null, brtOud: null, gt: null, L: 24.30, B: 6.00, D: 2.70, pk: 300,
+        callsign: "PGSY", euid: "NLD198400968", hermeten: false,
+        notitie: "Bouw Joh. van Duijvendijk Krimpen / Padmos Bruinisse (29-3-1984), 300 pk Mitsubishi. Later UK 53."
+      },
+      {
+        id: "th26", cat: "schip", reg: "TH", code: "BRU 32 / TH 26", naam: "Zeehaan",
+        eigenaar: "Gebr. Kik (Bruinisse) / later S. Kwist (Tholen)", periode: "1980–1992+", jaarStart: 1974, jaarEind: 2003,
+        brt: 61.65, brtOud: 74.50, gt: 77, L: 26.50, B: 5.55, D: 1.46, pk: 216,
+        callsign: "PC3816", euid: "NLD196300083", hermeten: true,
+        notitie: "Handkokkelvisserij. Hermeten van 74,50 BRT naar 61,65 BRT (77 GT). Vanaf 1998 TH 26."
+      },
+      {
+        id: "th36", cat: "schip", reg: "TH", code: "TH 36", naam: "Isabella (Izabella)",
+        eigenaar: "vof. J.L. / S.L. Schot & zn. (Tholen)", periode: "1969–1992+", jaarStart: 1969, jaarEind: 1998,
+        brt: 68.49, brtOud: 70.33, gt: 63, L: 22.46, B: 5.62, D: 2.23, pk: 300,
+        callsign: "PEXR", euid: "NLD196900982", hermeten: true,
+        notitie: "KLASSIEK OSLO-HERMETINGSGEVAL: van 70,33 BRT (>70) in mrt. 1982 hermeten naar 68,49 BRT (<=70), 63 GT. Later WR 68 / YE 88."
+      },
+      {
+        id: "th42_1", cat: "schip", reg: "TH", code: "TH 42", naam: "Jacomina (I)",
+        eigenaar: "P.C. Kegge (Tholen)", periode: "1983–1985", jaarStart: 1983, jaarEind: 1985,
+        brt: 69.48, brtOud: 70.67, gt: null, L: 22.50, B: 5.60, D: 2.70, pk: 300,
+        callsign: "", euid: "", hermeten: true,
+        notitie: "Voormalige TH 7 Neeltje Jacoba (69,48 BRT, nét onder 70 BRT). In 9-1985 naar BR 4 Jozina."
+      },
+      {
+        id: "th42_2", cat: "schip", reg: "TH", code: "TH 42", naam: "Jacomina Carolina (II)",
+        eigenaar: "P.C. Kegge (Tholen)", periode: "1985–1992+", jaarStart: 1985, jaarEind: 1994,
+        brt: 69.38, brtOud: null, gt: 105, L: 24.45, B: 6.00, D: 2.70, pk: 300,
+        callsign: "PDPX", euid: "NLD198500986", hermeten: true,
+        notitie: "EXTREEM OSLO-VERSCHIL: 105 GT (Londen 1969) maar slechts 69,38 BRT (Oslo 1947)! Zelfde lengte/holte als KG 7 Christina (83,52 BRT)."
+      },
+      {
+        id: "th43", cat: "schip", reg: "TH", code: "TH 43", naam: "Maria",
+        eigenaar: "A.P. Bijl vof. (Tholen)", periode: "1986–1992+", jaarStart: 1986, jaarEind: 2010,
+        brt: null, brtOud: null, gt: 381, L: 39.38, B: 8.50, D: 3.70, pk: 2000,
+        callsign: "PFTW", euid: "NLD198600989", hermeten: false,
+        notitie: "Grootkotter (2000 pk M.A.K., 381 GT, IMO 8521737). Bouw Bodewes Foxhol / Padmos Stellendam."
+      },
+      {
+        id: "th61", cat: "schip", reg: "TH", code: "TH 61", naam: "Johanna Cornelia",
+        eigenaar: "vof. K.J. Bout & zn. (Tholen)", periode: "1990–1992+", jaarStart: 1990, jaarEind: 2004,
+        brt: 83.52, brtOud: null, gt: 88, L: 24.45, B: 6.03, D: 2.70, pk: 300,
+        callsign: "PFDD", euid: "NLD198100422", hermeten: false,
+        notitie: "Hernummering op 11-4-1990 van TH 6 Johanna Cornelia (opgave 88 GT)."
+      },
+
+      // --- JURIDISCHE & REGULERINGSRECORDS ---
+      {
+        id: "jur_bout", cat: "juridisch", reg: "EU", code: "61984J0086", naam: "Arrest I. Bout en Zonen B.V. (86 & 87/84)",
+        eigenaar: "HvJ EG / Arrondissementsrechtbank Middelburg", periode: "21 mrt. 1985", jaarStart: 1984, jaarEind: 1985,
+        brt: 70.00, brtOud: null, gt: null, L: null, B: null, D: null, pk: null,
+        callsign: "Vo. 171/83", euid: "CELEX:61984CJ0086", hermeten: false,
+        notitie: "Overweging 4 & 6: ongelijke behandeling identieke schepen door spanten en vrangen (Oslo 1947) onder Art. 14 lid 3 (70 BRT in 12-mijlszone). Lidstaten zelf bevoegd."
+      },
+      {
+        id: "jur_oslo", cat: "juridisch", reg: "INT", code: "Oslo 1947", naam: "Verdrag van Oslo (Moorsom BRT-systeem)",
+        eigenaar: "Internationaal Scheepsmetingsverdrag", periode: "20 jun. 1947", jaarStart: 1947, jaarEind: 1994,
+        brt: 70.00, brtOud: null, gt: null, L: null, B: null, D: null, pk: null,
+        callsign: "2,831685 m³", euid: "V_limiet=198,22m3", hermeten: true,
+        notitie: "1 BRT = 100 ft³ = 2,831685 m³. Meet binnenkant spanten (B-2w) en bovenkant vrangen (D-h); gevoelig voor constructieoptimalisatie."
+      },
+      {
+        id: "jur_londen", cat: "juridisch", reg: "IMO", code: "Londen 1969", naam: "Verdrag van Londen (Uniforme GT-meting)",
+        eigenaar: "IMO / Gemeenschappelijk Visserijbeleid EU", periode: "1969 / 1994+", jaarStart: 1969, jaarEind: 2026,
+        brt: null, brtOud: null, gt: null, L: null, B: null, D: null, pk: null,
+        callsign: "GT = K1·V", euid: "K1=0,2+0,02log10V", hermeten: false,
+        notitie: "Meet totaal ingesloten rompvolume (V_moulded). Volledig ongevoelig voor spantbreedte en vranghoogte; heft Oslo-ongelijkheid op."
+      },
+      {
+        id: "jur_msa", cat: "juridisch", reg: "UK/EU", code: "MSA 1988/95", naam: "Merchant Shipping Act & Quotahoppen (Factortame)",
+        eigenaar: "VK / HvJ EG (Economic Link)", periode: "1988–1999", jaarStart: 1988, jaarEind: 1999,
+        brt: null, brtOud: null, gt: null, L: null, B: null, D: null, pk: null,
+        callsign: "Quota Hopping", euid: "Economic Link", hermeten: false,
+        notitie: "MSA 1988 (75% nationaliteitseis) vernietigd in Factortame; MSA 1995 introduceert reële economische band (aanlanding/bemanning >= 50%)."
+      },
+      {
+        id: "jur_woo", cat: "juridisch", reg: "TH-WOO", code: "Zaak 1514282", naam: "Woo-dossier Tholen (1456324 / Bezwaar 1425030)",
+        eigenaar: "Gemeente Tholen — Concernzaken", periode: "2026", jaarStart: 2026, jaarEind: 2026,
+        brt: null, brtOud: null, gt: null, L: null, B: null, D: null, pk: null,
+        callsign: "Descartes", euid: "Dénombrement", hermeten: false,
+        notitie: "Visserijrechten, Molenplaat, Dossier-Zuurdeeg en leidingstraat. Cartesiaanse toets: automaton vs. aanspreekbare behandelend ambtenaar."
+      },
+
+      // --- WISKUNDIGE ANKERS ---
+      {
+        id: "wis_z3_282", cat: "wiskunde", reg: "Z3", code: "Partitie (2,8,2)", naam: "Ternaire Inversie Modus (S = 0, n = 12)",
+        eigenaar: "Dobbelsteenmodel 1/6 : 2/3 : 1/6", periode: "Exact evenwicht", jaarStart: 1980, jaarEind: 2026,
+        brt: null, brtOud: null, gt: null, L: null, B: null, D: null, pk: null,
+        callsign: "2.970 wijzen", euid: "P = 8,94%", hermeten: false,
+        notitie: "Kansgewogen modus van n=12 op {-1, 0, +1}. Totaal 73.789 balansrangschikkingen (P(S=0) = 19,97%)."
+      },
+      {
+        id: "wis_z3_444", cat: "wiskunde", reg: "Z3", code: "Partitie (4,4,4)", naam: "Uniforme Ternaire Partitie (S = 0, n = 12)",
+        eigenaar: "Symmetrie Z3 (120° fasor = 0)", periode: "Exact evenwicht", jaarStart: 1980, jaarEind: 2026,
+        brt: null, brtOud: null, gt: null, L: null, B: null, D: null, pk: null,
+        callsign: "34.650 wijzen", euid: "P = 0,41% / 6,52%", hermeten: false,
+        notitie: "Zwaartepunt valt exact op oorsprong (0,0) in complexe fasor-eenheidscirkel."
+      },
+      {
+        id: "wis_671", cat: "wiskunde", reg: "Z21", code: "11×11 / 671", naam: "Siamees Magisch Vierkant (Som 671, Spil 61)",
+        eigenaar: "Find the Factors / Mod 21 Matrix", periode: "121 cellen", jaarStart: 2015, jaarEind: 2026,
+        brt: null, brtOud: null, gt: null, L: null, B: null, D: null, pk: null,
+        callsign: "671 = 11×61", euid: "≡ 20 ≡ -1 (mod 21)", hermeten: false,
+        notitie: "Alle 11 rijen, 11 kolommen en 2 diagonalen sommeren tot 671 ≡ 20 ≡ -1 (mod 21). Pythagorees drietal (121, 660, 671)."
+      },
+      {
+        id: "wis_6179", cat: "wiskunde", reg: "Z21", code: "Kaprekar 6179", naam: "Expansie 6179 → 8082 → 8532 → 6174",
+        eigenaar: "Priemontbinding 37 × 167", periode: "3 iteraties", jaarStart: 1980, jaarEind: 2026,
+        brt: null, brtOud: null, gt: null, L: null, B: null, D: null, pk: null,
+        callsign: "6179 ≡ 5 mod 21", euid: "6174 ≡ 0 mod 21", hermeten: false,
+        notitie: "Afstand +5 tot vast punt 6174; factor 37 staat op de centrale kolom van het 11×11 vierkant."
+      }
+    ];
+
+    // =========================================================================
+    // SUPERSNELLE IN-MEMORY INVERTED PREFIX INDEX (O(1) LOOKUP)
+    // =========================================================================
+    const PREFIX_INDEX = new Map(); // prefix -> Set(recordIndex)
+    const SEARCH_BLOB = [];         // genormaliseerde volledige tekst per record
+    let activeFacet = "all";
+    let sortKey = "code";
+    let sortAsc = true;
+    let lastFiltered = [];
+
+    function norm(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function buildSearchIndex() {
+      const t0 = performance.now();
+      PREFIX_INDEX.clear();
+      SEARCH_BLOB.length = 0;
+
+      DATASET.forEach((rec, idx) => {
+        const rawText = [
+          rec.code, rec.naam, rec.eigenaar, rec.periode, rec.reg, rec.cat,
+          rec.callsign, rec.euid, rec.notitie,
+          rec.brt !== null ? `${rec.brt} brt` : "",
+          rec.brtOud !== null ? `${rec.brtOud} brt` : "",
+          rec.gt !== null ? `${rec.gt} gt` : "",
+          rec.hermeten ? "hermeten hermeting" : "",
+          rec.brt !== null && rec.brt > 70 ? "overtreding boven 70" : "",
+          rec.brt !== null && rec.brt <= 70 ? "toegestaan onder 70" : ""
+        ].join(" ");
+
+        const clean = norm(rawText);
+        SEARCH_BLOB.push(clean);
+
+        // Tokenize op woorden en cijfers, bouw alle voorvoegsels (prefixes) voor O(1) instant-as-you-type
+        const tokens = clean.split(/[^a-z0-9]+/).filter(Boolean);
+        const uniqueTokens = new Set(tokens);
+        uniqueTokens.forEach(tok => {
+          const maxLen = Math.min(tok.length, 14);
+          for (let len = 1; len <= maxLen; len++) {
+            const pref = tok.slice(0, len);
+            let bucket = PREFIX_INDEX.get(pref);
+            if (!bucket) {
+              bucket = new Set();
+              PREFIX_INDEX.set(pref, bucket);
+            }
+            bucket.add(idx);
+          }
+        });
+      });
+
+      const dt = performance.now() - t0;
+      document.getElementById("cntAll").textContent = DATASET.length;
+      document.getElementById("resTotal").textContent = DATASET.length;
+      document.getElementById("indexInfo").textContent =
+        `(Index: ${PREFIX_INDEX.size.toLocaleString("nl-NL")} prefix-sleutels gebouwd in ${dt.toFixed(2).replace(".", ",")} ms)`;
+    }
+
+    function setFacet(facet, btn) {
+      activeFacet = facet;
+      document.querySelectorAll("#chipBar .chip").forEach(c => c.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      runInstantSearch();
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("searchInput").focus();
+      runInstantSearch();
+    }
+
+    function sortSearch(key) {
+      if (sortKey === key) sortAsc = !sortAsc;
+      else { sortKey = key; sortAsc = true; }
+      runInstantSearch();
+    }
+
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function highlightText(text, terms) {
+      let safe = escHtml(text);
+      if (!terms.length) return safe;
+      terms.forEach(t => {
+        if (t.length < 2) return;
+        const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`(${escaped})`, "gi");
+        safe = safe.replace(re, "<mark>$1</mark>");
+      });
+      return safe;
+    }
+
+    function runInstantSearch() {
+      const t0 = performance.now();
+      const rawQuery = document.getElementById("searchInput").value.trim();
+      const parts = rawQuery ? rawQuery.split(/\s+/) : [];
+
+      const textTerms = [];
+      const opFilters = [];
+
+      // Parse slimme operatoren (brt>70, brt<=70, gt>=80, reg:KG, cat:juridisch, jaar:1985)
+      parts.forEach(p => {
+        const mNum = p.match(/^(brt|gt|pk|jaar)(<=|>=|<|>|=)(\d+(?:[.,]\d+)?)$/i);
+        if (mNum) {
+          const field = mNum[1].toLowerCase();
+          const op = mNum[2];
+          const val = parseFloat(mNum[3].replace(",", "."));
+          opFilters.push(rec => {
+            if (field === "jaar") {
+              if (!rec.jaarStart) return false;
+              if (op === "=") return val >= rec.jaarStart && val <= rec.jaarEind;
+              if (op === ">") return rec.jaarEind > val;
+              if (op === ">=") return rec.jaarEind >= val;
+              if (op === "<") return rec.jaarStart < val;
+              if (op === "<=") return rec.jaarStart <= val;
+            }
+            const rv = rec[field];
+            if (rv === null || rv === undefined) return false;
+            if (op === ">") return rv > val;
+            if (op === ">=") return rv >= val;
+            if (op === "<") return rv < val;
+            if (op === "<=") return rv <= val;
+            return Math.abs(rv - val) < 0.01;
+          });
+          return;
+        }
+        const mKv = p.match(/^(reg|cat):([a-z0-9_-]+)$/i);
+        if (mKv) {
+          const k = mKv[1].toLowerCase();
+          const v = norm(mKv[2]);
+          opFilters.push(rec => norm(rec[k]).includes(v));
+          return;
+        }
+        textTerms.push(norm(p));
+      });
+
+      // Stap 1: O(1) kandidaatselectie via inverted prefix index
+      let candidateIndices = null;
+      for (const term of textTerms) {
+        const cleanTok = term.replace(/[^a-z0-9]/g, "");
+        if (!cleanTok) continue;
+        const lookupKey = cleanTok.slice(0, 14);
+        const hitSet = PREFIX_INDEX.get(lookupKey);
+        if (!hitSet) {
+          // Fallback substring check voor samengestelde/speciale tekens (zoals "70,33" of "11x11")
+          const subHits = new Set();
+          for (let i = 0; i < SEARCH_BLOB.length; i++) {
+            if (SEARCH_BLOB[i].includes(term)) subHits.add(i);
+          }
+          candidateIndices = candidateIndices === null
+            ? subHits
+            : new Set([...candidateIndices].filter(x => subHits.has(x)));
+        } else {
+          if (candidateIndices === null) {
+            candidateIndices = new Set(hitSet);
+          } else {
+            const next = new Set();
+            for (const x of candidateIndices) {
+              if (hitSet.has(x)) next.add(x);
+            }
+            candidateIndices = next;
+          }
+        }
+        if (candidateIndices.size === 0) break;
+      }
+
+      if (candidateIndices === null) {
+        candidateIndices = new Set(DATASET.map((_, i) => i));
+      }
+
+      // Stap 2: Facet- en operatorfilters toepassen
+      const matches = [];
+      candidateIndices.forEach(idx => {
+        const r = DATASET[idx];
+        // Facet
+        if (activeFacet === "KG" && r.reg !== "KG") return;
+        if (activeFacet === "TH" && r.reg !== "TH") return;
+        if (activeFacet === "over70" && !(r.cat === "schip" && r.brt !== null && r.brt > 70)) return;
+        if (activeFacet === "under70" && !(r.cat === "schip" && r.brt !== null && r.brt <= 70)) return;
+        if (activeFacet === "hermeten" && !r.hermeten) return;
+        if (activeFacet === "juridisch" && r.cat !== "juridisch") return;
+        if (activeFacet === "wiskunde" && r.cat !== "wiskunde") return;
+
+        // Operatoren
+        for (const fn of opFilters) {
+          if (!fn(r)) return;
+        }
+        matches.push(r);
+      });
+
+      // Stap 3: Sorteren
+      matches.sort((a, b) => {
+        let va = a[sortKey];
+        let vb = b[sortKey];
+        if (va === null || va === undefined) va = sortKey === "brt" ? -1 : "";
+        if (vb === null || vb === undefined) vb = sortKey === "brt" ? -1 : "";
+        if (typeof va === "number" && typeof vb === "number") {
+          return sortAsc ? va - vb : vb - va;
+        }
+        return sortAsc
+          ? String(va).localeCompare(String(vb), "nl", { numeric: true })
+          : String(vb).localeCompare(String(va), "nl", { numeric: true });
+      });
+
+      lastFiltered = matches;
+      renderSearchRows(matches, textTerms);
+
+      const elapsed = performance.now() - t0;
+      document.getElementById("resCount").textContent = matches.length;
+      document.getElementById("searchSpeed").textContent = `${elapsed.toFixed(2).replace(".", ",")} ms`;
+    }
+
+    function renderSearchRows(rows, terms) {
+      const tbody = document.getElementById("searchResultsBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.25rem; color:var(--muted);">Geen treffers gevonden voor deze zoekopdracht. Probeer bijv. <code>Bout</code>, <code>brt&gt;70</code> of klik op <strong>Alle records</strong>.</td></tr>`;
+        return;
+      }
+
+      const htmlParts = rows.map(r => {
+        let brtHtml = "—";
+        if (r.brt !== null) {
+          brtHtml = `<strong>${fmt(r.brt)} BRT</strong>`;
+          if (r.brtOud !== null) brtHtml = `<span style="color:var(--muted); text-decoration:line-through;">${fmt(r.brtOud)}</span> &rarr; ${brtHtml}`;
+        }
+        if (r.gt !== null) {
+          brtHtml += (brtHtml === "—" ? "" : "<br>") + `<span style="color:var(--blue);">${r.gt} GT</span>`;
+        }
+
+        let badges = "";
+        if (r.cat === "schip") {
+          if (r.brt !== null) {
+            badges += r.brt > 70
+              ? `<span class="tag-pill tag-ban">&gt; 70 BRT</span> `
+              : `<span class="tag-pill tag-ok">&le; 70 BRT</span> `;
+          }
+          if (r.hermeten) badges += `<span class="tag-pill tag-re">Hermeten</span> `;
+          if (r.L) badges += `<div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">${fmt(r.L)} &times; ${fmt(r.B)} &times; ${fmt(r.D)} m${r.pk ? " | " + r.pk + " pk" : ""}</div>`;
+        } else {
+          badges = `<span class="tag-pill tag-info">${escHtml(r.cat.toUpperCase())}</span>`;
+        }
+
+        let actions = "";
+        if (r.cat === "schip" && r.L && r.B && r.D) {
+          actions = `
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <button class="small-btn" onclick="loadRecordIntoSim('${r.id}', 'A')">→ Schip A</button>
+              <button class="small-btn btn-blue" onclick="loadRecordIntoSim('${r.id}', 'B')">→ Schip B</button>
+            </div>
+          `;
+        } else if (r.id === "wis_z3_282") {
+          actions = `<button class="small-btn" onclick="applyTernaryPreset([2,8,2])">Laad (2,8,2)</button>`;
+        } else if (r.id === "wis_z3_444") {
+          actions = `<button class="small-btn" onclick="applyTernaryPreset([4,4,4])">Laad (4,4,4)</button>`;
+        } else {
+          actions = `<span style="font-size:0.8rem; color:var(--muted);">Referentie</span>`;
+        }
+
+        return `
+          <tr>
+            <td><strong>${highlightText(r.code, terms)}</strong><br><span style="font-size:0.78rem; color:var(--muted);">${escHtml(r.reg)}</span></td>
+            <td><strong>${highlightText(r.naam, terms)}</strong><div style="font-size:0.82rem; color:var(--muted);">${highlightText(r.notitie, terms)}</div></td>
+            <td>${highlightText(r.eigenaar, terms)}${r.callsign ? `<br><code style="font-size:0.78rem;">${highlightText(r.callsign, terms)}</code>` : ""}</td>
+            <td>${highlightText(r.periode, terms)}</td>
+            <td>${brtHtml}</td>
+            <td>${badges}</td>
+            <td>${actions}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = htmlParts.join("");
+    }
+
+    function loadRecordIntoSim(recId, slot) {
+      const r = DATASET.find(d => d.id === recId);
+      if (!r || !r.L || !r.B || !r.D) return;
+
+      // Zet gedeelde buitenmaten op dit schip (beide schepen delen L, B, D voor zuivere Oslo-vergelijking)
+      document.getElementById("inL").value = Math.min(40, Math.max(14, r.L));
+      document.getElementById("inB").value = Math.min(9, Math.max(3.5, r.B));
+      document.getElementById("inD").value = Math.min(4.2, Math.max(1.4, r.D));
+
+      // Kalibreer spant/vrang richting historische BRT indien bekend
+      if (r.brt !== null) {
+        const targetM3 = r.brt * BRT_M3;
+        const cVol = parseFloat(document.getElementById("inC").value);
+        const vBoven = parseFloat(document.getElementById("inV").value);
+        const ratio = Math.min(0.95, Math.max(0.55, (targetM3 - vBoven) / (r.L * r.B * r.D * cVol)));
+        // Los benaderend spant/vrang op uit ratio
+        const wGuess = Math.round(Math.min(42, Math.max(8, (1 - Math.sqrt(ratio)) * r.B * 48)));
+        const hGuess = Math.round(Math.min(72, Math.max(18, (1 - Math.sqrt(ratio)) * r.D * 95)));
+        if (slot === "A") {
+          document.getElementById("inWa").value = wGuess;
+          document.getElementById("inHa").value = hGuess;
+          document.getElementById("titleShipA").textContent = `Schip A — ${r.code} ${r.naam}`;
+        } else {
+          states = [-1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1];
+          document.getElementById("inWb").value = wGuess;
+          document.getElementById("inHb").value = hGuess;
+          document.getElementById("titleShipB").textContent = `Schip B — ${r.code} ${r.naam}`;
+        }
+      } else {
+        if (slot === "A") document.getElementById("titleShipA").textContent = `Schip A — ${r.code} ${r.naam}`;
+        else document.getElementById("titleShipB").textContent = `Schip B — ${r.code} ${r.naam}`;
+      }
+
+      document.getElementById("loadedNotice").textContent =
+        `Geladen in Schip ${slot}: ${r.code} ${r.naam} (${fmt(r.L)} × ${fmt(r.B)} × ${fmt(r.D)} m)`;
+      updateAll();
+      document.getElementById("simulatorSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function exportFiltered(type) {
+      let content = "", mime = "", ext = "";
+      if (type === "json") {
+        content = JSON.stringify(lastFiltered, null, 2);
+        mime = "application/json;charset=utf-8";
+        ext = "json";
+      } else {
+        const headers = ["code", "reg", "cat", "naam", "eigenaar", "periode", "brt", "brtOud", "gt", "L", "B", "D", "pk", "callsign", "euid", "hermeten", "notitie"];
+        const lines = [headers.join(";")];
+        lastFiltered.forEach(r => {
+          lines.push(headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(";"));
+        });
+        content = "\uFEFF" + lines.join("\n");
+        mime = "text/csv;charset=utf-8";
+        ext = "csv";
+      }
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `visserij_oslo_dataset_filter.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Sneltoets '/' of Ctrl+K voor directe focus op zoekmachine
+    document.addEventListener("keydown", e => {
+      if ((e.key === "/" && document.activeElement.tagName !== "INPUT") || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+        e.preventDefault();
+        document.getElementById("searchInput").focus();
+        document.getElementById("searchInput").select();
+      }
+    });
+
+    // =========================================================================
+    // 1. TERNAIRE INVERSIES (-1, 0, +1) OP n = 12 EENHEDEN
+    // =========================================================================
+    let states = [-1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1];
+    const BRT_M3 = 100 * 0.028316846592; // 2.8316846592 m^3 per BRT
+    const LIMIT_BRT = 70.0;
+    const LIMIT_M3 = LIMIT_BRT * BRT_M3; // 198.2179 m^3
+
+    const balanceConfigs = [
+      [0, 12, 0],
+      [1, 10, 1],
+      [2, 8, 2],
+      [3, 6, 3],
+      [4, 4, 4],
+      [5, 2, 5],
+      [6, 0, 6]
+    ];
+
+    function fact(n) {
+      let r = 1;
+      for (let i = 2; i <= n; i++) r *= i;
+      return r;
+    }
+
+    function multinomial(a, b, c) {
+      return fact(12) / (fact(a) * fact(b) * fact(c));
+    }
+
+    function applyTernaryPreset(counts, btn) {
+      document.querySelectorAll(".preset-bar button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      states = [
+        ...Array(counts[0]).fill(-1),
+        ...Array(counts[1]).fill(0),
+        ...Array(counts[2]).fill(1)
+      ];
+      updateAll();
+    }
+
+    function rollDice12() {
+      document.querySelectorAll(".preset-bar button").forEach(b => b.classList.remove("active"));
+      states = Array.from({ length: 12 }, () => {
+        const d = Math.floor(Math.random() * 6) + 1;
+        if (d === 1) return -1;
+        if (d === 6) return 1;
+        return 0;
+      });
+      updateAll();
+    }
+
+    function cycleState(idx) {
+      document.querySelectorAll(".preset-bar button").forEach(b => b.classList.remove("active"));
+      const cur = states[idx];
+      states[idx] = cur === -1 ? 0 : (cur === 0 ? 1 : -1);
+      updateAll();
+    }
+
+    // =========================================================================
+    // 2. OSLO 1947 & LONDEN 1969 BEREKENINGEN
+    // =========================================================================
+    function applyHullPreset(key) {
+      states = [-1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1];
+      if (key === "bout") {
+        document.getElementById("inL").value = 21.5;
+        document.getElementById("inB").value = 5.8;
+        document.getElementById("inD").value = 2.85;
+        document.getElementById("inC").value = 0.62;
+        document.getElementById("inV").value = 16;
+        document.getElementById("inWa").value = 12;
+        document.getElementById("inHa").value = 30;
+        document.getElementById("inWb").value = 28;
+        document.getElementById("inHb").value = 55;
+        document.getElementById("titleShipA").textContent = "Schip A — Standaard Spanten";
+        document.getElementById("titleShipB").textContent = "Schip B — Diepe Spanten & Vrangen";
+      } else if (key === "kg7_th42") {
+        document.getElementById("inL").value = 24.45;
+        document.getElementById("inB").value = 6.00;
+        document.getElementById("inD").value = 2.70;
+        document.getElementById("inC").value = 0.64;
+        document.getElementById("inV").value = 19;
+        document.getElementById("inWa").value = 12;
+        document.getElementById("inHa").value = 28;
+        document.getElementById("inWb").value = 34;
+        document.getElementById("inHb").value = 58;
+        document.getElementById("titleShipA").textContent = "Schip A — KG 7 Christina (1980)";
+        document.getElementById("titleShipB").textContent = "Schip B — TH 42 Jacomina Carolina (1985)";
+      } else if (key === "th36") {
+        document.getElementById("inL").value = 22.50;
+        document.getElementById("inB").value = 5.60;
+        document.getElementById("inD").value = 2.70;
+        document.getElementById("inC").value = 0.63;
+        document.getElementById("inV").value = 15;
+        document.getElementById("inWa").value = 12;
+        document.getElementById("inHa").value = 28;
+        document.getElementById("inWb").value = 16;
+        document.getElementById("inHb").value = 31;
+        document.getElementById("titleShipA").textContent = "Schip A — TH 36 vóór hermeting (1982)";
+        document.getElementById("titleShipB").textContent = "Schip B — TH 36 ná hermeting (1982)";
+      } else if (key === "th7") {
+        document.getElementById("inL").value = 22.50;
+        document.getElementById("inB").value = 5.60;
+        document.getElementById("inD").value = 2.70;
+        document.getElementById("inC").value = 0.63;
+        document.getElementById("inV").value = 16;
+        document.getElementById("inWa").value = 12;
+        document.getElementById("inHa").value = 28;
+        document.getElementById("inWb").value = 15;
+        document.getElementById("inHb").value = 30;
+        document.getElementById("titleShipA").textContent = "Schip A — TH 7 vóór hermeting";
+        document.getElementById("titleShipB").textContent = "Schip B — TH 7 ná hermeting";
+      }
+      updateAll();
+    }
+
+    function computeShip(L, B, D, Cvol, Vboven, wCm, hCm) {
+      const w = wCm / 100;
+      const h = hCm / 100;
+      const bIn = Math.max(0.5, B - 2 * w);
+      const dIn = Math.max(0.5, D - h);
+      const vHullIn = L * bIn * dIn * Cvol;
+      const vTotIn = vHullIn + Vboven;
+      const brt = vTotIn / BRT_M3;
+      return { w, h, wCm, hCm, bIn, dIn, vHullIn, vTotIn, brt };
+    }
+
+    function fmt(n, dec = 2) {
+      return n.toFixed(dec).replace(".", ",");
+    }
+
+    // =========================================================================
+    // 3. SVG VISUALISATIES
+    // =========================================================================
+    function renderPhasor(kNeg, kZero, kPos) {
+      const svg = document.getElementById("phasorSvg");
+      svg.innerHTML = "";
+      const R = 88;
+
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", "0");
+      circle.setAttribute("cy", "0");
+      circle.setAttribute("r", R);
+      circle.setAttribute("fill", "none");
+      circle.setAttribute("stroke", "#cccccc");
+      circle.setAttribute("stroke-width", "1.5");
+      svg.appendChild(circle);
+
+      const poles = [
+        { label: "0 (Rust)", count: kZero, deg: 0, color: "#555555" },
+        { label: "+1 (Groei)", count: kPos, deg: -120, color: "#a31c1c" },
+        { label: "-1 (Aftrek)", count: kNeg, deg: 120, color: "#1f6e3d" }
+      ];
+
+      let sumX = 0, sumY = 0;
+
+      poles.forEach(p => {
+        const rad = (p.deg * Math.PI) / 180;
+        const px = R * Math.cos(rad);
+        const py = R * Math.sin(rad);
+
+        sumX += (p.count / 12) * px;
+        sumY += (p.count / 12) * py;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", "0");
+        line.setAttribute("y1", "0");
+        line.setAttribute("x2", px.toFixed(1));
+        line.setAttribute("y2", py.toFixed(1));
+        line.setAttribute("stroke", p.color);
+        line.setAttribute("stroke-width", (1.5 + p.count * 0.38).toFixed(1));
+        svg.appendChild(line);
+
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", px.toFixed(1));
+        dot.setAttribute("cy", py.toFixed(1));
+        dot.setAttribute("r", (5.5 + p.count * 0.75).toFixed(1));
+        dot.setAttribute("fill", p.color);
+        svg.appendChild(dot);
+
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", (px * 1.32).toFixed(1));
+        txt.setAttribute("y", (py * 1.24 + 4).toFixed(1));
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("font-size", "11px");
+        txt.setAttribute("font-weight", "bold");
+        txt.setAttribute("fill", p.color);
+        txt.textContent = `${p.label}: ${p.count}`;
+        svg.appendChild(txt);
+      });
+
+      const resDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      resDot.setAttribute("cx", sumX.toFixed(1));
+      resDot.setAttribute("cy", sumY.toFixed(1));
+      resDot.setAttribute("r", "6");
+      resDot.setAttribute("fill", "#141414");
+      svg.appendChild(resDot);
+    }
+
+    function drawDisparityChart(L, B, D, Cvol, Vboven, sA, sB, gt1969) {
+      const svg = document.getElementById("disparityChart");
+      svg.innerHTML = "";
+      const ns = "http://www.w3.org/2000/svg";
+
+      const padL = 68, padR = 28, padT = 26, padB = 46;
+      const W = 820, H = 290;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const wMin = 4, wMax = 55;
+      const brtTopA = computeShip(L, B, D, Cvol, Vboven, wMin, sA.hCm).brt;
+      const brtBotB = computeShip(L, B, D, Cvol, Vboven, wMax, sB.hCm).brt;
+      const yMax = Math.max(95, Math.ceil((Math.max(brtTopA, sA.brt, sB.brt, gt1969, 75) + 5) / 10) * 10);
+      const yMin = Math.min(40, Math.floor((Math.min(brtBotB, sA.brt, sB.brt, gt1969, 50) - 5) / 10) * 10);
+
+      const xPos = wCm => padL + ((wCm - wMin) / (wMax - wMin)) * plotW;
+      const yPos = val => padT + ((yMax - val) / (yMax - yMin)) * plotH;
+
+      const addEl = (tag, attrs, textContent) => {
+        const el = document.createElementNS(ns, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        if (textContent !== undefined) el.textContent = textContent;
+        svg.appendChild(el);
+        return el;
+      };
+
+      const y70 = yPos(70);
+      if (y70 > padT && y70 < padT + plotH) {
+        addEl("rect", { x: padL, y: padT, width: plotW, height: y70 - padT, fill: "rgba(163, 28, 28, 0.06)" });
+        addEl("rect", { x: padL, y: y70, width: plotW, height: (padT + plotH) - y70, fill: "rgba(31, 110, 61, 0.06)" });
+      }
+
+      const stepY = (yMax - yMin) > 120 ? 25 : 10;
+      for (let yv = yMin; yv <= yMax; yv += stepY) {
+        const yp = yPos(yv);
+        addEl("line", { x1: padL, y1: yp, x2: padL + plotW, y2: yp, stroke: "#e4e4e4", "stroke-width": 1 });
+        addEl("text", { x: padL - 10, y: yp + 4, "text-anchor": "end", "font-size": "11px", fill: "#4a4a4a" }, `${yv}`);
+      }
+
+      for (let xv = 5; xv <= 55; xv += 5) {
+        const xp = xPos(xv);
+        addEl("line", { x1: xp, y1: padT, x2: xp, y2: padT + plotH, stroke: "#ececec", "stroke-width": 1 });
+        addEl("text", { x: xp, y: padT + plotH + 18, "text-anchor": "middle", "font-size": "11px", fill: "#4a4a4a" }, `${xv} cm`);
+      }
+
+      addEl("line", { x1: padL, y1: padT, x2: padL, y2: padT + plotH, stroke: "#141414", "stroke-width": 1.5 });
+      addEl("line", { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: "#141414", "stroke-width": 1.5 });
+
+      addEl("text", { x: padL + plotW / 2, y: H - 8, "text-anchor": "middle", "font-size": "12px", "font-weight": "bold", fill: "#141414" },
+        "Spantbreedte w per zijde (cm) — identieke buitenromp L × B × D");
+      addEl("text", { x: 18, y: padT + plotH / 2, "text-anchor": "middle", "font-size": "12px", "font-weight": "bold", fill: "#141414", transform: `rotate(-90 18 ${padT + plotH / 2})` },
+        "Tonnage (BRT / GT)");
+
+      if (y70 >= padT && y70 <= padT + plotH) {
+        addEl("line", { x1: padL, y1: y70, x2: padL + plotW, y2: y70, stroke: "#a31c1c", "stroke-width": 2.5 });
+        addEl("text", { x: padL + plotW - 6, y: y70 - 6, "text-anchor": "end", "font-size": "11px", "font-weight": "bold", fill: "#a31c1c" },
+          "Wettelijke strafgrens Art. 14 lid 3: 70,00 BRT");
+      }
+
+      const yGT = yPos(gt1969);
+      addEl("line", { x1: padL, y1: yGT, x2: padL + plotW, y2: yGT, stroke: "#1f4e78", "stroke-width": 2, "stroke-dasharray": "6,4" });
+      addEl("text", { x: padL + 8, y: yGT - 6, "text-anchor": "start", "font-size": "11px", "font-weight": "bold", fill: "#1f4e78" },
+        `Londen 1969 (invariant): ${fmt(gt1969)} GT`);
+
+      const ptsA = [], ptsB = [];
+      for (let w = wMin; w <= wMax; w += 1) {
+        ptsA.push(`${xPos(w).toFixed(1)},${yPos(computeShip(L, B, D, Cvol, Vboven, w, sA.hCm).brt).toFixed(1)}`);
+        ptsB.push(`${xPos(w).toFixed(1)},${yPos(computeShip(L, B, D, Cvol, Vboven, w, sB.hCm).brt).toFixed(1)}`);
+      }
+      addEl("polyline", { points: ptsA.join(" "), fill: "none", stroke: "#a31c1c", "stroke-width": 2, opacity: "0.75" });
+      addEl("polyline", { points: ptsB.join(" "), fill: "none", stroke: "#1f6e3d", "stroke-width": 2, opacity: "0.8" });
+
+      const xA = xPos(sA.wCm), yA = yPos(sA.brt);
+      const xB = xPos(sB.wCm), yB = yPos(sB.brt);
+
+      addEl("line", { x1: xA, y1: yA, x2: xB, y2: yB, stroke: "#141414", "stroke-width": 1.5, "stroke-dasharray": "3,3" });
+
+      addEl("circle", { cx: xA, cy: yA, r: 6.5, fill: sA.brt > 70 ? "#a31c1c" : "#1f6e3d", stroke: "#ffffff", "stroke-width": 2 });
+      addEl("text", { x: xA + 10, y: yA - 8, "text-anchor": "start", "font-size": "11px", "font-weight": "bold", fill: "#141414" },
+        `Schip A (${fmt(sA.brt)} BRT)`);
+
+      addEl("circle", { cx: xB, cy: yB, r: 6.5, fill: sB.brt > 70 ? "#a31c1c" : "#1f6e3d", stroke: "#ffffff", "stroke-width": 2 });
+      addEl("text", { x: xB + (xB > 620 ? -10 : 10), y: yB + 16, "text-anchor": xB > 620 ? "end" : "start", "font-size": "11px", "font-weight": "bold", fill: "#141414" },
+        `Schip B (${fmt(sB.brt)} BRT)`);
+    }
+
+    function drawHullSvg(svgId, B, D, w, h, brt) {
+      const svg = document.getElementById(svgId);
+      svg.innerHTML = "";
+
+      const cx = 210;
+      const deckY = 38;
+      const scale = Math.min(35, 320 / B, 140 / D);
+
+      const halfW = (B / 2) * scale;
+      const depthPx = D * scale;
+      const wPx = w * scale;
+      const hPx = h * scale;
+
+      const leftX = cx - halfW;
+      const rightX = cx + halfW;
+      const keelY = deckY + depthPx;
+      const bilgeR = Math.min(24, depthPx * 0.28);
+
+      const outerPath = `M ${leftX} ${deckY}
+        L ${rightX} ${deckY}
+        L ${rightX} ${keelY - bilgeR}
+        Q ${rightX} ${keelY} ${rightX - bilgeR} ${keelY}
+        L ${leftX + bilgeR} ${keelY}
+        Q ${leftX} ${keelY} ${leftX} ${keelY - bilgeR} Z`;
+
+      const pOuter = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      pOuter.setAttribute("d", outerPath);
+      pOuter.setAttribute("fill", "#e8e8e8");
+      pOuter.setAttribute("stroke", "#141414");
+      pOuter.setAttribute("stroke-width", "3");
+      svg.appendChild(pOuter);
+
+      const inLeft = leftX + wPx;
+      const inRight = rightX - wPx;
+      const inKeel = keelY - hPx;
+      const inBilge = Math.max(8, bilgeR - 8);
+
+      const innerPath = `M ${inLeft} ${deckY}
+        L ${inRight} ${deckY}
+        L ${inRight} ${Math.max(deckY + 12, inKeel - inBilge)}
+        Q ${inRight} ${Math.max(deckY + 18, inKeel)} ${inRight - inBilge} ${Math.max(deckY + 18, inKeel)}
+        L ${inLeft + inBilge} ${Math.max(deckY + 18, inKeel)}
+        Q ${inLeft} ${Math.max(deckY + 18, inKeel)} ${inLeft} ${Math.max(deckY + 12, inKeel - inBilge)} Z`;
+
+      const over = brt > LIMIT_BRT;
+      const pInner = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      pInner.setAttribute("d", innerPath);
+      pInner.setAttribute("fill", over ? "rgba(163, 28, 28, 0.22)" : "rgba(31, 110, 61, 0.22)");
+      pInner.setAttribute("stroke", over ? "#a31c1c" : "#1f6e3d");
+      pInner.setAttribute("stroke-width", "2.5");
+      pInner.setAttribute("stroke-dasharray", "5,3");
+      svg.appendChild(pInner);
+
+      const addText = (x, y, txt, fill = "#141414", size = "12px") => {
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", x);
+        t.setAttribute("y", y);
+        t.setAttribute("text-anchor", "middle");
+        t.setAttribute("fill", fill);
+        t.setAttribute("font-size", size);
+        t.setAttribute("font-weight", "bold");
+        t.textContent = txt;
+        svg.appendChild(t);
+      };
+
+      addText(cx, 22, `Buitenbreedte B = ${fmt(B)} m (identiek)`, "#141414", "12px");
+      addText(cx, deckY + (inKeel - deckY) / 2 - 4, `Oslo-meetvolume`, over ? "#a31c1c" : "#1f6e3d", "13px");
+      addText(cx, deckY + (inKeel - deckY) / 2 + 14, `B_in = ${fmt(B - 2*w)} m × D_in = ${fmt(D - h)} m`, "#141414", "11px");
+      addText(cx, keelY + 20, `Spant w = ${(w*100).toFixed(0)} cm (2×) | Vrang h = ${(h*100).toFixed(0)} cm`, "#4a4a4a", "11px");
+    }
+
+    // =========================================================================
+    // 4. MASTER RENDER LOOP
+    // =========================================================================
+    function updateAll() {
+      const grid = document.getElementById("unitsGrid");
+      grid.innerHTML = "";
+      states.forEach((val, idx) => {
+        const tile = document.createElement("div");
+        tile.className = "unit-tile";
+        tile.dataset.state = val;
+        const roleTag = val === -1 ? "Oslo-aftrek" : (val === 1 ? "Volumegroei" : "Standaard");
+        tile.innerHTML = `
+          <span class="unit-idx">Sectie #${idx + 1}</span>
+          <span class="unit-val">${val === 1 ? "+1" : val}</span>
+          <span class="unit-tag">${roleTag}</span>
+        `;
+        tile.addEventListener("click", () => cycleState(idx));
+        grid.appendChild(tile);
+      });
+
+      const kNeg = states.filter(v => v === -1).length;
+      const kZero = states.filter(v => v === 0).length;
+      const kPos = states.filter(v => v === 1).length;
+      const netSum = kPos - kNeg;
+      const mod3 = ((netSum % 3) + 3) % 3;
+      const ways = multinomial(kNeg, kZero, kPos);
+      const probWeighted = ways * Math.pow(1/6, kNeg) * Math.pow(2/3, kZero) * Math.pow(1/6, kPos);
+
+      document.getElementById("countNeg").textContent = kNeg;
+      document.getElementById("countZero").textContent = kZero;
+      document.getElementById("countPos").textContent = kPos;
+
+      const box = document.getElementById("balanceBox");
+      box.className = "balance-box" + (netSum === 0 ? " balanced" : "");
+      box.innerHTML = `
+        <p style="margin:0 0 0.3rem 0;">
+          <strong>Actieve partitie:</strong> <code>(${kNeg}, ${kZero}, ${kPos})</code> &nbsp;|&nbsp;
+          <strong>Netto som S:</strong> <code>${netSum > 0 ? "+" + netSum : netSum}</code>
+          (${netSum === 0 ? "Exact evenwicht" : "Asymmetrische verschuiving"})
+        </p>
+        <p style="margin:0;">
+          <strong>Modulaire klasse:</strong> <code>S &equiv; ${mod3} (mod 3)</code> &nbsp;|&nbsp;
+          <strong>Rangschikkingen:</strong> ${ways.toLocaleString("nl-NL")} &nbsp;|&nbsp;
+          <strong>Kans (1/6:2/3:1/6):</strong> ${(probWeighted * 100).toFixed(4)}%
+        </p>
+      `;
+
+      const tbodyBal = document.getElementById("balanceTable");
+      tbodyBal.innerHTML = "";
+      balanceConfigs.forEach(([a, b, c]) => {
+        const w = multinomial(a, b, c);
+        const pW = w * Math.pow(1/6, a) * Math.pow(2/3, b) * Math.pow(1/6, c) * 100;
+        const pU = w * Math.pow(1/3, 12) * 100;
+        const tr = document.createElement("tr");
+        if (a === kNeg && b === kZero && c === kPos) tr.className = "active-config";
+        tr.innerHTML = `
+          <td>(${a}, ${b}, ${c})</td>
+          <td>${w.toLocaleString("nl-NL")}</td>
+          <td>${pW < 0.01 ? pW.toFixed(5) + "%" : pW.toFixed(2) + "%"}</td>
+          <td>${pU < 0.01 ? pU.toFixed(4) + "%" : pU.toFixed(2) + "%"}</td>
+        `;
+        tbodyBal.appendChild(tr);
+      });
+
+      renderPhasor(kNeg, kZero, kPos);
+
+      const L = parseFloat(document.getElementById("inL").value);
+      const B = parseFloat(document.getElementById("inB").value);
+      const D = parseFloat(document.getElementById("inD").value);
+      const Cvol = parseFloat(document.getElementById("inC").value);
+      const Vboven = parseFloat(document.getElementById("inV").value);
+
+      const wa = parseFloat(document.getElementById("inWa").value);
+      const ha = parseFloat(document.getElementById("inHa").value);
+      const wbBase = parseFloat(document.getElementById("inWb").value);
+      const hbBase = parseFloat(document.getElementById("inHb").value);
+
+      const coupled = document.getElementById("chkCouple").checked;
+      const dwCoupled = coupled ? (-netSum * 1.5) : 0;
+      const dhCoupled = coupled ? (-netSum * 2.5) : 0;
+
+      const wbEff = Math.min(55, Math.max(4, wbBase + dwCoupled));
+      const hbEff = Math.min(95, Math.max(10, hbBase + dhCoupled));
+
+      document.getElementById("lblL").textContent = fmt(L, 2);
+      document.getElementById("lblB").textContent = fmt(B, 2);
+      document.getElementById("lblD").textContent = fmt(D, 2);
+      document.getElementById("lblC").textContent = fmt(Cvol, 2);
+      document.getElementById("lblV").textContent = fmt(Vboven, 1);
+      document.getElementById("lblWa").textContent = wa;
+      document.getElementById("lblHa").textContent = ha;
+      document.getElementById("lblWb").textContent = wbBase;
+      document.getElementById("lblHb").textContent = hbBase;
+
+      document.getElementById("effWb").textContent = coupled && netSum !== 0 ? `(eff: ${fmt(wbEff, 1)} cm)` : "";
+      document.getElementById("effHb").textContent = coupled && netSum !== 0 ? `(eff: ${fmt(hbEff, 1)} cm)` : "";
+
+      document.getElementById("couplingReadout").innerHTML = coupled
+        ? `Actieve ternaire correctie op Schip B bij <code>S = ${netSum > 0 ? "+" + netSum : netSum}</code>: spant <code>${dwCoupled >= 0 ? "+" : ""}${fmt(dwCoupled, 1)} cm</code>, vrang <code>${dhCoupled >= 0 ? "+" : ""}${fmt(dhCoupled, 1)} cm</code> &rarr; effectief <strong>w<sub>B</sub> = ${fmt(wbEff, 1)} cm</strong>, <strong>h<sub>B</sub> = ${fmt(hbEff, 1)} cm</strong>.`
+        : `Koppeling uitgeschakeld: Schip B gebruikt uitsluitend de handmatige schuifregelaars.`;
+
+      const sA = computeShip(L, B, D, Cvol, Vboven, wa, ha);
+      const sB = computeShip(L, B, D, Cvol, Vboven, wbEff, hbEff);
+
+      const vMouldedTot = L * B * D * Cvol + Vboven;
+      const k1 = 0.2 + 0.02 * Math.log10(vMouldedTot);
+      const gt1969 = k1 * vMouldedTot;
+
+      const diffBrt = sA.brt - sB.brt;
+      const diffM3 = sA.vTotIn - sB.vTotIn;
+      const relPct = sA.brt > 0 ? (Math.abs(diffBrt) / sA.brt) * 100 : 0;
+      const splitVerdict = (sA.brt > LIMIT_BRT && sB.brt <= LIMIT_BRT) || (sB.brt > LIMIT_BRT && sA.brt <= LIMIT_BRT);
+
+      document.getElementById("auditGrid").innerHTML = `
+        <div class="audit-step ok">
+          <span class="audit-label">Trap 1: Fysieke Werkelijkheid</span>
+          <span class="audit-val">&Delta;V = 0,00 m&sup3; | &Delta;GT = 0,00 GT</span>
+          <p class="audit-desc">Beide kotters hebben exact dezelfde buitenromp (<code>${fmt(vMouldedTot)} m&sup3;</code>), waterverplaatsing en Londen-1969 tonnage (<strong>${fmt(gt1969)} GT</strong>).</p>
+        </div>
+        <div class="audit-step ${Math.abs(diffBrt) >= 0.05 ? "warn" : "ok"}">
+          <span class="audit-label">Trap 2: Oslo-1947 Meetverschil</span>
+          <span class="audit-val">&Delta;BRT = ${fmt(Math.abs(diffBrt))} BRT (${fmt(relPct, 1)}%)</span>
+          <p class="audit-desc">Papieren volumeverschil van <strong>${fmt(Math.abs(diffM3))} m&sup3;</strong> uitsluitend door spantbreedte (<code>${fmt(Math.abs(sA.wCm - sB.wCm), 1)} cm</code>) en vranghoogte (<code>${fmt(Math.abs(sA.hCm - sB.hCm), 1)} cm</code>).</p>
+        </div>
+        <div class="audit-step ${splitVerdict ? "alert" : "ok"}">
+          <span class="audit-label">Trap 3: Rechtsgevolg 12-Mijlszone</span>
+          <span class="audit-val" style="color:${splitVerdict ? "var(--accent)" : "var(--green)"};">
+            ${splitVerdict ? "ONGELIJKE BEHANDELING ACTIEF" : "Gelijke rechtspositie"}
+          </span>
+          <p class="audit-desc">
+            ${splitVerdict
+              ? `Discriminatie tussen identieke schepen: één kotter (&le; 70 BRT) vist legaal, het identieke zusterschip (&gt; 70 BRT) is strafbaar onder Art. 14 lid 3 Vo. 171/83.`
+              : `Beide vaartuigen vallen momenteel aan dezelfde kant van de 70 BRT-grens (${sA.brt > 70 ? "beide strafbaar" : "beide toegestaan"}).`}
+          </p>
+        </div>
+      `;
+
+      const vHullTarget = LIMIT_M3 - Vboven;
+      const bInAt70 = vHullTarget / (L * sA.dIn * Cvol);
+      const wAt70Cm = ((B - bInAt70) / 2) * 100;
+      const dwToFlipCm = wAt70Cm - sA.wCm;
+
+      const dInAt70 = vHullTarget / (L * sA.bIn * Cvol);
+      const hAt70Cm = (D - dInAt70) * 100;
+      const dhToFlipCm = hAt70Cm - sA.hCm;
+
+      const marginBox = document.getElementById("marginBox");
+      if (sA.brt > LIMIT_BRT) {
+        marginBox.innerHTML = `
+          <strong>Exacte grensmarge voor statusomkering op Schip A (${fmt(sA.brt)} BRT &rarr; 70,00 BRT):</strong><br>
+          Om het identieke schip A van <em>strafbaar</em> naar <em>toegestaan binnen de 12-mijlszone</em> te verplaatsen zonder de buitenromp aan te raken, volstaat onder het Verdrag van Oslo (1947) reeds
+          <strong>+${fmt(Math.max(0, dwToFlipCm), 1)} cm extra spantbreedte per zijde</strong> (naar <code>w = ${fmt(wAt70Cm, 1)} cm</code>)
+          óff <strong>+${fmt(Math.max(0, dhToFlipCm), 1)} cm extra vranghoogte</strong> (naar <code>h = ${fmt(hAt70Cm, 1)} cm</code>).
+        `;
+      } else {
+        marginBox.innerHTML = `
+          <strong>Exacte grensmarge voor statusomkering op Schip A (${fmt(sA.brt)} BRT &rarr; 70,00 BRT):</strong><br>
+          Schip A ligt momenteel onder de grens (<strong>${fmt(LIMIT_BRT - sA.brt)} BRT</strong> marge). Een versmalling van de spanten met
+          <strong>${fmt(Math.abs(dwToFlipCm), 1)} cm per zijde</strong> (of lagere vrangen van <strong>${fmt(Math.abs(dhToFlipCm), 1)} cm</strong>) zou het identieke schip reeds boven de strafgrens van 70 BRT duwen.
+        `;
+      }
+
+      drawDisparityChart(L, B, D, Cvol, Vboven, sA, sB, gt1969);
+      drawHullSvg("svgA", B, D, sA.w, sA.h, sA.brt);
+      drawHullSvg("svgB", B, D, sB.w, sB.h, sB.brt);
+
+      const setShipUi = (suffix, s) => {
+        const over = s.brt > LIMIT_BRT;
+        const vEl = document.getElementById("verdict" + suffix);
+        vEl.className = "verdict " + (over ? "ban" : "allow");
+        vEl.textContent = over ? "OVERTREDING (> 70 BRT)" : "TOEGESTAAN (≤ 70 BRT)";
+
+        document.getElementById("metrics" + suffix).innerHTML = `
+          <div class="metric-box">
+            <span>Oslo 1947 Tonnage</span>
+            <span class="metric-val" style="color:${over ? "var(--accent)" : "var(--green)"};">${fmt(s.brt)} BRT</span>
+          </div>
+          <div class="metric-box">
+            <span>Gemeten volume V<sub>Oslo</sub></span>
+            <span class="metric-val">${fmt(s.vTotIn)} m&sup3;</span>
+          </div>
+          <div class="metric-box">
+            <span>Binnenbreedte B<sub>in</sub></span>
+            <span class="metric-val">${fmt(s.bIn)} m</span>
+          </div>
+          <div class="metric-box">
+            <span>Binnendiepte D<sub>in</sub></span>
+            <span class="metric-val">${fmt(s.dIn)} m</span>
+          </div>
+        `;
+
+        const bar = document.getElementById("bar" + suffix);
+        bar.style.width = Math.min(100, s.brt).toFixed(1) + "%";
+        bar.style.background = over ? "#a31c1c" : "#1f6e3d";
+      };
+
+      setShipUi("A", sA);
+      setShipUi("B", sB);
+
+      document.getElementById("compBox").innerHTML = `
+        <strong>Directe vergelijking (Oslo 1947 vs. Londen 1969):</strong><br>
+        Beide schepen hebben exact hetzelfde buitenrompvolume (<strong>${fmt(vMouldedTot)} m&sup3;</strong>) en exact dezelfde Londen-1969 tonnage (<strong>${fmt(gt1969)} GT</strong>, verschil = <strong>0,00 GT</strong>).
+        Onder de Oslo-1947 meetbrief bedraagt het verschil door spanten, vrangen en de ternaire inversie echter <strong>${fmt(Math.abs(diffBrt))} BRT</strong> (<strong>${fmt(Math.abs(diffM3))} m&sup3;</strong>).
+        ${splitVerdict
+          ? `<br><span style="color:var(--accent); font-weight:700;">Ongelijke behandeling actief: het ene zusterschip mag legaal in de 12-mijlszone vissen (&le; 70 BRT), terwijl het identieke zusterschip strafbaar is (&gt; 70 BRT).</span>`
+          : `<br>Beide schepen liggen momenteel aan dezelfde kant van de 70 BRT-grens.`}
+      `;
+
+      const dBrtSpant10 = (-2 * L * sA.dIn * Cvol / BRT_M3) * 0.10;
+      const dBrtVrang10 = (-1 * L * sA.bIn * Cvol / BRT_M3) * 0.10;
+
+      document.getElementById("summaryTable").innerHTML = `
+        <tr>
+          <td>Totale ingesloten rompvolume (V<sub>moulded</sub>)</td>
+          <td><code>L &middot; B &middot; D &middot; C<sub>vol</sub> + V<sub>boven</sub></code></td>
+          <td>${fmt(vMouldedTot)} m&sup3;</td>
+          <td>${fmt(vMouldedTot)} m&sup3;</td>
+          <td><strong>0,00 m&sup3;</strong> (identiek)</td>
+        </tr>
+        <tr>
+          <td><strong>Londen 1969 Gross Tonnage (GT)</strong></td>
+          <td><code>(0,2 + 0,02 log<sub>10</sub> V) &middot; V</code></td>
+          <td><strong>${fmt(gt1969)} GT</strong></td>
+          <td><strong>${fmt(gt1969)} GT</strong></td>
+          <td><strong>0,00 GT</strong> (invariant)</td>
+        </tr>
+        <tr>
+          <td>Oslo 1947 Meetvolume (V<sub>Oslo</sub>)</td>
+          <td><code>L(B &minus; 2w)(D &minus; h)C<sub>vol</sub> + V<sub>boven</sub></code></td>
+          <td>${fmt(sA.vTotIn)} m&sup3;</td>
+          <td>${fmt(sB.vTotIn)} m&sup3;</td>
+          <td><strong>${diffM3 >= 0 ? "+" : ""}${fmt(diffM3)} m&sup3;</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Oslo 1947 Bruto Register Tonnage (BRT)</strong></td>
+          <td><code>V<sub>Oslo</sub> / 2,831685</code></td>
+          <td><strong>${fmt(sA.brt)} BRT</strong></td>
+          <td><strong>${fmt(sB.brt)} BRT</strong></td>
+          <td><strong>${diffBrt >= 0 ? "+" : ""}${fmt(diffBrt)} BRT</strong></td>
+        </tr>
+        <tr>
+          <td>Wettelijke status Art. 14 lid 3 Vo. 171/83 (limiet 70 BRT)</td>
+          <td><code>V<sub>limiet</sub> = 198,22 m&sup3;</code></td>
+          <td>${sA.brt > LIMIT_BRT ? "Overtreding (> 70 BRT)" : "Toegestaan (≤ 70 BRT)"}</td>
+          <td>${sB.brt > LIMIT_BRT ? "Overtreding (> 70 BRT)" : "Toegestaan (≤ 70 BRT)"}</td>
+          <td>${splitVerdict ? "<strong style='color:var(--accent);'>Ongelijke behandeling</strong>" : "Gelijke status"}</td>
+        </tr>
+        <tr>
+          <td>Gevoeligheid rond Schip A</td>
+          <td><code>&part;(BRT)/&part;w</code> &amp; <code>&part;(BRT)/&part;h</code></td>
+          <td colspan="3">+10 cm spant (per zijde) = <strong>${fmt(dBrtSpant10)} BRT</strong> &nbsp;|&nbsp; +10 cm vrang = <strong>${fmt(dBrtVrang10)} BRT</strong></td>
+        </tr>
+      `;
+    }
+
+    buildSearchIndex();
+    runInstantSearch();
+    updateAll();
+  </script>
+</body>
+</html>
