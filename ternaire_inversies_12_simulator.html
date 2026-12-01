@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ternaire Inversies (-1, 0, +1) — n = 12 Simulator</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #141414;
+      --muted: #4a4a4a;
+      --accent: #a31c1c; /* Meekraprood */
+      --accent-soft: #f9eded;
+      --blue: #1f4e78;
+      --blue-soft: #edf3f9;
+      --neutral: #444444;
+      --neutral-soft: #f2f2f2;
+      --border: #d4d4d4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.5rem;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 19px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      margin: 0 0 0.35rem 0;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+    }
+
+    button {
+      font-size: 0.98rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      background: #ffffff;
+    }
+
+    .units-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin: 1rem 0 1.25rem 0;
+    }
+
+    .unit-tile {
+      border: 2px solid var(--border);
+      padding: 0.75rem 0.5rem;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+
+    .unit-tile:active {
+      transform: scale(0.97);
+    }
+
+    .unit-tile[data-state="-1"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .unit-tile[data-state="0"] {
+      background: var(--neutral-soft);
+      border-color: #888888;
+      color: var(--fg);
+    }
+
+    .unit-tile[data-state="1"] {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .unit-idx {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .unit-val {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 0.15rem;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .stat-card.neg { border-top: 4px solid var(--accent); }
+    .stat-card.zero { border-top: 4px solid #666666; }
+    .stat-card.pos { border-top: 4px solid var(--blue); }
+
+    .stat-num {
+      font-size: 1.55rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .balance-box {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      border-left: 5px solid var(--accent);
+      background: #fafafa;
+    }
+
+    .balance-box.balanced {
+      border-left-color: #1f6e3d;
+      background: #eef8f1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+      margin-top: 0.5rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.6rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f5f5f5;
+    }
+
+    tr.active-config {
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-top: 1rem;
+      border: 1px solid #eeeeee;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ternaire Inversies (&minus;1, 0, +1) op n = 12 Eenheden</h1>
+      <p class="subtitle">Interactieve &Zopf;<sub>3</sub>-balanssimulator, combinatorische rangschikkingen en phasor-projectie</p>
+    </header>
+
+    <div class="preset-bar">
+      <span><strong>Voorinstelling:</strong></span>
+      <button id="btnWeighted" class="active" onclick="applyPreset([2, 8, 2], this)">Kansgewogen (2, 8, 2) — 1/6 : 2/3 : 1/6</button>
+      <button id="btnUniform" onclick="applyPreset([4, 4, 4], this)">Uniforme partitie (4, 4, 4)</button>
+      <button id="btnZero" onclick="applyPreset([0, 12, 0], this)">Volledige rustpool (0, 12, 0)</button>
+      <button id="btnExtreme" onclick="applyPreset([6, 0, 6], this)">Dipool (6, 0, 6)</button>
+      <button onclick="rollDice12()">🎲 Worp 12 dobbelstenen (1/6 : 2/3 : 1/6)</button>
+    </div>
+
+    <div class="grid-main">
+      <div class="card">
+        <h2 style="margin-top:0; font-size:1.3rem;">12 Eenheden (klik om toestand te wisselen: &minus;1 &rarr; 0 &rarr; +1)</h2>
+        <div class="units-grid" id="unitsGrid"></div>
+
+        <div class="summary-strip">
+          <div class="stat-card neg">
+            <span class="stat-num" id="countNeg">2</span>
+            <span class="stat-label">Inversie &minus;1 (k<sub>&minus;1</sub>)</span>
+          </div>
+          <div class="stat-card zero">
+            <span class="stat-num" id="countZero">8</span>
+            <span class="stat-label">Rustpool 0 (k<sub>0</sub>)</span>
+          </div>
+          <div class="stat-card pos">
+            <span class="stat-num" id="countPos">2</span>
+            <span class="stat-label">Inversie +1 (k<sub>+1</sub>)</span>
+          </div>
+        </div>
+
+        <div class="balance-box" id="balanceBox"></div>
+
+        <svg id="phasorSvg" viewBox="-180 -140 360 280" role="img" aria-label="Complexe Z3 fasor-projectie"></svg>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0; font-size:1.3rem;">De 7 Exacte Balansregimes (S = 0)</h2>
+        <p style="font-size:0.95rem;">
+          Netto evenwicht (<code>S = &sum; x<sub>i</sub> = 0</code>) ontstaat zodra <code>k<sub>&minus;1</sub> = k<sub>+1</sub></code>.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Partitie (k<sub>&minus;1</sub>, k<sub>0</sub>, k<sub>+1</sub>)</th>
+              <th>Rangschikkingen</th>
+              <th>Kans (1/6 : 2/3 : 1/6)</th>
+              <th>Kans (1/3 : 1/3 : 1/3)</th>
+            </tr>
+          </thead>
+          <tbody id="balanceTable"></tbody>
+        </table>
+
+        <div style="margin-top:1.25rem; font-size:0.95rem; color:var(--muted);">
+          <p><strong>Modulaire &Zopf;<sub>3</sub>-reductie:</strong></p>
+          <p>
+            <code>&minus;1 &equiv; 2 (mod 3)</code> &nbsp;|&nbsp;
+            <code>0 &equiv; 0 (mod 3)</code> &nbsp;|&nbsp;
+            <code>+1 &equiv; 1 (mod 3)</code>
+          </p>
+          <p>
+            Elke stap tussen &minus;1, 0 en +1 komt overeen met een rotatie van 120&deg; (2&pi;/3) in het complexe vlak.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.
+    </footer>
+  </div>
+
+  <script>
+    let states = [-1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1];
+
+    function fact(n) {
+      let r = 1;
+      for (let i = 2; i <= n; i++) r *= i;
+      return r;
+    }
+
+    function multinomial(a, b, c) {
+      return fact(12) / (fact(a) * fact(b) * fact(c));
+    }
+
+    const balanceConfigs = [
+      [0, 12, 0],
+      [1, 10, 1],
+      [2, 8, 2],
+      [3, 6, 3],
+      [4, 4, 4],
+      [5, 2, 5],
+      [6, 0, 6]
+    ];
+
+    function applyPreset(counts, btn) {
+      document.querySelectorAll(".preset-bar button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      states = [
+        ...Array(counts[0]).fill(-1),
+        ...Array(counts[1]).fill(0),
+        ...Array(counts[2]).fill(1)
+      ];
+      render();
+    }
+
+    function rollDice12() {
+      document.querySelectorAll(".preset-bar button").forEach(b => b.classList.remove("active"));
+      states = Array.from({ length: 12 }, () => {
+        const d = Math.floor(Math.random() * 6) + 1;
+        if (d === 1) return -1;
+        if (d === 6) return 1;
+        return 0;
+      });
+      render();
+    }
+
+    function cycleState(idx) {
+      document.querySelectorAll(".preset-bar button").forEach(b => b.classList.remove("active"));
+      const cur = states[idx];
+      states[idx] = cur === -1 ? 0 : (cur === 0 ? 1 : -1);
+      render();
+    }
+
+    function render() {
+      const grid = document.getElementById("unitsGrid");
+      grid.innerHTML = "";
+
+      states.forEach((val, idx) => {
+        const tile = document.createElement("div");
+        tile.className = "unit-tile";
+        tile.dataset.state = val;
+        tile.innerHTML = `
+          <span class="unit-idx">Eenheid #${idx + 1}</span>
+          <span class="unit-val">${val === 1 ? "+1" : val}</span>
+        `;
+        tile.addEventListener("click", () => cycleState(idx));
+        grid.appendChild(tile);
+      });
+
+      const kNeg = states.filter(v => v === -1).length;
+      const kZero = states.filter(v => v === 0).length;
+      const kPos = states.filter(v => v === 1).length;
+      const netSum = kPos - kNeg;
+      const mod3 = ((netSum % 3) + 3) % 3;
+      const ways = multinomial(kNeg, kZero, kPos);
+      const probWeighted = ways * Math.pow(1/6, kNeg) * Math.pow(2/3, kZero) * Math.pow(1/6, kPos);
+
+      document.getElementById("countNeg").textContent = kNeg;
+      document.getElementById("countZero").textContent = kZero;
+      document.getElementById("countPos").textContent = kPos;
+
+      const box = document.getElementById("balanceBox");
+      box.className = "balance-box" + (netSum === 0 ? " balanced" : "");
+      box.innerHTML = `
+        <p style="margin:0 0 0.35rem 0;">
+          <strong>Actieve partitie:</strong> <code>(${kNeg}, ${kZero}, ${kPos})</code> &nbsp;|&nbsp;
+          <strong>Netto som S:</strong> <code>${netSum > 0 ? "+" + netSum : netSum}</code>
+          (${netSum === 0 ? "Exact evenwicht" : "Asymmetrische verschuiving"})
+        </p>
+        <p style="margin:0 0 0.35rem 0; font-size:0.95rem;">
+          <strong>Modulaire klasse:</strong> <code>S &equiv; ${mod3} (mod 3)</code> &nbsp;|&nbsp;
+          <strong>Rangschikkingen:</strong> ${ways.toLocaleString("nl-NL")}
+        </p>
+        <p style="margin:0; font-size:0.95rem;">
+          <strong>Exacte multinomiale kans (1/6 : 2/3 : 1/6):</strong> ${(probWeighted * 100).toFixed(4)}%
+        </p>
+      `;
+
+      // Update tabel
+      const tbody = document.getElementById("balanceTable");
+      tbody.innerHTML = "";
+      balanceConfigs.forEach(([a, b, c]) => {
+        const w = multinomial(a, b, c);
+        const pW = w * Math.pow(1/6, a) * Math.pow(2/3, b) * Math.pow(1/6, c) * 100;
+        const pU = w * Math.pow(1/3, 12) * 100;
+        const tr = document.createElement("tr");
+        if (a === kNeg && b === kZero && c === kPos) tr.className = "active-config";
+        tr.innerHTML = `
+          <td>(${a}, ${b}, ${c})</td>
+          <td>${w.toLocaleString("nl-NL")}</td>
+          <td>${pW < 0.01 ? pW.toFixed(5) + "%" : pW.toFixed(2) + "%"}</td>
+          <td>${pU < 0.01 ? pU.toFixed(4) + "%" : pU.toFixed(2) + "%"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      renderPhasor(kNeg, kZero, kPos);
+    }
+
+    function renderPhasor(kNeg, kZero, kPos) {
+      const svg = document.getElementById("phasorSvg");
+      svg.innerHTML = "";
+      const R = 95;
+
+      // Eenheidscirkel
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", "0");
+      circle.setAttribute("cy", "0");
+      circle.setAttribute("r", R);
+      circle.setAttribute("fill", "none");
+      circle.setAttribute("stroke", "#cccccc");
+      circle.setAttribute("stroke-width", "1.5");
+      svg.appendChild(circle);
+
+      // 3 Z3-polen: 0 (0 deg), +1 (120 deg), -1 (240 deg)
+      const poles = [
+        { label: "0 (Rustpool)", count: kZero, deg: 0, color: "#555555" },
+        { label: "+1 (Expansie)", count: kPos, deg: -120, color: "#1f4e78" },
+        { label: "-1 (Inversie)", count: kNeg, deg: 120, color: "#a31c1c" }
+      ];
+
+      let sumX = 0;
+      let sumY = 0;
+
+      poles.forEach(p => {
+        const rad = (p.deg * Math.PI) / 180;
+        const px = R * Math.cos(rad);
+        const py = R * Math.sin(rad);
+
+        sumX += (p.count / 12) * px;
+        sumY += (p.count / 12) * py;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", "0");
+        line.setAttribute("y1", "0");
+        line.setAttribute("x2", px.toFixed(1));
+        line.setAttribute("y2", py.toFixed(1));
+        line.setAttribute("stroke", p.color);
+        line.setAttribute("stroke-width", (1.5 + p.count * 0.4).toFixed(1));
+        svg.appendChild(line);
+
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", px.toFixed(1));
+        dot.setAttribute("cy", py.toFixed(1));
+        dot.setAttribute("r", (6 + p.count * 0.8).toFixed(1));
+        dot.setAttribute("fill", p.color);
+        svg.appendChild(dot);
+
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", (px * 1.28).toFixed(1));
+        txt.setAttribute("y", (py * 1.22 + 4).toFixed(1));
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("font-size", "11px");
+        txt.setAttribute("font-weight", "bold");
+        txt.setAttribute("fill", p.color);
+        txt.textContent = `${p.label}: ${p.count}`;
+        svg.appendChild(txt);
+      });
+
+      // Zwaartepunt (resultante)
+      const resDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      resDot.setAttribute("cx", sumX.toFixed(1));
+      resDot.setAttribute("cy", sumY.toFixed(1));
+      resDot.setAttribute("r", "6");
+      resDot.setAttribute("fill", "#141414");
+      svg.appendChild(resDot);
+    }
+
+    render();
+  </script>
+</body>
+</html>
