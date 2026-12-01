@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gecentreerde Zeshoeksgetallen: 19 (n=3) &amp; 61 (n=5)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #141414;
+      --muted: #4a4a4a;
+      --accent: #a31c1c; /* Meekraprood */
+      --accent-soft: #f9eded;
+      --ring-3: #1f4e78;
+      --border: #d4d4d4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.5rem;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 19px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      margin: 0 0 0.4rem 0;
+      color: var(--fg);
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .formula-banner {
+      background: var(--accent-soft);
+      border-left: 5px solid var(--accent);
+      padding: 1rem 1.25rem;
+      margin-bottom: 2rem;
+      font-size: 1.15rem;
+    }
+
+    .formula-banner code {
+      font-family: "Fira Code", "Consolas", monospace;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      background: #ffffff;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      align-items: center;
+    }
+
+    button.n-btn {
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    button.n-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    button.n-btn:hover:not(.active) {
+      border-color: var(--accent);
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid #eeeeee;
+      background: #ffffff;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      margin-top: 0.9rem;
+      font-size: 0.95rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.98rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f5f5f5;
+      font-weight: 700;
+    }
+
+    tr.highlight-row {
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .stats-box {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      background: #fafafa;
+    }
+
+    .stats-box p {
+      margin: 0.35rem 0;
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Gecentreerde Zeshoeksgetallen: 19 &amp; 61</h1>
+      <p class="subtitle">Hexagonale roostergeometrie, schilopbouw <code>C<sub>n</sub> = 3n(n &minus; 1) + 1</code> en modulaire resonantie in &Zopf;<sub>21</sub></p>
+    </header>
+
+    <div class="formula-banner">
+      Formule: <code>C<sub>n</sub> = 3n(n &minus; 1) + 1 = 1 + 6 &middot; T<sub>n&minus;1</sub></code>
+      &nbsp;|&nbsp; Voor <strong>n = 3</strong>: <code>3(3)(2) + 1 = <strong>19</strong></code>
+      &nbsp;|&nbsp; Voor <strong>n = 5</strong>: <code>3(5)(4) + 1 = <strong>61</strong></code>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="controls" id="controls">
+          <span>Kies schilorde <strong>n</strong>:</span>
+        </div>
+
+        <svg id="hexSvg" viewBox="-260 -260 520 520" role="img" aria-label="Hexagonaal rooster van gecentreerde zeshoeksgetallen"></svg>
+
+        <div class="legend">
+          <div class="legend-item">
+            <span class="dot" style="background:#a31c1c;"></span>
+            <span>Centrum &amp; schil n = 5 (61)</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background:#1f4e78;"></span>
+            <span>Kern-zeshoek n = 3 (19)</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background:#555555;"></span>
+            <span>Overige schillen</span>
+          </div>
+        </div>
+
+        <div class="stats-box" id="statsBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0; font-size:1.3rem;">Schilopbouw &amp; Modulaire Koppeling</h2>
+        <p style="font-size:0.98rem;">
+          Elk gecentreerd zeshoeksgetal bestaat uit een centraal punt (1) omringd door <em>n &minus; 1</em> concentrische zeshoekige ringen van telkens <code>6k</code> punten.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Orde n</th>
+              <th>Schil (+6k)</th>
+              <th>C<sub>n</sub></th>
+              <th>mod 21</th>
+              <th>Meetkundige rol</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+
+        <div class="stats-box">
+          <p><strong>Invariantie modulo 21:</strong></p>
+          <p><code>61 = 2 &times; 21 + 19 &equiv; <strong>19 (mod 21)</strong></code></p>
+          <p style="font-size:0.95rem; color:var(--muted);">
+            Zowel <strong>19</strong> (<em>n</em> = 3) als <strong>61</strong> (<em>n</em> = 5, tevens het 18e priemgetal en de centrale cel van het 11 &times; 11 = 121 vierkant) vallen in dezelfde restklasse <code>19 &equiv; &minus;2 (mod 21)</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.
+    </footer>
+  </div>
+
+  <script>
+    const maxN = 7;
+    let currentN = 5;
+
+    function centeredHex(n) {
+      return 3 * n * (n - 1) + 1;
+    }
+
+    const roles = {
+      1: "Centraal nulpunt",
+      2: "Eerste zeshoekring",
+      3: "Kern-zeshoek (19)",
+      4: "Tussenring",
+      5: "Centrale cel 11×11 (61)",
+      6: "Zesde schil (91 = 7×13)",
+      7: "Zevende schil (127)"
+    };
+
+    // Bouw knoppen en tabel
+    const controlsEl = document.getElementById("controls");
+    const tableBodyEl = document.getElementById("tableBody");
+
+    for (let n = 1; n <= maxN; n++) {
+      const btn = document.createElement("button");
+      btn.className = "n-btn" + (n === currentN ? " active" : "");
+      btn.textContent = `n=${n} (${centeredHex(n)})`;
+      btn.dataset.n = n;
+      btn.addEventListener("click", () => {
+        currentN = n;
+        document.querySelectorAll(".n-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.n) === currentN));
+        render();
+      });
+      controlsEl.appendChild(btn);
+
+      const cn = centeredHex(n);
+      const shell = n === 1 ? 1 : 6 * (n - 1);
+      const tr = document.createElement("tr");
+      if (n === 3 || n === 5) tr.className = "highlight-row";
+      tr.innerHTML = `
+        <td>n = ${n}</td>
+        <td>${n === 1 ? "1 (kern)" : "+" + shell}</td>
+        <td><strong>${cn}</strong></td>
+        <td>${cn % 21}</td>
+        <td>${roles[n] || ""}</td>
+      `;
+      tableBodyEl.appendChild(tr);
+    }
+
+    // Genereer axiale hex-coördinaten (q, r) voor schil k = 0 .. N-1
+    function generateHexNodes(N) {
+      const nodes = [];
+      const dirs = [
+        [1, 0], [1, -1], [0, -1],
+        [-1, 0], [-1, 1], [0, 1]
+      ];
+      nodes.push({ q: 0, r: 0, ring: 1, index: 1 });
+      let idx = 2;
+
+      for (let k = 1; k < N; k++) {
+        let q = -k;
+        let r = k;
+        for (let side = 0; side < 6; side++) {
+          for (let step = 0; step < k; step++) {
+            nodes.push({ q, r, ring: k + 1, index: idx++ });
+            q += dirs[side][0];
+            r += dirs[side][1];
+          }
+        }
+      }
+      return nodes;
+    }
+
+    function render() {
+      const svg = document.getElementById("hexSvg");
+      svg.innerHTML = "";
+
+      const nodes = generateHexNodes(currentN);
+      const spacing = currentN <= 5 ? 42 : (currentN === 6 ? 35 : 30);
+      const radius = currentN <= 5 ? 13 : (currentN === 6 ? 11 : 9.5);
+
+      // Teken verbindingslijnen langs de 3 hoofdassen
+      const axesAngles = [0, 60, 120];
+      axesAngles.forEach(deg => {
+        const rad = (deg * Math.PI) / 180;
+        const len = (currentN - 1) * spacing;
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", (-len * Math.cos(rad)).toFixed(2));
+        line.setAttribute("y1", (-len * Math.sin(rad)).toFixed(2));
+        line.setAttribute("x2", (len * Math.cos(rad)).toFixed(2));
+        line.setAttribute("y2", (len * Math.sin(rad)).toFixed(2));
+        line.setAttribute("stroke", "#e0e0e0");
+        line.setAttribute("stroke-width", "1.5");
+        svg.appendChild(line);
+      });
+
+      // Teken concentrische zeshoek-contouren voor n=3 (19) en n=5 (61)
+      [3, 5].forEach(targetN => {
+        if (currentN >= targetN) {
+          const rRing = (targetN - 1) * spacing;
+          const pts = [];
+          for (let i = 0; i < 6; i++) {
+            const a = (i * 60 * Math.PI) / 180;
+            pts.push(`${(rRing * Math.cos(a)).toFixed(2)},${(rRing * Math.sin(a)).toFixed(2)}`);
+          }
+          const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          poly.setAttribute("points", pts.join(" "));
+          poly.setAttribute("fill", "none");
+          poly.setAttribute("stroke", targetN === 3 ? "#1f4e78" : "#a31c1c");
+          poly.setAttribute("stroke-width", "2");
+          poly.setAttribute("stroke-dasharray", targetN === 3 ? "5,4" : "none");
+          svg.appendChild(poly);
+        }
+      });
+
+      // Teken knooppunten
+      nodes.forEach(node => {
+        const x = spacing * (node.q + node.r * 0.5);
+        const y = spacing * (node.r * Math.sqrt(3) / 2);
+
+        let fill = "#555555";
+        if (node.ring === 1 || node.ring === 5) fill = "#a31c1c";
+        else if (node.ring <= 3) fill = "#1f4e78";
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", x.toFixed(2));
+        circle.setAttribute("cy", y.toFixed(2));
+        circle.setAttribute("r", radius);
+        circle.setAttribute("fill", fill);
+        g.appendChild(circle);
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", x.toFixed(2));
+        text.setAttribute("y", (y + 4).toFixed(2));
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("fill", "#ffffff");
+        text.setAttribute("font-size", currentN <= 5 ? "11px" : "9px");
+        text.setAttribute("font-weight", "bold");
+        text.textContent = node.index;
+        g.appendChild(text);
+
+        svg.appendChild(g);
+      });
+
+      const cn = centeredHex(currentN);
+      const outerCount = currentN === 1 ? 1 : 6 * (currentN - 1);
+      document.getElementById("statsBox").innerHTML = `
+        <p><strong>Geselecteerde configuratie:</strong> <code>n = ${currentN}</code> &rarr; <strong>C<sub>${currentN}</sub> = ${cn}</strong> punten</p>
+        <p>Aantal punten op de buitenste schil (<em>k = ${currentN - 1}</em>): <strong>${outerCount}</strong></p>
+        <p>Modulo 21 restwaarde: <code>${cn} &equiv; <strong>${cn % 21}</strong> (mod 21)</code></p>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
