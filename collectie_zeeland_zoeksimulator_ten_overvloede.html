@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collectie Zeeland Zoeksimulator (Ten Overvloede) — aantalpp=12 &amp; Z3-Beoordeling</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #141414;
+      --muted: #4a4a4a;
+      --accent: #a31c1c; /* Meekraprood */
+      --accent-soft: #f9eded;
+      --blue: #1f4e78;
+      --blue-soft: #edf3f9;
+      --green: #1f6e3d;
+      --green-soft: #eef8f1;
+      --amber: #8a5300;
+      --amber-soft: #fdf6e7;
+      --neutral-soft: #f3f3f3;
+      --border: #d4d4d4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.5rem;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 19px;
+      line-height: 1.58;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      margin: 0 0 0.35rem 0;
+    }
+
+    h2 {
+      font-size: 1.32rem;
+      margin: 0 0 0.75rem 0;
+    }
+
+    .subtitle {
+      font-size: 1.02rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card.accent-frame {
+      border: 2px solid var(--accent);
+    }
+
+    .url-box {
+      background: #141414;
+      color: #f4f4f4;
+      padding: 0.85rem 1rem;
+      font-family: "Fira Code", "Consolas", monospace;
+      font-size: 0.9rem;
+      word-break: break-all;
+      margin-bottom: 1rem;
+      border-left: 6px solid var(--accent);
+    }
+
+    .url-box .hl-param {
+      color: #ffd479;
+      font-weight: 700;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1.15fr 0.75fr 0.7fr 0.65fr;
+      gap: 0.85rem;
+      align-items: end;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 980px) {
+      .controls-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: var(--fg);
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      font-size: 0.98rem;
+      padding: 0.55rem 0.7rem;
+      border: 2px solid #222222;
+      background: #ffffff;
+      color: var(--fg);
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(163, 28, 28, 0.14);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    button, a.btn-link {
+      display: inline-block;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 0.52rem 0.95rem;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--fg);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    button:hover, a.btn-link:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary, a.btn-link.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.blue-btn {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    button.blue-btn:hover {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    button.chip {
+      font-size: 0.85rem;
+      padding: 0.32rem 0.7rem;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      font-weight: 600;
+    }
+
+    button.chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      margin-top: 0.9rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid #e4e4e4;
+    }
+
+    /* Status & Z3-balk over de 12 zichtbare resultaten */
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      background: #f6f6f6;
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+    }
+
+    .speed-tag {
+      font-family: "Fira Code", "Consolas", monospace;
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .z3-strip {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr 1.1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding: 0.9rem 1rem;
+      border-left: 5px solid var(--blue);
+      background: var(--blue-soft);
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .z3-strip { grid-template-columns: 1fr 1fr; }
+    }
+
+    .z3-stat {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.65rem;
+      text-align: center;
+      font-size: 0.86rem;
+    }
+
+    .z3-stat strong {
+      display: block;
+      font-size: 1.22rem;
+    }
+
+    /* Resultatengrid (12 kaarten per pagina bij aantalpp=12) */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 1020px) {
+      .results-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 660px) {
+      .results-grid { grid-template-columns: 1fr; }
+    }
+
+    .res-card {
+      border: 2px solid var(--border);
+      background: #ffffff;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      transition: border-color 0.12s ease;
+    }
+
+    .res-card[data-z3="-1"] {
+      border-color: var(--accent);
+      background: #fffafa;
+      opacity: 0.82;
+    }
+
+    .res-card[data-z3="1"] {
+      border-color: var(--green);
+      background: #f5fbf7;
+    }
+
+    .res-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .groep-badge {
+      display: inline-block;
+      padding: 0.12rem 0.48rem;
+      border: 1px solid var(--border);
+      background: #f4f4f4;
+      font-weight: 700;
+      color: var(--fg);
+    }
+
+    .res-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0.25rem 0 0.2rem 0;
+      color: var(--fg);
+    }
+
+    .res-meta {
+      font-size: 0.84rem;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .res-snippet {
+      font-size: 0.9rem;
+      color: var(--fg);
+      margin: 0.35rem 0 0 0;
+    }
+
+    .res-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid #e6e6e6;
+      font-size: 0.82rem;
+    }
+
+    .z3-toggle {
+      display: flex;
+      gap: 4px;
+    }
+
+    .z3-btn {
+      font-size: 0.82rem;
+      padding: 0.22rem 0.52rem;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-weight: 800;
+    }
+
+    .z3-btn.sel-neg { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .z3-btn.sel-zero { background: #444444; color: #ffffff; border-color: #444444; }
+    .z3-btn.sel-pos { background: var(--green); color: #ffffff; border-color: var(--green); }
+
+    mark {
+      background: #ffe08a;
+      color: #141414;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+
+    /* Paginering */
+    .pager-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 2px solid var(--border);
+    }
+
+    .pager-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    /* Invoer / Plak eigen Collectie Zeeland treffers */
+    details.import-box {
+      border: 1px solid var(--border);
+      padding: 0.9rem 1.15rem;
+      background: #fafafa;
+      margin-bottom: 1.5rem;
+    }
+
+    details.import-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .notice-bar {
+      font-size: 0.9rem;
+      color: var(--muted);
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      padding: 0.7rem 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Collectie Zeeland Zoeksimulator — Ten Overvloede</h1>
+      <p class="subtitle">
+        <em>Ceci n'est pas l'archive, c'est un simulateur de recherche</em> &mdash;
+        Live URL-opbouw (<code>groep</code> / <code>Vrij_zoeken</code> / <code>endless_scroll</code> / <code>aantalpp=12</code> / <code>nav_id</code>),
+        sub-milliseconde lokale prefix-index en &Zopf;<sub>3</sub>-relevantieweging (&minus;1, 0, +1) over 12 resultaten per pagina
+      </p>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- 1. COLLECTIE ZEELAND URL-BUILDER & PARSER                           -->
+    <!-- =================================================================== -->
+    <section class="card accent-frame">
+      <h2 style="margin-top:0; color:var(--accent);">1. Collectie Zeeland URL-Syntaxis &amp; Live Zoekparameters</h2>
+
+      <div class="url-box" id="liveUrlDisplay"></div>
+
+      <div class="controls-grid">
+        <div>
+          <label class="field-label" for="inQuery">Vrij_zoeken (sneltoets '/'):</label>
+          <input type="text" id="inQuery" value="overweging" oninput="onParamsChanged(true)" placeholder="bijv. overweging, Bout, 70 BRT, Molenplaat..." autocomplete="off" />
+        </div>
+        <div>
+          <label class="field-label" for="inGroep">groep (Collectie-categorie):</label>
+          <select id="inGroep" onchange="onParamsChanged(true)">
+            <option value="Kranten en tijdschriften" selected>Kranten en tijdschriften</option>
+            <option value="Alle groepen">Alle groepen (lokaal alles)</option>
+            <option value="Archieven en rechtspraak">Archieven en rechtspraak</option>
+            <option value="Scheepsregisters">Scheepsregisters (KG / TH)</option>
+            <option value="Beeld en kaarten">Beeld en kaarten</option>
+            <option value="Boeken en documentatie">Boeken en documentatie</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="inScroll">endless_scroll:</label>
+          <select id="inScroll" onchange="onParamsChanged(false)">
+            <option value="off" selected>off (paginering)</option>
+            <option value="on">on (doorlopend)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="inAantal">aantalpp:</label>
+          <select id="inAantal" onchange="onParamsChanged(true)">
+            <option value="12" selected>12 (n = 12)</option>
+            <option value="6">6</option>
+            <option value="24">24</option>
+            <option value="48">48</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="inNav">nav_id:</label>
+          <input type="text" id="inNav" value="1-1" oninput="onParamsChanged(false)" />
+        </div>
+      </div>
+
+      <div class="action-row">
+        <a id="btnOpenLive" class="btn-link primary" href="#" target="_blank" rel="noopener noreferrer">Open deze zoekopdracht live op Collectie Zeeland &nearr;</a>
+        <button onclick="copyLiveUrl()">Kopieer Collectie Zeeland URL</button>
+        <button class="blue-btn" onclick="parsePastedUrl()">Plak &amp; ontleed bestaande URL</button>
+        <button onclick="exportSelection('md')">Exporteer selectie (.md)</button>
+        <button onclick="exportSelection('csv')">Exporteer (.csv)</button>
+        <button onclick="exportSelection('json')">Exporteer (.json)</button>
+        <span id="copyFeedback" style="font-size:0.88rem; font-weight:700; color:var(--green);"></span>
+      </div>
+
+      <div class="preset-strip">
+        <span style="font-size:0.88rem; font-weight:700;">Snelle dossiersleutels:</span>
+        <button class="chip active" onclick="applyQueryPreset('overweging', 'Kranten en tijdschriften', this)">overweging (oorspronkelijke link)</button>
+        <button class="chip" onclick="applyQueryPreset('', 'Alle groepen', this)">Alles tonen (30 records)</button>
+        <button class="chip" onclick="applyQueryPreset('Bout', 'Alle groepen', this)">Bout &amp; 70 BRT</button>
+        <button class="chip" onclick="applyQueryPreset('Oslo', 'Alle groepen', this)">Oslo 1947 / spanten</button>
+        <button class="chip" onclick="applyQueryPreset('Tholen', 'Alle groepen', this)">Tholen / Molenplaat / Woo</button>
+        <button class="chip" onclick="applyQueryPreset('hermeten', 'Alle groepen', this)">hermeten (TH 36 / TH 7 / TH 42)</button>
+        <button class="chip" onclick="applyQueryPreset('quotahoppen', 'Alle groepen', this)">quotahoppen / MSA</button>
+        <button class="chip" onclick="applyQueryPreset('6179', 'Alle groepen', this)">671 / 6179 / Z3</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. EIGEN COLLECTIE ZEELAND RESULTATEN INPLAKKEN (100% LOKAAL)       -->
+    <!-- =================================================================== -->
+    <details class="import-box">
+      <summary>+ Eigen gekopieerde treffers uit Collectie Zeeland lokaal bij-indexeren (100% client-side)</summary>
+      <p style="font-size:0.9rem; margin:0.6rem 0;">
+        Plak één regel per treffer in het formaat <code>Titel | Bron/Datum | Samenvatting</code> (of gewoon losse regels tekst). De simulator voegt ze direct toe aan de lokale prefix-index met behoud van <code>aantalpp=12</code>.
+      </p>
+      <textarea id="inPasteData" rows="4" placeholder="Provinciale Zeeuwse Courant 22 maart 1985 | Kranten en tijdschriften | Berichtgeving over 70 BRT en kustzone..."></textarea>
+      <div class="action-row" style="margin-top:0.6rem;">
+        <button class="primary" onclick="importUserLines()">Voeg toe aan lokale zoekindex</button>
+        <button onclick="document.getElementById('inPasteData').value=''">Leeg veld</button>
+        <span id="importMsg" style="font-size:0.88rem; font-weight:700; color:var(--green);"></span>
+      </div>
+    </details>
+
+    <div class="notice-bar">
+      <strong>Transparantie-aantekening:</strong> Omdat <code>zoeken.collectiezeeland.nl</code> directe automatische uitlezing door externe tools blokkeert, doorzoekt het raster hieronder een <strong>lokale onderzoeks- en simulatie-index</strong> (dossiers, kotterregisters KG/TH, arrest 61984J0086 en trefwoordkaarten rond <em>overweging</em>), terwijl de rode knop hierboven de exact geformatteerde URL rechtstreeks in het echte Zeeuwse archief opent.
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 3. METABALK & TERNAIRE Z3-BEOORDELING OVER DE 12 RESULTATEN         -->
+    <!-- =================================================================== -->
+    <div class="meta-strip">
+      <div>
+        <strong>Lokale treffers:</strong> <span id="lblHits">0</span> van <span id="lblTotal">0</span> records &nbsp;|&nbsp;
+        <strong>Zichtbaar:</strong> <span id="lblRange">0–0</span> &nbsp;|&nbsp;
+        <strong>Modus:</strong> <code id="lblMode">endless_scroll=off, aantalpp=12</code> &nbsp;|&nbsp;
+        <span class="speed-tag" id="lblSpeed">0,00 ms</span>
+      </div>
+      <div>
+        <span id="lblIndexMeta" style="color:var(--muted);"></span>
+      </div>
+    </div>
+
+    <section class="z3-strip" aria-label="Ternaire weging over zichtbare pagina">
+      <div>
+        <strong style="color:var(--blue); display:block;">&Zopf;<sub>3</sub>-Weging op huidige pagina (n = <span id="z3N">12</span>)</strong>
+        <span style="font-size:0.84rem;">Label elke treffer als <code>&minus;1</code> (ruis), <code>0</code> (neutraal) of <code>+1</code> (bewijsstuk):</span>
+      </div>
+      <div class="z3-stat" style="border-top:3px solid var(--accent);">
+        <strong id="z3Neg" style="color:var(--accent);">0</strong>
+        <span>&minus;1 Ruis / Uitsluiten</span>
+      </div>
+      <div class="z3-stat" style="border-top:3px solid #666666;">
+        <strong id="z3Zero">0</strong>
+        <span>0 Onbeoordeeld</span>
+      </div>
+      <div class="z3-stat" style="border-top:3px solid var(--green);">
+        <strong id="z3Pos" style="color:var(--green);">0</strong>
+        <span>+1 Bewijsstuk</span>
+      </div>
+      <div class="z3-stat" style="border-top:3px solid var(--blue);">
+        <strong id="z3Sum">S = 0</strong>
+        <span id="z3Mod">S &equiv; 0 (mod 3)</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. RESULTATENROOSTER & PAGINERING                                   -->
+    <!-- =================================================================== -->
+    <section>
+      <div class="results-grid" id="resultsGrid"></div>
+
+      <div class="pager-bar" id="pagerBar">
+        <div id="pagerInfo" style="font-size:0.92rem; font-weight:700;"></div>
+        <div class="pager-buttons" id="pagerButtons"></div>
+      </div>
+    </section>
+
+    <footer>
+      Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. LOKALE SIMULATIE- EN DOSSIERINDEX (30 RECORDS VOOR PAGINERING PP=12)
+    // =========================================================================
+    const RECORDS = [
+      // --- KRANTEN EN TIJDSCHRIFTEN (15 kaarten, zodat 'overweging' + aantalpp=12 echt pagineert!) ---
+      {
+        id: "kr01", groep: "Kranten en tijdschriften", jaar: "1985",
+        titel: "Overweging 4 — Ongelijke behandeling identieke kustkotters (Middelburg)",
+        bron: "Dossierkaart / Perscontext Arrest 61984J0086 (21 mrt. 1985)",
+        tekst: "De economische politierechter te Middelburg wijst in overweging 4 op de ongelijke behandeling onder het Verdrag van Oslo (1947): identieke schepen kunnen door spanten en vrangen verschillend worden bemeten rond de 70 BRT-grens."
+      },
+      {
+        id: "kr02", groep: "Kranten en tijdschriften", jaar: "1985",
+        titel: "Overweging 6 — Hof van Justitie legt verantwoordelijkheid bij nationaal meetrecht",
+        bron: "Dossierkaart / Europese Rechtspraak (Gevoegde zaken 86 & 87/84)",
+        tekst: "In overweging 6 stelt het Hof vast dat het risico van discriminatie tussen identieke vissersschepen niet voortvloeit uit de 70 BRT-limiet van Verordening 171/83, maar uitsluitend uit de nationale berekeningsmethode."
+      },
+      {
+        id: "kr03", groep: "Kranten en tijdschriften", jaar: "1984",
+        titel: "Strafvervolging I. Bout en Zonen B.V. (Colijnsplaat) wegens 12-mijlszone",
+        bron: "Dossierkaart / Boomkorvisserij tong en schol (9 mrt. 1984)",
+        tekst: "Verwijzingsbeschikkingen uit Middelburg over het vissen met boomkornetten binnen de Nederlandse 12-mijlszone boven de limiet van 70 BRT (198,22 m³). Overweging over rechtsgelijkheid in de Zeeuwse kustvloot."
+      },
+      {
+        id: "kr04", groep: "Kranten en tijdschriften", jaar: "1982",
+        titel: "Hermeting TH 36 Isabella: van 70,33 BRT naar 68,49 BRT",
+        bron: "Kotterregister Tholen / Dossierkaart (maart 1982)",
+        tekst: "De Tholense kotter TH 36 Isabella (vof. S.L. Schot & zn., 22,46 × 5,62 × 2,23 m) zakt na hermeting onder de 70 BRT-grens. Praktische overweging rond spanten, vrangen en kustzone-toegang."
+      },
+      {
+        id: "kr05", groep: "Kranten en tijdschriften", jaar: "1982",
+        titel: "Hermeting TH 7 Neeltje Jacoba: van 70,67 BRT naar 69,48 BRT",
+        bron: "Kotterregister Tholen / Dossierkaart (mei 1982)",
+        tekst: "A.P. Baaij (Tholen) ziet de TH 7 Neeltje Jacoba hermeten van 70,67 BRT naar 69,48 BRT (later TH 42 Jacomina). Een verschil van 1,19 BRT beslist over legaal vissen binnen de 12-mijlszone."
+      },
+      {
+        id: "kr06", groep: "Kranten en tijdschriften", jaar: "1985",
+        titel: "TH 42 Jacomina Carolina: 105 GT maar 69,38 BRT op de Oslo-meetbrief",
+        bron: "Kotterregister Tholen / Dossierkaart (oktober 1985)",
+        tekst: "De nieuwbouw van P.C. Kegge (24,45 × 6,00 × 2,70 m) combineert een bruto tonnage van 105 GT met een Oslo-meting van 69,38 BRT — een directe illustratie van de overweging van de rechtbank Middelburg."
+      },
+      {
+        id: "kr07", groep: "Kranten en tijdschriften", jaar: "1980",
+        titel: "KG 7 Christina (II) — 83,52 BRT voor Gebr. Bout B.V.",
+        bron: "Kotterregister Kortgene-Colijnsplaat (8 juli 1980)",
+        tekst: "Met identieke lengte en holte (24,45 × 6,03 × 2,70 m) als latere 69-BRT schepen komt de KG 7 Christina uit op 83,52 BRT (roepletters PDKC, EU-ID NLD198000187), ruim boven de 70 BRT-drempel."
+      },
+      {
+        id: "kr08", groep: "Kranten en tijdschriften", jaar: "1986",
+        titel: "Verordening (EEG) nr. 2930/86 dicht de meetleemte na Arrest Bout",
+        bron: "Publicatieblad EG / Persoverzicht (22 september 1986)",
+        tekst: "Anderhalf jaar na de overweging van het Hof in Bout en Zonen introduceert de Raad uniforme definities van scheepskenmerken en zet de overgang naar het Verdrag van Londen (1969) GT-stelsel in gang."
+      },
+      {
+        id: "kr09", groep: "Kranten en tijdschriften", jaar: "1987",
+        titel: "Arrest Romkes (Zaak 46/86): discriminatieverbod en Verordening 171/83",
+        bron: "Nederlandse Visserijrechtspraak / Persoverzicht (16 juni 1987)",
+        tekst: "Albert Romkes tegen Officier van Justitie over maaswijdten, schol- en tongquota en de juridische overweging of nationale en Europese technische maatregelen vissers ongelijk treffen."
+      },
+      {
+        id: "kr10", groep: "Kranten en tijdschriften", jaar: "1992",
+        titel: "Arrest Toeter en De Jong (Zaak C-143/91): meting en registratie na aanscherping",
+        bron: "Nederlandse Visserijrechtspraak / Persoverzicht (14 oktober 1992)",
+        tekst: "Strafzaken tegen Van der Tas, Toeter en De Jong over registratie, motorvermogen en scheepsmeting onder het aangescherpte EU-kader; juridische overweging over nationale handhaving."
+      },
+      {
+        id: "kr11", groep: "Kranten en tijdschriften", jaar: "1988",
+        titel: "Merchant Shipping Act 1988 & Quotahoppen (Factortame-kwestie)",
+        bron: "Maritiem Recht & Perscontext (1988–1995)",
+        tekst: "Britse poging om buitenlands quotahoppen te blokkeren via een 75%-nationaliteitseis. De overweging van het Hof in Factortame leidde tot het vereiste van een reële economische band (Economic Link)."
+      },
+      {
+        id: "kr12", groep: "Kranten en tijdschriften", jaar: "1984",
+        titel: "KG 8 Hubbenada (102 BRT) en handhaving langs de Zeeuwse kust",
+        bron: "Kotterregister Colijnsplaat / Dossierkaart (1984–1987)",
+        tekst: "Ex-LO 31 Geesje, actief voor I. Bout & zn. te Colijnsplaat met 102 BRT. Vermeld in de context van de 12-mijlszone-controles en de overweging rond tonnage-limieten."
+      },
+      {
+        id: "kr13", groep: "Kranten en tijdschriften", jaar: "1981",
+        titel: "TH 6 Johanna Cornelia (83,52 BRT) — zusterschip in het Tholense register",
+        bron: "Kotterregister Tholen / Dossierkaart (25 mei 1981)",
+        tekst: "Gebouwd bij Veldthuis/Padmos voor K.J. Bout & zn. (24,45 m, 83,52 BRT, later TH 61). Belangrijke vergelijkingsmaatstaf bij elke technische overweging over rompvolume versus Oslo-tonnage."
+      },
+      {
+        id: "kr14", groep: "Kranten en tijdschriften", jaar: "1984",
+        titel: "TH 4 Elizabeth verlengd van 25,73 BRT naar 117,63 BRT",
+        bron: "Kotterregister Tholen / Schelpdiervisserij (juni 1984)",
+        tekst: "Fa. S.L. Schot & zn. / Gebr. A.J. Schot te Tholen: grondige verbouwing en hermeting (29,70 × 6,16 × 2,34 m, roepletters PDXN). Illustreert historische schelpdiervaart in de Oosterschelde."
+      },
+      {
+        id: "kr15", groep: "Kranten en tijdschriften", jaar: "1989",
+        titel: "Oosterschelde, Molenplaat & Visserijrechten — historische overweging",
+        bron: "Regionaal Tijdschriften- & Archiefspoor (Tholen / Zeeland)",
+        tekst: "Zoekspoor voor kranten- en tijdschriftartikelen rond de Molenplaat, schelpdierpercelen, leidingstraat, Dossier-Zuurdeeg en historische visserijrechten rond Tholen."
+      },
+
+      // --- ARCHIEVEN EN RECHTSPRAAK ---
+      {
+        id: "ar01", groep: "Archieven en rechtspraak", jaar: "1985",
+        titel: "CELEX 61984CJ0086 — Volledig Dictum Hof van Justitie (Eerste Kamer)",
+        bron: "Jurisprudentie 1985, blz. 00941 (EUR-Lex)",
+        tekst: "Verklaart voor recht: bij de huidige stand van het Gemeenschapsrecht staat het aan de lidstaten de methode te bepalen volgens welke de limiet van 70 BRT uit art. 14 lid 3 Vo. 171/83 wordt berekend."
+      },
+      {
+        id: "ar02", groep: "Archieven en rechtspraak", jaar: "1947",
+        titel: "Verdrag van Oslo (20 juni 1947) — Eenvormig stelsel meting zeeschepen",
+        bron: "Internationaal Scheepsmetingsverdrag (Moorsom-stelsel)",
+        tekst: "1 BRT = 100 Engelse kubieke voet = 2,831685 m³. Meet binnenkant spanten (B − 2w) en bovenkant vrangen (D − h). 70 BRT = 198,22 m³."
+      },
+      {
+        id: "ar03", groep: "Archieven en rechtspraak", jaar: "1969",
+        titel: "Verdrag van Londen (1969) — Invariante Gross Tonnage (GT)",
+        bron: "IMO Internationaal Verdrag betreffende de meting van schepen",
+        tekst: "GT = (0,2 + 0,02 · log10 V) · V op basis van totaal ingesloten rompvolume (V_moulded). Neemt de spant- en vrangongelijkheid volledig weg."
+      },
+      {
+        id: "ar04", groep: "Archieven en rechtspraak", jaar: "2026",
+        titel: "Woo-dossier Gemeente Tholen: Zaak 1514282 / 1456324 / Bezwaar 1425030",
+        bron: "Concernzaken Tholen — Cartesiaanse toets (Descartes)",
+        tekst: "Inhoudelijke specificatie en sommatie over Visserijrechten, Molenplaat, Dossier-Zuurdeeg en leidingstraat. Toets op evidentie, analyse, synthese en volledige opsomming (dénombrement)."
+      },
+      {
+        id: "ar05", groep: "Archieven en rechtspraak", jaar: "1637",
+        titel: "René Descartes — Automaton vs. Behandelend Ambtenaar met Geweten",
+        bron: "Discours de la méthode (1637) & Les Passions de l'âme (1649)",
+        tekst: "Filosofische overweging over eerlijkheid (veracitas), générosité (art. 153) en wroeging (art. 177) tegenover een automatisch gegenereerd systeembericht zonder persoon."
+      },
+
+      // --- SCHEEPSREGISTERS (KG & TH) ---
+      {
+        id: "sr01", groep: "Scheepsregisters", jaar: "1981",
+        titel: "KG 6 Imantje (I) — 67,09 BRT (I. Bout & zn., Colijnsplaat)",
+        bron: "Visserijregister KG (1981–1988, ex-KG 7 Christina I)",
+        tekst: "Afmetingen 22,50 × 5,62 × 2,25 m, 67,09 BRT (onder 70 BRT), 300 pk Mitsubishi, roepletters PEVQ, EU-ID NLD196700023."
+      },
+      {
+        id: "sr02", groep: "Scheepsregisters", jaar: "1988",
+        titel: "KG 6 Imantje (II) — 89 GT (Gebr. Bout B.V., Colijnsplaat)",
+        bron: "Visserijregister KG (vanaf juni 1988)",
+        tekst: "Nieuwbouw Bodewes Volharding / Padmos b.nr. 127, afm. 23,54 × 6,00 × 2,60 m, 89 GT, roepletters PEVK."
+      },
+      {
+        id: "sr03", groep: "Scheepsregisters", jaar: "1985",
+        titel: "TH 5 Adriana Maatje (II) — 83 GT (J.C. Bout, Tholen)",
+        bron: "Visserijregister TH (15 maart 1985)",
+        tekst: "Van Santen Sliedrecht / Padmos Bruinisse, 22,97 × 6,00 × 2,60 m, 83 GT, 300 pk Mitsubishi, roepletters PCDG."
+      },
+      {
+        id: "sr04", groep: "Scheepsregisters", jaar: "1985",
+        titel: "KG 9 Pieternella — 100 GT (B.V. Visserijbedrijf A. Mol, Colijnsplaat)",
+        bron: "Visserijregister KG (november 1985)",
+        tekst: "Scheepswerf De Schroef Sluiskil, 23,01 × 6,40 × 2,63 m, 100 GT, 300 pk Cummins, roepletters PGTD."
+      },
+      {
+        id: "sr05", groep: "Scheepsregisters", jaar: "1984",
+        titel: "TH 25 Pieternella Johanna — Zeevisserijbedrijf I. Deurlo (Tholen)",
+        bron: "Visserijregister TH (29 maart 1984)",
+        tekst: "Joh. van Duijvendijk Krimpen / Padmos Bruinisse, 24,30 × 6,00 × 2,70 m, 300 pk Mitsubishi, roepletters PGSY."
+      },
+      {
+        id: "sr06", groep: "Scheepsregisters", jaar: "1988",
+        titel: "TH 1 Tannetje Johanna Cornelia — 25,42 BRT (J.C. Schot & Kooistra)",
+        bron: "Visserijregister TH (oktober 1988)",
+        tekst: "Gebouwd bij JMB Sint-Annaland (Tholen), 16,00 × 4,40 × 1,40 m, 25,42 BRT (later hermeten 23 GT), 128 pk Lister."
+      },
+
+      // --- BEELD EN KAARTEN / BOEKEN EN DOCUMENTATIE ---
+      {
+        id: "bk01", groep: "Beeld en kaarten", jaar: "2026",
+        titel: "Grootspant-dwarsdoorsnede: Oslo 1947 (B − 2w, D − h) vs. Buitenromp",
+        bron: "Interactieve SVG-kaart (Simulator v4 / v5)",
+        tekst: "Visuele overweging: +10 cm spantbreedte per zijde verlaagt gemeten tonnage met −2,40 BRT; +10 cm vranghoogte geeft −2,62 BRT bij ongewijzigde GT."
+      },
+      {
+        id: "bk02", groep: "Boeken en documentatie", jaar: "2026",
+        titel: "Ternaire Inversies (−1, 0, +1) op n = 12 Eenheden (Dobbelsteenmodel)",
+        bron: "Wiskundig Dossier Z3 (aantalpp = 12 symmetrie)",
+        tekst: "Kansverdeling 1/6 : 2/3 : 1/6 geeft 7 exacte balansregimes (S = 0) met 73.789 rangschikkingen; modus (2, 8, 2) heeft kans 8,94%."
+      },
+      {
+        id: "bk03", groep: "Boeken en documentatie", jaar: "2015",
+        titel: "11×11 Siamees Magisch Vierkant (Som 671 = 11 × 61, Mod 21 ≡ −1)",
+        bron: "Find the Factors / Z21 Restklassenmatrix",
+        tekst: "Alle 11 rijen, 11 kolommen en 2 diagonalen sommeren tot 671 ≡ 20 ≡ −1 (mod 21). Centrale spil 61 (5e gecentreerde zeshoeksgetal)."
+      },
+      {
+        id: "bk04", groep: "Boeken en documentatie", jaar: "2026",
+        titel: "Kaprekar-Expansie 6179 → 8082 → 8532 → 6174 (Mod 21: 5 → 0)",
+        bron: "Getaltheoretische Documentatie (37 × 167)",
+        tekst: "6179 ligt op afstand +5 van vast punt 6174 (0 mod 21) en ontbindt in 37 × 167, waarbij 37 op de centrale kolom van het 11×11 vierkant staat."
+      }
+    ];
+
+    // =========================================================================
+    // 2. INVERTED PREFIX INDEX (O(1) SUB-MILLISECONDE ZOEKEN)
+    // =========================================================================
+    const PREFIX_INDEX = new Map();
+    const BLOBS = [];
+    const Z3_MARKS = new Map(); // id -> -1 | 0 | 1
+
+    let currentPage = 1;
+    let lastMatches = [];
+    let lastTerms = [];
+
+    function norm(s) {
+      return String(s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function rebuildIndex() {
+      const t0 = performance.now();
+      PREFIX_INDEX.clear();
+      BLOBS.length = 0;
+
+      RECORDS.forEach((rec, idx) => {
+        const blob = norm(`${rec.titel} ${rec.bron} ${rec.tekst} ${rec.groep} ${rec.jaar}`);
+        BLOBS.push(blob);
+
+        const toks = new Set(blob.split(/[^a-z0-9]+/).filter(Boolean));
+        toks.forEach(tok => {
+          const lim = Math.min(tok.length, 14);
+          for (let l = 1; l <= lim; l++) {
+            const p = tok.slice(0, l);
+            let set = PREFIX_INDEX.get(p);
+            if (!set) {
+              set = new Set();
+              PREFIX_INDEX.set(p, set);
+            }
+            set.add(idx);
+          }
+        });
+      });
+
+      const dt = performance.now() - t0;
+      document.getElementById("lblTotal").textContent = RECORDS.length;
+      document.getElementById("lblIndexMeta").textContent =
+        `Prefix-index: ${PREFIX_INDEX.size.toLocaleString("nl-NL")} sleutels (${dt.toFixed(2).replace(".", ",")} ms)`;
+    }
+
+    // =========================================================================
+    // 3. COLLECTIE ZEELAND URL-SYNTAXIS BOUWEN & ONTLEDEN
+    // =========================================================================
+    function buildCollectieZeelandUrl() {
+      const groep = document.getElementById("inGroep").value;
+      const query = document.getElementById("inQuery").value;
+      const scroll = document.getElementById("inScroll").value;
+      const aantal = document.getElementById("inAantal").value;
+      const nav = document.getElementById("inNav").value.trim() || "1-1";
+
+      const parts = ["https://zoeken.collectiezeeland.nl/zoeken"];
+      if (groep && groep !== "Alle groepen") {
+        parts.push(`groep=${encodeURIComponent(groep)}`);
+      }
+      if (query.trim() !== "") {
+        parts.push(`Vrij_zoeken=${encodeURIComponent(query)}`);
+      }
+      parts.push(`endless_scroll=${encodeURIComponent(scroll)}`);
+      parts.push(`aantalpp=${encodeURIComponent(aantal)}`);
+
+      return `${parts.join("/")}/?nav_id=${encodeURIComponent(nav)}`;
+    }
+
+    function updateUrlPreview() {
+      const url = buildCollectieZeelandUrl();
+      const groep = document.getElementById("inGroep").value;
+      const query = document.getElementById("inQuery").value;
+      const scroll = document.getElementById("inScroll").value;
+      const aantal = document.getElementById("inAantal").value;
+      const nav = document.getElementById("inNav").value.trim() || "1-1";
+
+      document.getElementById("btnOpenLive").href = url;
+      document.getElementById("liveUrlDisplay").innerHTML =
+        `https://zoeken.collectiezeeland.nl/zoeken/` +
+        (groep !== "Alle groepen" ? `groep=<span class="hl-param">${escHtml(encodeURIComponent(groep))}</span>/` : "") +
+        (query.trim() !== "" ? `Vrij_zoeken=<span class="hl-param">${escHtml(encodeURIComponent(query))}</span>/` : "") +
+        `endless_scroll=<span class="hl-param">${escHtml(scroll)}</span>/` +
+        `aantalpp=<span class="hl-param">${escHtml(aantal)}</span>/` +
+        `?nav_id=<span class="hl-param">${escHtml(nav)}</span>`;
+    }
+
+    function copyLiveUrl() {
+      const url = buildCollectieZeelandUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          document.getElementById("copyFeedback").textContent = "URL gekopieerd!";
+          setTimeout(() => document.getElementById("copyFeedback").textContent = "", 2400);
+        });
+      } else {
+        window.prompt("Kopieer de Collectie Zeeland URL:", url);
+      }
+    }
+
+    function parsePastedUrl() {
+      const pasted = window.prompt(
+        "Plak een Collectie Zeeland zoek-URL om de parameters direct over te nemen:",
+        buildCollectieZeelandUrl()
+      );
+      if (!pasted) return;
+      try {
+        const u = new URL(pasted.trim());
+        const segs = u.pathname.split("/").filter(Boolean);
+        let foundGroep = "Alle groepen";
+        let foundQuery = "";
+        segs.forEach(seg => {
+          const idx = seg.indexOf("=");
+          if (idx === -1) return;
+          const k = seg.slice(0, idx);
+          const v = decodeURIComponent(seg.slice(idx + 1));
+          if (k === "groep") foundGroep = v;
+          if (k === "Vrij_zoeken") foundQuery = v.trim();
+          if (k === "endless_scroll" && (v === "on" || v === "off")) {
+            document.getElementById("inScroll").value = v;
+          }
+          if (k === "aantalpp" && ["6", "12", "24", "48"].includes(v)) {
+            document.getElementById("inAantal").value = v;
+          }
+        });
+        const selGroep = document.getElementById("inGroep");
+        const exists = Array.from(selGroep.options).some(o => o.value === foundGroep);
+        if (!exists && foundGroep) {
+          const opt = document.createElement("option");
+          opt.value = foundGroep;
+          opt.textContent = foundGroep;
+          selGroep.appendChild(opt);
+        }
+        selGroep.value = foundGroep;
+        document.getElementById("inQuery").value = foundQuery;
+        const nav = u.searchParams.get("nav_id");
+        if (nav) document.getElementById("inNav").value = nav;
+        onParamsChanged(true);
+      } catch (err) {
+        alert("Ongeldige URL. Gebruik een volledige https://zoeken.collectiezeeland.nl/... link.");
+      }
+    }
+
+    function applyQueryPreset(q, g, btn) {
+      document.querySelectorAll(".preset-strip .chip").forEach(c => c.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("inQuery").value = q;
+      document.getElementById("inGroep").value = g;
+      document.getElementById("inScroll").value = "off";
+      document.getElementById("inAantal").value = "12";
+      document.getElementById("inNav").value = "1-1";
+      onParamsChanged(true);
+    }
+
+    // =========================================================================
+    // 4. LOKALE ZOEKMOTOR, PAGINERING (aantalpp=12) & Z3-WEGING
+    // =========================================================================
+    function onParamsChanged(resetPage) {
+      if (resetPage) currentPage = 1;
+      updateUrlPreview();
+      executeLocalSearch();
+    }
+
+    function highlight(text, terms) {
+      let safe = escHtml(text);
+      terms.forEach(t => {
+        if (t.length < 2) return;
+        const esc = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        safe = safe.replace(new RegExp(`(${esc})`, "gi"), "<mark>$1</mark>");
+      });
+      return safe;
+    }
+
+    function executeLocalSearch() {
+      const t0 = performance.now();
+      const rawQ = document.getElementById("inQuery").value.trim();
+      const groep = document.getElementById("inGroep").value;
+      const terms = rawQ ? rawQ.split(/\s+/).map(norm).filter(Boolean) : [];
+      lastTerms = terms;
+
+      let candidates = null;
+      for (const term of terms) {
+        const clean = term.replace(/[^a-z0-9]/g, "");
+        if (!clean) continue;
+        const hitSet = PREFIX_INDEX.get(clean.slice(0, 14));
+        if (!hitSet) {
+          const sub = new Set();
+          for (let i = 0; i < BLOBS.length; i++) {
+            if (BLOBS[i].includes(term)) sub.add(i);
+          }
+          candidates = candidates === null ? sub : new Set([...candidates].filter(x => sub.has(x)));
+        } else {
+          if (candidates === null) candidates = new Set(hitSet);
+          else {
+            const next = new Set();
+            for (const x of candidates) if (hitSet.has(x)) next.add(x);
+            candidates = next;
+          }
+        }
+        if (candidates.size === 0) break;
+      }
+
+      if (candidates === null) {
+        candidates = new Set(RECORDS.map((_, i) => i));
+      }
+
+      const matches = [];
+      candidates.forEach(idx => {
+        const r = RECORDS[idx];
+        if (groep !== "Alle groepen" && r.groep !== groep) return;
+        matches.push(r);
+      });
+
+      lastMatches = matches;
+      renderResults();
+
+      const elapsed = performance.now() - t0;
+      document.getElementById("lblSpeed").textContent = `${elapsed.toFixed(2).replace(".", ",")} ms`;
+    }
+
+    function setZ3(id, val) {
+      Z3_MARKS.set(id, val);
+      renderResults();
+    }
+
+    function renderResults() {
+      const grid = document.getElementById("resultsGrid");
+      const scrollMode = document.getElementById("inScroll").value;
+      const pp = parseInt(document.getElementById("inAantal").value, 10) || 12;
+      const total = lastMatches.length;
+      const totalPages = Math.max(1, Math.ceil(total / pp));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      let startIdx = 0;
+      let endIdx = total;
+      if (scrollMode === "off") {
+        startIdx = (currentPage - 1) * pp;
+        endIdx = Math.min(total, startIdx + pp);
+      } else {
+        // endless_scroll=on: laad cumulatief tot currentPage * pp
+        startIdx = 0;
+        endIdx = Math.min(total, currentPage * pp);
+      }
+
+      const slice = lastMatches.slice(startIdx, endIdx);
+
+      document.getElementById("lblHits").textContent = total;
+      document.getElementById("lblRange").textContent = total === 0 ? "0–0" : `${startIdx + 1}–${endIdx}`;
+      document.getElementById("lblMode").textContent = `endless_scroll=${scrollMode}, aantalpp=${pp}`;
+
+      // Update Z3-balk over de zichtbare kaarten
+      let kNeg = 0, kZero = 0, kPos = 0;
+      slice.forEach(r => {
+        const v = Z3_MARKS.get(r.id) ?? 0;
+        if (v === -1) kNeg++;
+        else if (v === 1) kPos++;
+        else kZero++;
+      });
+      const netS = kPos - kNeg;
+      const mod3 = ((netS % 3) + 3) % 3;
+      document.getElementById("z3N").textContent = slice.length;
+      document.getElementById("z3Neg").textContent = kNeg;
+      document.getElementById("z3Zero").textContent = kZero;
+      document.getElementById("z3Pos").textContent = kPos;
+      document.getElementById("z3Sum").textContent = `S = ${netS > 0 ? "+" + netS : netS}`;
+      document.getElementById("z3Mod").textContent = `S ≡ ${mod3} (mod 3)`;
+
+      if (slice.length === 0) {
+        grid.innerHTML = `
+          <div class="card" style="grid-column:1 / -1; text-align:center;">
+            Geen lokale simulatietreffers voor <code>${escHtml(document.getElementById("inQuery").value)}</code> binnen
+            <strong>${escHtml(document.getElementById("inGroep").value)}</strong>.<br>
+            <div style="margin-top:0.75rem;">
+              <button onclick="document.getElementById('inGroep').value='Alle groepen'; onParamsChanged(true);">Zoek in Alle groepen</button>
+              <a class="btn-link primary" href="${escHtml(buildCollectieZeelandUrl())}" target="_blank" rel="noopener noreferrer" style="margin-left:0.5rem;">Zoek rechtstreeks op Collectie Zeeland &nearr;</a>
+            </div>
+          </div>`;
+      } else {
+        grid.innerHTML = slice.map((r, i) => {
+          const zVal = Z3_MARKS.get(r.id) ?? 0;
+          const slotNum = startIdx + i + 1;
+          return `
+            <article class="res-card" data-z3="${zVal}">
+              <div>
+                <div class="res-top">
+                  <span class="groep-badge">${escHtml(r.groep)}</span>
+                  <span>#${slotNum} &bull; ${escHtml(r.jaar)}</span>
+                </div>
+                <h3 class="res-title">${highlight(r.titel, lastTerms)}</h3>
+                <div class="res-meta">${highlight(r.bron, lastTerms)}</div>
+                <p class="res-snippet">${highlight(r.tekst, lastTerms)}</p>
+              </div>
+              <div class="res-footer">
+                <span style="color:var(--muted);">Z<sub>3</sub>-label:</span>
+                <div class="z3-toggle">
+                  <button class="z3-btn ${zVal === -1 ? "sel-neg" : ""}" onclick="setZ3('${r.id}', -1)" title="Uitsluiten / Ruis">&minus;1</button>
+                  <button class="z3-btn ${zVal === 0 ? "sel-zero" : ""}" onclick="setZ3('${r.id}', 0)" title="Neutraal">0</button>
+                  <button class="z3-btn ${zVal === 1 ? "sel-pos" : ""}" onclick="setZ3('${r.id}', 1)" title="Relevant bewijsstuk">+1</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // Paginering of endless_scroll-knop
+      const pInfo = document.getElementById("pagerInfo");
+      const pBtns = document.getElementById("pagerButtons");
+      pBtns.innerHTML = "";
+
+      if (scrollMode === "off") {
+        pInfo.textContent = `Pagina ${currentPage} van ${totalPages} (endless_scroll=off, aantalpp=${pp})`;
+        const mkBtn = (label, page, disabled, active) => {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.disabled = disabled;
+          if (active) b.className = "primary";
+          b.onclick = () => {
+            currentPage = page;
+            document.getElementById("inNav").value = `1-${page}`;
+            updateUrlPreview();
+            renderResults();
+          };
+          pBtns.appendChild(b);
+        };
+        mkBtn("← Vorige", Math.max(1, currentPage - 1), currentPage <= 1, false);
+        for (let p = 1; p <= totalPages; p++) {
+          mkBtn(`${p}`, p, false, p === currentPage);
+        }
+        mkBtn("Volgende →", Math.min(totalPages, currentPage + 1), currentPage >= totalPages, false);
+      } else {
+        pInfo.textContent = `Doorlopend geladen: ${endIdx} van ${total} treffers (endless_scroll=on)`;
+        if (endIdx < total) {
+          const b = document.createElement("button");
+          b.className = "primary";
+          b.textContent = `Laad volgende ${Math.min(pp, total - endIdx)} resultaten (+aantalpp)`;
+          b.onclick = () => {
+            currentPage++;
+            renderResults();
+          };
+          pBtns.appendChild(b);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. EIGEN REGELS INPLAKKEN & EXPORTEREN (MD / CSV / JSON)
+    // =========================================================================
+    function importUserLines() {
+      const raw = document.getElementById("inPasteData").value.trim();
+      if (!raw) return;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const curGroep = document.getElementById("inGroep").value;
+      const targetGroep = curGroep === "Alle groepen" ? "Kranten en tijdschriften" : curGroep;
+
+      let added = 0;
+      lines.forEach(line => {
+        const segs = line.split("|").map(s => s.trim());
+        const titel = segs[0] || "Geïmporteerde treffer";
+        const bron = segs[1] || "Collectie Zeeland (handmatige import)";
+        const tekst = segs[2] || line;
+        RECORDS.unshift({
+          id: "usr_" + Date.now() + "_" + added,
+          groep: targetGroep,
+          jaar: "Import",
+          titel, bron, tekst
+        });
+        added++;
+      });
+
+      rebuildIndex();
+      executeLocalSearch();
+      document.getElementById("inPasteData").value = "";
+      document.getElementById("importMsg").textContent = `${added} record(s) toegevoegd aan de lokale index!`;
+      setTimeout(() => document.getElementById("importMsg").textContent = "", 3200);
+    }
+
+    function exportSelection(format) {
+      const url = buildCollectieZeelandUrl();
+      const rows = lastMatches.map(r => ({
+        ...r,
+        z3_label: Z3_MARKS.get(r.id) ?? 0
+      }));
+
+      let content = "", mime = "", ext = "";
+      if (format === "json") {
+        content = JSON.stringify({ collectie_zeeland_url: url, aantal: rows.length, resultaten: rows }, null, 2);
+        mime = "application/json;charset=utf-8";
+        ext = "json";
+      } else if (format === "csv") {
+        const cols = ["id", "groep", "jaar", "z3_label", "titel", "bron", "tekst"];
+        const out = [cols.join(";")];
+        rows.forEach(r => out.push(cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(";")));
+        content = "\uFEFF" + out.join("\n");
+        mime = "text/csv;charset=utf-8";
+        ext = "csv";
+      } else {
+        const md = [
+          `# Zoekexport — Collectie Zeeland Zoeksimulator`,
+          ``,
+          `* **Live Collectie Zeeland URL:** ${url}`,
+          `* **Aantal lokale treffers:** ${rows.length}`,
+          ``,
+          `| # | Groep | Jaar | Z3 | Titel | Bron |`,
+          `| :--- | :--- | :--- | :---: | :--- | :--- |`
+        ];
+        rows.forEach((r, idx) => {
+          md.push(`| ${idx + 1} | ${r.groep} | ${r.jaar} | ${r.z3_label > 0 ? "+1" : r.z3_label} | **${r.titel}** | ${r.bron} |`);
+        });
+        md.push("", "---", "*Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.*");
+        content = md.join("\n");
+        mime = "text/markdown;charset=utf-8";
+        ext = "md";
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `collectie_zeeland_zoekselectie.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+    }
+
+    // Sneltoets '/' voor directe zoekfocus
+    document.addEventListener("keydown", e => {
+      if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        document.getElementById("inQuery").focus();
+        document.getElementById("inQuery").select();
+      }
+    });
+
+    // Init
+    rebuildIndex();
+    updateUrlPreview();
+    executeLocalSearch();
+  </script>
+</body>
+</html>
