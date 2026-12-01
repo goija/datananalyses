@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zoekmachine Karveel, Scheepsmeting (BRT) &amp; Scheepvaartmusea (Portugal &amp; Nederland)</title>
+  <style>
+    /* ===================================================================== */
+    /* ONTWERPTOKENS: HOOG CONTRAST, MEEKRAPROOD & MARITIEM BLAUW            */
+    /* ===================================================================== */
+    :root {
+      --bg: #ffffff;
+      --fg: #141414;
+      --muted: #4a4a4a;
+      --accent: #a31c1c;       /* Zeeuws meekraprood */
+      --accent-soft: #f9eded;
+      --blue: #1f4e78;         /* Maritiem blauw */
+      --blue-soft: #edf3f9;
+      --green: #1f6e3d;        /* Groen */
+      --green-soft: #eef8f1;
+      --neutral-soft: #f4f4f4;
+      --border: #cccccc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 19px;
+      line-height: 1.58;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      margin: 0 0 0.35rem 0;
+      line-height: 1.25;
+    }
+
+    h2 {
+      font-size: 1.32rem;
+      margin: 0 0 0.75rem 0;
+    }
+
+    h3 {
+      font-size: 1.08rem;
+      margin: 0.75rem 0 0.4rem 0;
+    }
+
+    .subtitle {
+      font-size: 1.02rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card.accent-frame {
+      border: 2px solid var(--accent);
+    }
+
+    /* ===================================================================== */
+    /* ZOEKMOTOR, VOORKEURKNOPPEN & FACETS                                   */
+    /* ===================================================================== */
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: stretch;
+      margin-bottom: 0.85rem;
+    }
+
+    .search-input-wrap {
+      flex: 1 1 380px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    #searchInput {
+      width: 100%;
+      font-size: 1.08rem;
+      padding: 0.68rem 2.6rem 0.68rem 0.9rem;
+      border: 2px solid var(--fg);
+      background: #ffffff;
+      color: var(--fg);
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    #searchInput:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(163, 28, 28, 0.16);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      font-size: 1.25rem;
+      color: var(--muted);
+      padding: 0.2rem 0.45rem;
+      cursor: pointer;
+    }
+
+    button, a.btn-link {
+      display: inline-block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 0.5rem 0.88rem;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--fg);
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    button:hover, a.btn-link:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary, a.btn-link.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.blue-btn, a.btn-link.blue-btn {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    button.blue-btn:hover, a.btn-link.blue-btn:hover {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .preset-strip, .chip-strip, .portal-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .strip-label {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-right: 0.2rem;
+    }
+
+    button.preset-btn {
+      font-size: 0.86rem;
+      padding: 0.36rem 0.72rem;
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    button.preset-btn:hover, button.preset-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    button.chip {
+      font-size: 0.85rem;
+      padding: 0.32rem 0.7rem;
+      border: 1px solid var(--border);
+      background: var(--neutral-soft);
+      font-weight: 600;
+    }
+
+    button.chip.active {
+      background: var(--fg);
+      color: #ffffff;
+      border-color: var(--fg);
+    }
+
+    .portal-strip {
+      padding-top: 0.75rem;
+      margin-top: 0.75rem;
+      margin-bottom: 0;
+      border-top: 1px solid #e2e2e2;
+    }
+
+    .portal-strip a.btn-link {
+      font-size: 0.85rem;
+      padding: 0.36rem 0.7rem;
+    }
+
+    .hints {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin: 0 0 0.8rem 0;
+    }
+
+    code {
+      font-family: "Fira Code", "Consolas", monospace;
+      font-size: 0.9em;
+      background: #f2f2f2;
+      padding: 0.08rem 0.28rem;
+    }
+
+    /* ===================================================================== */
+    /* RCE IMPORT MODULE                                                     */
+    /* ===================================================================== */
+    details.rce-box {
+      border: 1px solid var(--blue);
+      background: var(--blue-soft);
+      padding: 0.9rem 1.15rem;
+      margin-bottom: 1.5rem;
+    }
+
+    details.rce-box summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    textarea {
+      width: 100%;
+      font-size: 0.94rem;
+      padding: 0.65rem;
+      border: 2px solid var(--blue);
+      background: #ffffff;
+      color: var(--fg);
+      font-family: inherit;
+      margin-top: 0.5rem;
+    }
+
+    /* ===================================================================== */
+    /* RESULTATEN & METABALK                                                 */
+    /* ===================================================================== */
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 1rem;
+      background: var(--neutral-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .speed-badge {
+      font-family: "Fira Code", "Consolas", monospace;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 860px) {
+      .results-grid { grid-template-columns: 1fr; }
+    }
+
+    .res-card {
+      border: 2px solid var(--border);
+      background: #ffffff;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.55rem;
+    }
+
+    .res-card.cat-museum-nl { border-left: 6px solid var(--blue); }
+    .res-card.cat-museum-pt { border-left: 6px solid var(--green); }
+    .res-card.cat-tech { border-left: 6px solid var(--accent); }
+
+    .res-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.12rem 0.5rem;
+      border: 1px solid;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-size: 0.76rem;
+    }
+
+    .badge-nl { color: var(--blue); border-color: var(--blue); background: var(--blue-soft); }
+    .badge-pt { color: var(--green); border-color: var(--green); background: var(--green-soft); }
+    .badge-tech { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .badge-neutral { color: var(--fg); border-color: var(--border); background: var(--neutral-soft); }
+
+    .res-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0.15rem 0;
+    }
+
+    .res-loc {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .res-desc {
+      font-size: 0.92rem;
+      margin: 0.25rem 0 0 0;
+    }
+
+    .res-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid #e6e6e6;
+      font-size: 0.84rem;
+    }
+
+    .res-foot a {
+      color: var(--blue);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    mark {
+      background: #ffe08a;
+      color: #141414;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+
+    /* ===================================================================== */
+    /* INTERACTIEVE SVG-VERGELIJKER: OVERNAADS VS. KARVEEL & BRT             */
+    /* ===================================================================== */
+    .section-divider {
+      border: 0;
+      border-top: 2px solid var(--accent);
+      margin: 2rem 0 1.5rem 0;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 960px) {
+      .sliders-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .slider-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .svg-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 860px) {
+      .svg-compare-grid { grid-template-columns: 1fr; }
+    }
+
+    .svg-panel {
+      border: 1px solid var(--border);
+      padding: 1rem;
+      background: #fcfcfc;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid #e5e5e5;
+      background: #ffffff;
+      margin: 0.65rem 0;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 860px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-box {
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      padding: 0.7rem 0.85rem;
+      background: #fafafa;
+    }
+
+    .kpi-box.over70 {
+      border-top-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .kpi-box.under70 {
+      border-top-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .kpi-label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      display: block;
+      font-size: 1.28rem;
+      font-weight: 800;
+      margin-top: 0.15rem;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Zoekmachine Karveel, Scheepsmeting (BRT) &amp; Scheepvaartmusea (Portugal &amp; Nederland)</h1>
+      <p class="subtitle">
+        Boolean &amp; prefix-zoekmotor voor karveelbouw, overnaads (klinker), Oslo-1947 spantmeting (70 BRT), Londen-1969 (GT), RCE-begrippen en maritieme musea in Portugal en Nederland
+      </p>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- 1. SUPERSNELLE BOOLEAN & PREFIX-ZOEKMACHINE                         -->
+    <!-- =================================================================== -->
+    <section class="card accent-frame">
+      <h2 style="margin-top:0; color:var(--accent);">1. Zoekmachine (Exacte frasen, OR / AND &amp; Veldoperatoren)</h2>
+
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Typ zoekopdracht (sneltoets '/'): bijv. karveel &quot;brutoregisterton&quot; OR &quot;scheepsmeting&quot;..."
+            autocomplete="off"
+            spellcheck="false"
+            oninput="runSearch()"
+          />
+          <button class="clear-btn" onclick="clearSearch()" title="Wis zoekopdracht">&times;</button>
+        </div>
+        <button onclick="exportResults('md')">Exporteer .md</button>
+        <button onclick="exportResults('csv')">Exporteer .csv</button>
+        <button onclick="exportResults('json')">Exporteer .json</button>
+      </div>
+
+      <p class="hints">
+        <strong>Syntaxis:</strong>
+        exacte frase <code>"karveel gebouwd"</code> &bull;
+        boolean <code>OR</code> / impliciete <code>AND</code> &bull;
+        veldoperatoren <code>land:NL</code>, <code>land:PT</code>, <code>cat:museum</code>, <code>cat:constructie</code>, <code>cat:meting</code>, <code>cat:register</code>.
+      </p>
+
+      <!-- 4 directe voorkeurknoppen voor de exacte zoekopdrachten -->
+      <div class="preset-strip" id="presetStrip">
+        <span class="strip-label">Voorkeurzoekopdrachten:</span>
+        <button class="preset-btn" onclick="setQuery('karveel &quot;brutoregisterton&quot; OR &quot;scheepsmeting&quot;', this)">1. karveel "brutoregisterton" OR "scheepsmeting"</button>
+        <button class="preset-btn" onclick="setQuery('karveel spanten meting', this)">2. karveel spanten meting</button>
+        <button class="preset-btn" onclick="setQuery('&quot;karveel gebouwd&quot; kotter OR vissersvaartuig', this)">3. "karveel gebouwd" kotter OR vissersvaartuig</button>
+        <button class="preset-btn" onclick="setQuery('karveel overnaads tonnenmaat', this)">4. karveel overnaads tonnenmaat</button>
+      </div>
+
+      <!-- Facet-chips -->
+      <div class="chip-strip" id="chipStrip">
+        <span class="strip-label">Filter:</span>
+        <button class="chip active" onclick="setFacet('all', this)">Alle records (<span id="cntAll">0</span>)</button>
+        <button class="chip" onclick="setFacet('museum_nl', this)">Scheepvaartmusea NL</button>
+        <button class="chip" onclick="setFacet('museum_pt', this)">Scheepvaartmusea Portugal</button>
+        <button class="chip" onclick="setFacet('constructie', this)">Karveel &amp; Overnaads</button>
+        <button class="chip" onclick="setFacet('meting', this)">Scheepsmeting &amp; Spanten</button>
+        <button class="chip" onclick="setFacet('register', this)">Kotters &amp; Vissersvaartuigen</button>
+      </div>
+
+      <!-- Externe zoek-doorzetbalk -->
+      <div class="portal-strip">
+        <span class="strip-label">Zet zoekterm direct door naar:</span>
+        <a id="extColNL" class="btn-link blue-btn" href="https://www.collectienederland.nl" target="_blank" rel="noopener noreferrer">Collectie Nederland &nearr;</a>
+        <a id="extScheep" class="btn-link blue-btn" href="https://collectie.hetscheepvaartmuseum.nl/search/simple" target="_blank" rel="noopener noreferrer">Het Scheepvaartmuseum &nearr;</a>
+        <a id="extZeeland" class="btn-link blue-btn" href="https://zoeken.collectiezeeland.nl" target="_blank" rel="noopener noreferrer">Collectie Zeeland &nearr;</a>
+        <a id="extDelpher" class="btn-link blue-btn" href="https://www.delpher.nl" target="_blank" rel="noopener noreferrer">Delpher &nearr;</a>
+        <a id="extEuropeana" class="btn-link blue-btn" href="https://www.europeana.eu" target="_blank" rel="noopener noreferrer">Europeana &nearr;</a>
+        <a class="btn-link primary" href="https://kennis.cultureelerfgoed.nl/index.php/Begrip:34cf5be3-8560-420a-8a87-e14d88f01d31" target="_blank" rel="noopener noreferrer">RCE Begrip: 34cf5be3... &nearr;</a>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. RCE KENNISBANK IMPORT-MODULE (100% LOKAAL)                       -->
+    <!-- =================================================================== -->
+    <details class="rce-box">
+      <summary>+ RCE Kennisbank &amp; Museumrecords lokaal bij-indexeren (Begrip:34cf5be3-8560-420a-8a87-e14d88f01d31)</summary>
+      <p style="font-size:0.9rem; margin:0.6rem 0 0.35rem 0;">
+        Open <a href="https://kennis.cultureelerfgoed.nl/index.php/Begrip:34cf5be3-8560-420a-8a87-e14d88f01d31" target="_blank" rel="noopener noreferrer"><strong>kennis.cultureelerfgoed.nl/index.php/Begrip:34cf5be3-8560-420a-8a87-e14d88f01d31</strong></a>
+        en plak de begriptekst (of eigen museumrecords in het formaat <code>Titel | Land (NL/PT) | Categorie | Tekst</code>) hieronder om direct 100% client-side mee te zoeken:
+      </p>
+      <textarea id="rceImportInput" rows="3" placeholder="RCE Begrip Karveelbouw | NL | constructie | Gladboordige bouwmethode waarbij de huidgangen stuikend op de spanten worden aangebracht..."></textarea>
+      <div style="margin-top:0.55rem; display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+        <button class="primary" onclick="importRceRecords()">Voeg toe aan zoekindex</button>
+        <button onclick="document.getElementById('rceImportInput').value=''">Leeg invoerveld</button>
+        <span id="importFeedback" style="font-size:0.88rem; font-weight:700; color:var(--green);"></span>
+      </div>
+    </details>
+
+    <!-- =================================================================== -->
+    <!-- 3. RESULTATEN METABALK & KAARTEN                                    -->
+    <!-- =================================================================== -->
+    <div class="meta-bar">
+      <div>
+        <strong>Treffers:</strong> <span id="lblHits">0</span> van <span id="lblTotal">0</span> records &nbsp;|&nbsp;
+        <strong>Zoektijd:</strong> <span class="speed-badge" id="lblSpeed">0,00 ms</span>
+      </div>
+      <div id="lblIndexInfo" style="color:var(--muted);"></div>
+    </div>
+
+    <section class="results-grid" id="resultsGrid" aria-live="polite"></section>
+
+    <hr class="section-divider" />
+
+    <!-- =================================================================== -->
+    <!-- 4. INTERACTIEVE SVG-VERGELIJKER: OVERNAADS VS. KARVEEL & BRT        -->
+    <!-- =================================================================== -->
+    <section class="card">
+      <h2 style="margin-top:0;">2. Interactieve SVG-Vergelijker: Overnaads (Klinker) vs. Karveel Gebouwd &amp; Spantmeting (BRT)</h2>
+      <p style="margin-top:0; font-size:0.95rem;">
+        Vergelijk links een <strong>overnaads (klinker)</strong> gebouwde romp (trapsgewijs overlappende huidgangen) met rechts een <strong>karveel gebouwde (gladboordige)</strong> romp (stuikende huidgangen op spanten).
+        Onder het <strong>Verdrag van Oslo (1947)</strong> bepaalt de binnenmaat tussen de spanten (<code>B<sub>in</sub> = B &minus; 2w</code>) en boven de vrangen (<code>D<sub>in</sub> = D &minus; h</code>) de brutoregisterton (BRT), terwijl <strong>Londen 1969 (GT)</strong> uitsluitend uitgaat van het totale rompvolume.
+      </p>
+
+      <div class="sliders-grid">
+        <div class="slider-group">
+          <label for="slL">Lengte L: <span id="valL">21,50</span> m</label>
+          <input type="range" id="slL" min="14" max="32" step="0.5" value="21.5" oninput="updateSvgCompare()" />
+        </div>
+        <div class="slider-group">
+          <label for="slB">Buitenbreedte B: <span id="valB">5,80</span> m</label>
+          <input type="range" id="slB" min="4.0" max="7.5" step="0.1" value="5.8" oninput="updateSvgCompare()" />
+        </div>
+        <div class="slider-group">
+          <label for="slD">Holte D: <span id="valD">2,85</span> m</label>
+          <input type="range" id="slD" min="1.8" max="4.0" step="0.05" value="2.85" oninput="updateSvgCompare()" />
+        </div>
+        <div class="slider-group">
+          <label for="slW">Spantbreedte w (per zijde): <span id="valW">16</span> cm</label>
+          <input type="range" id="slW" min="6" max="42" step="1" value="16" oninput="updateSvgCompare()" />
+        </div>
+        <div class="slider-group">
+          <label for="slH">Vranghoogte h (bodem): <span id="valH">35</span> cm</label>
+          <input type="range" id="slH" min="15" max="75" step="1" value="35" oninput="updateSvgCompare()" />
+        </div>
+      </div>
+
+      <div class="svg-compare-grid">
+        <div class="svg-panel">
+          <h3 style="margin-top:0; color:var(--blue);">Links: Overnaads (Klinkerbouw — huid-eerst)</h3>
+          <svg id="svgClinker" viewBox="0 0 440 245" role="img" aria-label="Dwarsdoorsnede overnaads klinkerbouw"></svg>
+          <p style="font-size:0.86rem; color:var(--muted); margin:0;">
+            Overlappende, geklonken huidgangen zorgen voor onderlinge sterkte; spanten worden later ingepast. Minder geschikt voor zeer zware, grote zeewaardige vracht- en vissersrompen.
+          </p>
+        </div>
+
+        <div class="svg-panel">
+          <h3 style="margin-top:0; color:var(--accent);">Rechts: Karveel gebouwd (Gladboordig — spant-eerst)</h3>
+          <svg id="svgCarvel" viewBox="0 0 440 245" role="img" aria-label="Dwarsdoorsnede karveel gladboordige bouw"></svg>
+          <p style="font-size:0.86rem; color:var(--muted); margin:0;">
+            Gladboordig stuikende huidgangen op een vooraf opgericht skelet van zware spanten en vrangen (gebreeuwd). De spantbreedte <code>w</code> en vranghoogte <code>h</code> sturen direct het Oslo-meetvolume.
+          </p>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="kpiStrip"></div>
+    </section>
+
+    <footer>
+      Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INGEBOUWDE DATASET (24 INHOUDELIJKE RECORDS)
+    // =========================================================================
+    const RECORDS = [
+      // --- A. SCHEEPVAARTMUSEA IN NEDERLAND (7 records) ---
+      {
+        id: "nl_scheep", land: "NL", cat: "museum",
+        titel: "Het Scheepvaartmuseum (Amsterdam)",
+        locatie: "Amsterdam, Nederland",
+        url: "https://collectie.hetscheepvaartmuseum.nl/search/simple",
+        tags: ["scheepsmodellen", "karveel", "overnaads", "boeiers", "technische tekeningen"],
+        tekst: "Nationale maritieme collectie met historische scheepsmodellen, technische bouwtekeningen, boeiers, karveel gebouwde en overnaadse modellen en documentatie over scheepsmeting en tonnenmaat."
+      },
+      {
+        id: "nl_rotterdam", land: "NL", cat: "museum",
+        titel: "Maritiem Museum Rotterdam",
+        locatie: "Rotterdam, Nederland",
+        url: "https://www.maritiemmuseum.nl",
+        tags: ["scheepsbouw", "koopvaardij", "binnenvaart", "scheepsmeting", "brutoregisterton"],
+        tekst: "Uitgebreide collectie over Nederlandse scheepsbouw, koopvaardij, binnenvaart, scheepsmeting, meetbrieven en de overgang van houten naar stalen kotters en vissersvaartuigen."
+      },
+      {
+        id: "nl_muzeeum", land: "NL", cat: "museum",
+        titel: "Maritiem Muzeeum Zeeland",
+        locatie: "Vlissingen, Zeeland (Nederland)",
+        url: "https://www.muzeeum.nl",
+        tags: ["Zeeland", "scheepsbouw", "visserij", "Oosterschelde", "karveel"],
+        tekst: "Zeeuwse maritieme geschiedenis, scheepsbouw in Zeeland (waar in 1459 de eerste karveelbouw in de Nederlanden werd geïntroduceerd), kustvisserij en Oosterschelde-vaartuigen."
+      },
+      {
+        id: "nl_zuiderzee", land: "NL", cat: "museum",
+        titel: "Zuiderzeemuseum",
+        locatie: "Enkhuizen, Nederland",
+        url: "https://www.zuiderzeemuseum.nl",
+        tags: ["vissersvaartuig", "botters", "kotter", "houten scheepsbouw", "karveel gebouwd"],
+        tekst: "Historische vissersvaartuigen, botters, kotters en traditionele houten scheepsbouw (zowel overnaads als karveel gebouwd) met aandacht voor spanten, vrangen en visserijcultuur."
+      },
+      {
+        id: "nl_fries", land: "NL", cat: "museum",
+        titel: "Fries Scheepvaart Museum",
+        locatie: "Sneek, Friesland (Nederland)",
+        url: "https://friesscheepvaartmuseum.nl",
+        tags: ["karveel", "overnaads", "platbodems", "scheepsmodellen", "tonnenmaat"],
+        tekst: "Rijke collectie rond de tegenstelling karveel versus overnaads in ondiepe wateren, platbodems, scheepsmodellen, werfboeken en historische tonnenmaat-berekeningen."
+      },
+      {
+        id: "nl_batavia", land: "NL", cat: "museum",
+        titel: "Batavialand & Scheepsarcheologie",
+        locatie: "Lelystad, Flevoland (Nederland)",
+        url: "https://www.batavialand.nl",
+        tags: ["overnaads", "karveel", "koggen", "scheepswrakken", "RCE"],
+        tekst: "Centrum voor scheepsarcheologie en RCE-onderzoek naar de historische overgang van overnaads (klinkerbouw, koggen) naar gladboordige karveelbouw aan de hand van opgegraven scheepswrakken."
+      },
+      {
+        id: "nl_rce_col", land: "NL", cat: "museum",
+        titel: "Collectie Nederland — Rijksdienst voor het Cultureel Erfgoed (RCE)",
+        locatie: "Amersfoort / Landelijk, Nederland",
+        url: "https://www.collectienederland.nl",
+        tags: ["RCE", "RAM 288", "klinker", "karveel", "erfgoed"],
+        tekst: "Landelijk erfgoedportaal met 6 miljoen erfgoedobjecten en maritieme onderzoeksrapporten van de RCE, waaronder RAM 288: Tussen klinker en karveel."
+      },
+
+      // --- B. SCHEEPVAARTMUSEA IN PORTUGAL (7 records) ---
+      {
+        id: "pt_marinha", land: "PT", cat: "museum",
+        titel: "Museu de Marinha (Lissabon)",
+        locatie: "Mosteiro dos Jerónimos / Belém, Lissabon (Portugal)",
+        url: "https://ccm.marinha.pt/pt/museu",
+        tags: ["caravela latina", "caravela redonda", "karveel", "visserij", "koopvaardij"],
+        tekst: "Het nationale scheepvaartmuseum van Portugal: Portugese Marine, koopvaardij, visserij en authentieke modellen van de caravela latina en caravela redonda (oorsprong van de gladboordige karveelbouw)."
+      },
+      {
+        id: "pt_ilhavo", land: "PT", cat: "museum",
+        titel: "Museu Marítimo de Ílhavo",
+        locatie: "Ílhavo / Aveiro, Portugal (opgericht 1937)",
+        url: "https://museumaritimo.cm-ilhavo.pt",
+        tags: ["kabeljauwvisserij", "vissersvaartuig", "tonnenmaat", "spanten"],
+        tekst: "Gespecialiseerd in de Portugese kabeljauwvisserij (pesca do bacalhau), traditionele houten vissersschepen, scheepsmeting en de ontwikkeling van tonnenmaat in de Atlantische visserij."
+      },
+      {
+        id: "pt_lagos", land: "PT", cat: "museum",
+        titel: "Forte da Ponta da Bandeira / Museu de Lagos",
+        locatie: "Lagos, Algarve (Portugal)",
+        url: "https://www.cm-lagos.pt",
+        tags: ["caravela", "karveel", "1255", "Algarve", "gladboordig"],
+        tekst: "Documenteert de vroegste oorsprong van de karveel / caravela in de Algarve (eerste schriftelijke vermelding in 1255 in het charter van koning Alfons III) als gladboordig kustvissersvaartuig."
+      },
+      {
+        id: "pt_portimao", land: "PT", cat: "museum",
+        titel: "Museu de Portimão",
+        locatie: "Portimão, Algarve (Portugal)",
+        url: "https://www.museudeportimao.pt",
+        tags: ["kustvisserij", "vissersvaartuig", "Algarve", "maritieme nijverheid"],
+        tekst: "Gevestigd in een historische conservenfabriek aan de Arade: kustvisserij in de Algarve, traditionele vissersvaartuigen, scheepsbouw en maritieme nijverheid."
+      },
+      {
+        id: "pt_cascais", land: "PT", cat: "museum",
+        titel: "Museu do Mar Rei D. Carlos",
+        locatie: "Cascais, Portugal",
+        url: "https://cultura.cascais.pt",
+        tags: ["visserijgeschiedenis", "scheepsmodellen", "Atlantische scheepvaart"],
+        tekst: "Visserijgeschiedenis van de Portugese kust, collectie scheepsmodellen van traditionele vissersboten, scheepswrakken en Atlantische scheepvaart."
+      },
+      {
+        id: "pt_sesimbra", land: "PT", cat: "museum",
+        titel: "Museu Marítimo de Sesimbra",
+        locatie: "Sesimbra, Portugal",
+        url: "https://www.sesimbra.pt",
+        tags: ["visserij", "vissersboten", "karveel", "kustvaart"],
+        tekst: "Lokale Portugese visserijcultuur, houten vissersboten, nettenbouw en de praktische toepassing van gladboordige rompvormen in de kustvisserij."
+      },
+      {
+        id: "pt_viladoconde", land: "PT", cat: "museum",
+        titel: "Museu da Construção Naval (Vila do Conde)",
+        locatie: "Vila do Conde, Portugal",
+        url: "https://www.cm-viladoconde.pt",
+        tags: ["construção naval", "houten scheepsbouw", "spanten", "karveel"],
+        tekst: "Gewijd aan de traditionele Portugese houten scheepsbouw (construção naval em madeira): spant-eerst karveelbouw, mallenvloer, spanten, vrangen en breeuwen van zeewaardige schepen."
+      },
+
+      // --- C. CONSTRUCTIE, SPANTEN, TONNENMAAT & SCHEEPSMETING (10 records) ---
+      {
+        id: "con_karveel_overnaads", land: "NL", cat: "constructie",
+        titel: "Karveelbouw (gladboordig) vs. Overnaads (klinkerbouw)",
+        locatie: "Zeeland (1459) & Hoorn (1460) — RCE RAM 288",
+        url: "https://www.collectienederland.nl",
+        tags: ["karveel", "overnaads", "spanten", "tonnenmaat", "RAM 288"],
+        tekst: "Bij overnaads (klinkerbouw, huid-eerst) overlappen de huidgangen trapsgewijs. Bij karveelbouw (gladboordig, spant-eerst) sluiten de huidgangen stuikend op de spanten aan en worden de naden gebreeuwd. De overgang in Zeeland (1459) en Hoorn (1460) maakte grotere tonnenmaat mogelijk (RCE RAM 288: Tussen klinker en karveel)."
+      },
+      {
+        id: "con_caravela_1255", land: "PT", cat: "constructie",
+        titel: "Van Portugese Caravela (1255) naar Nederlandse karveelbouw",
+        locatie: "Algarve (Portugal) → Zeeland / Holland",
+        url: "https://ccm.marinha.pt/pt/museu",
+        tags: ["caravela", "karveel", "1255", "tonnenmaat", "vissersvaartuig"],
+        tekst: "De Portugese caravela (1255) ontstond als gladboordig kustvissersvaartuig in de Algarve. De spant-eerst bouwwijze leverde een sterkere romp, grotere vrachtruimte, hogere tonnenmaat en betere zeewaardigheid op, en verspreidde zich naar de Nederlandse scheepsbouw."
+      },
+      {
+        id: "met_oslo_1947", land: "NL", cat: "meting",
+        titel: "Scheepsmeting & Brutoregisterton (Verdrag van Oslo, 1947)",
+        locatie: "Internationaal / Nederlands meetvoorschrift",
+        url: "https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:61984CJ0086",
+        tags: ["brutoregisterton", "scheepsmeting", "spanten", "meting", "Oslo 1947"],
+        tekst: "Onder het Verdrag van Oslo (1947) is 1 brutoregisterton (BRT) exact 2,831685 m³ (70 BRT = 198,22 m³). Omdat de scheepsmeting de binnenruimte meet tussen de spanten (B − 2w) en boven de vrangen (D − h), geldt V_Oslo = L · (B − 2w) · (D − h) · C_vol + V_boven. Zware spanten bij karveel gebouwde rompen en stalen kotters verlagen direct de gemeten BRT."
+      },
+      {
+        id: "met_londen_1969", land: "NL", cat: "meting",
+        titel: "Overgang naar Londen 1969 Gross Tonnage (GT)",
+        locatie: "IMO / Europese Unie (Vo. 2930/86)",
+        url: "https://eur-lex.europa.eu",
+        tags: ["scheepsmeting", "tonnenmaat", "GT", "Londen 1969", "spanten"],
+        tekst: "De uniforme GT-meting volgens Londen 1969 gebruikt GT = (0,2 + 0,02 · log10 V) · V op basis van het totale ingesloten rompvolume (V_moulded). Deze tonnenmaat is volledig ongevoelig voor karveel of overnaads en voor de dikte van spanten en vrangen."
+      },
+      {
+        id: "con_karveel_kotter", land: "NL", cat: "constructie",
+        titel: "\"Karveel gebouwd\" vissersvaartuig, boeier en kotter",
+        locatie: "Nederlandse kust- en binnenvisserij",
+        url: "https://collectie.hetscheepvaartmuseum.nl/search/simple",
+        tags: ["karveel gebouwd", "kotter", "vissersvaartuig", "spanten", "tonnenmaat"],
+        tekst: "Zowel historische houten vissersvaartuigen (boeiers, botters, houten kotters) als latere gladboordige stalen kotters worden als \"karveel gebouwd\" of gladboordig op spanten aangeduid. De constructieve spant- en vrangindeling bepaalde bij de meting rechtstreeks de brutoregisterton (BRT)."
+      },
+      {
+        id: "reg_bout_61984", land: "NL", cat: "meting",
+        titel: "Arrest 61984CJ0086 — Officier van Justitie t. I. Bout en Zonen B.V.",
+        locatie: "Arrondissementsrechtbank Middelburg / HvJ EG (21 mrt. 1985)",
+        url: "https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:61984CJ0086",
+        tags: ["brutoregisterton", "scheepsmeting", "spanten", "kotter", "vissersvaartuig"],
+        tekst: "Gevoegde zaken 86/84 en 87/84 over de 70 BRT-grens in de 12-mijlszone (Art. 14 lid 3 Vo. 171/83). De rechtbank Middelburg wees erop dat de Oslo-meting identieke vissersvaartuigen ongelijk behandelt enkel door de breedte van spanten en vrangen."
+      },
+      {
+        id: "reg_kg7", land: "NL", cat: "register",
+        titel: "KG 7 Christina (II) — 83,52 BRT (Gebr. Bout B.V., Colijnsplaat)",
+        locatie: "Colijnsplaat, Zeeland (1980)",
+        url: "https://zoeken.collectiezeeland.nl",
+        tags: ["kotter", "vissersvaartuig", "brutoregisterton", "83,52 BRT"],
+        tekst: "Boomkorkotter (24,45 × 6,03 × 2,70 m, 300 pk, roepletters PDKC). Gemeten op 83,52 brutoregisterton (boven de 70 BRT-strafgrens), met vrijwel identieke buitenmaten als de TH 42 Jacomina Carolina (69,38 BRT)."
+      },
+      {
+        id: "reg_th36", land: "NL", cat: "register",
+        titel: "TH 36 Isabella — Hermeten van 70,33 BRT naar 68,49 BRT",
+        locatie: "Tholen, Zeeland (maart 1982)",
+        url: "https://zoeken.collectiezeeland.nl",
+        tags: ["kotter", "vissersvaartuig", "scheepsmeting", "spanten", "meting"],
+        tekst: "Kustkotter van fa. S.L. Schot & zn. (22,46 × 5,62 × 2,23 m, 63 GT). Door hermeting onder het Verdrag van Oslo zakte de tonnenmaat van 70,33 BRT naar 68,49 BRT, waardoor het vissersvaartuig onder de 70 BRT-grens kwam."
+      },
+      {
+        id: "reg_th42", land: "NL", cat: "register",
+        titel: "TH 42 Jacomina Carolina — 69,38 BRT tegenover 105 GT",
+        locatie: "Tholen, Zeeland (oktober 1985)",
+        url: "https://zoeken.collectiezeeland.nl",
+        tags: ["kotter", "vissersvaartuig", "brutoregisterton", "tonnenmaat", "spanten"],
+        tekst: "Kotter van P.C. Kegge (24,45 × 6,00 × 2,70 m, 300 pk). Combineert een Londen-1969 volume van 105 GT met een Oslo-1947 scheepsmeting van slechts 69,38 BRT door spant- en vrangoptimalisatie."
+      },
+      {
+        id: "con_rce_begrip", land: "NL", cat: "constructie",
+        titel: "RCE Kennisbank Begrip: 34cf5be3-8560-420a-8a87-e14d88f01d31",
+        locatie: "Rijksdienst voor het Cultureel Erfgoed (RCE)",
+        url: "https://kennis.cultureelerfgoed.nl/index.php/Begrip:34cf5be3-8560-420a-8a87-e14d88f01d31",
+        tags: ["RCE", "karveel", "karveel gebouwd", "overnaads", "scheepsbouw"],
+        tekst: "Directe RCE-begrippenreferentie voor maritieme scheepsbouwterminologie (karveelbouw / gladboordig). Gebruik de uitklapbare RCE-importmodule hierboven om de volledige begriptekst lokaal bij te indexeren."
+      }
+    ];
+
+    // =========================================================================
+    // 2. INVERTED PREFIX INDEX & BOOLEAN QUERY PARSER (EXACT, OR, AND, FIELDS)
+    // =========================================================================
+    const PREFIX_INDEX = new Map();
+    const SEARCH_BLOBS = [];
+    let activeFacet = "all";
+    let lastFiltered = [];
+
+    function norm(s) {
+      return String(s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function rebuildIndex() {
+      const t0 = performance.now();
+      PREFIX_INDEX.clear();
+      SEARCH_BLOBS.length = 0;
+
+      RECORDS.forEach((rec, idx) => {
+        const blob = norm(`${rec.titel} ${rec.locatie} ${rec.land} ${rec.cat} ${(rec.tags || []).join(" ")} ${rec.tekst}`);
+        SEARCH_BLOBS.push(blob);
+
+        const toks = new Set(blob.split(/[^a-z0-9]+/).filter(Boolean));
+        toks.forEach(tok => {
+          const lim = Math.min(tok.length, 14);
+          for (let l = 1; l <= lim; l++) {
+            const pref = tok.slice(0, l);
+            let bucket = PREFIX_INDEX.get(pref);
+            if (!bucket) {
+              bucket = new Set();
+              PREFIX_INDEX.set(pref, bucket);
+            }
+            bucket.add(idx);
+          }
+        });
+      });
+
+      const dt = performance.now() - t0;
+      document.getElementById("cntAll").textContent = RECORDS.length;
+      document.getElementById("lblTotal").textContent = RECORDS.length;
+      document.getElementById("lblIndexInfo").textContent =
+        `Prefix-index: ${PREFIX_INDEX.size.toLocaleString("nl-NL")} sleutels (${dt.toFixed(2).replace(".", ",")} ms)`;
+    }
+
+    // Tokenize query met behoud van exacte frasen tussen "..." en OR-groepen
+    function parseBooleanQuery(raw) {
+      const tokens = [];
+      const re = /"([^"]+)"|(\S+)/g;
+      let m;
+      while ((m = re.exec(raw)) !== null) {
+        if (m[1] !== undefined) {
+          tokens.push({ type: "phrase", val: norm(m[1]) });
+        } else {
+          const w = m[2];
+          if (w === "OR") {
+            tokens.push({ type: "or" });
+          } else if (w.includes(":")) {
+            const [k, v] = w.split(":");
+            tokens.push({ type: "field", key: k.toLowerCase(), val: norm(v) });
+          } else {
+            tokens.push({ type: "word", val: norm(w) });
+          }
+        }
+      }
+
+      // Groepeer tot AND-clausules waarbij elke clausule een lijst van OR-alternatieven bevat
+      const andClauses = [];
+      let i = 0;
+      while (i < tokens.length) {
+        const t = tokens[i];
+        if (t.type === "or") {
+          i++;
+          continue;
+        }
+        const orGroup = [t];
+        while (i + 2 < tokens.length && tokens[i + 1].type === "or") {
+          orGroup.push(tokens[i + 2]);
+          i += 2;
+        }
+        andClauses.push(orGroup);
+        i++;
+      }
+      return andClauses;
+    }
+
+    function matchAtom(idx, atom) {
+      const rec = RECORDS[idx];
+      if (atom.type === "field") {
+        if (atom.key === "land") return norm(rec.land) === atom.val;
+        if (atom.key === "cat") return norm(rec.cat).includes(atom.val);
+        return SEARCH_BLOBS[idx].includes(atom.val);
+      }
+      if (atom.type === "phrase") {
+        return SEARCH_BLOBS[idx].includes(atom.val);
+      }
+      // Prefix-lookup via O(1) index, fallback op substring
+      const clean = atom.val.replace(/[^a-z0-9]/g, "");
+      if (!clean) return true;
+      const bucket = PREFIX_INDEX.get(clean.slice(0, 14));
+      if (bucket) return bucket.has(idx);
+      return SEARCH_BLOBS[idx].includes(atom.val);
+    }
+
+    function highlightTerms(text, terms) {
+      let safe = escHtml(text);
+      terms.forEach(t => {
+        if (t.length < 2) return;
+        const esc = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        safe = safe.replace(new RegExp(`(${esc})`, "gi"), "<mark>$1</mark>");
+      });
+      return safe;
+    }
+
+    function updateExternalLinks(rawQ) {
+      const qClean = rawQ.trim() || "karveel";
+      const enc = encodeURIComponent(qClean);
+      document.getElementById("extColNL").href = `https://www.collectienederland.nl/?q=${enc}`;
+      document.getElementById("extScheep").href = `https://collectie.hetscheepvaartmuseum.nl/search/simple?q=${enc}`;
+      document.getElementById("extZeeland").href = `https://zoeken.collectiezeeland.nl/zoeken/Vrij_zoeken=${enc}/endless_scroll=off/aantalpp=12/?nav_id=1-1`;
+      document.getElementById("extDelpher").href = `https://www.delpher.nl/nl/kranten/results?query=${enc}`;
+      document.getElementById("extEuropeana").href = `https://www.europeana.eu/nl/search?query=${enc}`;
+    }
+
+    function runSearch() {
+      const t0 = performance.now();
+      const rawQ = document.getElementById("searchInput").value.trim();
+      updateExternalLinks(rawQ);
+
+      const andClauses = parseBooleanQuery(rawQ);
+      const hlTerms = [];
+      andClauses.forEach(group => {
+        group.forEach(atom => {
+          if (atom.type === "phrase" || atom.type === "word") hlTerms.push(atom.val);
+        });
+      });
+
+      const matches = [];
+      for (let i = 0; i < RECORDS.length; i++) {
+        const rec = RECORDS[i];
+
+        // Facetfilter
+        if (activeFacet === "museum_nl" && !(rec.cat === "museum" && rec.land === "NL")) continue;
+        if (activeFacet === "museum_pt" && !(rec.cat === "museum" && rec.land === "PT")) continue;
+        if (activeFacet === "constructie" && rec.cat !== "constructie") continue;
+        if (activeFacet === "meting" && rec.cat !== "meting") continue;
+        if (activeFacet === "register" && rec.cat !== "register") continue;
+
+        // Boolean AND over alle OR-groepen
+        let ok = true;
+        for (const orGroup of andClauses) {
+          let groupHit = false;
+          for (const atom of orGroup) {
+            if (matchAtom(i, atom)) {
+              groupHit = true;
+              break;
+            }
+          }
+          if (!groupHit) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) matches.push(rec);
+      }
+
+      lastFiltered = matches;
+      renderResults(matches, hlTerms);
+
+      const dt = performance.now() - t0;
+      document.getElementById("lblHits").textContent = matches.length;
+      document.getElementById("lblSpeed").textContent = `${dt.toFixed(2).replace(".", ",")} ms`;
+    }
+
+    function renderResults(rows, hlTerms) {
+      const grid = document.getElementById("resultsGrid");
+      if (!rows.length) {
+        grid.innerHTML = `
+          <div class="card" style="grid-column:1 / -1; text-align:center;">
+            Geen lokale treffers voor deze combinatie. Klik op <strong>Alle records</strong> of zet uw zoekterm direct door naar Collectie Nederland, Het Scheepvaartmuseum of Europeana hierboven.
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = rows.map(r => {
+        const cardCls = r.cat === "museum"
+          ? (r.land === "PT" ? "cat-museum-pt" : "cat-museum-nl")
+          : "cat-tech";
+        const landBadge = r.land === "PT"
+          ? `<span class="badge badge-pt">Portugal (PT)</span>`
+          : `<span class="badge badge-nl">Nederland (NL)</span>`;
+        const catBadge = `<span class="badge ${r.cat === "museum" ? "badge-neutral" : "badge-tech"}">${escHtml(r.cat)}</span>`;
+
+        return `
+          <article class="res-card ${cardCls}">
+            <div>
+              <div class="res-head">
+                <div>${landBadge} ${catBadge}</div>
+                <span style="color:var(--muted);">${escHtml(r.id)}</span>
+              </div>
+              <h3 class="res-title">${highlightTerms(r.titel, hlTerms)}</h3>
+              <div class="res-loc">${highlightTerms(r.locatie, hlTerms)}</div>
+              <p class="res-desc">${highlightTerms(r.tekst, hlTerms)}</p>
+            </div>
+            <div class="res-foot">
+              <span style="color:var(--muted);">${(r.tags || []).map(t => `#${escHtml(t)}`).join(" ")}</span>
+              ${r.url ? `<a href="${escHtml(r.url)}" target="_blank" rel="noopener noreferrer">Open bron &nearr;</a>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function setQuery(q, btn) {
+      document.querySelectorAll("#presetStrip .preset-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      // Reset facet naar 'all' zodat de 4 voorkeurzoekopdrachten altijd het volledige bestand doorzoeken
+      activeFacet = "all";
+      document.querySelectorAll("#chipStrip .chip").forEach((c, idx) => c.classList.toggle("active", idx === 0));
+      document.getElementById("searchInput").value = q;
+      runSearch();
+    }
+
+    function setFacet(facet, btn) {
+      activeFacet = facet;
+      document.querySelectorAll("#chipStrip .chip").forEach(c => c.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      runSearch();
+    }
+
+    function clearSearch() {
+      document.querySelectorAll("#presetStrip .preset-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("searchInput").value = "";
+      document.getElementById("searchInput").focus();
+      runSearch();
+    }
+
+    // =========================================================================
+    // 3. RCE IMPORT-MODULE & EXPORT (MD / CSV / JSON)
+    // =========================================================================
+    function importRceRecords() {
+      const raw = document.getElementById("rceImportInput").value.trim();
+      const fb = document.getElementById("importFeedback");
+      if (!raw) {
+        fb.textContent = "Plak eerst tekst in het invoerveld.";
+        return;
+      }
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach(line => {
+        const parts = line.split("|").map(s => s.trim());
+        const titel = parts[0] || "RCE Kennisbank Import";
+        const land = (parts[1] && parts[1].toUpperCase() === "PT") ? "PT" : "NL";
+        const cat = (parts[2] && ["museum", "constructie", "meting", "register"].includes(parts[2].toLowerCase()))
+          ? parts[2].toLowerCase()
+          : "constructie";
+        const tekst = parts[3] || line;
+        RECORDS.unshift({
+          id: "imp_" + Date.now() + "_" + added,
+          land, cat, titel,
+          locatie: "Lokaal geïmporteerd (RCE / eigen bron)",
+          url: "https://kennis.cultureelerfgoed.nl/index.php/Begrip:34cf5be3-8560-420a-8a87-e14d88f01d31",
+          tags: ["RCE", "import", "karveel"],
+          tekst
+        });
+        added++;
+      });
+
+      rebuildIndex();
+      runSearch();
+      document.getElementById("rceImportInput").value = "";
+      fb.textContent = `${added} record(s) lokaal bij-geïndexeerd!`;
+      setTimeout(() => fb.textContent = "", 3200);
+    }
+
+    function exportResults(format) {
+      const q = document.getElementById("searchInput").value.trim() || "(alle records)";
+      let content = "", mime = "", ext = "";
+      if (format === "json") {
+        content = JSON.stringify({ zoekopdracht: q, aantal: lastFiltered.length, resultaten: lastFiltered }, null, 2);
+        mime = "application/json;charset=utf-8";
+        ext = "json";
+      } else if (format === "csv") {
+        const cols = ["id", "land", "cat", "titel", "locatie", "url", "tekst"];
+        const out = [cols.join(";")];
+        lastFiltered.forEach(r => out.push(cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(";")));
+        content = "\uFEFF" + out.join("\n");
+        mime = "text/csv;charset=utf-8";
+        ext = "csv";
+      } else {
+        const md = [
+          `# Zoekexport — Karveel, Scheepsmeting (BRT) & Scheepvaartmusea`,
+          ``,
+          `* **Zoekopdracht:** \`${q}\``,
+          `* **Aantal treffers:** ${lastFiltered.length}`,
+          ``,
+          `| Land | Categorie | Titel | Locatie | Bron |`,
+          `| :---: | :--- | :--- | :--- | :--- |`
+        ];
+        lastFiltered.forEach(r => {
+          md.push(`| ${r.land} | ${r.cat} | **${r.titel}** | ${r.locatie} | ${r.url || "—"} |`);
+        });
+        md.push("", "---", "*Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.*");
+        content = md.join("\n");
+        mime = "text/markdown;charset=utf-8";
+        ext = "md";
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `karveel_scheepsmeting_export.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+    }
+
+    // =========================================================================
+    // 4. INTERACTIEVE SVG-VERGELIJKER: OVERNAADS VS. KARVEEL & OSLO BRT
+    // =========================================================================
+    const BRT_M3 = 2.831685;
+    const C_VOL = 0.62;
+    const V_BOVEN = 16.0;
+
+    function fmt(n, dec = 2) {
+      return n.toFixed(dec).replace(".", ",");
+    }
+
+    function drawHullCrossSection(svgId, isClinker, B, D, wM, hM, brt) {
+      const svg = document.getElementById(svgId);
+      svg.innerHTML = "";
+      const ns = "http://www.w3.org/2000/svg";
+      const add = (tag, attrs, text) => {
+        const el = document.createElementNS(ns, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        if (text !== undefined) el.textContent = text;
+        svg.appendChild(el);
+        return el;
+      };
+
+      const cx = 220;
+      const deckY = 40;
+      const scale = Math.min(36, 320 / B, 145 / D);
+
+      const halfW = (B / 2) * scale;
+      const depthPx = D * scale;
+      const wPx = Math.min(halfW * 0.45, wM * scale);
+      const hPx = Math.min(depthPx * 0.55, hM * scale);
+
+      const leftX = cx - halfW;
+      const rightX = cx + halfW;
+      const keelY = deckY + depthPx;
+
+      // Buitenromp: Overnaads (trapsgewijs overlappende huidgangen) vs. Karveel (gladboordig)
+      if (isClinker) {
+        const steps = 6;
+        const stepH = depthPx / steps;
+        let ptsL = `M ${leftX} ${deckY}`;
+        let ptsR = `M ${rightX} ${deckY}`;
+        for (let s = 0; s < steps; s++) {
+          const y1 = deckY + s * stepH;
+          const y2 = y1 + stepH;
+          const inset1 = (s * s) * 1.4;
+          const inset2 = ((s + 1) * (s + 1)) * 1.4;
+          // Trapsgewijze klinker-overlap
+          ptsL += ` L ${leftX + inset1} ${y2} L ${leftX + inset2 + 4} ${y2 - 2}`;
+          ptsR += ` L ${rightX - inset1} ${y2} L ${rightX - inset2 - 4} ${y2 - 2}`;
+        }
+        // Teken gevulde romp + trapsgewijze buitenlijnen
+        const basePath = `M ${leftX} ${deckY} L ${rightX} ${deckY} L ${rightX - 18} ${keelY} L ${leftX + 18} ${keelY} Z`;
+        add("path", { d: basePath, fill: "#ececec", stroke: "none" });
+        add("path", { d: ptsL, fill: "none", stroke: "#1f4e78", "stroke-width": "3.2" });
+        add("path", { d: ptsR, fill: "none", stroke: "#1f4e78", "stroke-width": "3.2" });
+        add("line", { x1: leftX, y1: deckY, x2: rightX, y2: deckY, stroke: "#141414", "stroke-width": "2.5" });
+        add("line", { x1: leftX + 22, y1: keelY, x2: rightX - 22, y2: keelY, stroke: "#1f4e78", "stroke-width": "3" });
+      } else {
+        const bilgeR = 24;
+        const outerPath = `M ${leftX} ${deckY}
+          L ${rightX} ${deckY}
+          L ${rightX} ${keelY - bilgeR}
+          Q ${rightX} ${keelY} ${rightX - bilgeR} ${keelY}
+          L ${leftX + bilgeR} ${keelY}
+          Q ${leftX} ${keelY} ${leftX} ${keelY - bilgeR} Z`;
+        add("path", { d: outerPath, fill: "#e8e8e8", stroke: "#141414", "stroke-width": "3.2" });
+      }
+
+      // Binnenzijde spanten en vrangen (Oslo-meetvolume)
+      const inLeft = leftX + wPx;
+      const inRight = rightX - wPx;
+      const inKeel = keelY - hPx;
+      const over = brt > 70;
+
+      add("rect", {
+        x: inLeft,
+        y: deckY,
+        width: Math.max(20, inRight - inLeft),
+        height: Math.max(20, inKeel - deckY),
+        fill: over ? "rgba(163, 28, 28, 0.20)" : "rgba(31, 110, 61, 0.20)",
+        stroke: over ? "#a31c1c" : "#1f6e3d",
+        "stroke-width": "2.2",
+        "stroke-dasharray": "5,3"
+      });
+
+      // Labels
+      add("text", { x: cx, y: 22, "text-anchor": "middle", "font-size": "12px", "font-weight": "bold", fill: "#141414" },
+        `Buitenbreedte B = ${fmt(B)} m | Holte D = ${fmt(D)} m`);
+      add("text", { x: cx, y: deckY + (inKeel - deckY) / 2 - 4, "text-anchor": "middle", "font-size": "13px", "font-weight": "bold", fill: over ? "#a31c1c" : "#1f6e3d" },
+        isClinker ? "Overnaads binnenvolume" : "Karveel Oslo-meetvolume");
+      add("text", { x: cx, y: deckY + (inKeel - deckY) / 2 + 14, "text-anchor": "middle", "font-size": "11px", "font-weight": "bold", fill: "#141414" },
+        `B_in = ${fmt(B - 2 * wM)} m × D_in = ${fmt(D - hM)} m`);
+      add("text", { x: cx, y: keelY + 22, "text-anchor": "middle", "font-size": "11px", "font-weight": "bold", fill: "#4a4a4a" },
+        `Spant w = ${(wM * 100).toFixed(0)} cm (2×) | Vrang h = ${(hM * 100).toFixed(0)} cm`);
+    }
+
+    function updateSvgCompare() {
+      const L = parseFloat(document.getElementById("slL").value);
+      const B = parseFloat(document.getElementById("slB").value);
+      const D = parseFloat(document.getElementById("slD").value);
+      const wCm = parseFloat(document.getElementById("slW").value);
+      const hCm = parseFloat(document.getElementById("slH").value);
+
+      document.getElementById("valL").textContent = fmt(L, 2);
+      document.getElementById("valB").textContent = fmt(B, 2);
+      document.getElementById("valD").textContent = fmt(D, 2);
+      document.getElementById("valW").textContent = wCm;
+      document.getElementById("valH").textContent = hCm;
+
+      const wM = wCm / 100;
+      const hM = hCm / 100;
+      const bIn = Math.max(0.5, B - 2 * wM);
+      const dIn = Math.max(0.5, D - hM);
+
+      const vOslo = L * bIn * dIn * C_VOL + V_BOVEN;
+      const brt = vOslo / BRT_M3;
+      const vMoulded = L * B * D * C_VOL + V_BOVEN;
+      const gt = (0.2 + 0.02 * Math.log10(vMoulded)) * vMoulded;
+      const over70 = brt > 70.0;
+
+      drawHullCrossSection("svgClinker", true, B, D, wM, hM, brt);
+      drawHullCrossSection("svgCarvel", false, B, D, wM, hM, brt);
+
+      document.getElementById("kpiStrip").innerHTML = `
+        <div class="kpi-box ${over70 ? "over70" : "under70"}">
+          <span class="kpi-label">Oslo 1947 Tonnage (BRT)</span>
+          <span class="kpi-val" style="color:${over70 ? "var(--accent)" : "var(--green)"};">${fmt(brt)} BRT</span>
+          <span style="font-size:0.8rem; font-weight:700;">${over70 ? "OVERTREDING (> 70 BRT)" : "TOEGESTAAN (≤ 70 BRT)"}</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Oslo Meetvolume (V<sub>Oslo</sub>)</span>
+          <span class="kpi-val">${fmt(vOslo)} m&sup3;</span>
+          <span style="font-size:0.8rem; color:var(--muted);">Limiet 70 BRT = 198,22 m&sup3;</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Londen 1969 (GT — Invariant)</span>
+          <span class="kpi-val" style="color:var(--blue);">${fmt(gt)} GT</span>
+          <span style="font-size:0.8rem; color:var(--muted);">V<sub>moulded</sub> = ${fmt(vMoulded)} m&sup3;</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Binnenmaten (spant &amp; vrang)</span>
+          <span class="kpi-val">${fmt(bIn)} &times; ${fmt(dIn)} m</span>
+          <span style="font-size:0.8rem; color:var(--muted);">w = ${wCm} cm | h = ${hCm} cm</span>
+        </div>
+      `;
+    }
+
+    // Sneltoets '/' voor directe focus op het zoekveld
+    document.addEventListener("keydown", e => {
+      if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        const inp = document.getElementById("searchInput");
+        inp.focus();
+        inp.select();
+      }
+    });
+
+    // Initialisatie
+    rebuildIndex();
+    runSearch();
+    updateSvgCompare();
+  </script>
+</body>
+</html>
