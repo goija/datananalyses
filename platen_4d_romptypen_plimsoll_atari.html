@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4D Platen — Romptypen, Uitwateringslijnen (Plimsoll) &amp; Atari 1983</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FDF6F6;
+      --surface-alt: #FAF0F0;
+      --accent: #A31C1C;
+      --accent-dark: #7A1414;
+      --accent-soft: rgba(163, 28, 28, 0.12);
+      --text: #111111;
+      --text-muted: #4A3838;
+      --border: #D9B8B8;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 19px;
+      line-height: 1.55;
+    }
+
+    header {
+      border-bottom: 4px solid var(--accent);
+      background-color: var(--surface);
+      padding: 1.4rem 2rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.3rem 0;
+      font-size: 1.75rem;
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem 2rem;
+      display: grid;
+      gap: 1.75rem;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .grid-main, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    section.card {
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      padding: 1.35rem 1.45rem;
+    }
+
+    section.card h2 {
+      margin-top: 0;
+      margin-bottom: 0.9rem;
+      font-size: 1.32rem;
+      color: var(--accent);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.95rem 1.15rem;
+      margin-bottom: 1rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 1rem;
+    }
+
+    .control-row label {
+      font-weight: 600;
+      font-size: 0.93rem;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 175px;
+      height: 8px;
+      cursor: pointer;
+    }
+
+    select {
+      font-family: var(--font-sans);
+      font-size: 0.93rem;
+      padding: 0.35rem 0.65rem;
+      border: 2px solid var(--accent);
+      border-radius: 4px;
+      background: #FFFFFF;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 4px;
+      border: 2px solid var(--accent);
+      background: var(--bg);
+      color: var(--accent);
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    button:hover,
+    button.active {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.5rem 0.9rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 19px;
+      height: 19px;
+      cursor: pointer;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    canvas#stage4d {
+      display: block;
+      width: 100%;
+      height: 560px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas#stage4d:active {
+      cursor: grabbing;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 0.15rem 0.45rem;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .readout-box {
+      background: var(--surface);
+      border-left: 5px solid var(--accent);
+      padding: 0.85rem 1.05rem;
+      margin-top: 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.45rem 0.9rem;
+    }
+
+    .readout-box span.val {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.1rem 0.48rem;
+      border-radius: 3px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .list-scroll {
+      max-height: 540px;
+      overflow-y: auto;
+      display: grid;
+      gap: 0.45rem;
+      padding-right: 0.25rem;
+    }
+
+    .item-btn {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 4px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 500;
+    }
+
+    .item-btn:hover,
+    .item-btn.selected {
+      border-color: var(--accent);
+      background: #FFFFFF;
+      color: var(--text);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .item-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.65rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #FFFBFB;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>4D Platen-Werkbank: Romptypen (1&ndash;13), Uitwateringslijnen &amp; Atari 1983</h1>
+    <p>Interactieve 3D/4D-reconstructie (x, y, z + tijd t + 4D-morfing/diepgang w) van de drie ingevoerde platen</p>
+  </header>
+
+  <main>
+    <div class="grid-main">
+      <!-- LINKER KOLOM: 4D CANVAS -->
+      <section class="card">
+        <h2>1. Interactief 4D-Viewport</h2>
+
+        <div class="controls-panel">
+          <div class="control-row">
+            <label>Actieve plaat:</label>
+            <button type="button" class="plate-btn active" data-plate="romp">Plaat 1: Romptypen (1&ndash;13 &amp; I&ndash;IV)</button>
+            <button type="button" class="plate-btn" data-plate="plimsoll">Plaat 2: Uitwateringslijnen (Plimsoll)</button>
+            <button type="button" class="plate-btn" data-plate="atari">Plaat 3: Atari of America (1983)</button>
+          </div>
+
+          <div class="control-row">
+            <button type="button" id="btnPlay4D">Start 4D-tijd (t)</button>
+            <label for="sliderW">4D-As w: <span id="valW" class="badge">0%</span></label>
+            <input type="range" id="sliderW" min="0" max="100" value="0" />
+            <label for="selZone">Waterzone (Plimsoll):</label>
+            <select id="selZone">
+              <option value="TF">TF / TZW (Tropisch Zoet)</option>
+              <option value="SF">SF / ZW (Zomer Zoet)</option>
+              <option value="T">T (Tropisch Zeewater)</option>
+              <option value="S" selected>S / Z (Zomer Zeewater)</option>
+              <option value="W">W (Winter Zeewater)</option>
+              <option value="WNA">WNA (Winter Noord-Atlantisch)</option>
+            </select>
+          </div>
+
+          <div class="control-row">
+            <label>Camera:</label>
+            <button type="button" class="cam-btn active" data-cam="iso">3D Iso</button>
+            <button type="button" class="cam-btn" data-cam="side">Zij-aanzicht</button>
+            <button type="button" class="cam-btn" data-cam="front">Dwarsdoorsnede</button>
+            <button type="button" id="btnZoomIn">Zoom +</button>
+            <button type="button" id="btnZoomOut">Zoom &minus;</button>
+          </div>
+
+          <!-- Extra lagen (allemaal standaard UIT) -->
+          <div class="toggles" aria-label="Extra 4D-lagen (standaard uit)">
+            <label class="toggle-item">
+              <input type="checkbox" id="chkLumber" />
+              <span>Houtvaart / Deklast (LTF&ndash;LWNA)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkSailMark" />
+              <span>Zeilvaartuig-merk (B: F &amp; WNA)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkSI" />
+              <span>Nederlands merk S.I. i.p.v. L.R.</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkCrossSec" />
+              <span>4D Dwarsdoorsnede-vlak (B: I&ndash;IV)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkWaves" />
+              <span>4D Golfbeweging &amp; Schaduwveld</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="stage4d" width="960" height="560"></canvas>
+          <div class="canvas-hint">Sleep om in 3D te draaien &middot; Scroll om te zoomen</div>
+        </div>
+
+        <div class="readout-box">
+          <div>Actieve plaat: <span class="val" id="roPlate">Romptypen (1&ndash;13)</span></div>
+          <div>4D-Tijd t: <span class="val" id="roTime">0,0 s</span></div>
+          <div>4D-Parameter w: <span class="val" id="roW">0%</span></div>
+          <div>Vrijboord / Klasse: <span class="val" id="roFreeboard">I &mdash; Voldekschip</span></div>
+          <div>Waterlijn / Diepgang: <span class="val" id="roDraft">S (Zomer) &middot; XX ft</span></div>
+          <div>Autoriteit: <span class="val" id="roAuth">L.R. (Lloyd&apos;s Register)</span></div>
+        </div>
+      </section>
+
+      <!-- RECHTER KOLOM: KEUZELIJST PER PLAAT -->
+      <section class="card">
+        <h2 id="sideTitle">2. Romptypen (1&ndash;13) &amp; Vrijboord (I&ndash;IV)</h2>
+        <p id="sideDesc" style="margin-top:0; font-size:0.92rem; color:var(--text-muted);">
+          Selecteer een romptype uit plaat 1 om het 3D/4D-model direct om te vormen.
+        </p>
+        <div class="list-scroll" id="sideList"></div>
+      </section>
+    </div>
+
+    <!-- ONDERSTE SECTIE: REFERENTIETABELLEN VAN DE DRIE PLATEN -->
+    <div class="grid-2">
+      <section class="card">
+        <h2>3. Overzicht Uitwateringslijnen &amp; Diepgang (Plaat 2)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Code (Int. / NL)</th>
+              <th>Houtvaart (L)</th>
+              <th>Betekenis</th>
+              <th>Relatieve diepgang</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>TF</strong> / TZW</td><td>LTF</td><td>Tropisch zoetwater</td><td>Diepst (+24 cm t.o.v. S)</td></tr>
+            <tr><td><strong>SF</strong> / ZW</td><td>LSF</td><td>Zomer in zoetwater</td><td>+14 cm t.o.v. S</td></tr>
+            <tr><td><strong>T</strong></td><td>LT</td><td>Tropische zeeën</td><td>+10 cm t.o.v. S</td></tr>
+            <tr><td><strong>S</strong> / Z</td><td>LS</td><td>Zomerdiepgang in zeewater</td><td>Referentie (Plimsoll-as)</td></tr>
+            <tr><td><strong>W</strong></td><td>LW</td><td>Winterdiepgang in zeewater</td><td>&minus;10 cm t.o.v. S</td></tr>
+            <tr><td><strong>WNA</strong></td><td>LWNA</td><td>Winter Noord-Atlantisch</td><td>&minus;15 cm (minst diep)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>4. Vrijboordhoogten (B: I&ndash;IV) &amp; Atari-scène (1983)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Element / Type</th>
+              <th>Dek / Laag</th>
+              <th>Kenmerk in 4D-projectie</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>I. Voldekschip</strong></td><td>1 Hoofdd. / 2 Tussendek</td><td>Hoogste sterkte-eisen, kleinste vrijboord</td></tr>
+            <tr><td><strong>II. Spardekschip</strong></td><td>3 Spardek (lichter)</td><td>Minder toegestane diepgang boven hoofdd.</td></tr>
+            <tr><td><strong>III. Tentdekschip</strong></td><td>4 Tentdek (zeer licht)</td><td>Groot vrijboord, lichte bovenbouw</td></tr>
+            <tr><td><strong>IV. Shelterdekschip</strong></td><td>5 Shelterdek</td><td>Open (tonnage-luikhoofd) of gesloten</td></tr>
+            <tr><td><strong>Atari 1983 (Kurt Vargo)</strong></td><td>Terrassen &amp; Boogwiel</td><td>Tempel (W), Kremlin (O), 4-delige boog &amp; agenten</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================================
+      // 1. DATA VAN DE DRIE PLATEN
+      // =========================================================================
+      const HULL_TYPES = [
+        { id: 1,  name: "Gladdekschip met twee dekken", freeboard: "I — Voldekschip", color: "#A31C1C", decks: 2, shape: "flush",     profile: "standard", fb: 0.25 },
+        { id: 2,  name: "Schip met bak en kampanje",    freeboard: "I — Voldekschip", color: "#7A1414", decks: 2, shape: "poop_foc",  profile: "standard", fb: 0.28 },
+        { id: 3,  name: "Kuildekschip (drie-eilanden, kortebrug)", freeboard: "I — Voldekschip", color: "#7A1414", decks: 2, shape: "three_short", profile: "standard", fb: 0.28 },
+        { id: 4,  name: "Drie-eilanden-schip (verlengde brug)",    freeboard: "I — Voldekschip", color: "#7A1414", decks: 2, shape: "three_long",  profile: "standard", fb: 0.28 },
+        { id: 5,  name: "Spardekschip",                 freeboard: "II — Spardekschip", color: "#B8860B", decks: 3, shape: "spar",      profile: "standard", fb: 0.42 },
+        { id: 6,  name: "Tentdekschip",                 freeboard: "III — Tentdekschip", color: "#2B547E", decks: 3, shape: "awning",  profile: "standard", fb: 0.56 },
+        { id: 7,  name: "Kuildekschip met voorkuil",    freeboard: "II — Spardekschip", color: "#6B5B5B", decks: 2, shape: "fore_well", profile: "standard", fb: 0.36 },
+        { id: 8,  name: "Open shelterdekschip (schutdek)", freeboard: "IV — Shelterdekschip", color: "#2E5A44", decks: 3, shape: "open_shelter", profile: "standard", fb: 0.62 },
+        { id: 9,  name: "Gesloten shelterdekschip",     freeboard: "IV — Shelterdekschip", color: "#2E5A44", decks: 3, shape: "closed_shelter", profile: "standard", fb: 0.32 },
+        { id: 10, name: "Schip met verhoogd achterdek", freeboard: "I — Voldekschip", color: "#5A4A4A", decks: 2, shape: "raised_qtr", profile: "standard", fb: 0.30 },
+        { id: 11, name: "Verhoogd achterdek + verlengde brug", freeboard: "I — Voldekschip", color: "#5A4A4A", decks: 2, shape: "raised_qtr_long", profile: "standard", fb: 0.30 },
+        { id: 12, name: "Torendekschip (turret deck ship)", freeboard: "I — Voldekschip", color: "#A31C1C", decks: 2, shape: "turret",  profile: "turret", fb: 0.34 },
+        { id: 13, name: "Kofferdekschip (trunk deck ship)", freeboard: "I — Voldekschip", color: "#A31C1C", decks: 2, shape: "trunk",   profile: "trunk",  fb: 0.34 }
+      ];
+
+      const PLIMSOLL_ZONES = {
+        TF:  { label: "TF / TZW (Tropisch Zoet)", draftShift:  0.48, feet: "XXI",   romanVal: 21.0 },
+        SF:  { label: "SF / ZW (Zomer Zoet)",     draftShift:  0.28, feet: "XX½",   romanVal: 20.5 },
+        T:   { label: "T (Tropisch Zeewater)",    draftShift:  0.20, feet: "XX¼",   romanVal: 20.25 },
+        S:   { label: "S / Z (Zomer Zeewater)",   draftShift:  0.00, feet: "XX",    romanVal: 20.0 },
+        W:   { label: "W (Winter Zeewater)",      draftShift: -0.20, feet: "XIX½",  romanVal: 19.5 },
+        WNA: { label: "WNA (Winter N-Atlantisch)", draftShift: -0.32, feet: "XIX",  romanVal: 19.0 }
+      };
+
+      const ATARI_ELEMENTS = [
+        { id: "A1", name: "Klassieke Tempel (West / Links)", desc: "Witte zuilengalerij op het linker bovenplateau" },
+        { id: "A2", name: "Kremlin Koepeltorens (Oost / Rechts)", desc: "Roze-rode torens met gouden uikoepels rechts" },
+        { id: "A3", name: "Centraal 4-delig Boogwiel & Oog", desc: "Halve cirkel met 4 sectoren en silhouetten (draait in 4D)" },
+        { id: "A4", name: "Rood-Wit Geblokt Bastion ('S')", desc: "Trapsgewijze geblokte hoek linksonder met figuur 'S'" },
+        { id: "A5", name: "Terrasmuren & Agenten met Schaduw", desc: "4 horizontale niveaus met rode, blauwe en lila spionnen" }
+      ];
+
+      // =========================================================================
+      // 2. STATE & 3D/4D PROJECTIE-ENGINE
+      // =========================================================================
+      const canvas = document.getElementById("stage4d");
+      const ctx = canvas.getContext("2d");
+
+      const state = {
+        plate: "romp",       // "romp" | "plimsoll" | "atari"
+        hullId: 1,
+        zone: "S",
+        atariFocus: null,
+        yaw: -0.52,
+        pitch: 0.24,
+        zoom: 48,
+        playing: false,
+        t: 0,
+        w: 0,                // 0..1 (4D-as: snijvlak / diepgang-morf / fase)
+        showLumber: false,
+        showSailMark: false,
+        showSI: false,
+        showCrossSec: false,
+        showWaves: false
+      };
+
+      function project3D(pt) {
+        const [x, y, z] = pt;
+        const cy = Math.cos(state.yaw);
+        const sy = Math.sin(state.yaw);
+        const rx = x * cy - y * sy;
+        const ry = x * sy + y * cy;
+
+        const cp = Math.cos(state.pitch);
+        const sp = Math.sin(state.pitch);
+        const depth = ry * cp - z * sp;
+        const rz = ry * sp + z * cp;
+
+        const fov = 26.0;
+        const persp = fov / (fov + depth * 0.55);
+        const scale = state.zoom * persp;
+
+        return {
+          sx: canvas.width * 0.5 + rx * scale,
+          sy: canvas.height * 0.56 - rz * scale,
+          depth,
+          scale
+        };
+      }
+
+      function drawPoly3D(pts, stroke, lw, fill, dash) {
+        if (pts.length < 2) return;
+        ctx.save();
+        ctx.beginPath();
+        if (dash) ctx.setLineDash(dash);
+        pts.forEach((p, idx) => {
+          const pr = project3D(p);
+          if (idx === 0) ctx.moveTo(pr.sx, pr.sy);
+          else ctx.lineTo(pr.sx, pr.sy);
+        });
+        if (fill) {
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawBox3D(cx, cy, cz, dx, dy, dz, stroke, lw, fill) {
+        const hx = dx / 2, hy = dy / 2, hz = dz / 2;
+        const c = [
+          [cx - hx, cy - hy, cz - hz], [cx + hx, cy - hy, cz - hz],
+          [cx + hx, cy + hy, cz - hz], [cx - hx, cy + hy, cz - hz],
+          [cx - hx, cy - hy, cz + hz], [cx + hx, cy - hy, cz + hz],
+          [cx + hx, cy + hy, cz + hz], [cx - hx, cy + hy, cz + hz]
+        ];
+        const faces = [
+          [4, 5, 6, 7], // boven
+          [0, 1, 5, 4], // voor
+          [2, 3, 7, 6], // achter
+          [1, 2, 6, 5], // rechts
+          [3, 0, 4, 7]  // links
+        ];
+        faces.forEach((f) => {
+          drawPoly3D([c[f[0]], c[f[1]], c[f[2]], c[f[3]], c[f[0]]], stroke, lw, fill);
+        });
+      }
+
+      function applyWaveMotion(pt) {
+        if (!state.showWaves) return pt;
+        const [x, y, z] = pt;
+        const roll = 0.08 * Math.sin(state.t * 1.4);
+        const pitch = 0.04 * Math.sin(state.t * 1.0 + 0.6);
+        const heave = 0.16 * Math.sin(state.t * 1.2);
+        const y1 = y * Math.cos(roll) - z * Math.sin(roll);
+        const z1 = y * Math.sin(roll) + z * Math.cos(roll);
+        const x2 = x * Math.cos(pitch) + z1 * Math.sin(pitch);
+        const z2 = -x * Math.sin(pitch) + z1 * Math.cos(pitch) + heave;
+        return [x2, y1, z2];
+      }
+
+      // =========================================================================
+      // 3. RENDER PLAAT 1: ROMPTYPEN (1-13) & VRIJBOORDHOOGTEN (B: I-IV)
+      // =========================================================================
+      function getHullCrossSection(x, hull, side) {
+        // Halve lengte = 6.5, breedte = 2.0
+        const L = 6.5;
+        const u = (x + L) / (2 * L);
+        if (u <= 0 || u >= 1) return [[x, 0, 0]];
+        const beamFactor = Math.min(1, Math.sin(Math.pow(u, 0.8) * Math.PI) * 1.28);
+        const halfB = 1.35 * beamFactor;
+
+        // Bepaal hoogte van zijwand op basis van romptype
+        let zTop = 1.05;
+        if (hull.shape === "poop_foc") {
+          if (x > 3.6 || x < -4.0) zTop = 1.55;
+        } else if (hull.shape === "three_short") {
+          if (x > 3.8 || x < -4.1 || (x > -1.1 && x < 1.1)) zTop = 1.55;
+        } else if (hull.shape === "three_long") {
+          if (x > 3.8 || x < -4.1 || (x > -2.3 && x < 2.2)) zTop = 1.55;
+        } else if (hull.shape === "spar") {
+          zTop = 1.55;
+        } else if (hull.shape === "awning" || hull.shape === "open_shelter" || hull.shape === "closed_shelter") {
+          zTop = 1.72;
+          if (hull.shape === "open_shelter" && x > -3.2 && x < -2.4) zTop = 1.15; // Tonnage-luikhoofd
+        } else if (hull.shape === "fore_well") {
+          if (x > 3.8 || x < 1.8) zTop = 1.55;
+        } else if (hull.shape === "raised_qtr") {
+          if (x < -0.5) zTop = 1.48;
+          if (x > 3.8) zTop = 1.55;
+        } else if (hull.shape === "raised_qtr_long") {
+          if (x < 1.8) zTop = 1.52;
+          if (x > 3.8) zTop = 1.55;
+        }
+
+        const zBot = -1.15;
+        if (hull.profile === "turret") {
+          // 12. Torendekschip (afgeronde boorden naar binnen + smalle bovenbouw)
+          return [
+            [x, 0, zBot],
+            [x, side * halfB * 0.96, zBot + 0.15],
+            [x, side * halfB, 0.35],
+            [x, side * halfB * 0.55, 0.95],
+            [x, side * halfB * 0.52, 1.58],
+            [x, 0, 1.62]
+          ];
+        }
+        if (hull.profile === "trunk") {
+          // 13. Kofferdekschip (rechte zijwand, schuin/vlak dek + rechthoekige koffer)
+          return [
+            [x, 0, zBot],
+            [x, side * halfB * 0.95, zBot + 0.12],
+            [x, side * halfB, 0.85],
+            [x, side * halfB * 0.56, 0.92],
+            [x, side * halfB * 0.56, 1.58],
+            [x, 0, 1.60]
+          ];
+        }
+        // Standaard scheepsprofiel (1..11)
+        return [
+          [x, 0, zBot],
+          [x, side * halfB * 0.92, zBot + 0.12],
+          [x, side * halfB, 0.0],
+          [x, side * halfB, zTop],
+          [x, 0, zTop + 0.06]
+        ];
+      }
+
+      function renderHullPlate() {
+        const hull = HULL_TYPES.find((h) => h.id === state.hullId) || HULL_TYPES[0];
+        const zone = PLIMSOLL_ZONES[state.zone];
+        const lumberExtra = state.showLumber ? 0.16 : 0;
+        const waterZ = -0.15 + zone.draftShift * 0.55 + lumberExtra;
+
+        // 4D Snijvlak xCut op basis van slider w (0 = heel schip, >0 snijdt open)
+        const xCut = state.w > 0.01 ? 6.5 - state.w * 12.5 : 7.0;
+
+        // Golfveld indien ingeschakeld
+        if (state.showWaves) {
+          for (let wy = -4.5; wy <= 4.5; wy += 1.5) {
+            const pts = [];
+            for (let wx = -8; wx <= 8; wx += 0.8) {
+              const wz = waterZ + 0.14 * Math.sin(wx * 0.65 - state.t * 1.6 + wy * 0.3);
+              pts.push([wx, wy, wz]);
+            }
+            drawPoly3D(pts, "rgba(163, 28, 28, 0.24)", 1.0);
+          }
+        }
+
+        // Spanten tekenen
+        const xs = [];
+        for (let i = 0; i <= 22; i++) xs.push(-6.5 + (i / 22) * 13.0);
+
+        xs.forEach((x, idx) => {
+          if (x > xCut) return;
+          const sb = getHullCrossSection(x, hull, 1).map(applyWaveMotion);
+          const bb = getHullCrossSection(x, hull, -1).map(applyWaveMotion);
+          const isMajor = idx % 2 === 0;
+          drawPoly3D(sb, isMajor ? hull.color : "#C2A3A3", isMajor ? 1.4 : 0.8);
+          drawPoly3D(bb, isMajor ? hull.color : "#C2A3A3", isMajor ? 1.4 : 0.8);
+        });
+
+        // Langslijnen (kiel, kim, waterlijn, dekrand)
+        const nVerts = getHullCrossSection(0, hull, 1).length;
+        for (let v = 0; v < nVerts; v++) {
+          const lineSB = [];
+          const lineBB = [];
+          xs.forEach((x) => {
+            if (x > xCut) return;
+            const sb = getHullCrossSection(x, hull, 1);
+            const bb = getHullCrossSection(x, hull, -1);
+            if (sb[v]) lineSB.push(applyWaveMotion(sb[v]));
+            if (bb[v]) lineBB.push(applyWaveMotion(bb[v]));
+          });
+          const isDeck = v === nVerts - 2;
+          const isWater = v === 2;
+          drawPoly3D(lineSB, isDeck ? "#111111" : isWater ? "#A31C1C" : hull.color, isDeck ? 2.1 : 1.15);
+          drawPoly3D(lineBB, isDeck ? "#111111" : isWater ? "#A31C1C" : hull.color, isDeck ? 2.1 : 1.15);
+        }
+
+        // Schoorsteen & masten (schetsstijl plaat 1)
+        if (-0.2 <= xCut) {
+          drawBox3D(-0.2, 0, 2.35, 0.85, 0.55, 1.35, "#111111", 1.5, "rgba(163, 28, 28, 0.14)");
+        }
+        [-3.1, 2.8].forEach((mx) => {
+          if (mx <= xCut) {
+            drawPoly3D([applyWaveMotion([mx, 0, 1.2]), applyWaveMotion([mx, 0, 4.1])], "#111111", 2.0);
+          }
+        });
+
+        // 4D Dwarsdoorsnede-highlight (Plaat 1B: Vrijboordhoogten I–IV)
+        if (state.showCrossSec || state.w > 0.01) {
+          const slicePos = state.w > 0.01 ? xCut : 0.0;
+          const sb = getHullCrossSection(slicePos, hull, 1).map(applyWaveMotion);
+          const bb = getHullCrossSection(slicePos, hull, -1).reverse().map(applyWaveMotion);
+          const loop = sb.concat(bb, [sb[0]]);
+          drawPoly3D(loop, "#A31C1C", 2.8, "rgba(163, 28, 28, 0.16)");
+
+          // Deklijnen in doorsnede (1 Hoofdd., 2 Tussendek, 3/4/5)
+          const halfB = 1.32;
+          [0.05, 0.85].forEach((dz) => {
+            drawPoly3D(
+              [applyWaveMotion([slicePos, -halfB, dz]), applyWaveMotion([slicePos, halfB, dz])],
+              "#111111", 1.4, null, [5, 3]
+            );
+          });
+        }
+
+        // Actieve waterlijn-ring rond romp
+        const wlPts = [
+          [-6.8, -1.7, waterZ], [6.8, -1.7, waterZ],
+          [6.8,  1.7, waterZ], [-6.8,  1.7, waterZ], [-6.8, -1.7, waterZ]
+        ];
+        drawPoly3D(wlPts, "#A31C1C", 1.6, "rgba(163, 28, 28, 0.05)", [7, 4]);
+
+        // Plimsoll-indicatie op stuurboordzijde
+        const prPlim = project3D(applyWaveMotion([0.0, 1.42, 0.1]));
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(prPlim.sx, prPlim.sy, 8, 0, Math.PI * 2);
+        ctx.strokeStyle = "#A31C1C";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(prPlim.sx - 12, prPlim.sy);
+        ctx.lineTo(prPlim.sx + 12, prPlim.sy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 4. RENDER PLAAT 2: UITWATERINGSLIJNEN (PLIMSOLL A/B) & DIEPGANGSMERKEN C
+      // =========================================================================
+      function renderPlimsollPlate() {
+        const zone = PLIMSOLL_ZONES[state.zone];
+        const authLeft = state.showSI ? "S" : "L";
+        const authRight = state.showSI ? "I" : "R";
+
+        // 4D-as w verschuift de waterstand vloeiend over het Plimsoll-rooster
+        const dynamicOffset = (state.w - 0.5) * 2.2 + (state.showWaves ? 0.18 * Math.sin(state.t * 1.8) : 0);
+        const waterLevel = zone.draftShift * 1.6 + dynamicOffset;
+
+        // 3D-Scheepshuidpaneel als achtergrond (z = hoogte, x = lengte, y = 0)
+        drawPoly3D(
+          [[-6.8, 0, -3.2], [6.8, 0, -3.2], [6.8, 0, 3.4], [-6.8, 0, 3.4], [-6.8, 0, -3.2]],
+          "#D9B8B8", 1.5, "#FDF6F6"
+        );
+
+        // 1. Deklijn bovenaan
+        drawPoly3D([[-0.9, 0.02, 2.7], [0.9, 0.02, 2.7]], "#111111", 4.0);
+        const pDek = project3D([0, 0.02, 2.95]);
+        ctx.fillStyle = "#111111";
+        ctx.font = "bold 14px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("1. DEKLIJN (Vrijboorddek)", pDek.sx, pDek.sy);
+
+        // 2. Plimsoll-cirkel in het midden (x = 0, z = 0)
+        const ringPts = [];
+        for (let a = 0; a <= 36; a++) {
+          const rad = (a / 36) * Math.PI * 2;
+          ringPts.push([Math.cos(rad) * 1.1, 0.03, Math.sin(rad) * 1.1]);
+        }
+        drawPoly3D(ringPts, "#A31C1C", 3.2);
+        drawPoly3D([[-1.55, 0.03, 0], [1.55, 0.03, 0]], "#A31C1C", 3.2);
+
+        const pL = project3D([-1.45, 0.04, 0.45]);
+        const pR = project3D([ 1.45, 0.04, 0.45]);
+        ctx.fillStyle = "#A31C1C";
+        ctx.font = "bold 26px serif";
+        ctx.textAlign = "center";
+        ctx.fillText(authLeft, pL.sx, pL.sy);
+        ctx.fillText(authRight, pR.sx, pR.sy);
+
+        // 3. Uitwateringsrooster rechts (Gewone schepen A of Zeilvaartuig B)
+        const ladderX = 2.85;
+        if (state.showSailMark) {
+          // B: Zeilvaartuig (alleen F en WNA)
+          drawPoly3D([[ladderX, 0.03, 0.55], [ladderX, 0.03, -0.55]], "#2B547E", 3.0);
+          drawPoly3D([[ladderX - 0.85, 0.03, 0.55], [ladderX, 0.03, 0.55]], "#2B547E", 3.0);
+          drawPoly3D([[ladderX, 0.03, -0.55], [ladderX + 0.85, 0.03, -0.55]], "#2B547E", 3.0);
+          const pF = project3D([ladderX - 0.95, 0.04, 0.72]);
+          const pW = project3D([ladderX + 0.95, 0.04, -0.35]);
+          ctx.fillStyle = "#2B547E";
+          ctx.font = "bold 15px monospace";
+          ctx.fillText("F (Zoet)", pF.sx, pF.sy);
+          ctx.fillText("WNA", pW.sx, pW.sy);
+        } else {
+          // A: Gewone schepen (TF, SF links van stam; T, S, W, WNA rechts van stam)
+          drawPoly3D([[ladderX, 0.03, 0.95], [ladderX, 0.03, -0.75]], "#A31C1C", 3.0);
+          const marksRight = [
+            { k: "TF",  z:  0.95, dir: -1 },
+            { k: "SF",  z:  0.55, dir: -1 },
+            { k: "T",   z:  0.38, dir:  1 },
+            { k: "S",   z:  0.00, dir:  1 },
+            { k: "W",   z: -0.38, dir:  1 },
+            { k: "WNA", z: -0.75, dir:  1 }
+          ];
+          marksRight.forEach((m) => {
+            const isSel = m.k === state.zone;
+            drawPoly3D(
+              [[ladderX, 0.03, m.z], [ladderX + m.dir * 0.75, 0.03, m.z]],
+              isSel ? "#111111" : "#A31C1C",
+              isSel ? 4.2 : 2.5
+            );
+            const ptLbl = project3D([ladderX + m.dir * 1.15, 0.04, m.z + 0.05]);
+            ctx.fillStyle = isSel ? "#111111" : "#A31C1C";
+            ctx.font = isSel ? "bold 16px monospace" : "bold 13px monospace";
+            ctx.fillText(m.k, ptLbl.sx, ptLbl.sy);
+          });
+        }
+
+        // 4. Optioneel: Houtvaart / Deklast links (LTF, LSF, LT, LS, LW, LWNA)
+        if (state.showLumber) {
+          const lx = -3.05;
+          drawPoly3D([[lx, 0.03, 1.30], [lx, 0.03, -0.45]], "#7A1414", 3.0);
+          const lumberMarks = [
+            { k: "LTF",  z:  1.30, dir:  1 },
+            { k: "LSF",  z:  0.90, dir:  1 },
+            { k: "LT",   z:  0.70, dir: -1 },
+            { k: "LS",   z:  0.32, dir: -1 },
+            { k: "LW",   z: -0.08, dir: -1 },
+            { k: "LWNA", z: -0.45, dir: -1 }
+          ];
+          lumberMarks.forEach((m) => {
+            drawPoly3D([[lx, 0.03, m.z], [lx + m.dir * 0.75, 0.03, m.z]], "#7A1414", 2.4);
+            const ptLbl = project3D([lx + m.dir * 1.2, 0.04, m.z + 0.05]);
+            ctx.fillStyle = "#7A1414";
+            ctx.font = "bold 13px monospace";
+            ctx.fillText(m.k, ptLbl.sx, ptLbl.sy);
+          });
+        }
+
+        // C. Diepgangsmerken op de steven rechts (XXI, XX, XIX, XVIII)
+        drawPoly3D([[5.1, 0.04, 2.6], [5.4, 0.04, 0.0], [5.9, 0.04, -2.5]], "#111111", 2.4);
+        const romans = [
+          { lbl: "XXI",   z:  1.45, x: 5.55 },
+          { lbl: "XX",    z:  0.45, x: 5.72 },
+          { lbl: "XIX",   z: -0.55, x: 5.90 },
+          { lbl: "XVIII", z: -1.55, x: 6.08 }
+        ];
+        romans.forEach((r) => {
+          const p = project3D([r.x, 0.05, r.z]);
+          ctx.fillStyle = "#111111";
+          ctx.font = "bold 18px serif";
+          ctx.textAlign = "left";
+          ctx.fillText(r.lbl, p.sx, p.sy);
+        });
+
+        // Live 4D-watervlak dwars over het Plimsoll-bord
+        drawPoly3D(
+          [[-6.9, -1.6, waterLevel], [6.9, -1.6, waterLevel], [6.9, 1.6, waterLevel], [-6.9, 1.6, waterLevel], [-6.9, -1.6, waterLevel]],
+          "#A31C1C", 2.4, "rgba(163, 28, 28, 0.14)"
+        );
+      }
+
+      // =========================================================================
+      // 5. RENDER PLAAT 3: ATARI OF AMERICA / KURT VARGO (1983) IN 3D/4D
+      // =========================================================================
+      function drawAgent3D(x, y, z, color, phase) {
+        const step = state.playing ? Math.sin(state.t * 3.0 + phase) * 0.22 : 0;
+        const body = [
+          [x - 0.18 + step, y, z],
+          [x - 0.08, y, z + 0.52],
+          [x - 0.24, y, z + 0.92],
+          [x - 0.08, y, z + 1.15],
+          [x - 0.28, y, z + 1.18], // hoedrand
+          [x + 0.28, y, z + 1.18],
+          [x + 0.10, y, z + 1.38], // hoedtop
+          [x + 0.24, y, z + 0.90],
+          [x + 0.12, y, z + 0.50],
+          [x + 0.20 - step, y, z]
+        ];
+        // Schaduw op terras
+        const shadow = body.map(([bx, by, bz]) => [bx + 0.35, by - 0.18, bz - 0.04]);
+        drawPoly3D(shadow, null, 0, "rgba(17, 17, 17, 0.32)");
+        drawPoly3D(body, "#111111", 1.4, color);
+      }
+
+      function renderAtariPlate() {
+        // 4D-as w laat het centrale boogwiel draaien en de agenten langs de terrassen schuiven
+        const wheelAngle = (state.playing ? state.t * 0.45 : 0) + state.w * Math.PI;
+        const shiftX = (state.playing ? Math.sin(state.t * 0.8) * 0.8 : 0) + (state.w - 0.5) * 1.8;
+
+        // 4 horizontale terrassen (Mondrian-baksteenstroken in diepte y)
+        const tiers = [
+          { y: -3.2, z: -1.6, fill: "rgba(253, 246, 246, 0.95)" },
+          { y: -1.2, z: -0.7, fill: "rgba(217, 184, 184, 0.35)" },
+          { y:  1.0, z:  0.2, fill: "rgba(163, 28, 28, 0.09)" },
+          { y:  3.2, z:  1.1, fill: "rgba(253, 246, 246, 0.92)" }
+        ];
+        tiers.forEach((tr) => {
+          drawPoly3D(
+            [[-6.2, tr.y, tr.z], [6.2, tr.y, tr.z], [6.2, tr.y + 1.7, tr.z], [-6.2, tr.y + 1.7, tr.z], [-6.2, tr.y, tr.z]],
+            "#111111", 1.4, tr.fill
+          );
+          // Mondrian-verticale strepen op voorrand terras
+          for (let mx = -5.5; mx <= 5.5; mx += 1.1) {
+            drawPoly3D([[mx, tr.y, tr.z], [mx, tr.y, tr.z - 0.55]], "#4A3838", 1.0);
+          }
+        });
+
+        // A1: Klassieke Tempel (linksachter)
+        const templeHi = state.atariFocus === "A1";
+        drawBox3D(-4.6, 3.8, 2.0, 2.6, 1.4, 1.5, templeHi ? "#A31C1C" : "#111111", templeHi ? 2.6 : 1.5, "#FFFFFF");
+        // Fronton dak
+        drawPoly3D(
+          [[-6.0, 3.1, 2.75], [-4.6, 3.1, 3.45], [-3.2, 3.1, 2.75], [-6.0, 3.1, 2.75]],
+          templeHi ? "#A31C1C" : "#111111", 1.8, "#FDF6F6"
+        );
+        // Zuilen
+        for (let cx = -5.6; cx <= -3.6; cx += 0.4) {
+          drawPoly3D([[cx, 3.1, 1.3], [cx, 3.1, 2.72]], "#111111", 2.0);
+        }
+
+        // A2: Kremlin Koepeltorens (rechtsachter)
+        const kremHi = state.atariFocus === "A2";
+        drawBox3D(4.6, 3.8, 1.8, 2.8, 1.3, 1.1, kremHi ? "#A31C1C" : "#7A1414", kremHi ? 2.6 : 1.5, "rgba(163, 28, 28, 0.16)");
+        [3.7, 4.6, 5.5].forEach((tx, idx) => {
+          const h = idx === 1 ? 1.7 : 1.3;
+          drawBox3D(tx, 3.8, 2.35 + h * 0.4, 0.55, 0.55, h, "#7A1414", 1.4, "rgba(163, 28, 28, 0.22)");
+          // Uikoepel
+          drawPoly3D(
+            [[tx - 0.32, 3.8, 2.35 + h * 0.9], [tx, 3.8, 2.35 + h * 1.35], [tx + 0.32, 3.8, 2.35 + h * 0.9], [tx - 0.32, 3.8, 2.35 + h * 0.9]],
+            "#A31C1C", 1.6, "rgba(184, 134, 11, 0.35)"
+          );
+        });
+
+        // A3: Centraal 4-delig Boogwiel & Oog (middenachter)
+        const wheelHi = state.atariFocus === "A3";
+        const arcOuter = [];
+        const arcInner = [];
+        for (let i = 0; i <= 28; i++) {
+          const ang = (i / 28) * Math.PI;
+          arcOuter.push([Math.cos(ang) * 2.55, 2.8, 1.1 + Math.sin(ang) * 2.55]);
+          arcInner.push([Math.cos(ang) * 0.95, 2.8, 1.1 + Math.sin(ang) * 0.95]);
+        }
+        drawPoly3D(arcOuter, "#A31C1C", wheelHi ? 3.4 : 2.2, "rgba(163, 28, 28, 0.12)");
+        drawPoly3D(arcInner, "#111111", 1.8, "#FFFFFF");
+
+        // 4 draaiende spaken / sectoren in 4D
+        for (let k = 0; k < 4; k++) {
+          const a = ((k * 0.25 + (wheelAngle / Math.PI) * 0.25) % 1) * Math.PI;
+          drawPoly3D(
+            [[Math.cos(a) * 0.95, 2.8, 1.1 + Math.sin(a) * 0.95], [Math.cos(a) * 2.55, 2.8, 1.1 + Math.sin(a) * 2.55]],
+            "#111111", 1.8
+          );
+        }
+        // Centraal ovaal oog
+        const eyePts = [];
+        for (let i = 0; i <= 20; i++) {
+          const a = (i / 20) * Math.PI * 2;
+          eyePts.push([Math.cos(a) * 0.38, 2.78, 1.55 + Math.sin(a) * 0.55]);
+        }
+        drawPoly3D(eyePts, "#A31C1C", 2.0, "#FDF6F6");
+
+        // A4: Rood-wit geblokt bastion linksonder met 'S'
+        const blockHi = state.atariFocus === "A4";
+        for (let row = 0; row < 4; row++) {
+          for (let col = 0; col < 4 - row; col++) {
+            const isRed = (row + col) % 2 === 0;
+            drawBox3D(
+              -5.6 + col * 0.65, -2.5, -1.35 + row * 0.55,
+              0.62, 0.62, 0.52,
+              blockHi ? "#A31C1C" : "#111111", blockHi ? 2.2 : 1.1,
+              isRed ? "#A31C1C" : "#FFFFFF"
+            );
+          }
+        }
+        const pS = project3D([-4.6, -2.1, -1.25]);
+        ctx.fillStyle = "#111111";
+        ctx.font = "bold 17px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("S", pS.sx, pS.sy);
+
+        // A5: Silhouet-agenten op de 4 terrassen
+        const agents = [
+          { x: -3.4 + shiftX * 0.4, y: -2.4, z: -1.6, col: "#2B547E", ph: 0.0 },
+          { x:  2.8 - shiftX * 0.5, y: -2.4, z: -1.6, col: "#2B547E", ph: 1.2 },
+          { x:  4.4 - shiftX * 0.3, y: -2.4, z: -1.6, col: "#A31C1C", ph: 2.1 },
+          { x: -1.0 + shiftX * 0.7, y: -0.5, z: -0.7, col: "#2B547E", ph: 0.6 },
+          { x:  1.4 - shiftX * 0.6, y: -0.5, z: -0.7, col: "#A31C1C", ph: 1.8 },
+          { x: -2.4 + shiftX * 0.5, y:  1.6, z:  0.2, col: "#A31C1C", ph: 2.7 },
+          { x:  0.4 + shiftX * 0.3, y:  1.6, z:  0.2, col: "#9E7E7E", ph: 3.4 },
+          { x:  3.6 - shiftX * 0.4, y:  1.6, z:  0.2, col: "#2B547E", ph: 4.1 }
+        ];
+        agents.forEach((ag) => drawAgent3D(ag.x, ag.y, ag.z, ag.col, ag.ph));
+      }
+
+      // =========================================================================
+      // 6. HOOFD-RENDER & UI-SYNCHRONISATIE
+      // =========================================================================
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (state.plate === "romp") renderHullPlate();
+        else if (state.plate === "plimsoll") renderPlimsollPlate();
+        else renderAtariPlate();
+
+        const hull = HULL_TYPES.find((h) => h.id === state.hullId) || HULL_TYPES[0];
+        const zone = PLIMSOLL_ZONES[state.zone];
+
+        document.getElementById("roPlate").textContent =
+          state.plate === "romp" ? `Romptype ${hull.id}: ${hull.name}` :
+          state.plate === "plimsoll" ? "Uitwateringslijnen & Plimsoll" :
+          "Atari of America (Kurt Vargo, 1983)";
+        document.getElementById("roTime").textContent = `${state.t.toFixed(1).replace(".", ",")} s`;
+        document.getElementById("roW").textContent = `${Math.round(state.w * 100)}%`;
+        document.getElementById("roFreeboard").textContent = hull.freeboard;
+        document.getElementById("roDraft").textContent = `${state.zone} · ${zone.feet} ft`;
+        document.getElementById("roAuth").textContent = state.showSI
+          ? "S.I. (Scheepvaart Inspectie)"
+          : "L.R. (Lloyd's Register)";
+      }
+
+      function populateSideList() {
+        const list = document.getElementById("sideList");
+        const title = document.getElementById("sideTitle");
+        const desc = document.getElementById("sideDesc");
+        list.innerHTML = "";
+
+        if (state.plate === "romp") {
+          title.textContent = "2. Romptypen (1–13) & Vrijboord (I–IV)";
+          desc.textContent = "Klik op een romptype om het 3D/4D-model direct te transformeren.";
+          HULL_TYPES.forEach((h) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "item-btn" + (h.id === state.hullId ? " selected" : "");
+            btn.innerHTML = `<span class="item-num">${h.id}</span><span><strong>${h.name}</strong><br/><small>${h.freeboard}</small></span>`;
+            btn.addEventListener("click", () => {
+              state.hullId = h.id;
+              populateSideList();
+              render();
+            });
+            list.appendChild(btn);
+          });
+        } else if (state.plate === "plimsoll") {
+          title.textContent = "2. Uitwateringsmerken (TF t/m WNA)";
+          desc.textContent = "Selecteer een vaargebied om de toegestane diepgang op het Plimsollmerk te tonen.";
+          Object.entries(PLIMSOLL_ZONES).forEach(([k, z]) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "item-btn" + (k === state.zone ? " selected" : "");
+            btn.innerHTML = `<span class="item-num">${k}</span><span><strong>${z.label}</strong><br/><small>Diepgang: ${z.feet} Eng. voet</small></span>`;
+            btn.addEventListener("click", () => {
+              state.zone = k;
+              document.getElementById("selZone").value = k;
+              populateSideList();
+              render();
+            });
+            list.appendChild(btn);
+          });
+        } else {
+          title.textContent = "2. Scène-elementen Atari 1983";
+          desc.textContent = "Klik op een architectonisch onderdeel van de Kurt Vargo-plaat om het op te lichten.";
+          ATARI_ELEMENTS.forEach((el) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "item-btn" + (el.id === state.atariFocus ? " selected" : "");
+            btn.innerHTML = `<span class="item-num">${el.id}</span><span><strong>${el.name}</strong><br/><small>${el.desc}</small></span>`;
+            btn.addEventListener("click", () => {
+              state.atariFocus = state.atariFocus === el.id ? null : el.id;
+              populateSideList();
+              render();
+            });
+            list.appendChild(btn);
+          });
+        }
+      }
+
+      // Animatieloop (4D tijd t)
+      let lastTs = null;
+      function anim(ts) {
+        if (lastTs !== null && state.playing) {
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          state.t += dt;
+          render();
+        }
+        lastTs = ts;
+        requestAnimationFrame(anim);
+      }
+      requestAnimationFrame(anim);
+
+      // =========================================================================
+      // 7. EVENT LISTENERS
+      // =========================================================================
+      let dragging = false, lx = 0, ly = 0;
+      canvas.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lx = e.clientX;
+        ly = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        state.yaw += (e.clientX - lx) * 0.008;
+        state.pitch = Math.max(-1.4, Math.min(1.4, state.pitch + (e.clientY - ly) * 0.008));
+        lx = e.clientX;
+        ly = e.clientY;
+        render();
+      });
+      canvas.addEventListener("pointerup", () => { dragging = false; });
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.zoom = Math.max(22, Math.min(125, state.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+        render();
+      }, { passive: false });
+
+      document.querySelectorAll(".plate-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".plate-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.plate = btn.getAttribute("data-plate");
+          if (state.plate === "plimsoll") {
+            state.yaw = 0.0;
+            state.pitch = 0.04;
+            state.zoom = 56;
+          } else if (state.plate === "atari") {
+            state.yaw = 0.08;
+            state.pitch = 0.28;
+            state.zoom = 54;
+          } else {
+            state.yaw = -0.52;
+            state.pitch = 0.24;
+            state.zoom = 48;
+          }
+          populateSideList();
+          render();
+        });
+      });
+
+      const CAM_PRESETS = {
+        iso:   { yaw: -0.52, pitch: 0.24, zoom: 48 },
+        side:  { yaw:  0.00, pitch: 0.02, zoom: 54 },
+        front: { yaw:  1.57, pitch: 0.05, zoom: 72 }
+      };
+      document.querySelectorAll(".cam-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const p = CAM_PRESETS[btn.getAttribute("data-cam")];
+          state.yaw = p.yaw;
+          state.pitch = p.pitch;
+          state.zoom = p.zoom;
+          render();
+        });
+      });
+
+      document.getElementById("btnZoomIn").addEventListener("click", () => {
+        state.zoom = Math.min(125, state.zoom * 1.15);
+        render();
+      });
+      document.getElementById("btnZoomOut").addEventListener("click", () => {
+        state.zoom = Math.max(22, state.zoom * 0.87);
+        render();
+      });
+
+      const btnPlay = document.getElementById("btnPlay4D");
+      btnPlay.addEventListener("click", () => {
+        state.playing = !state.playing;
+        btnPlay.textContent = state.playing ? "Pauzeer 4D-tijd (t)" : "Start 4D-tijd (t)";
+        btnPlay.classList.toggle("active", state.playing);
+      });
+
+      document.getElementById("sliderW").addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        state.w = v / 100;
+        document.getElementById("valW").textContent = `${v}%`;
+        render();
+      });
+
+      document.getElementById("selZone").addEventListener("change", (e) => {
+        state.zone = e.target.value;
+        populateSideList();
+        render();
+      });
+
+      function bindToggle(id, prop) {
+        const el = document.getElementById(id);
+        el.checked = false; // Altijd UIT bij initialisatie
+        el.addEventListener("change", () => {
+          state[prop] = el.checked;
+          render();
+        });
+      }
+      bindToggle("chkLumber", "showLumber");
+      bindToggle("chkSailMark", "showSailMark");
+      bindToggle("chkSI", "showSI");
+      bindToggle("chkCrossSec", "showCrossSec");
+      bindToggle("chkWaves", "showWaves");
+
+      populateSideList();
+      render();
+    })();
+  </script>
+</body>
+</html>
