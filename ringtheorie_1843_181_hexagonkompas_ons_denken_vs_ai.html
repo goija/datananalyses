@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ringtheorie (1843), 181-Hexagonkompas &amp; Ons Denken vs. AI</title>
+  <style>
+    /* =========================================================================
+       Design Tokens: Hoog-contrast wetenschappelijke vormgeving
+       Wit (#FFFFFF), Diepzwart (#111111), Meekrap-rood (#A31C1C),
+       Staalblauw (#1C4E80), Subtiele kaders (#DCDCDC)
+       ========================================================================= */
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --ink: #111111;
+      --muted: #525252;
+      --accent: #a31c1c;
+      --accent-soft: #fdf2f2;
+      --blue: #1c4e80;
+      --blue-soft: #eef4f9;
+      --border: #dcdcdc;
+      --radius: 8px;
+      --font-size: 19px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       Header & Navigatietabs
+       ========================================================================= */
+    header {
+      border-bottom: 3px solid var(--accent);
+      background: var(--bg);
+      padding: 1.15rem 1.5rem;
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand h1 {
+      margin: 0 0 0.2rem 0;
+      font-size: 1.45em;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.85em;
+      color: var(--muted);
+    }
+
+    .font-controls {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    nav.tabs-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.5rem;
+    }
+
+    .tabs-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Knoppen */
+    button, a.btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: inherit;
+      font-size: 0.84em;
+      font-weight: 700;
+      padding: 0.5rem 0.95rem;
+      min-height: 44px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    button:hover, a.btn-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.tab-btn {
+      border-color: var(--border);
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button.tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary, a.btn-link.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover, a.btn-link.primary:hover {
+      background: #801515;
+      border-color: #801515;
+      color: #ffffff;
+    }
+
+    button.secondary, a.btn-link.secondary {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    button.secondary:hover, a.btn-link.secondary:hover {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    button.toggle-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       Hoofdcontainer & Modules
+       ========================================================================= */
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .module-panel {
+      display: none;
+    }
+
+    .module-panel.active {
+      display: block;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 0.65rem;
+      margin-bottom: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .module-header h2 {
+      margin: 0;
+      font-size: 1.3em;
+      font-weight: 800;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75em;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge.blue {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* Grid-structuren */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .grid-equal-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-equal-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 1rem;
+      }
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 1.2rem;
+    }
+
+    .card.soft {
+      background: var(--surface);
+    }
+
+    .card h3 {
+      margin: 0 0 0.65rem 0;
+      font-size: 1.02em;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* Canvas-containers */
+    .canvas-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-box.wide {
+      aspect-ratio: 16 / 10;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Sliders & Controls */
+    .control-group {
+      margin-bottom: 1rem;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.85em;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.86em;
+      padding: 0.45rem 0.65rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 42px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Uitlees-tegels */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.7rem;
+      margin-top: 0.85rem;
+    }
+
+    .metric-tile {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 0.65rem 0.8rem;
+      background: var(--surface);
+    }
+
+    .metric-tile.accent {
+      border-top-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 0.74em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      display: block;
+      font-size: 1.08em;
+      font-weight: 800;
+      margin-top: 0.15rem;
+      color: var(--ink);
+    }
+
+    /* Citaten & Bronnen */
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.9rem 1.15rem;
+      border-left: 5px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-style: italic;
+    }
+
+    .embed-9-16-wrap {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .embed-9-16 {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 9 / 16;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: #111111;
+      overflow: hidden;
+    }
+
+    .embed-9-16 iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .status-toast {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius);
+      border-left: 5px solid var(--blue);
+      background: var(--blue-soft);
+      font-size: 0.86em;
+      font-weight: 700;
+    }
+
+    .status-toast.visible {
+      display: block;
+    }
+
+    footer {
+      max-width: 1320px;
+      margin: 2rem auto 0 auto;
+      padding: 1.2rem 1.5rem 2.2rem 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82em;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       HEADER
+       ======================================================================= -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Ringtheorie (1843), 181-Hexagonkompas &amp; Ons Denken vs. AI</h1>
+        <p>Interactieve simulatie van William Rowan Hamiltons quaternionen, concentrische ringen en niet-commutatief denken</p>
+      </div>
+      <div class="font-controls" aria-label="Tekstgrootte aanpassen">
+        <button id="btnFontMinus" type="button" title="Kleiner lettertype">A-</button>
+        <button id="btnFontReset" type="button" title="Standaard 19px">A+</button>
+        <button id="btnFontPlus" type="button" title="Groter lettertype">A++</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       NAVIGATIETABS (4 MODULES)
+       ======================================================================= -->
+  <nav class="tabs-bar" aria-label="Simulatiemodules">
+    <div class="tabs-inner">
+      <button type="button" class="tab-btn active" data-tab="mod1">1. 181-Hexagonkompas</button>
+      <button type="button" class="tab-btn" data-tab="mod2">2. Hamiltons Ringtheorie (1843)</button>
+      <button type="button" class="tab-btn" data-tab="mod3">3. Ons Denken vs. AI</button>
+      <button type="button" class="tab-btn" data-tab="mod4">4. Bronnen, Video '181' &amp; Export</button>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- =====================================================================
+         MODULE 1: 181-HEXAGONKOMPAS & CONCENTRISCHE RINGEN
+         ===================================================================== -->
+    <section id="mod1" class="module-panel active" aria-label="181-Hexagonkompas en Concentrische Ringen">
+      <div class="module-header">
+        <h2>Module 1 // 181-Hexagonkompas &amp; Concentrische Ringen</h2>
+        <span class="badge">Luopan-geometrie &middot; 8 / 24 / 64 sectoren</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="canvas-box">
+            <canvas id="compassCanvas" aria-label="Interactief 181-Hexagonkompas"></canvas>
+          </div>
+          <p style="font-size:0.8em; color:var(--muted); margin:0.65rem 0 0 0;">
+            Beweeg je muis of vinger over het kompas (of schakel <strong>Lichtbundel</strong> in) om de concentrische ringen gericht te inspecteren.
+          </p>
+        </div>
+
+        <div class="card soft">
+          <h3>Besturing &amp; Overlays</h3>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ringRotSlider">Ringrotatie (0–360&deg;)</label>
+              <span class="mono" id="ringRotVal">181&deg;</span>
+            </div>
+            <input type="range" id="ringRotSlider" min="0" max="360" step="1" value="181" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="hexRotSlider">Hexagon-hoek (0–360&deg;)</label>
+              <span class="mono" id="hexRotVal">0&deg;</span>
+            </div>
+            <input type="range" id="hexRotSlider" min="0" max="360" step="1" value="0" />
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="btnToggle181Axis" class="toggle-btn" aria-pressed="false">181&deg;-as: UIT</button>
+            <button type="button" id="btnToggleBeam" class="toggle-btn" aria-pressed="false">Lichtbundel: UIT</button>
+            <button type="button" id="btnToggleAutoRot" class="toggle-btn" aria-pressed="false">Auto-rotatie: UIT</button>
+          </div>
+
+          <h3 style="margin-top:1.1rem;">Live Modulaire &amp; Sector-uitlezing</h3>
+          <div class="metrics-grid">
+            <div class="metric-tile accent">
+              <span class="metric-label">Actieve hoek</span>
+              <span class="metric-val mono" id="m1Angle">181&deg;</span>
+            </div>
+            <div class="metric-tile accent">
+              <span class="metric-label">181&deg;-inversiehoek</span>
+              <span class="metric-val mono" id="m1InvAngle">2&deg;</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Mod 6 (Hexagon)</span>
+              <span class="metric-val mono" id="m1Mod6">1 (mod 6)</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Mod 24 (Bergen)</span>
+              <span class="metric-val mono" id="m1Mod24">13 (mod 24)</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Mod 181</span>
+              <span class="metric-val mono" id="m1Mod181">0 (mod 181)</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Ringsectoren (8 / 24 / 64)</span>
+              <span class="metric-val mono" id="m1Sectors">5 / 13 / 33</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 2: HAMILTONS RINGTHEORIE (1843) — COMMUTATIEF VS. NIET-COMMUTATIEF
+         ===================================================================== -->
+    <section id="mod2" class="module-panel" aria-label="Hamiltons Ringtheorie 1843">
+      <div class="module-header">
+        <h2>Module 2 // Hamiltons Ringtheorie (1843): Commutatief vs. Niet-commutatief</h2>
+        <span class="badge blue">i&sup2; = j&sup2; = k&sup2; = ijk = &minus;1</span>
+      </div>
+
+      <!-- Presets -->
+      <div class="btn-row">
+        <button type="button" class="secondary" id="preHamilton">Hamilton 1843 (i&middot;j vs j&middot;i)</button>
+        <button type="button" class="secondary" id="pre181">181&deg; As-inversie</button>
+        <button type="button" class="secondary" id="preComm">Commutatief (zelfde as)</button>
+        <button type="button" class="secondary" id="pre4D">4D Tijd + Ruimte</button>
+      </div>
+
+      <!-- 3D-canvas naast elkaar -->
+      <div class="grid-equal-2" style="margin-bottom:1.25rem;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <h3 style="margin:0;">Links: Volgorde <span class="mono" style="color:var(--accent);">q<sub>1</sub> &middot; q<sub>2</sub></span></h3>
+            <span class="badge">Eerst q2, dan q1</span>
+          </div>
+          <div class="canvas-box wide">
+            <canvas id="quatCanvasLeft" aria-label="3D rotatie q1 maal q2"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <h3 style="margin:0;">Rechts: Volgorde <span class="mono" style="color:var(--blue);">q<sub>2</sub> &middot; q<sub>1</sub></span></h3>
+            <span class="badge blue">Eerst q1, dan q2</span>
+          </div>
+          <div class="canvas-box wide">
+            <canvas id="quatCanvasRight" aria-label="3D rotatie q2 maal q1"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regelaars & Wiskundige uitlezing -->
+      <div class="grid-equal-2">
+        <div class="card soft">
+          <h3>Quaternion-rotaties (q<sub>1</sub> &amp; q<sub>2</sub>)</h3>
+          <div class="grid-equal-2">
+            <div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="q1Axis">As van q<sub>1</sub></label>
+                </div>
+                <select id="q1Axis">
+                  <option value="x" selected>X-as (i &mdash; Meekrap)</option>
+                  <option value="y">Y-as (j &mdash; Staalblauw)</option>
+                  <option value="z">Z-as (k &mdash; Zwart)</option>
+                  <option value="diag">Diagonaal (i + j + k)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="q1Angle">Hoek &theta;<sub>1</sub></label>
+                  <span class="mono" id="q1AngleVal">90&deg;</span>
+                </div>
+                <input type="range" id="q1Angle" min="-180" max="181" step="1" value="90" />
+              </div>
+            </div>
+
+            <div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="q2Axis">As van q<sub>2</sub></label>
+                </div>
+                <select id="q2Axis">
+                  <option value="x">X-as (i &mdash; Meekrap)</option>
+                  <option value="y" selected>Y-as (j &mdash; Staalblauw)</option>
+                  <option value="z">Z-as (k &mdash; Zwart)</option>
+                  <option value="diag">Diagonaal (i + j + k)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="q2Angle">Hoek &theta;<sub>2</sub></label>
+                  <span class="mono" id="q2AngleVal">90&deg;</span>
+                </div>
+                <input type="range" id="q2Angle" min="-180" max="181" step="1" value="90" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card soft">
+          <h3>Algebra&iuml;sche Uitlezing (<span class="mono">&Hopf;</span>)</h3>
+          <div class="metrics-grid" style="grid-template-columns: 1fr;">
+            <div class="metric-tile accent">
+              <span class="metric-label">Product q<sub>1</sub> &middot; q<sub>2</sub> (w, xi, yj, zk)</span>
+              <span class="metric-val mono" id="outQ12" style="font-size:0.95em;"></span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Product q<sub>2</sub> &middot; q<sub>1</sub> (w, xi, yj, zk)</span>
+              <span class="metric-val mono" id="outQ21" style="font-size:0.95em;"></span>
+            </div>
+            <div class="metric-tile accent">
+              <span class="metric-label">Commutator [q<sub>1</sub>, q<sub>2</sub>] = q<sub>1</sub>&middot;q<sub>2</sub> &minus; q<sub>2</sub>&middot;q<sub>1</sub></span>
+              <span class="metric-val mono" id="outComm" style="font-size:0.95em;"></span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Hoekafwijking tussen beide eindstanden</span>
+              <span class="metric-val mono" id="outAngleDiff"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 3: ONS DENKEN VS. AI-DENKEN (NIET-COMMUTATIEVE SIMULATIE)
+         ===================================================================== -->
+    <section id="mod3" class="module-panel" aria-label="Ons Denken versus AI-Denken">
+      <div class="module-header">
+        <h2>Module 3 // Ons Denken vs. AI-Denken (Niet-commutatieve Simulatie)</h2>
+        <span class="badge">Volgorde-afhankelijkheid &amp; 4D Ervaringsring</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1.25rem;">
+        <div class="card">
+          <h3>Vector- &amp; Fase-projectie (Vergelijking van 3 Denkmodellen)</h3>
+          <div class="canvas-box wide">
+            <canvas id="thinkingCanvas" aria-label="Vector en fase vergelijking tussen commutatief rekenen, AI-denken en menselijk denken"></canvas>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-tile accent">
+              <span class="metric-label">Niet-commutativiteitsscore ||[A, B]||</span>
+              <span class="metric-val mono" id="m3CommScore">0.000</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Actieve volgorde</span>
+              <span class="metric-val mono" id="m3OrderLabel">A &rarr; B &rarr; C</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card soft">
+          <h3>Operatoren &amp; Volgorde</h3>
+          <p style="font-size:0.84em; color:var(--muted); margin-top:0;">
+            <strong>A</strong> = Context/Tijd (<em>w</em>) &middot; <strong>B</strong> = Waarneming/Prompt (<em>i</em>) &middot; <strong>C</strong> = Oordeel/Aandacht (<em>j</em>)
+          </p>
+
+          <div class="btn-row" id="orderButtons">
+            <button type="button" class="order-btn active" data-order="ABC">A &rarr; B &rarr; C</button>
+            <button type="button" class="order-btn" data-order="CBA">C &rarr; B &rarr; A</button>
+            <button type="button" class="order-btn" data-order="BAC">B &rarr; A &rarr; C</button>
+            <button type="button" class="order-btn" data-order="ACB">A &rarr; C &rarr; B</button>
+            <button type="button" class="order-btn" data-order="BCA">B &rarr; C &rarr; A</button>
+            <button type="button" class="order-btn" data-order="CAB">C &rarr; A &rarr; B</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="opASlider">Intensiteit A (Context / Tijd w)</label>
+              <span class="mono" id="opAVal">70%</span>
+            </div>
+            <input type="range" id="opASlider" min="10" max="100" step="1" value="70" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="opBSlider">Intensiteit B (Waarneming / Prompt i)</label>
+              <span class="mono" id="opBVal">85%</span>
+            </div>
+            <input type="range" id="opBSlider" min="10" max="100" step="1" value="85" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="opCSlider">Intensiteit C (Oordeel / Aandacht j)</label>
+              <span class="mono" id="opCVal">65%</span>
+            </div>
+            <input type="range" id="opCSlider" min="10" max="100" step="1" value="65" />
+          </div>
+
+          <div id="m3Interpretation" style="font-size:0.86em; padding:0.75rem; border:1px solid var(--border); border-left:4px solid var(--accent); background:var(--bg); border-radius:var(--radius);"></div>
+        </div>
+      </div>
+
+      <!-- 3 Vergelijkingskaarten -->
+      <div class="grid-3">
+        <article class="card">
+          <h3>1. Commutatief Rekenen</h3>
+          <span class="badge" style="border-color:#666; color:#333; background:#f2f2f2; margin-bottom:0.5rem;">Bag-of-Words / Optelling</span>
+          <p style="font-size:0.86em; margin:0.4rem 0;">
+            In een commutatieve ring geldt <span class="mono">A + B + C = C + B + A</span>. De volgorde van woorden of gebeurtenissen heeft geen enkel effect op het eindresultaat.
+          </p>
+          <div class="mono" id="cardCommOut" style="font-size:0.82em; font-weight:700; color:var(--muted); margin-top:0.5rem;"></div>
+        </article>
+
+        <article class="card">
+          <h3>2. AI-Denken (Transformers)</h3>
+          <span class="badge blue" style="margin-bottom:0.5rem;">Matrix- &amp; Attention-algebra</span>
+          <p style="font-size:0.86em; margin:0.4rem 0;">
+            Matrixvermenigvuldiging is niet-commutatief: <span class="mono">M<sub>A</sub>&middot;M<sub>B</sub>&middot;v &ne; M<sub>B</sub>&middot;M<sub>A</sub>&middot;v</span>. De volgorde van systeemprompt, context en tokens verschuift de interne aandachtsvector meetbaar.
+          </p>
+          <div class="mono" id="cardAiOut" style="font-size:0.82em; font-weight:700; color:var(--blue); margin-top:0.5rem;"></div>
+        </article>
+
+        <article class="card">
+          <h3>3. Menselijk Denken (4D Ring)</h3>
+          <span class="badge" style="margin-bottom:0.5rem;">Hamilton: 'Tijd plus Ruimte'</span>
+          <p style="font-size:0.86em; margin:0.4rem 0;">
+            In menselijke ervaring zijn tijd (<span class="mono">w</span>) en ruimtelijk-emotionele context (<span class="mono">i, j, k</span>) onlosmakelijk verweven. Een eerdere ervaring kleurt elke latere waarneming blijvend.
+          </p>
+          <div class="mono" id="cardHumanOut" style="font-size:0.82em; font-weight:700; color:var(--accent); margin-top:0.5rem;"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 4: BRONNEN, VIDEO '181' & EXPORT
+         ===================================================================== -->
+    <section id="mod4" class="module-panel" aria-label="Bronnen, Video 181 en Export">
+      <div class="module-header">
+        <h2>Module 4 // Bronnen, Video '181' &amp; Export</h2>
+        <span class="badge">Hamilton (1843) &middot; YouTube Short &middot; Audit-export</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Dossier: Ringtheorie &amp; William Rowan Hamilton (1843)</h3>
+          <p style="font-size:0.9em;">
+            De <strong>ringtheorie</strong> bestudeert abstract-algebra&iuml;sche verzamelingen waarin optellen en vermenigvuldigen zijn gedefinieerd. Zij valt uiteen in twee hoofdgebieden:
+          </p>
+          <ul style="font-size:0.88em; padding-left:1.25rem;">
+            <li style="margin-bottom:0.45rem;"><strong>Commutatieve ringtheorie (Dedekind &amp; Fermat):</strong> De volgorde van vermenigvuldiging maakt niet uit (<span class="mono">a&middot;b = b&middot;a</span>). Eind 19e eeuw gaf <strong>Richard Dedekind</strong>, ge&iuml;nspireerd door de laatste stelling van <strong>Pierre de Fermat</strong> (1601–1665), de aanzet tot de algemene theorie van algebra&iuml;sche getallen en ringen.</li>
+            <li style="margin-bottom:0.45rem;"><strong>Niet-commutatieve ringtheorie (Hamilton, 1843):</strong> De Ierse wiskundige en astronoom <strong>Sir William Rowan Hamilton</strong> (1805–1865) ontdekte in 1843 de <em>quaternionen</em> (<span class="mono">&Hopf;</span>), waarmee hij de commutatieve eigenschap relativeerde (<span class="mono">ij = k</span>, maar <span class="mono">ji = &minus;k</span>) en de weg opende voor moderne 3D/4D-rotaties en niet-commutatieve algebra.</li>
+          </ul>
+
+          <blockquote>
+            &ldquo;Het quaternion heeft deel aan elk van deze elementen; technisch gesproken zou het &lsquo;tijd plus ruimte&rsquo; of &lsquo;ruimte plus tijd&rsquo; genoemd kunnen worden en in die zin heeft het of verwijst het dan toch naar vier dimensies.&rdquo;
+            <div style="font-style:normal; font-size:0.84em; margin-top:0.45rem; color:var(--muted); font-weight:700;">
+              &mdash; William Rowan Hamilton, geciteerd in R.P. Graves&rsquo; <em>Life of Sir William Rowan Hamilton</em> (1882)
+            </div>
+          </blockquote>
+
+          <h3 style="margin-top:1.25rem;">Exporteer Simulatiestatus</h3>
+          <p style="font-size:0.85em; color:var(--muted); margin-top:0;">
+            Sla alle actuele instellingen, hoeken, quaternion-producten en niet-commutativiteitsscores lokaal op.
+          </p>
+          <div class="btn-row">
+            <button type="button" id="btnExportJson" class="primary">Exporteer als .JSON</button>
+            <button type="button" id="btnExportMd" class="secondary">Exporteer Auditverslag (.MD)</button>
+          </div>
+          <div id="exportToast" class="status-toast" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="card soft">
+          <h3>YouTube Short &lsquo;181&rsquo; (ikl-MBsa9g4)</h3>
+          <div class="embed-9-16-wrap" style="margin:0.85rem 0 1rem 0;">
+            <div class="embed-9-16">
+              <iframe
+                src="https://www.youtube.com/embed/ikl-MBsa9g4"
+                title="YouTube Short 181 — Concentrische ringen en hexagon"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </div>
+          <div style="text-align:center;">
+            <a class="btn-link primary" href="https://www.youtube.com/watch?v=ikl-MBsa9g4" target="_blank" rel="noopener noreferrer">
+              Open video direct op YouTube &nearr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div><strong>Ringtheorie (1843), 181-Hexagonkompas &amp; Ons Denken vs. AI</strong></div>
+    <div>100% client-side HTML5/CSS/JS &middot; Geen externe bibliotheken</div>
+  </footer>
+
+  <script>
+    (() => {
+      /* =======================================================================
+         0. HEADER-BEDIENING (A- / A+ / A++) & TAB-NAVIGATIE
+         ======================================================================= */
+      let fontSize = 19;
+      const setFontSize = (px) => {
+        fontSize = Math.max(14, Math.min(28, px));
+        document.documentElement.style.setProperty("--font-size", fontSize + "px");
+      };
+      document.getElementById("btnFontMinus").addEventListener("click", () => setFontSize(fontSize - 2));
+      document.getElementById("btnFontReset").addEventListener("click", () => setFontSize(19));
+      document.getElementById("btnFontPlus").addEventListener("click", () => setFontSize(fontSize + 2));
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const panels = document.querySelectorAll(".module-panel");
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          panels.forEach((p) => p.classList.toggle("active", p.id === target));
+          // Herbereken canvas-afmetingen bij tabwissel
+          requestAnimationFrame(() => {
+            resizeAllCanvases();
+          });
+        });
+      });
+
+      /* =======================================================================
+         1. MODULE 1: 181-HEXAGONKOMPAS & CONCENTRISCHE RINGEN
+         ======================================================================= */
+      const compassCanvas = document.getElementById("compassCanvas");
+      const cCtx = compassCanvas.getContext("2d");
+
+      const m1State = {
+        ringAngle: 181,
+        hexAngle: 0,
+        show181Axis: false,
+        showBeam: false,
+        autoRotate: false,
+        pointerActive: false,
+        pointerX: 0.5,
+        pointerY: 0.5,
+        beamPhase: 0
+      };
+
+      const ringRotSlider = document.getElementById("ringRotSlider");
+      const hexRotSlider = document.getElementById("hexRotSlider");
+      const btnToggle181Axis = document.getElementById("btnToggle181Axis");
+      const btnToggleBeam = document.getElementById("btnToggleBeam");
+      const btnToggleAutoRot = document.getElementById("btnToggleAutoRot");
+
+      function updateM1Readout() {
+        const ang = ((Math.round(m1State.ringAngle) % 360) + 360) % 360;
+        const inv = (ang + 181) % 360;
+        const s8 = Math.floor((ang / 360) * 8) + 1;
+        const s24 = Math.floor((ang / 360) * 24) + 1;
+        const s64 = Math.floor((ang / 360) * 64) + 1;
+
+        document.getElementById("ringRotVal").textContent = `${ang}°`;
+        document.getElementById("hexRotVal").textContent = `${Math.round(m1State.hexAngle)}°`;
+        document.getElementById("m1Angle").textContent = `${ang}°`;
+        document.getElementById("m1InvAngle").textContent = `${inv}°`;
+        document.getElementById("m1Mod6").textContent = `${ang % 6} (mod 6)`;
+        document.getElementById("m1Mod24").textContent = `${ang % 24} (mod 24)`;
+        document.getElementById("m1Mod181").textContent = `${ang % 181} (mod 181)`;
+        document.getElementById("m1Sectors").textContent = `${s8} / ${s24} / ${s64}`;
+      }
+
+      function drawCompass() {
+        const dpr = window.devicePixelRatio || 1;
+        const size = compassCanvas.width / dpr;
+        if (size <= 0) return;
+        const cx = size / 2;
+        const cy = size / 2;
+        const R = size * 0.44;
+
+        cCtx.fillStyle = "#ffffff";
+        cCtx.fillRect(0, 0, size, size);
+
+        // 1. Concentrische Luopan-ringen (geroteerd op ringAngle)
+        cCtx.save();
+        cCtx.translate(cx, cy);
+        cCtx.rotate((m1State.ringAngle * Math.PI) / 180);
+
+        const rings = [
+          { r: R * 0.96, sectors: 64, label: false },
+          { r: R * 0.78, sectors: 24, label: true },
+          { r: R * 0.54, sectors: 8,  label: false },
+          { r: R * 0.28, sectors: 0,  label: false }
+        ];
+
+        // Achtergrondcirkel
+        cCtx.beginPath();
+        cCtx.arc(0, 0, R * 0.96, 0, Math.PI * 2);
+        cCtx.fillStyle = "#fafafa";
+        cCtx.fill();
+
+        // Teken sectoren & ringen
+        rings.forEach((ring, idx) => {
+          const innerR = idx < rings.length - 1 ? rings[idx + 1].r : 0;
+          if (ring.sectors > 0) {
+            cCtx.strokeStyle = idx === 0 ? "#cfcfcf" : "#999999";
+            cCtx.lineWidth = idx === 0 ? 0.8 : 1.1;
+            for (let i = 0; i < ring.sectors; i++) {
+              const a = (i * Math.PI * 2) / ring.sectors;
+              cCtx.beginPath();
+              cCtx.moveTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
+              cCtx.lineTo(Math.cos(a) * ring.r, Math.sin(a) * ring.r);
+              cCtx.stroke();
+            }
+          }
+          cCtx.beginPath();
+          cCtx.arc(0, 0, ring.r, 0, Math.PI * 2);
+          cCtx.strokeStyle = idx === 0 ? "#111111" : "#444444";
+          cCtx.lineWidth = idx === 0 ? 2 : 1.25;
+          cCtx.stroke();
+        });
+
+        // Gradenschaal 0-360° op buitenrand
+        cCtx.fillStyle = "#111111";
+        cCtx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+        cCtx.textAlign = "center";
+        cCtx.textBaseline = "middle";
+        for (let deg = 0; deg < 360; deg += 30) {
+          const rad = ((deg - 90) * Math.PI) / 180;
+          const tx = Math.cos(rad) * (R * 0.87);
+          const ty = Math.sin(rad) * (R * 0.87);
+          cCtx.save();
+          cCtx.translate(tx, ty);
+          cCtx.rotate(rad + Math.PI / 2);
+          cCtx.fillText(String(deg), 0, 0);
+          cCtx.restore();
+        }
+
+        // 181°-as overlay (optioneel, standaard UIT)
+        if (m1State.show181Axis) {
+          const rad0 = (-90 * Math.PI) / 180;
+          const rad181 = ((181 - 90) * Math.PI) / 180;
+          cCtx.strokeStyle = "#A31C1C";
+          cCtx.lineWidth = 2.5;
+          cCtx.setLineDash([6, 4]);
+          cCtx.beginPath();
+          cCtx.moveTo(Math.cos(rad0) * R * 0.96, Math.sin(rad0) * R * 0.96);
+          cCtx.lineTo(0, 0);
+          cCtx.lineTo(Math.cos(rad181) * R * 0.96, Math.sin(rad181) * R * 0.96);
+          cCtx.stroke();
+          cCtx.setLineDash([]);
+        }
+
+        cCtx.restore();
+
+        // 2. Centrale kompasnaald (wijst vast naar 0° / 180°)
+        cCtx.save();
+        cCtx.translate(cx, cy);
+        // Noord-punt (Meekrap-rood)
+        cCtx.beginPath();
+        cCtx.moveTo(0, -R * 0.23);
+        cCtx.lineTo(6, 0);
+        cCtx.lineTo(-6, 0);
+        cCtx.closePath();
+        cCtx.fillStyle = "#A31C1C";
+        cCtx.fill();
+        // Zuid-punt (Staalblauw)
+        cCtx.beginPath();
+        cCtx.moveTo(0, R * 0.23);
+        cCtx.lineTo(6, 0);
+        cCtx.lineTo(-6, 0);
+        cCtx.closePath();
+        cCtx.fillStyle = "#1C4E80";
+        cCtx.fill();
+        // As-pin
+        cCtx.beginPath();
+        cCtx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        cCtx.fillStyle = "#111111";
+        cCtx.fill();
+        cCtx.restore();
+
+        // 3. Strak zwart hexagonaal frame daaroverheen
+        cCtx.save();
+        cCtx.translate(cx, cy);
+        cCtx.rotate((m1State.hexAngle * Math.PI) / 180);
+        cCtx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          const hx = Math.cos(a) * R * 0.99;
+          const hy = Math.sin(a) * R * 0.99;
+          if (i === 0) cCtx.moveTo(hx, hy);
+          else cCtx.lineTo(hx, hy);
+        }
+        cCtx.closePath();
+        cCtx.strokeStyle = "#111111";
+        cCtx.lineWidth = 7;
+        cCtx.stroke();
+        cCtx.restore();
+
+        // 4. Interactieve lichtbundel-inspectie (bij muis/touch of Lichtbundel toggle)
+        if (m1State.showBeam || m1State.pointerActive) {
+          const lx = m1State.pointerActive
+            ? m1State.pointerX * size
+            : cx + Math.cos(m1State.beamPhase) * (R * 0.55);
+          const ly = m1State.pointerActive
+            ? m1State.pointerY * size
+            : cy + Math.sin(m1State.beamPhase * 0.7) * (R * 0.45);
+
+          const grad = cCtx.createRadialGradient(lx, ly, R * 0.08, lx, ly, R * 0.85);
+          grad.addColorStop(0, "rgba(255, 255, 255, 0.0)");
+          grad.addColorStop(0.55, "rgba(17, 17, 17, 0.14)");
+          grad.addColorStop(1, "rgba(17, 17, 17, 0.48)");
+
+          cCtx.fillStyle = grad;
+          cCtx.fillRect(0, 0, size, size);
+
+          // Subtiele lichtkern-ring
+          cCtx.beginPath();
+          cCtx.arc(lx, ly, R * 0.16, 0, Math.PI * 2);
+          cCtx.strokeStyle = "rgba(163, 28, 28, 0.55)";
+          cCtx.lineWidth = 1.5;
+          cCtx.stroke();
+        }
+      }
+
+      ringRotSlider.addEventListener("input", (e) => {
+        m1State.ringAngle = Number(e.target.value);
+        updateM1Readout();
+        drawCompass();
+      });
+
+      hexRotSlider.addEventListener("input", (e) => {
+        m1State.hexAngle = Number(e.target.value);
+        updateM1Readout();
+        drawCompass();
+      });
+
+      btnToggle181Axis.addEventListener("click", () => {
+        m1State.show181Axis = !m1State.show181Axis;
+        btnToggle181Axis.classList.toggle("active", m1State.show181Axis);
+        btnToggle181Axis.setAttribute("aria-pressed", String(m1State.show181Axis));
+        btnToggle181Axis.textContent = m1State.show181Axis ? "181°-as: AAN" : "181°-as: UIT";
+        drawCompass();
+      });
+
+      btnToggleBeam.addEventListener("click", () => {
+        m1State.showBeam = !m1State.showBeam;
+        btnToggleBeam.classList.toggle("active", m1State.showBeam);
+        btnToggleBeam.setAttribute("aria-pressed", String(m1State.showBeam));
+        btnToggleBeam.textContent = m1State.showBeam ? "Lichtbundel: AAN" : "Lichtbundel: UIT";
+        drawCompass();
+      });
+
+      btnToggleAutoRot.addEventListener("click", () => {
+        m1State.autoRotate = !m1State.autoRotate;
+        btnToggleAutoRot.classList.toggle("active", m1State.autoRotate);
+        btnToggleAutoRot.setAttribute("aria-pressed", String(m1State.autoRotate));
+        btnToggleAutoRot.textContent = m1State.autoRotate ? "Auto-rotatie: AAN" : "Auto-rotatie: UIT";
+      });
+
+      function updatePointer(clientX, clientY) {
+        const rect = compassCanvas.getBoundingClientRect();
+        m1State.pointerX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        m1State.pointerY = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        m1State.pointerActive = true;
+        drawCompass();
+      }
+
+      compassCanvas.addEventListener("mousemove", (e) => updatePointer(e.clientX, e.clientY));
+      compassCanvas.addEventListener("mouseleave", () => {
+        m1State.pointerActive = false;
+        drawCompass();
+      });
+      compassCanvas.addEventListener("touchstart", (e) => {
+        if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      compassCanvas.addEventListener("touchmove", (e) => {
+        if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      compassCanvas.addEventListener("touchend", () => {
+        m1State.pointerActive = false;
+        drawCompass();
+      });
+
+      /* =======================================================================
+         2. MODULE 2: HAMILTONS RINGTHEORIE (1843) — QUATERNIONEN IN 3D
+         ======================================================================= */
+      const qCanvasL = document.getElementById("quatCanvasLeft");
+      const qCanvasR = document.getElementById("quatCanvasRight");
+      const qCtxL = qCanvasL.getContext("2d");
+      const qCtxR = qCanvasR.getContext("2d");
+
+      const q1AxisEl = document.getElementById("q1Axis");
+      const q1AngleEl = document.getElementById("q1Angle");
+      const q2AxisEl = document.getElementById("q2Axis");
+      const q2AngleEl = document.getElementById("q2Angle");
+
+      function axisToVec(code) {
+        if (code === "x") return [1, 0, 0];
+        if (code === "y") return [0, 1, 0];
+        if (code === "z") return [0, 0, 1];
+        const inv = 1 / Math.sqrt(3);
+        return [inv, inv, inv];
+      }
+
+      function quatFromAxisAngle(axis, deg) {
+        const half = ((deg * Math.PI) / 180) / 2;
+        const s = Math.sin(half);
+        return [Math.cos(half), axis[0] * s, axis[1] * s, axis[2] * s];
+      }
+
+      function quatMul(a, b) {
+        return [
+          a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3],
+          a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2],
+          a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1],
+          a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0]
+        ];
+      }
+
+      function quatRotateVec(q, v) {
+        const qv = [0, v[0], v[1], v[2]];
+        const qConj = [q[0], -q[1], -q[2], -q[3]];
+        const res = quatMul(quatMul(q, qv), qConj);
+        return [res[1], res[2], res[3]];
+      }
+
+      function fmtQuat(q) {
+        const f = (n) => (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(3);
+        return `${q[0].toFixed(3)} ${f(q[1])}i ${f(q[2])}j ${f(q[3])}k`;
+      }
+
+      // 3D-hexagonale prisma-geometrie
+      const HEX_VERTS = [];
+      for (let z of [-0.45, 0.45]) {
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          HEX_VERTS.push([Math.cos(a) * 0.9, Math.sin(a) * 0.9, z]);
+        }
+      }
+      const HEX_EDGES = [];
+      for (let i = 0; i < 6; i++) {
+        HEX_EDGES.push([i, (i + 1) % 6]);
+        HEX_EDGES.push([i + 6, ((i + 1) % 6) + 6]);
+        HEX_EDGES.push([i, i + 6]);
+      }
+
+      function project3D(v, w, h) {
+        // Vaste isometrische kijkhoek zodat 3D direct helder is
+        const camPitch = 0.42;
+        const camYaw = -0.58;
+        const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+        const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+
+        const x1 = v[0] * cy - v[2] * sy;
+        const z1 = v[0] * sy + v[2] * cy;
+        const y2 = v[1] * cp - z1 * sp;
+        const z2 = v[1] * sp + z1 * cp;
+
+        const scale = Math.min(w, h) * 0.34;
+        const persp = 3.6 / (3.6 - z2);
+        return [w / 2 + x1 * scale * persp, h / 2 - y2 * scale * persp];
+      }
+
+      function drawQuatScene(ctx, canvas, q) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        if (w <= 0 || h <= 0) return;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+
+        // Referentie-assen (lichtgrijs)
+        const origin = project3D([0, 0, 0], w, h);
+        [[1.3, 0, 0], [0, 1.3, 0], [0, 0, 1.3]].forEach((ax) => {
+          const p = project3D(ax, w, h);
+          ctx.beginPath();
+          ctx.moveTo(origin[0], origin[1]);
+          ctx.lineTo(p[0], p[1]);
+          ctx.strokeStyle = "#e2e2e2";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+
+        // Geroteerde hexagonale structuur
+        const rotVerts = HEX_VERTS.map((v) => quatRotateVec(q, v));
+        const projVerts = rotVerts.map((v) => project3D(v, w, h));
+
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 1.8;
+        HEX_EDGES.forEach(([i, j]) => {
+          ctx.beginPath();
+          ctx.moveTo(projVerts[i][0], projVerts[i][1]);
+          ctx.lineTo(projVerts[j][0], projVerts[j][1]);
+          ctx.stroke();
+        });
+
+        // Gekleurde geroteerde hoofdassen (X/i, Y/j, Z/k)
+        const axes = [
+          { v: [1.2, 0, 0], col: "#A31C1C", lbl: "X / i" },
+          { v: [0, 1.2, 0], col: "#1C4E80", lbl: "Y / j" },
+          { v: [0, 0, 1.2], col: "#111111", lbl: "Z / k" }
+        ];
+        axes.forEach((ax) => {
+          const rv = quatRotateVec(q, ax.v);
+          const p = project3D(rv, w, h);
+          ctx.beginPath();
+          ctx.moveTo(origin[0], origin[1]);
+          ctx.lineTo(p[0], p[1]);
+          ctx.strokeStyle = ax.col;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = ax.col;
+          ctx.font = "800 12px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(ax.lbl, p[0] + 6, p[1] - 4);
+        });
+      }
+
+      let lastM2Data = {};
+
+      function updateModule2() {
+        const a1 = Number(q1AngleEl.value);
+        const a2 = Number(q2AngleEl.value);
+        document.getElementById("q1AngleVal").textContent = `${a1}°`;
+        document.getElementById("q2AngleVal").textContent = `${a2}°`;
+
+        const q1 = quatFromAxisAngle(axisToVec(q1AxisEl.value), a1);
+        const q2 = quatFromAxisAngle(axisToVec(q2AxisEl.value), a2);
+
+        const q12 = quatMul(q1, q2);
+        const q21 = quatMul(q2, q1);
+        const comm = [q12[0] - q21[0], q12[1] - q21[1], q12[2] - q21[2], q12[3] - q21[3]];
+
+        // Hoekafwijking tussen q12 en q21: 2 * arccos(|q12 · q21|)
+        const dot = Math.min(1, Math.abs(q12[0]*q21[0] + q12[1]*q21[1] + q12[2]*q21[2] + q12[3]*q21[3]));
+        const angleDiffDeg = (2 * Math.acos(dot) * 180) / Math.PI;
+
+        document.getElementById("outQ12").textContent = fmtQuat(q12);
+        document.getElementById("outQ21").textContent = fmtQuat(q21);
+        document.getElementById("outComm").textContent = fmtQuat(comm);
+        document.getElementById("outAngleDiff").textContent = `${angleDiffDeg.toFixed(2)}°`;
+
+        lastM2Data = {
+          q1Axis: q1AxisEl.value, q1Angle: a1,
+          q2Axis: q2AxisEl.value, q2Angle: a2,
+          q12: fmtQuat(q12), q21: fmtQuat(q21),
+          commutator: fmtQuat(comm),
+          angleDiffDeg: Number(angleDiffDeg.toFixed(2))
+        };
+
+        drawQuatScene(qCtxL, qCanvasL, q12);
+        drawQuatScene(qCtxR, qCanvasR, q21);
+      }
+
+      [q1AxisEl, q1AngleEl, q2AxisEl, q2AngleEl].forEach((el) => {
+        el.addEventListener("input", updateModule2);
+        el.addEventListener("change", updateModule2);
+      });
+
+      document.getElementById("preHamilton").addEventListener("click", () => {
+        q1AxisEl.value = "x"; q1AngleEl.value = 90;
+        q2AxisEl.value = "y"; q2AngleEl.value = 90;
+        updateModule2();
+      });
+      document.getElementById("pre181").addEventListener("click", () => {
+        q1AxisEl.value = "x"; q1AngleEl.value = 181;
+        q2AxisEl.value = "z"; q2AngleEl.value = 90;
+        updateModule2();
+      });
+      document.getElementById("preComm").addEventListener("click", () => {
+        q1AxisEl.value = "z"; q1AngleEl.value = 60;
+        q2AxisEl.value = "z"; q2AngleEl.value = 120;
+        updateModule2();
+      });
+      document.getElementById("pre4D").addEventListener("click", () => {
+        q1AxisEl.value = "diag"; q1AngleEl.value = 120;
+        q2AxisEl.value = "x"; q2AngleEl.value = 75;
+        updateModule2();
+      });
+
+      /* =======================================================================
+         3. MODULE 3: ONS DENKEN VS. AI-DENKEN (NIET-COMMUTATIEVE SIMULATIE)
+         ======================================================================= */
+      const thinkingCanvas = document.getElementById("thinkingCanvas");
+      const tCtx = thinkingCanvas.getContext("2d");
+
+      let m3Order = "ABC";
+      const opASlider = document.getElementById("opASlider");
+      const opBSlider = document.getElementById("opBSlider");
+      const opCSlider = document.getElementById("opCSlider");
+      const orderBtns = document.querySelectorAll(".order-btn");
+
+      let lastM3Data = {};
+
+      // 2x2 niet-commutatieve matrix-transformatie voor AI-denken
+      function matMul(M, N) {
+        return [
+          [M[0][0]*N[0][0] + M[0][1]*N[1][0], M[0][0]*N[0][1] + M[0][1]*N[1][1]],
+          [M[1][0]*N[0][0] + M[1][1]*N[1][0], M[1][0]*N[0][1] + M[1][1]*N[1][1]]
+        ];
+      }
+      function matVec(M, v) {
+        return [M[0][0]*v[0] + M[0][1]*v[1], M[1][0]*v[0] + M[1][1]*v[1]];
+      }
+
+      function updateModule3() {
+        const a = Number(opASlider.value) / 100;
+        const b = Number(opBSlider.value) / 100;
+        const c = Number(opCSlider.value) / 100;
+
+        document.getElementById("opAVal").textContent = `${Math.round(a * 100)}%`;
+        document.getElementById("opBVal").textContent = `${Math.round(b * 100)}%`;
+        document.getElementById("opCVal").textContent = `${Math.round(c * 100)}%`;
+        document.getElementById("m3OrderLabel").textContent = m3Order.split("").join(" → ");
+
+        // 1. Commutatief rekenen (Bag-of-Words): som is altijd gelijk
+        const commVec = [a + b * 0.6, c + b * 0.4];
+        const commAngle = (Math.atan2(commVec[1], commVec[0]) * 180) / Math.PI;
+
+        // 2. AI-denken: 2x2 niet-commutatieve aandacht- & contextmatrices
+        const mats = {
+          A: [[1, 0.75 * a], [-0.2 * a, 1]],
+          B: [[Math.cos(b * 1.1), -Math.sin(b * 1.1)], [Math.sin(b * 1.1), Math.cos(b * 1.1)]],
+          C: [[1 + 0.4 * c, 0.15 * c], [0.65 * c, 1 - 0.25 * c]]
+        };
+        const seq = m3Order.split("");
+        const M_ai = matMul(mats[seq[2]], matMul(mats[seq[1]], mats[seq[0]]));
+        const aiVec = matVec(M_ai, [1, 0.25]);
+        const aiAngle = (Math.atan2(aiVec[1], aiVec[0]) * 180) / Math.PI;
+
+        // Commutator ||[M_A, M_B]|| (Frobenius-norm)
+        const AB = matMul(mats.A, mats.B);
+        const BA = matMul(mats.B, mats.A);
+        const commScore = Math.hypot(
+          AB[0][0] - BA[0][0], AB[0][1] - BA[0][1],
+          AB[1][0] - BA[1][0], AB[1][1] - BA[1][1]
+        );
+
+        // 3. Menselijk denken: Hamiltons 4D ervaringsring (quaternion-compositie)
+        const quats = {
+          A: quatFromAxisAngle([0, 0, 1], a * 95),  // Tijd / context
+          B: quatFromAxisAngle([1, 0, 0], b * 110), // Waarneming
+          C: quatFromAxisAngle([0, 1, 0], c * 105)  // Oordeel
+        };
+        const qHuman = quatMul(quats[seq[2]], quatMul(quats[seq[1]], quats[seq[0]]));
+        const hRot = quatRotateVec(qHuman, [1, 0.25, 0]);
+        const humanAngle = (Math.atan2(hRot[1], hRot[0]) * 180) / Math.PI;
+
+        document.getElementById("m3CommScore").textContent = commScore.toFixed(3);
+        document.getElementById("cardCommOut").textContent = `Fasehoek: ${commAngle.toFixed(1)}° (Afwijking bij omwisseling: 0.0°)`;
+        document.getElementById("cardAiOut").textContent = `Attention-vector: (${aiVec[0].toFixed(2)}, ${aiVec[1].toFixed(2)}) | Fase: ${aiAngle.toFixed(1)}°`;
+        document.getElementById("cardHumanOut").textContent = `4D Ervaring: w=${qHuman[0].toFixed(2)}, i=${qHuman[1].toFixed(2)}, j=${qHuman[2].toFixed(2)} | Fase: ${humanAngle.toFixed(1)}°`;
+
+        document.getElementById("m3Interpretation").innerHTML =
+          `<strong>Duiding (${m3Order.split("").join(" &rarr; ")}):</strong> ` +
+          `Omdat <span class="mono">||[A, B]|| = ${commScore.toFixed(3)} &gt; 0</span>, levert het omwisselen van context (A) en waarneming (B) bij zowel AI als menselijk denken een aantoonbaar andere eindtoestand op. Alleen bij commutatief rekenen blijft de fasehoek exact gelijk.`;
+
+        lastM3Data = {
+          order: m3Order,
+          intensities: { A: a, B: b, C: c },
+          commScore: Number(commScore.toFixed(3)),
+          commAngle: Number(commAngle.toFixed(1)),
+          aiAngle: Number(aiAngle.toFixed(1)),
+          humanAngle: Number(humanAngle.toFixed(1))
+        };
+
+        drawThinkingCanvas(commVec, aiVec, hRot);
+      }
+
+      function drawThinkingCanvas(commVec, aiVec, hRot) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = thinkingCanvas.width / dpr;
+        const h = thinkingCanvas.height / dpr;
+        if (w <= 0 || h <= 0) return;
+
+        tCtx.fillStyle = "#ffffff";
+        tCtx.fillRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const R = Math.min(w, h) * 0.38;
+
+        // Cirkel & assenkruis
+        tCtx.strokeStyle = "#e0e0e0";
+        tCtx.lineWidth = 1.2;
+        tCtx.beginPath();
+        tCtx.arc(cx, cy, R, 0, Math.PI * 2);
+        tCtx.stroke();
+
+        tCtx.beginPath();
+        tCtx.moveTo(cx - R * 1.15, cy);
+        tCtx.lineTo(cx + R * 1.15, cy);
+        tCtx.moveTo(cx, cy - R * 1.15);
+        tCtx.lineTo(cx, cy + R * 1.15);
+        tCtx.stroke();
+
+        function drawVec(vx, vy, color, label) {
+          const len = Math.hypot(vx, vy) || 1;
+          const nx = (vx / len) * R * 0.92;
+          const ny = -(vy / len) * R * 0.92;
+          tCtx.beginPath();
+          tCtx.moveTo(cx, cy);
+          tCtx.lineTo(cx + nx, cy + ny);
+          tCtx.strokeStyle = color;
+          tCtx.lineWidth = 3.2;
+          tCtx.stroke();
+
+          tCtx.beginPath();
+          tCtx.arc(cx + nx, cy + ny, 5, 0, Math.PI * 2);
+          tCtx.fillStyle = color;
+          tCtx.fill();
+
+          tCtx.fillStyle = color;
+          tCtx.font = "800 12px system-ui, sans-serif";
+          tCtx.fillText(label, cx + nx + (nx >= 0 ? 8 : -78), cy + ny - 6);
+        }
+
+        drawVec(commVec[0], commVec[1], "#666666", "1. Commutatief");
+        drawVec(aiVec[0], aiVec[1], "#1C4E80", "2. AI (Matrix)");
+        drawVec(hRot[0], hRot[1], "#A31C1C", "3. Mens (4D)");
+      }
+
+      orderBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          m3Order = btn.getAttribute("data-order");
+          orderBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          updateModule3();
+        });
+      });
+
+      [opASlider, opBSlider, opCSlider].forEach((el) => el.addEventListener("input", updateModule3));
+
+      /* =======================================================================
+         4. MODULE 4: EXPORT (.JSON & .MD)
+         ======================================================================= */
+      function downloadBlob(content, filename, mime) {
+        const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        const toast = document.getElementById("exportToast");
+        toast.textContent = `Bestand gedownload: ${filename}`;
+        toast.classList.add("visible");
+      }
+
+      function buildExportSnapshot() {
+        return {
+          title: "Ringtheorie (1843), 181-Hexagonkompas & Ons Denken vs. AI",
+          timestamp: new Date().toISOString(),
+          module1_compass: {
+            ringAngle: Math.round(m1State.ringAngle),
+            hexAngle: Math.round(m1State.hexAngle),
+            inversion181: (Math.round(m1State.ringAngle) + 181) % 360,
+            mod6: Math.round(m1State.ringAngle) % 6,
+            mod24: Math.round(m1State.ringAngle) % 24,
+            mod181: Math.round(m1State.ringAngle) % 181
+          },
+          module2_hamilton_1843: lastM2Data,
+          module3_thinking_vs_ai: lastM3Data
+        };
+      }
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const snap = buildExportSnapshot();
+        downloadBlob(JSON.stringify(snap, null, 2), `ringtheorie_181_simulatie_${snap.timestamp.slice(0, 10)}.json`, "application/json");
+      });
+
+      document.getElementById("btnExportMd").addEventListener("click", () => {
+        const s = buildExportSnapshot();
+        const md = [
+          `# Auditverslag: ${s.title}`,
+          `Datum: ${s.timestamp}`,
+          ``,
+          `## 1. 181-Hexagonkompas`,
+          `- **Actieve hoek:** ${s.module1_compass.ringAngle}° (181°-inversie: ${s.module1_compass.inversion181}°)`,
+          `- **Hexagon-hoek:** ${s.module1_compass.hexAngle}°`,
+          `- **Modulaire klassen:** mod 6 = ${s.module1_compass.mod6}, mod 24 = ${s.module1_compass.mod24}, mod 181 = ${s.module1_compass.mod181}`,
+          ``,
+          `## 2. Hamiltons Ringtheorie (1843)`,
+          `- **q1:** as ${s.module2_hamilton_1843.q1Axis}, hoek ${s.module2_hamilton_1843.q1Angle}°`,
+          `- **q2:** as ${s.module2_hamilton_1843.q2Axis}, hoek ${s.module2_hamilton_1843.q2Angle}°`,
+          `- **q1 · q2:** \`${s.module2_hamilton_1843.q12}\``,
+          `- **q2 · q1:** \`${s.module2_hamilton_1843.q21}\``,
+          `- **Commutator [q1, q2]:** \`${s.module2_hamilton_1843.commutator}\``,
+          `- **Hoekafwijking:** ${s.module2_hamilton_1843.angleDiffDeg}°`,
+          ``,
+          `## 3. Ons Denken vs. AI-Denken`,
+          `- **Volgorde:** ${s.module3_thinking_vs_ai.order.split("").join(" → ")}`,
+          `- **Niet-commutativiteitsscore ||[A, B]||:** ${s.module3_thinking_vs_ai.commScore}`,
+          `- **Fasehoeken:** Commutatief = ${s.module3_thinking_vs_ai.commAngle}° | AI (Matrix) = ${s.module3_thinking_vs_ai.aiAngle}° | Mens (4D) = ${s.module3_thinking_vs_ai.humanAngle}°`
+        ].join("\n");
+        downloadBlob(md, `ringtheorie_181_audit_${s.timestamp.slice(0, 10)}.md`, "text/markdown");
+      });
+
+      /* =======================================================================
+         5. RESPONSIVE CANVAS RESIZE & ANIMATIELUS
+         ======================================================================= */
+      function fitCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        canvas.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function resizeAllCanvases() {
+        fitCanvas(compassCanvas);
+        fitCanvas(qCanvasL);
+        fitCanvas(qCanvasR);
+        fitCanvas(thinkingCanvas);
+        drawCompass();
+        updateModule2();
+        updateModule3();
+      }
+
+      function mainLoop() {
+        let needsCompassRedraw = false;
+        if (m1State.autoRotate) {
+          m1State.ringAngle = (m1State.ringAngle + 0.35) % 360;
+          ringRotSlider.value = Math.round(m1State.ringAngle);
+          updateM1Readout();
+          needsCompassRedraw = true;
+        }
+        if (m1State.showBeam && !m1State.pointerActive) {
+          m1State.beamPhase += 0.025;
+          needsCompassRedraw = true;
+        }
+        if (needsCompassRedraw) {
+          drawCompass();
+        }
+        requestAnimationFrame(mainLoop);
+      }
+
+      window.addEventListener("resize", resizeAllCanvases);
+      window.addEventListener("load", () => {
+        updateM1Readout();
+        resizeAllCanvases();
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
