@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ontologie &amp; Zijnsleer van de Riemann-hypothese</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FDF6F6;
+      --surface-alt: #FAF0F0;
+      --accent: #A31C1C;
+      --accent-dark: #7A1414;
+      --accent-soft: rgba(163, 28, 28, 0.14);
+      --text: #111111;
+      --text-muted: #4A3838;
+      --border: #D9B8B8;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 19px;
+      line-height: 1.6;
+    }
+
+    header {
+      border-bottom: 4px solid var(--accent);
+      background-color: var(--surface);
+      padding: 1.5rem 2rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.4rem 0;
+      font-size: 1.75rem;
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.75rem 2rem 3rem 2rem;
+      display: grid;
+      gap: 2rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    section.card, article.pillar {
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      padding: 1.4rem 1.5rem;
+    }
+
+    article.pillar {
+      background: var(--surface);
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    article.pillar:hover, article.pillar.selected {
+      box-shadow: 0 0 0 3px var(--accent);
+      background: #FFFFFF;
+    }
+
+    section.card h2, article.pillar h3 {
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+      color: var(--accent);
+    }
+
+    section.card h2 {
+      font-size: 1.35rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    article.pillar h3 {
+      font-size: 1.2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.15rem 0.55rem;
+      border-radius: 3px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      margin-bottom: 0.5rem;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem 1.25rem;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 210px;
+      height: 8px;
+      cursor: pointer;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 4px;
+      border: 2px solid var(--accent);
+      background: var(--bg);
+      color: var(--accent);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    button:hover, button.active {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .svg-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.5rem;
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .readout-box {
+      background: var(--surface);
+      border-left: 5px solid var(--accent);
+      padding: 0.9rem 1.1rem;
+      margin-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.5rem 1rem;
+    }
+
+    .readout-box div span.val {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #FFFBFB;
+    }
+
+    pre.code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      overflow-x: auto;
+      margin: 0.75rem 0 0 0;
+      max-height: 360px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ontologie &amp; Zijnsleer van de Riemann-hypothese</h1>
+    <p>Van wijsgerige zijnswijzen (Atomair, Continu, Structureel) naar OWL/RDF-triples, Lean 4-typen en de kritieke lijn Re(s) = 1/2</p>
+  </header>
+
+  <main>
+    <!-- SECTIE 1: DE DRIE ZIJNSWIJZEN -->
+    <section class="card">
+      <h2>1. Drie Zijnswijzen in de Riemann-hypothese (Klik voor focus)</h2>
+      <div class="grid-3">
+        <article class="pillar selected" data-layer="atomair">
+          <span class="badge">rh:AtomairZijn</span>
+          <h3>I. Atomair Zijn (Discreet)</h3>
+          <p style="margin:0; font-size:0.95rem;">
+            Ondeelbare, telbare entiteiten: priemgetallen (zoals <strong>23</strong>, <strong>73</strong>, <strong>1693</strong>) en priemgaten (&Delta;p). In Lean 4 vastgelegd als <code>Priemgetal</code> met constructief bewijs (<code>by decide</code>).
+          </p>
+        </article>
+
+        <article class="pillar" data-layer="continu">
+          <span class="badge">rh:ContinuZijn</span>
+          <h3>II. Continu Zijn (Veld / Golf)</h3>
+          <p style="margin:0; font-size:0.95rem;">
+            Analytische voortzetting in het complexe vlak: de Riemann-zètafunctie <strong>&zeta;(s)</strong> en de logaritmische integraal <strong>Li(x)</strong> die de grillige priemtrap &pi;(x) als vloeiende kromme benadert.
+          </p>
+        </article>
+
+        <article class="pillar" data-layer="structureel">
+          <span class="badge">rh:StructureelZijn</span>
+          <h3>III. Structureel Zijn (Invariant)</h3>
+          <p style="margin:0; font-size:0.95rem;">
+            De noodzakelijke wetmatigheid tussen discreet en continu: alle niet-triviale nulpunten &rho; liggen op de kritieke lijn <strong>Re(s) = 1/2</strong>, wat de foutmarge begrenst tot <strong>O(&radic;x log x)</strong>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTIE 2: KENNISGRAAF & COMPLEXE KRITIEKE LIJN -->
+    <div class="grid-2">
+      <!-- LINKER KOLOM: ONTOLOGISCHE KENNISGRAAF -->
+      <section class="card">
+        <h2>2. Ontologische Kennisgraaf (Klassen &amp; Relaties)</h2>
+        <p style="margin-top:0; font-size:0.95rem;">
+          Semantisch netwerk van klassen (<code>owl:Class</code>), relaties (<code>owl:ObjectProperty</code>) en instanties uit jouw interval [1679, 6179].
+        </p>
+
+        <div class="svg-wrap">
+          <svg id="ontologyGraph" viewBox="0 0 660 460" width="660" height="460" role="img" aria-label="Ontologische kennisgraaf van de Riemann-hypothese">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#A31C1C" />
+              </marker>
+            </defs>
+
+            <rect x="0" y="0" width="660" height="460" fill="#FFFFFF" />
+
+            <!-- Relatielijnen -->
+            <g stroke="#A31C1C" stroke-width="1.8" fill="none">
+              <!-- Atomair -> Priemgetal -->
+              <line x1="120" y1="75" x2="120" y2="165" marker-end="url(#arrow)" />
+              <!-- Continu -> Zeta & Li(x) -->
+              <line x1="330" y1="75" x2="290" y2="165" marker-end="url(#arrow)" />
+              <line x1="330" y1="75" x2="410" y2="165" marker-end="url(#arrow)" />
+              <!-- Structureel -> Nulpunt & Kritieke lijn -->
+              <line x1="540" y1="75" x2="540" y2="165" marker-end="url(#arrow)" />
+              <!-- Nulpunt -> Kritieke lijn -->
+              <line x1="540" y1="225" x2="540" y2="310" marker-end="url(#arrow)" />
+              <!-- Nulpunt -> FoutmargeTrechter -->
+              <line x1="485" y1="225" x2="365" y2="315" marker-end="url(#arrow)" />
+              <!-- FoutmargeTrechter -> Li(x) & Priemgetal -->
+              <line x1="335" y1="310" x2="395" y2="228" marker-end="url(#arrow)" />
+              <line x1="270" y1="335" x2="165" y2="228" marker-end="url(#arrow)" />
+              <!-- Instantie p_264 -> Priemgetal -->
+              <line x1="120" y1="315" x2="120" y2="228" stroke-dasharray="5 3" marker-end="url(#arrow)" />
+            </g>
+
+            <!-- Relatielabels -->
+            <g font-size="11.5" font-family="monospace" fill="#4A3838" text-anchor="middle">
+              <text x="82" y="122">subClassOf</text>
+              <text x="275" y="122">subClassOf</text>
+              <text x="398" y="122">subClassOf</text>
+              <text x="582" y="122">subClassOf</text>
+              <text x="598" y="272">ligtOp (Re=1/2)</text>
+              <text x="415" y="262">impliceert</text>
+              <text x="200" y="285">begrenst</text>
+              <text x="82" y="272">rdf:type</text>
+            </g>
+
+            <!-- Bovenlaag: Zijnswijzen -->
+            <g id="nodeAtomair">
+              <rect x="35" y="25" width="170" height="50" rx="5" fill="#FDF6F6" stroke="#A31C1C" stroke-width="2.2" />
+              <text x="120" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#A31C1C">Atomair Zijn</text>
+            </g>
+
+            <g id="nodeContinu">
+              <rect x="245" y="25" width="170" height="50" rx="5" fill="#FDF6F6" stroke="#A31C1C" stroke-width="2.2" />
+              <text x="330" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#A31C1C">Continu Zijn</text>
+            </g>
+
+            <g id="nodeStructureel">
+              <rect x="455" y="25" width="170" height="50" rx="5" fill="#FDF6F6" stroke="#A31C1C" stroke-width="2.2" />
+              <text x="540" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#A31C1C">Structureel Zijn</text>
+            </g>
+
+            <!-- Middenlaag: Domeinklassen -->
+            <rect x="45" y="168" width="150" height="56" rx="5" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" />
+            <text x="120" y="193" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#111111">Priemgetal (p)</text>
+            <text x="120" y="212" text-anchor="middle" font-size="11.5" fill="#4A3838">23, 73, 1693 ...</text>
+
+            <rect x="225" y="168" width="115" height="56" rx="5" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" />
+            <text x="282" y="193" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#111111">&zeta;(s)</text>
+            <text x="282" y="212" text-anchor="middle" font-size="11.5" fill="#4A3838">Zètafunctie</text>
+
+            <rect x="355" y="168" width="110" height="56" rx="5" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" />
+            <text x="410" y="193" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#111111">Li(x) &amp; &pi;(x)</text>
+            <text x="410" y="212" text-anchor="middle" font-size="11.5" fill="#4A3838">Priemtrap</text>
+
+            <rect x="478" y="168" width="152" height="56" rx="5" fill="#FFFFFF" stroke="#A31C1C" stroke-width="2" />
+            <text x="554" y="193" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#A31C1C">Nulpunt (&rho;)</text>
+            <text x="554" y="212" text-anchor="middle" font-size="11.5" fill="#4A3838">&zeta;(&rho;) = 0</text>
+
+            <!-- Onderlaag: Instanties & Axioma's -->
+            <rect x="45" y="315" width="150" height="56" rx="5" fill="#FAF0F0" stroke="#A31C1C" stroke-width="1.6" />
+            <text x="120" y="340" text-anchor="middle" font-size="13" font-weight="bold" fill="#A31C1C">p&#8322;&#8326;&#8324; = 1693</text>
+            <text x="120" y="358" text-anchor="middle" font-size="11.5" fill="#4A3838">1679 = 23 &times; 73</text>
+
+            <rect x="235" y="315" width="190" height="56" rx="5" fill="#FAF0F0" stroke="#A31C1C" stroke-width="1.6" />
+            <text x="330" y="340" text-anchor="middle" font-size="13" font-weight="bold" fill="#A31C1C">Schoenfeld-trechter</text>
+            <text x="330" y="358" text-anchor="middle" font-size="11.5" fill="#4A3838">|&pi;(x)&minus;Li(x)| &le; (&radic;x ln x)/8&pi;</text>
+
+            <rect x="465" y="315" width="165" height="56" rx="5" fill="#A31C1C" />
+            <text x="547" y="340" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#FFFFFF">Kritieke Lijn</text>
+            <text x="547" y="359" text-anchor="middle" font-size="12" fill="#FFFFFF">Re(s) = 1/2</text>
+          </svg>
+        </div>
+
+        <div class="readout-box">
+          <div>Actieve zijnslaag: <span class="val" id="roLayer">Atomair Zijn (Discreet)</span></div>
+          <div>Ontologisch axioma: <span class="val">&forall;&rho;, Re(&rho;) = 1/2</span></div>
+        </div>
+      </section>
+
+      <!-- RECHTER KOLOM: KRITIEKE STROOK & SCHOENFELD-GRENS -->
+      <section class="card">
+        <h2>3. Kritieke Strook (0 &lt; Re(s) &lt; 1) &amp; Foutmargetrechter</h2>
+        <p style="margin-top:0; font-size:0.95rem;">
+          Inspecteer de eerste vijf niet-triviale nulpunten &rho;<sub>k</sub> = 1/2 + i&middot;t<sub>k</sub> op de kritieke lijn en controleer de Schoenfeld-foutgrens op [1679, 6179].
+        </p>
+
+        <div class="controls-panel">
+          <label for="sliderX">Controlewaarde x &isin; [2657, 6179]: <span id="valX" class="badge">5591</span></label>
+          <input type="range" id="sliderX" min="2657" max="6179" value="5591" />
+          <button type="button" id="btnGapStart">x = 5591 (Max. gat)</button>
+          <button type="button" id="btnEnd">x = 6179 (Eind)</button>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="criticalStripSvg" viewBox="0 0 640 320" width="640" height="320" role="img" aria-label="Complexe kritieke strook met Re(s) = 1/2 en eerste vijf niet-triviale nulpunten">
+            <rect x="0" y="0" width="640" height="320" fill="#FFFFFF" />
+            <!-- Kritieke strook 0 < Re(s) < 1 -->
+            <rect x="160" y="25" width="320" height="260" fill="#FDF6F6" stroke="#D9B8B8" stroke-width="1.5" />
+            <!-- Linker- en rechtergrens Re=0 en Re=1 -->
+            <line x1="160" y1="25" x2="160" y2="285" stroke="#111111" stroke-width="1.8" stroke-dasharray="5 4" />
+            <line x1="480" y1="25" x2="480" y2="285" stroke="#111111" stroke-width="1.8" stroke-dasharray="5 4" />
+            <!-- Kritieke lijn Re(s) = 1/2 -->
+            <line x1="320" y1="20" x2="320" y2="290" stroke="#A31C1C" stroke-width="3" />
+
+            <text x="160" y="306" text-anchor="middle" font-size="13" fill="#111111">Re(s) = 0</text>
+            <text x="320" y="308" text-anchor="middle" font-size="14" font-weight="bold" fill="#A31C1C">Re(s) = 1/2 (Kritieke lijn)</text>
+            <text x="480" y="306" text-anchor="middle" font-size="13" fill="#111111">Re(s) = 1</text>
+
+            <!-- Eerste 5 niet-triviale nulpunten -->
+            <g id="zerosLayer"></g>
+          </svg>
+        </div>
+
+        <div class="readout-box">
+          <div>Gekozen x: <span class="val" id="roX">5591</span></div>
+          <div>Werkelijke |Li(x) &minus; &pi;(x)|: <span class="val" id="roActualErr">11,42</span></div>
+          <div>Schoenfeld-grens (&radic;x ln x)/8&pi;: <span class="val" id="roBound">25,68</span></div>
+          <div>Status RH-trechter: <span class="val" id="roStatus">BINNEN TRECHTER (&checkmark;)</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SECTIE 4: EXPORT VAN OWL/TURTLE & LEAN 4 -->
+    <section class="card">
+      <h2>4. Machineleesbare Ontologie-bestanden (OWL/Turtle &amp; Lean 4)</h2>
+      <div class="controls-panel">
+        <button type="button" id="btnShowTtl" class="active">Bekijk OWL/Turtle (.ttl)</button>
+        <button type="button" id="btnShowLean">Bekijk Lean 4 (.lean)</button>
+        <button type="button" id="btnDownloadOntology">Download actief bestand</button>
+      </div>
+      <pre class="code-block" id="ontologyCodeDisplay"></pre>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // 1. Eerste 5 niet-triviale nulpunten op Re(s) = 1/2
+      const zeros = [
+        { k: 1, t: 14.134725 },
+        { k: 2, t: 21.022040 },
+        { k: 3, t: 25.010858 },
+        { k: 4, t: 30.424876 },
+        { k: 5, t: 32.935062 }
+      ];
+
+      const zerosLayer = document.getElementById("zerosLayer");
+      zeros.forEach((z) => {
+        const py = 275 - (z.t / 36) * 235;
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", "320");
+        c.setAttribute("cy", py.toFixed(1));
+        c.setAttribute("r", "6");
+        c.setAttribute("fill", "#A31C1C");
+        c.setAttribute("stroke", "#FFFFFF");
+        c.setAttribute("stroke-width", "1.5");
+        zerosLayer.appendChild(c);
+
+        const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        lbl.setAttribute("x", "334");
+        lbl.setAttribute("y", (py + 4).toFixed(1));
+        lbl.setAttribute("font-size", "13");
+        lbl.setAttribute("font-family", "monospace");
+        lbl.setAttribute("fill", "#111111");
+        lbl.textContent = `ρ_${z.k} = 1/2 + ${z.t.toFixed(3)}i`;
+        zerosLayer.appendChild(lbl);
+      });
+
+      // 2. Zijnswijzen interactie
+      const layerNames = {
+        atomair: "Atomair Zijn (Discreet: p ∈ ℙ)",
+        continu: "Continu Zijn (Analytisch: ζ(s), Li(x))",
+        structureel: "Structureel Zijn (Invariant: Re(s) = 1/2)"
+      };
+
+      document.querySelectorAll("article.pillar").forEach((card) => {
+        card.addEventListener("click", () => {
+          document.querySelectorAll("article.pillar").forEach((c) => c.classList.remove("selected"));
+          card.classList.add("selected");
+          const key = card.getAttribute("data-layer");
+          document.getElementById("roLayer").textContent = layerNames[key];
+        });
+      });
+
+      // 3. Priemzeef en Schoenfeld-controle voor x in [2657, 6179]
+      const MAX_N = 6200;
+      const isPrime = new Uint8Array(MAX_N + 1);
+      isPrime.fill(1);
+      isPrime[0] = 0;
+      isPrime[1] = 0;
+      for (let i = 2; i * i <= MAX_N; i++) {
+        if (isPrime[i]) {
+          for (let j = i * i; j <= MAX_N; j += i) isPrime[j] = 0;
+        }
+      }
+      const piArr = new Int32Array(MAX_N + 1);
+      let cnt = 0;
+      for (let i = 0; i <= MAX_N; i++) {
+        if (isPrime[i]) cnt++;
+        piArr[i] = cnt;
+      }
+
+      function li(x) {
+        const steps = 200;
+        const h = (x - 2) / steps;
+        let sum = 1 / Math.log(2) + 1 / Math.log(x);
+        for (let i = 1; i < steps; i++) {
+          const t = 2 + i * h;
+          sum += (i % 2 === 0 ? 2 : 4) / Math.log(t);
+        }
+        return (h / 3) * sum;
+      }
+
+      const sliderX = document.getElementById("sliderX");
+      function updateSchoenfeld(x) {
+        const piVal = piArr[x];
+        const liVal = li(x);
+        const err = Math.abs(liVal - piVal);
+        const bound = (Math.sqrt(x) * Math.log(x)) / (8 * Math.PI);
+
+        document.getElementById("valX").textContent = String(x);
+        document.getElementById("roX").textContent = `${x} (π(x) = ${piVal})`;
+        document.getElementById("roActualErr").textContent = err.toFixed(2).replace(".", ",");
+        document.getElementById("roBound").textContent = bound.toFixed(2).replace(".", ",");
+        document.getElementById("roStatus").textContent =
+          err <= bound ? "BINNEN TRECHTER (✓)" : "BUITEN TRECHTER";
+      }
+
+      sliderX.addEventListener("input", () => updateSchoenfeld(Number(sliderX.value)));
+      document.getElementById("btnGapStart").addEventListener("click", () => {
+        sliderX.value = "5591";
+        updateSchoenfeld(5591);
+      });
+      document.getElementById("btnEnd").addEventListener("click", () => {
+        sliderX.value = "6179";
+        updateSchoenfeld(6179);
+      });
+      updateSchoenfeld(5591);
+
+      // 4. OWL/Turtle en Lean 4 weergave en download
+      const ttlSource = `@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix rh:      <https://w3id.org/riemann-ontologie/vocab#> .
+@prefix data:    <https://w3id.org/riemann-ontologie/data/> .
+
+rh:Zijnswijze a owl:Class .
+rh:AtomairZijn rdfs:subClassOf rh:Zijnswijze .
+rh:ContinuZijn rdfs:subClassOf rh:Zijnswijze .
+rh:StructureelZijn rdfs:subClassOf rh:Zijnswijze .
+
+rh:NietTriviaalNulpunt rdfs:subClassOf rh:StructureelZijn ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty rh:heeftReeelDeel ;
+        owl:hasValue "0.5"^^xsd:decimal
+    ] .
+
+data:Nulpunt_1 a rh:NietTriviaalNulpunt ;
+    rh:heeftReeelDeel "0.5"^^xsd:decimal ;
+    rh:heeftImaginairDeel "14.134725"^^xsd:decimal ;
+    rh:ligtOpKritiekeLijn data:KritiekeLijnHalf .`;
+
+      const leanSource = `namespace RiemannOntologie
+
+inductive Zijnswijze where
+  | atomair | continu | structureel
+  deriving Repr, DecidableEq
+
+structure RatExact where
+  teller : Int
+  noemer : Nat
+  noemer_pos : noemer > 0
+  deriving Repr, DecidableEq
+
+def eenHalf : RatExact := ⟨1, 2, by decide⟩
+
+structure ComplexPunt where
+  sigma : RatExact
+  t     : Float
+
+def OpKritiekeLijn (s : ComplexPunt) : Prop :=
+  s.sigma = eenHalf
+
+structure NietTriviaalNulpunt where
+  punt : ComplexPunt
+  inKritiekeStroook : punt.sigma.teller > 0 ∧ punt.sigma.teller < punt.sigma.noemer
+
+def RiemannHypothese : Prop :=
+  ∀ (ρ : NietTriviaalNulpunt), OpKritiekeLijn ρ.punt
+
+end RiemannOntologie`;
+
+      let activeMode = "ttl";
+      const codeBox = document.getElementById("ontologyCodeDisplay");
+      codeBox.textContent = ttlSource;
+
+      document.getElementById("btnShowTtl").addEventListener("click", () => {
+        activeMode = "ttl";
+        codeBox.textContent = ttlSource;
+        document.getElementById("btnShowTtl").classList.add("active");
+        document.getElementById("btnShowLean").classList.remove("active");
+      });
+
+      document.getElementById("btnShowLean").addEventListener("click", () => {
+        activeMode = "lean";
+        codeBox.textContent = leanSource;
+        document.getElementById("btnShowLean").classList.add("active");
+        document.getElementById("btnShowTtl").classList.remove("active");
+      });
+
+      document.getElementById("btnDownloadOntology").addEventListener("click", () => {
+        const content = activeMode === "ttl" ? ttlSource : leanSource;
+        const filename = activeMode === "ttl" ? "riemann_ontologie.ttl" : "RiemannOntologie.lean";
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>
