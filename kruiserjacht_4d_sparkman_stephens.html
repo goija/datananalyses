@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4D Zeegaand Kruiserjacht — Sparkman &amp; Stephens (12,16 m)</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FDF6F6;
+      --surface-alt: #FAF0F0;
+      --accent: #A31C1C;
+      --accent-dark: #7A1414;
+      --accent-soft: rgba(163, 28, 28, 0.12);
+      --text: #111111;
+      --text-muted: #4A3838;
+      --border: #D9B8B8;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 19px;
+      line-height: 1.55;
+    }
+
+    header {
+      border-bottom: 4px solid var(--accent);
+      background-color: var(--surface);
+      padding: 1.4rem 2rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.3rem 0;
+      font-size: 1.75rem;
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem 2rem;
+      display: grid;
+      gap: 1.75rem;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .grid-main, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    section.card {
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      padding: 1.35rem 1.45rem;
+    }
+
+    section.card h2 {
+      margin-top: 0;
+      margin-bottom: 0.9rem;
+      font-size: 1.32rem;
+      color: var(--accent);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.95rem 1.15rem;
+      margin-bottom: 1rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 1rem;
+    }
+
+    .control-row label {
+      font-weight: 600;
+      font-size: 0.93rem;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 175px;
+      height: 8px;
+      cursor: pointer;
+    }
+
+    select {
+      font-family: var(--font-sans);
+      font-size: 0.93rem;
+      padding: 0.35rem 0.65rem;
+      border: 2px solid var(--accent);
+      border-radius: 4px;
+      background: #FFFFFF;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.4rem 0.82rem;
+      border-radius: 4px;
+      border: 2px solid var(--accent);
+      background: var(--bg);
+      color: var(--accent);
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    button:hover,
+    button.active {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 0.5rem 0.9rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 19px;
+      height: 19px;
+      cursor: pointer;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    canvas#shipCanvas {
+      display: block;
+      width: 100%;
+      height: 560px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas#shipCanvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.88);
+      padding: 0.15rem 0.45rem;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .readout-box {
+      background: var(--surface);
+      border-left: 5px solid var(--accent);
+      padding: 0.85rem 1.05rem;
+      margin-top: 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.45rem 0.9rem;
+    }
+
+    .readout-box span.val {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.1rem 0.45rem;
+      border-radius: 3px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.45rem;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+
+    .legend-item {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 4px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .legend-item:hover,
+    .legend-item.selected {
+      border-color: var(--accent);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .legend-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.65rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #FFFBFB;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>4D Zeegaand Kruiserjacht &mdash; Sparkman &amp; Stephens</h1>
+    <p>LOA 12,16 m &middot; LWL 8,76 m &middot; Breedte 3,06 m &middot; Diepgang 1,99 m &middot; Waterverplaatsing 7,69 ton &middot; Loodkiel 3,37 ton &middot; Zeiloppervlak 64,10 m&sup2;</p>
+  </header>
+
+  <main>
+    <div class="grid-main">
+      <!-- HOOFDVIEWPORT: 4D CANVAS -->
+      <section class="card">
+        <h2>1. Interactief 4D-Model (3D Rompgeometrie + Tijd t + Snijvlak w)</h2>
+
+        <div class="controls-panel">
+          <!-- Camerastandpunten overeenkomstig tekening A, B en interieur -->
+          <div class="control-row">
+            <label>Standpunt:</label>
+            <button type="button" class="cam-btn active" data-cam="a1">A1: Stuurboord boeg (laag)</button>
+            <button type="button" class="cam-btn" data-cam="a2">A2: Bakboord achterschip</button>
+            <button type="button" class="cam-btn" data-cam="b">B: Zij-aanzicht / Zeilplan</button>
+            <button type="button" class="cam-btn" data-cam="top">Dek- &amp; Kajuitplan</button>
+            <button type="button" id="btnZoomIn">Zoom +</button>
+            <button type="button" id="btnZoomOut">Zoom &minus;</button>
+          </div>
+
+          <!-- 4D Tijd (t), Zeegang, Wind & Motor -->
+          <div class="control-row">
+            <button type="button" id="btnPlay4D">Start 4D-tijd (t)</button>
+            <label for="sliderWind">Wind: <span id="valWind" class="badge">14 kn</span></label>
+            <input type="range" id="sliderWind" min="0" max="40" value="14" />
+            <label for="sliderWave">Golfhoogte: <span id="valWave" class="badge">0,8 m</span></label>
+            <input type="range" id="sliderWave" min="0" max="30" value="8" />
+          </div>
+
+          <!-- 4D Snijvlak (w) & Zeilkeuze -->
+          <div class="control-row">
+            <label for="sliderSlice">4D-Snijvlak w (x-as): <span id="valSlice" class="badge">Uit</span></label>
+            <input type="range" id="sliderSlice" min="-61" max="61" value="61" />
+            <label for="selSail">Voorzeil:</label>
+            <select id="selSail">
+              <option value="fok1">2. Fok no 1 (28,60 m&sup2;)</option>
+              <option value="fok2">3. Fok no 2 (16,35 m&sup2;)</option>
+              <option value="genua1">4. Genua-fok no 1 (39,00 m&sup2;)</option>
+              <option value="genua2">5. Genua-fok no 2 (46,45 m&sup2;)</option>
+              <option value="stormfok">6. Stormfok (9,50 m&sup2;)</option>
+            </select>
+            <label for="sliderRpm">Motor: <span id="valRpm" class="badge">0 omw/m</span></label>
+            <input type="range" id="sliderRpm" min="0" max="4800" step="200" value="0" />
+          </div>
+
+          <!-- Kaart- & model-lagen (extra overlays standaard UIT) -->
+          <div class="toggles" aria-label="Model-lagen (standaard uit)">
+            <label class="toggle-item">
+              <input type="checkbox" id="chkSails" />
+              <span>Zeilplan B (Grootzeil / Voorzeil)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkTrysail" />
+              <span>7. Storm &ldquo;trysail&rdquo; i.p.v. grootzeil</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkInterior" />
+              <span>Interieur &amp; Techniek (1&ndash;19)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkWater" />
+              <span>4D Golfveld &amp; Waterlijn (LWL)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkForces" />
+              <span>Stabiliteitsvectoren (G / B / Kiel)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="shipCanvas" width="960" height="560"></canvas>
+          <div class="canvas-hint">Sleep om in 3D te draaien &middot; Scroll om te zoomen</div>
+        </div>
+
+        <div class="readout-box">
+          <div>Tijd t: <span class="val" id="roTime">0,0 s</span></div>
+          <div>Helling (&phi;): <span class="val" id="roHeel">0,0&deg;</span></div>
+          <div>Stampen (&theta;): <span class="val" id="roPitch">0,0&deg;</span></div>
+          <div>Actief zeilopp.: <span class="val" id="roSailArea">0,00 m&sup2;</span></div>
+          <div>Schroef (1,71:1): <span class="val" id="roPropRpm">0 omw/m</span></div>
+          <div>Ballastaandeel: <span class="val">43,8% (3,37 t)</span></div>
+        </div>
+      </section>
+
+      <!-- RECHTER KOLOM: INTERACTIEVE LEGENDA 1-19 -->
+      <section class="card">
+        <h2>2. Constructie &amp; Interieur (1&ndash;19)</h2>
+        <p style="margin-top:0; font-size:0.93rem; color:var(--text-muted);">
+          Klik op een onderdeel om het direct in het 4D-model op te lichten (schakelt de interieurlaag automatisch in).
+        </p>
+        <div class="legend-grid" id="legendGrid"></div>
+        <div class="readout-box" style="margin-top:0.9rem;">
+          <div>Geselecteerd: <span class="val" id="roPartName">&mdash;</span></div>
+          <div>Positie (x, y, z): <span class="val" id="roPartPos">&mdash;</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ONDERSTE SECTIE: TECHNISCHE SPECIFICATIES & ZEILPLAN -->
+    <div class="grid-2">
+      <section class="card">
+        <h2>3. Hoofdafmetingen &amp; Hydrostatica</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Waarde</th>
+              <th>Opmerking</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Ontwerper</td><td>Sparkman &amp; Stephens</td><td>Gebouwd voor een Franse eigenaar</td></tr>
+            <tr><td>Lengte over alles (LOA)</td><td><strong>12,16 m</strong></td><td>x &isin; [&minus;6,08 m; +6,08 m]</td></tr>
+            <tr><td>Lengte op waterlijn (LWL)</td><td><strong>8,76 m</strong></td><td>Klassieke lange overhangen voor/achter</td></tr>
+            <tr><td>Breedte (B)</td><td><strong>3,06 m</strong></td><td>Halve breedte 1,53 m</td></tr>
+            <tr><td>Diepgang (T)</td><td><strong>1,99 m</strong></td><td>S-spant met doorlopende langkiel</td></tr>
+            <tr><td>Waterverplaatsing</td><td><strong>7,69 ton</strong></td><td>&Delta; &approx; 7,50 m&sup3; zeewater</td></tr>
+            <tr><td>Loodkiel (ballast)</td><td><strong>3,37 ton</strong></td><td>43,8% ballastverhouding</td></tr>
+            <tr><td>Motor &amp; reductie</td><td><strong>25 pk</strong> (4800 omw/min)</td><td>Vertraging 1,71:1 (&rarr; 2807 omw/min schroef)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>4. Zeilplan (B) &mdash; 64,10 m&sup2; (Int. Voorschriften)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Nr.</th>
+              <th>Zeil</th>
+              <th>Oppervlak</th>
+              <th>Toepassing in 4D-simulatie</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Grootzeil</td><td><strong>31,00 m&sup2;</strong></td><td>Standaard achterzeil aan de mast (11)</td></tr>
+            <tr><td>2</td><td>Fok no 1</td><td><strong>28,60 m&sup2;</strong></td><td>Hoog voorzeil voor matige wind</td></tr>
+            <tr><td>3</td><td>Fok no 2</td><td><strong>16,35 m&sup2;</strong></td><td>Kleiner werkzeil voor stevige wind</td></tr>
+            <tr><td>4</td><td>Genua-fok no 1</td><td><strong>39,00 m&sup2;</strong></td><td>Overlappend licht- tot middelweerzeil</td></tr>
+            <tr><td>5</td><td>Genua-fok no 2</td><td><strong>46,45 m&sup2;</strong></td><td>Grootste overlappende genua</td></tr>
+            <tr><td>6</td><td>Stormfok</td><td><em>ca. 9,5 m&sup2;</em></td><td>Zwaar weer voorzeil</td></tr>
+            <tr><td>7</td><td>Storm &ldquo;trysail&rdquo;</td><td><em>ca. 11,0 m&sup2;</em></td><td>Vervangt grootzeil bij storm</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================================
+      // 1. EXACTE SCHEEPSPARAMETERS (SPARKMAN & STEPHENS KRUISERJACHT)
+      // =========================================================================
+      const LOA = 12.16;
+      const HALF_L = LOA / 2; // 6.08 m
+      const BEAM = 3.06;
+      const HALF_B = BEAM / 2; // 1.53 m
+      const DRAFT = 1.99;
+      const MAST_X = 1.35;
+      const MAST_H = 14.6;
+
+      // 19 onderdelen uit het constructie- en interieurplan (coördinaten in meters)
+      const PARTS = [
+        { id: 1,  name: "Loodkiel (3,37 ton)",             x: -0.35, y: 0.00, z: -1.68, dx: 3.10, dy: 0.36, dz: 0.56 },
+        { id: 2,  name: "Roer",                            x: -3.25, y: 0.00, z: -1.15, dx: 0.78, dy: 0.14, dz: 1.45 },
+        { id: 3,  name: "Schroef (1,71:1)",                x: -2.68, y: 0.00, z: -0.95, dx: 0.32, dy: 0.32, dz: 0.32 },
+        { id: 4,  name: "Motor (25 pk / 4800 omw/m)",      x: -1.75, y: 0.00, z: -0.45, dx: 0.90, dy: 0.52, dz: 0.62 },
+        { id: 5,  name: "Spanten (dwarsverband)",          x:  0.00, y: 0.00, z:  0.00, dx: 9.80, dy: 2.80, dz: 1.50 },
+        { id: 6,  name: "Stuurkuip met kompas in nachthuis", x: -3.35, y: 0.00, z: 0.62, dx: 2.15, dy: 1.35, dz: 0.55 },
+        { id: 7,  name: "Helmstok",                        x: -3.65, y: 0.00, z:  1.15, dx: 1.35, dy: 0.10, dz: 0.10 },
+        { id: 8,  name: "Kombuis",                         x: -0.95, y: 0.68, z:  0.22, dx: 1.15, dy: 0.72, dz: 0.85 },
+        { id: 9,  name: "Sofakooi (SB & BB)",              x:  0.45, y: 0.82, z:  0.18, dx: 2.05, dy: 0.68, dz: 0.48 },
+        { id: 10, name: "Klaptafel",                       x:  0.55, y: 0.00, z:  0.25, dx: 1.25, dy: 0.68, dz: 0.52 },
+        { id: 11, name: "Mast",                            x:  1.35, y: 0.00, z:  0.80, dx: 0.22, dy: 0.22, dz: 3.20 },
+        { id: 12, name: "Toilet",                          x:  2.05, y: -0.58, z: 0.25, dx: 0.85, dy: 0.72, dz: 0.90 },
+        { id: 13, name: "Kajuit",                          x:  0.45, y: 0.00, z:  0.45, dx: 2.50, dy: 2.20, dz: 1.15 },
+        { id: 14, name: "Vooronder",                       x:  3.35, y: 0.00, z:  0.38, dx: 1.85, dy: 1.50, dz: 0.95 },
+        { id: 15, name: "Kleerkast",                       x:  2.05, y: 0.62, z:  0.35, dx: 0.80, dy: 0.62, dz: 1.15 },
+        { id: 16, name: "Bergkastjes in de zij",           x:  0.50, y: 1.25, z:  0.65, dx: 2.20, dy: 0.30, dz: 0.38 },
+        { id: 17, name: "Zoetwatertank",                   x: -0.15, y: 0.00, z: -0.78, dx: 1.65, dy: 0.72, dz: 0.42 },
+        { id: 18, name: "Brandstoftank",                   x: -2.65, y: 0.00, z:  0.15, dx: 0.85, dy: 0.68, dz: 0.55 },
+        { id: 19, name: "Luik naar de zeilkooi",           x: -5.15, y: 0.00, z:  0.98, dx: 0.65, dy: 0.58, dz: 0.14 }
+      ];
+
+      const SAIL_SPECS = {
+        fok1:     { label: "Fok no 1",       area: 28.60, footX: 1.35, clewZ: 2.3,  headZ: 12.6, tackX: 5.85 },
+        fok2:     { label: "Fok no 2",       area: 16.35, footX: 2.30, clewZ: 2.6,  headZ: 10.2, tackX: 5.85 },
+        genua1:   { label: "Genua-fok no 1", area: 39.00, footX: 0.10, clewZ: 2.0,  headZ: 13.6, tackX: 5.95 },
+        genua2:   { label: "Genua-fok no 2", area: 46.45, footX: -0.85, clewZ: 1.85, headZ: 14.1, tackX: 6.00 },
+        stormfok: { label: "Stormfok",       area: 9.50,  footX: 3.30, clewZ: 3.1,  headZ: 8.1,  tackX: 5.65 }
+      };
+
+      // =========================================================================
+      // 2. PARAMETRISCHE S-SPANT ROMPGEOMETRIE (SPARKMAN & STEPHENS LIJNENPLAN)
+      // =========================================================================
+      function hullHalfBeam(x) {
+        const u = (x + HALF_L) / LOA; // 0 = hek (-6.08), 1 = boeg (+6.08)
+        if (u <= 0 || u >= 1) return 0;
+        // Volle spiegel/hek met slanke boeg en grootste breedte iets voor het midden
+        const bowTaper = Math.pow(1 - u, 0.72);
+        const sternTaper = Math.pow(u, 0.52);
+        const raw = bowTaper * sternTaper * 2.52;
+        return Math.min(HALF_B, raw * HALF_B);
+      }
+
+      function sheerHeight(x) {
+        const u = (x + HALF_L) / LOA;
+        // Klassieke zeeg: laagst rond u = 0.42, oplopend naar boeg en hek
+        const d = u - 0.42;
+        return 0.92 + 1.15 * d * d + 0.18 * (u - 0.5);
+      }
+
+      function keelDepth(x) {
+        // Boven water bij overhangen, langkiel tot -1.99 m tussen x = -2.8 en +1.2
+        if (x > 4.56) {
+          const t = (x - 4.56) / (HALF_L - 4.56);
+          return 0.0 + t * sheerHeight(x);
+        }
+        if (x < -4.20) {
+          const t = (-4.20 - x) / (HALF_L - 4.20);
+          return 0.0 + t * (sheerHeight(x) * 0.78);
+        }
+        // Onderwaterprofiel (kiel + roerhak)
+        if (x >= -2.55 && x <= 1.65) {
+          // Langkiel: diepste punt -1.99 m rond x = -1.35
+          const s = (x - (-1.35)) / 3.0;
+          const base = -DRAFT + 0.32 * s * s;
+          if (x > 0.2) {
+            const k = (x - 0.2) / 1.45;
+            return base + k * k * 1.15;
+          }
+          return Math.max(-DRAFT, base);
+        }
+        if (x > 1.65) {
+          const t = (x - 1.65) / (4.56 - 1.65);
+          return -0.88 * Math.pow(1 - t, 1.35);
+        }
+        // Achter de kiel (schroefraam en overhang achterschip)
+        const t = (-2.55 - x) / (4.20 - 2.55);
+        return -1.45 * Math.pow(1 - t, 1.8);
+      }
+
+      // Genereer 3D spant-punten op lengtepositie x (side = +1 SB, -1 BB)
+      function stationCurve(x, steps, side) {
+        const b = hullHalfBeam(x);
+        const zTop = sheerHeight(x);
+        const zBot = keelDepth(x);
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps; // 0 = kiel, 1 = dekrand
+          const z = zBot + t * (zTop - zBot);
+          // S-spant profiel: smal bij de kiel, vloeiend uitwaaierend naar de waterlijn
+          let yFactor;
+          if (zBot < -1.05 && t < 0.42) {
+            // Smalle wijnkelk-kielsectie
+            const kt = t / 0.42;
+            yFactor = 0.09 + 0.22 * Math.pow(kt, 2.2);
+          } else {
+            const ht = zBot < -1.05 ? (t - 0.42) / 0.58 : t;
+            const baseStart = zBot < -1.05 ? 0.31 : 0.0;
+            yFactor = baseStart + (1 - baseStart) * Math.sin(ht * Math.PI * 0.52);
+          }
+          const y = side * b * yFactor;
+          pts.push([x, y, z]);
+        }
+        return pts;
+      }
+
+      // Bouw vaste lijnenplan-geometrie op (spanten + waterlijnen/senten)
+      const STATION_XS = [];
+      for (let i = 0; i <= 20; i++) {
+        STATION_XS.push(-HALF_L + (i / 20) * LOA);
+      }
+
+      // =========================================================================
+      // 3. 3D-NAAR-2D PROJECTIE & 4D-BEWEGINGSMATRIX
+      // =========================================================================
+      const canvas = document.getElementById("shipCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const state = {
+        yaw: -0.62,       // Stuurboord boeg laag (Tekening A1)
+        pitchCam: -0.10,  // Laag standpunt
+        zoom: 52,
+        playing: false,
+        t: 0,
+        windKn: 14,
+        waveH: 0.8,
+        rpm: 0,
+        sliceX: null,
+        selectedPartId: null,
+        sailKey: "fok1",
+        showSails: false,
+        showTrysail: false,
+        showInterior: false,
+        showWater: false,
+        showForces: false
+      };
+
+      function apply4DMotion(pt, heelRad, pitchRad, heaveZ) {
+        const [x0, y0, z0] = pt;
+        // 1. Helling (roll rond x-as)
+        const ch = Math.cos(heelRad);
+        const sh = Math.sin(heelRad);
+        const y1 = y0 * ch - z0 * sh;
+        const z1 = y0 * sh + z0 * ch;
+
+        // 2. Stampen (pitch rond y-as)
+        const cp = Math.cos(pitchRad);
+        const sp = Math.sin(pitchRad);
+        const x2 = x0 * cp + z1 * sp;
+        const z2 = -x0 * sp + z1 * cp + heaveZ;
+
+        return [x2, y1, z2];
+      }
+
+      function project3D(pt) {
+        const [x, y, z] = pt;
+        // Camera yaw rond Z-as
+        const cy = Math.cos(state.yaw);
+        const sy = Math.sin(state.yaw);
+        const rx = x * cy - y * sy;
+        const ry = x * sy + y * cy;
+
+        // Camera pitch rond horizontale scherm-as
+        const cp = Math.cos(state.pitchCam);
+        const sp = Math.sin(state.pitchCam);
+        const depth = ry * cp - z * sp;
+        const rz = ry * sp + z * cp;
+
+        const fov = 24.0;
+        const persp = fov / (fov + depth * 0.65);
+        const scale = state.zoom * persp;
+
+        const cx = canvas.width * 0.5;
+        const cyScreen = state.showSails ? canvas.height * 0.74 : canvas.height * 0.54;
+        return {
+          sx: cx + rx * scale,
+          sy: cyScreen - rz * scale,
+          depth: depth,
+          scale: scale
+        };
+      }
+
+      function drawPolyline(pts3D, motion, strokeStyle, lineWidth, fillStyle, dash) {
+        if (pts3D.length < 2) return;
+        ctx.save();
+        ctx.beginPath();
+        if (dash) ctx.setLineDash(dash);
+        pts3D.forEach((p, idx) => {
+          const mp = motion ? apply4DMotion(p, motion.heel, motion.pitch, motion.heave) : p;
+          const pr = project3D(mp);
+          if (idx === 0) ctx.moveTo(pr.sx, pr.sy);
+          else ctx.lineTo(pr.sx, pr.sy);
+        });
+        if (fillStyle) {
+          ctx.closePath();
+          ctx.fillStyle = fillStyle;
+          ctx.fill();
+        }
+        if (strokeStyle) {
+          ctx.strokeStyle = strokeStyle;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawBox3D(part, motion, isSelected) {
+        const hx = part.dx / 2;
+        const hy = part.dy / 2;
+        const hz = part.dz / 2;
+        const cx = part.x, cy = part.y, cz = part.z;
+
+        const corners = [
+          [cx - hx, cy - hy, cz - hz], [cx + hx, cy - hy, cz - hz],
+          [cx + hx, cy + hy, cz - hz], [cx - hx, cy + hy, cz - hz],
+          [cx - hx, cy - hy, cz + hz], [cx + hx, cy - hy, cz + hz],
+          [cx + hx, cy + hy, cz + hz], [cx - hx, cy + hy, cz + hz]
+        ];
+        const edges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [4,5],[5,6],[6,7],[7,4],
+          [0,4],[1,5],[2,6],[3,7]
+        ];
+
+        const color = isSelected ? "#A31C1C" : (part.id === 1 ? "#4A3838" : "#7A1414");
+        const lw = isSelected ? 2.6 : 1.1;
+
+        edges.forEach(([a, b]) => {
+          drawPolyline([corners[a], corners[b]], motion, color, lw);
+        });
+
+        // Nummer-label in het centrum
+        const centerPr = project3D(apply4DMotion([cx, cy, cz], motion.heel, motion.pitch, motion.heave));
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(centerPr.sx, centerPr.sy, isSelected ? 12 : 9, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? "#A31C1C" : "#FFFFFF";
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "#A31C1C";
+        ctx.stroke();
+
+        ctx.fillStyle = isSelected ? "#FFFFFF" : "#A31C1C";
+        ctx.font = isSelected ? "bold 12px monospace" : "bold 10.5px monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(part.id), centerPr.sx, centerPr.sy);
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 4. RENDERLOOP (4D HYDRODYNAMICA + LIJNENPLAN + ZEILEN + INTERIEUR)
+      // =========================================================================
+      function computeMotion() {
+        const sailSpec = SAIL_SPECS[state.sailKey];
+        const mainArea = state.showTrysail ? 11.0 : 31.0;
+        const activeSailArea = state.showSails ? (mainArea + sailSpec.area) : 0;
+
+        // Statische windhelling (gedempt door 3,37 ton loodkiel) + dynamische golfbeweging
+        const windPressure = Math.pow(state.windKn / 22, 1.65);
+        const sailFactor = state.showSails ? (activeSailArea / 64.1) : 0.12;
+        const baseHeelDeg = Math.min(34, windPressure * sailFactor * 22);
+
+        const dynRollDeg = state.waveH * 4.5 * Math.sin(state.t * 1.35);
+        const heelDeg = baseHeelDeg + dynRollDeg;
+        const pitchDeg = state.waveH * 2.8 * Math.sin(state.t * 1.05 + 0.9);
+        const heaveZ = state.waveH * 0.24 * Math.sin(state.t * 1.15);
+
+        return {
+          heel: (heelDeg * Math.PI) / 180,
+          pitch: (pitchDeg * Math.PI) / 180,
+          heave: heaveZ,
+          heelDeg,
+          pitchDeg,
+          activeSailArea
+        };
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const motion = computeMotion();
+
+        // 1. Optioneel 4D Golfveld (z = A * sin(kx - wt))
+        if (state.showWater) {
+          for (let wy = -5.5; wy <= 5.5; wy += 1.1) {
+            const waveLine = [];
+            for (let wx = -8.5; wx <= 8.5; wx += 0.6) {
+              const wz = state.waveH * 0.28 * Math.sin(wx * 0.55 - state.t * 1.45 + wy * 0.2);
+              waveLine.push([wx, wy, wz]);
+            }
+            drawPolyline(waveLine, null, "rgba(163, 28, 28, 0.22)", 1.0);
+          }
+        }
+
+        // 2. Romp: Spanten (dwarslijnen zoals Tekening A)
+        STATION_XS.forEach((x, idx) => {
+          if (state.sliceX !== null && x > state.sliceX) return;
+          const isMajor = idx % 2 === 0;
+          const sb = stationCurve(x, 12, 1);
+          const bb = stationCurve(x, 12, -1);
+          const col = isMajor ? "#4A3838" : "#B89A9A";
+          const lw = isMajor ? 1.25 : 0.75;
+          drawPolyline(sb, motion, col, lw);
+          drawPolyline(bb, motion, col, lw);
+        });
+
+        // 3. Romp: Langslijnen (dekrand, waterlijn, senten en kielprofiel)
+        const levels = [0.0, 0.25, 0.5, 0.75, 1.0];
+        levels.forEach((lvl) => {
+          const lineSB = [];
+          const lineBB = [];
+          STATION_XS.forEach((x) => {
+            if (state.sliceX !== null && x > state.sliceX) return;
+            const sbPts = stationCurve(x, 12, 1);
+            const bbPts = stationCurve(x, 12, -1);
+            const idx = Math.round(lvl * 12);
+            lineSB.push(sbPts[idx]);
+            lineBB.push(bbPts[idx]);
+          });
+          const isDeck = lvl === 1.0;
+          const isWaterlineApprox = lvl === 0.5;
+          const col = isDeck ? "#111111" : isWaterlineApprox ? "#A31C1C" : "#9E7E7E";
+          const lw = isDeck ? 2.1 : isWaterlineApprox ? 1.8 : 0.9;
+          drawPolyline(lineSB, motion, col, lw);
+          drawPolyline(lineBB, motion, col, lw);
+        });
+
+        // Kiel- en voorstevenprofiel (centrumlijn)
+        const keelProfile = [];
+        STATION_XS.forEach((x) => {
+          if (state.sliceX !== null && x > state.sliceX) return;
+          keelProfile.push([x, 0, keelDepth(x)]);
+        });
+        drawPolyline(keelProfile, motion, "#111111", 2.2);
+
+        // Roerblad (2) met lichte uitslag bij 4D-tijd
+        const rudderAngle = state.playing ? 0.14 * Math.sin(state.t * 0.9) : 0;
+        const rDx = 0.72 * Math.cos(rudderAngle);
+        const rDy = 0.72 * Math.sin(rudderAngle);
+        if (state.sliceX === null || -2.8 <= state.sliceX) {
+          const rudderPoly = [
+            [-2.85, 0, -0.35],
+            [-2.85, 0, -1.82],
+            [-2.85 - rDx, rDy, -1.62],
+            [-2.85 - rDx, rDy, -0.45],
+            [-2.85, 0, -0.35]
+          ];
+          drawPolyline(rudderPoly, motion, "#A31C1C", 1.8, "rgba(163, 28, 28, 0.14)");
+        }
+
+        // 4D-Snijvlak highlight (als actief)
+        if (state.sliceX !== null) {
+          const sx = state.sliceX;
+          const sb = stationCurve(sx, 16, 1);
+          const bb = stationCurve(sx, 16, -1).reverse();
+          const sliceLoop = sb.concat(bb, [sb[0]]);
+          drawPolyline(sliceLoop, motion, "#A31C1C", 3.0, "rgba(163, 28, 28, 0.16)");
+        }
+
+        // 4. Mast & Giek
+        drawPolyline([[MAST_X, 0, -0.8], [MAST_X, 0, MAST_H]], motion, "#111111", 2.6);
+        const boomAngle = state.showSails ? 0.24 : 0.0;
+        const boomLen = 4.65;
+        const boomEnd = [
+          MAST_X - boomLen * Math.cos(boomAngle),
+          boomLen * Math.sin(boomAngle),
+          1.95
+        ];
+        drawPolyline([[MAST_X, 0, 1.95], boomEnd], motion, "#111111", 2.1);
+
+        // Voorstag & Achterstag
+        drawPolyline([[HALF_L, 0, sheerHeight(HALF_L)], [MAST_X, 0, MAST_H]], motion, "#7A1414", 1.0);
+        drawPolyline([[-HALF_L, 0, sheerHeight(-HALF_L)], [MAST_X, 0, MAST_H]], motion, "#7A1414", 1.0);
+
+        // 5. Optioneel Zeilplan B (Grootzeil / Trysail + gekozen voorzeil)
+        if (state.showSails) {
+          const camber = 0.28 + (state.windKn / 40) * 0.35;
+
+          // Grootzeil (1) of Storm Trysail (7)
+          const mainTopZ = state.showTrysail ? 8.8 : 14.2;
+          const mainFootEnd = state.showTrysail
+            ? [MAST_X - 2.6 * Math.cos(boomAngle), 2.6 * Math.sin(boomAngle), 2.35]
+            : boomEnd;
+          const mainMid = [
+            (MAST_X + mainFootEnd[0]) * 0.5,
+            camber + mainFootEnd[1] * 0.5,
+            (mainTopZ + mainFootEnd[2]) * 0.48
+          ];
+          const mainSailPoly = [
+            [MAST_X, 0, 1.95],
+            [MAST_X, 0, mainTopZ],
+            mainMid,
+            mainFootEnd
+          ];
+          drawPolyline(mainSailPoly, motion, "#A31C1C", 1.8, "rgba(163, 28, 28, 0.14)");
+
+          // Gekozen voorzeil (2..6)
+          const s = SAIL_SPECS[state.sailKey];
+          const tack = [s.tackX, 0, sheerHeight(s.tackX) + 0.15];
+          const head = [MAST_X + 0.08, 0, s.headZ];
+          const clew = [s.footX, camber * 1.15, s.clewZ];
+          const jibPoly = [tack, head, clew, tack];
+          drawPolyline(jibPoly, motion, "#7A1414", 1.8, "rgba(163, 28, 28, 0.10)");
+        }
+
+        // 6. Optioneel Interieur & Techniek (1–19)
+        if (state.showInterior) {
+          PARTS.forEach((p) => {
+            if (p.id === 5) return; // Spanten zijn al als romp-wireframe getekend
+            if (state.sliceX !== null && p.x > state.sliceX + 0.4) return;
+            drawBox3D(p, motion, state.selectedPartId === p.id);
+          });
+
+          // Draaiende schroef (3) bij motor-toerental > 0
+          if (state.rpm > 0) {
+            const propAngle = state.t * (state.rpm / 1.71) * 0.03;
+            const px = -2.68, pz = -0.95, r = 0.24;
+            const blade1 = [
+              [px, -r * Math.cos(propAngle), pz - r * Math.sin(propAngle)],
+              [px,  r * Math.cos(propAngle), pz + r * Math.sin(propAngle)]
+            ];
+            const blade2 = [
+              [px, -r * Math.sin(propAngle), pz + r * Math.cos(propAngle)],
+              [px,  r * Math.sin(propAngle), pz - r * Math.cos(propAngle)]
+            ];
+            drawPolyline(blade1, motion, "#A31C1C", 2.4);
+            drawPolyline(blade2, motion, "#A31C1C", 2.4);
+          }
+        }
+
+        // 7. Optionele Stabiliteitsvectoren (Zwaartepunt G / Loodkiel vs. Drukkingspunt B)
+        if (state.showForces) {
+          // Zwaartepunt G (naar beneden door 3,37 ton loodkiel)
+          drawPolyline([[0, 0, -0.55], [0, 0, -2.65]], motion, "#A31C1C", 3.0);
+          // Opwaartse kracht B (verschoven naar lijzijde bij helling)
+          const bShiftY = Math.sin(motion.heel) * 0.72;
+          drawPolyline([[0, bShiftY, -0.35], [0, bShiftY, 1.75]], motion, "#111111", 3.0, null, [5, 3]);
+
+          const pG = project3D(apply4DMotion([0, 0, -2.75], motion.heel, motion.pitch, motion.heave));
+          const pB = project3D(apply4DMotion([0, bShiftY, 1.9], motion.heel, motion.pitch, motion.heave));
+          ctx.fillStyle = "#A31C1C";
+          ctx.font = "bold 13px monospace";
+          ctx.fillText("G (7,69 t)", pG.sx + 8, pG.sy);
+          ctx.fillStyle = "#111111";
+          ctx.fillText("B (opwaarts)", pB.sx + 8, pB.sy);
+        }
+
+        // Readouts bijwerken
+        document.getElementById("roTime").textContent = `${state.t.toFixed(1).replace(".", ",")} s`;
+        document.getElementById("roHeel").textContent = `${motion.heelDeg.toFixed(1).replace(".", ",")}°`;
+        document.getElementById("roPitch").textContent = `${motion.pitchDeg.toFixed(1).replace(".", ",")}°`;
+        document.getElementById("roSailArea").textContent = `${motion.activeSailArea.toFixed(2).replace(".", ",")} m²`;
+        document.getElementById("roPropRpm").textContent = `${Math.round(state.rpm / 1.71)} omw/m`;
+      }
+
+      // Animatieloop voor de 4e dimensie (tijd t)
+      let lastTs = null;
+      function loop(ts) {
+        if (lastTs !== null && state.playing) {
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          state.t += dt;
+          render();
+        }
+        lastTs = ts;
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      // =========================================================================
+      // 5. INTERACTIE (MUIS/TOUCH ROTATIE, PRESETS, SCHAKELAARS, LEGENDA 1-19)
+      // =========================================================================
+      let dragging = false;
+      let lastX = 0, lastY = 0;
+
+      canvas.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        state.yaw += dx * 0.008;
+        state.pitchCam = Math.max(-1.45, Math.min(1.45, state.pitchCam + dy * 0.008));
+        render();
+      });
+
+      canvas.addEventListener("pointerup", () => { dragging = false; });
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.zoom = Math.max(20, Math.min(130, state.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+        render();
+      }, { passive: false });
+
+      // Camera-presets
+      const CAM_PRESETS = {
+        a1:  { yaw: -0.62, pitchCam: -0.10, zoom: 52 },
+        a2:  { yaw:  2.42, pitchCam: -0.08, zoom: 52 },
+        b:   { yaw:  0.00, pitchCam:  0.02, zoom: 34 },
+        top: { yaw:  0.00, pitchCam:  1.42, zoom: 56 }
+      };
+
+      document.querySelectorAll(".cam-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const p = CAM_PRESETS[btn.getAttribute("data-cam")];
+          state.yaw = p.yaw;
+          state.pitchCam = p.pitchCam;
+          state.zoom = p.zoom;
+          render();
+        });
+      });
+
+      document.getElementById("btnZoomIn").addEventListener("click", () => {
+        state.zoom = Math.min(130, state.zoom * 1.15);
+        render();
+      });
+      document.getElementById("btnZoomOut").addEventListener("click", () => {
+        state.zoom = Math.max(20, state.zoom * 0.87);
+        render();
+      });
+
+      // 4D Play/Pause
+      const btnPlay4D = document.getElementById("btnPlay4D");
+      btnPlay4D.addEventListener("click", () => {
+        state.playing = !state.playing;
+        btnPlay4D.textContent = state.playing ? "Pauzeer 4D-tijd (t)" : "Start 4D-tijd (t)";
+        btnPlay4D.classList.toggle("active", state.playing);
+      });
+
+      // Schuifregelaars
+      document.getElementById("sliderWind").addEventListener("input", (e) => {
+        state.windKn = Number(e.target.value);
+        document.getElementById("valWind").textContent = `${state.windKn} kn`;
+        render();
+      });
+
+      document.getElementById("sliderWave").addEventListener("input", (e) => {
+        state.waveH = Number(e.target.value) / 10;
+        document.getElementById("valWave").textContent = `${state.waveH.toFixed(1).replace(".", ",")} m`;
+        render();
+      });
+
+      document.getElementById("sliderSlice").addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (v >= 61) {
+          state.sliceX = null;
+          document.getElementById("valSlice").textContent = "Uit";
+        } else {
+          state.sliceX = v / 10;
+          document.getElementById("valSlice").textContent = `${state.sliceX.toFixed(1).replace(".", ",")} m`;
+        }
+        render();
+      });
+
+      document.getElementById("selSail").addEventListener("change", (e) => {
+        state.sailKey = e.target.value;
+        render();
+      });
+
+      document.getElementById("sliderRpm").addEventListener("input", (e) => {
+        state.rpm = Number(e.target.value);
+        document.getElementById("valRpm").textContent = `${state.rpm} omw/m`;
+        render();
+      });
+
+      // Lagen-schakelaars (allemaal standaard UIT)
+      function bindToggle(id, prop) {
+        const el = document.getElementById(id);
+        el.checked = false;
+        el.addEventListener("change", () => {
+          state[prop] = el.checked;
+          if (prop === "showSails" && el.checked && state.zoom > 38) {
+            state.zoom = 34; // Automatisch iets uitzoomen zodat masttop zichtbaar is
+          }
+          render();
+        });
+      }
+
+      bindToggle("chkSails", "showSails");
+      bindToggle("chkTrysail", "showTrysail");
+      bindToggle("chkInterior", "showInterior");
+      bindToggle("chkWater", "showWater");
+      bindToggle("chkForces", "showForces");
+
+      // Legenda 1-19 opbouwen
+      const legendGrid = document.getElementById("legendGrid");
+      PARTS.forEach((part) => {
+        const item = document.createElement("div");
+        item.className = "legend-item";
+        item.innerHTML = `<span class="legend-num">${part.id}</span><span>${part.name}</span>`;
+        item.addEventListener("click", () => {
+          state.selectedPartId = part.id;
+          // Schakel interieurlaag in zodat het geselecteerde onderdeel zichtbaar is
+          state.showInterior = true;
+          document.getElementById("chkInterior").checked = true;
+
+          legendGrid.querySelectorAll(".legend-item").forEach((el) => el.classList.remove("selected"));
+          item.classList.add("selected");
+
+          document.getElementById("roPartName").textContent = `${part.id}. ${part.name}`;
+          document.getElementById("roPartPos").textContent =
+            `(${part.x.toFixed(2).replace(".", ",")}; ${part.y.toFixed(2).replace(".", ",")}; ${part.z.toFixed(2).replace(".", ",")}) m`;
+          render();
+        });
+        legendGrid.appendChild(item);
+      });
+
+      // Eerste render
+      render();
+    })();
+  </script>
+</body>
+</html>
