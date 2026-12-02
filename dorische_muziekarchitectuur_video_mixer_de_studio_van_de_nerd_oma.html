@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DORISCHE MUZIEKARCHITECTUUR × VIDEO MIXER — De Studio van de Nerd Oma, voor Violet &amp; Vrienden</title>
+  <style>
+    /* =========================================================================
+       Design Tokens — Hoog-Contrast Muziekarchitectuur & Video Mixer
+       Helder wit (#FFFFFF), Diepzwart (#141414), Subtiele lijnen (#DCDCDC),
+       Zeeuws meekrap-rood (#A31C1C) als primair accent.
+       ========================================================================= */
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f7;
+      --ink: #141414;
+      --muted: #525252;
+      --border: #dcdcdc;
+      --accent: #A31C1C;
+      --accent-soft: #fdf0f0;
+      --c-piano: #141414;
+      --c-bass: #1E40AF;
+      --c-pad: #0F766E;
+      --c-marimba: #B45309;
+      --c-drums: #A31C1C;
+      --c-video: #6D28D9;
+      --radius: 10px;
+      --font-size: 19px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       Header & Transportbalk
+       ========================================================================= */
+    header {
+      border-bottom: 3px solid var(--accent);
+      background: var(--bg);
+      padding: 1rem 1.4rem;
+    }
+
+    .header-top {
+      max-width: 1460px;
+      margin: 0 auto 0.9rem auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.9rem;
+    }
+
+    .brand h1 {
+      margin: 0 0 0.2rem 0;
+      font-size: 1.45em;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.84em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .transport-bar {
+      max-width: 1460px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .transport-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .slider-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.3rem 0.7rem;
+      font-size: 0.78em;
+      font-weight: 700;
+      min-height: 44px;
+    }
+
+    .slider-pill input[type="range"] {
+      width: 105px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select, input[type="text"] {
+      font-family: inherit;
+      font-size: 0.8em;
+      font-weight: 700;
+      padding: 0.45rem 0.7rem;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 44px;
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    /* Toonladder-badges */
+    .scale-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .scale-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.22rem 0.58rem;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      font-size: 0.74em;
+      font-weight: 800;
+      min-width: 52px;
+    }
+
+    .scale-badge small {
+      font-size: 0.72em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .scale-badge.dorian-sixth {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .scale-badge.dorian-sixth small {
+      color: #ffdede;
+    }
+
+    /* =========================================================================
+       Knoppen
+       ========================================================================= */
+    button, .file-btn, a.btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-family: inherit;
+      font-size: 0.78em;
+      font-weight: 800;
+      padding: 0.45rem 0.85rem;
+      min-height: 44px;
+      border-radius: var(--radius);
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.14s, color 0.14s, border-color 0.14s, transform 0.08s;
+    }
+
+    button:hover, .file-btn:hover, a.btn-link:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    button:active, .file-btn:active {
+      transform: translateY(1px);
+    }
+
+    button.primary, .file-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover, .file-btn.primary:hover {
+      background: #7f1414;
+      border-color: #7f1414;
+      color: #ffffff;
+    }
+
+    button.active-state {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    button.small {
+      min-height: 36px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.72em;
+    }
+
+    /* =========================================================================
+       Hoofdlayout: Split-View vs. Focus-View
+       ========================================================================= */
+    main {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    .workspace-grid.split-view {
+      grid-template-columns: minmax(340px, 460px) 1fr;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace-grid.split-view {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 0.9rem;
+      }
+    }
+
+    .studio-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+      min-width: 0;
+    }
+
+    .panel {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 1.1rem;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 0.6rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.08em;
+      font-weight: 900;
+    }
+
+    .toast-bar {
+      display: none;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--ink);
+      border-left: 7px solid var(--accent);
+      background: var(--accent-soft);
+      font-size: 0.84em;
+      font-weight: 700;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .toast-bar.visible {
+      display: flex;
+    }
+
+    /* =========================================================================
+       SECTIE 1 // VIDEO MIX DECK
+       ========================================================================= */
+    .source-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .source-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #141414;
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 0.85rem;
+      transition: border-color 0.08s, box-shadow 0.08s;
+    }
+
+    .video-stage.beat-pulse-hit {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 5px rgba(163, 28, 28, 0.35);
+    }
+
+    .video-pane {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .video-pane.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-pane iframe, .video-pane video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain;
+      background: #141414;
+    }
+
+    .yt-cover {
+      color: #ffffff;
+      text-align: center;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Transparante Noten-Overlay op Video (standaard UIT) */
+    .notes-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(20, 20, 20, 0.62) 0%, rgba(20, 20, 20, 0.08) 45%, rgba(20, 20, 20, 0.68) 100%);
+      color: #ffffff;
+      padding: 0.75rem 1rem;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 5;
+    }
+
+    .notes-overlay.active {
+      display: flex;
+    }
+
+    .overlay-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8em;
+      font-weight: 800;
+    }
+
+    .overlay-notes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .overlay-note-chip {
+      background: rgba(163, 28, 28, 0.9);
+      border: 1.5px solid #ffffff;
+      color: #ffffff;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.85em;
+      font-weight: 900;
+    }
+
+    .dropzone {
+      width: 90%;
+      border: 2px dashed #ffffff;
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+      color: #ffffff;
+      font-size: 0.82em;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(163, 28, 28, 0.25);
+    }
+
+    .deck-subpanel {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .crossfader-box {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      padding: 0.75rem 0.9rem;
+    }
+
+    .crossfader-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74em;
+      font-weight: 900;
+      margin-bottom: 0.35rem;
+    }
+
+    .crossfader-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       SECTIE 2 // DORISCHE NOTENBALK (SVG)
+       ========================================================================= */
+    .layer-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .layer-tab.active[data-layer="piano"] { background: var(--c-piano); border-color: var(--c-piano); color: #fff; }
+    .layer-tab.active[data-layer="bass"] { background: var(--c-bass); border-color: var(--c-bass); color: #fff; }
+    .layer-tab.active[data-layer="pad"] { background: var(--c-pad); border-color: var(--c-pad); color: #fff; }
+    .layer-tab.active[data-layer="marimba"] { background: var(--c-marimba); border-color: var(--c-marimba); color: #fff; }
+
+    .staff-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      padding: 0.4rem;
+    }
+
+    #staffSvg {
+      display: block;
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+      user-select: none;
+    }
+
+    .staff-cell {
+      cursor: pointer;
+    }
+
+    .staff-cell:hover {
+      fill: rgba(163, 28, 28, 0.08);
+    }
+
+    /* =========================================================================
+       SECTIE 3 // VIOLET'S DRUMSTEL & BASGITAAR
+       ========================================================================= */
+    .duo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.35rem;
+    }
+
+    @media (max-width: 960px) {
+      .duo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .drum-pads {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+
+    @media (max-width: 520px) {
+      .drum-pads {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .drum-pad {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 80px;
+      padding: 0.5rem;
+      border: 2.5px solid var(--c-drums);
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.06s, background-color 0.08s;
+    }
+
+    .drum-pad .pad-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7em;
+      padding: 0.1rem 0.4rem;
+      border: 1.5px solid var(--c-drums);
+      border-radius: 4px;
+      background: #ffffff;
+      color: var(--c-drums);
+      margin-bottom: 0.25rem;
+    }
+
+    .drum-pad.hit {
+      transform: scale(0.94);
+      background: var(--c-drums);
+      color: #ffffff;
+    }
+
+    .drum-seq-wrap {
+      overflow-x: auto;
+    }
+
+    .drum-seq-row {
+      display: grid;
+      grid-template-columns: 78px repeat(16, minmax(22px, 1fr));
+      gap: 3px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .drum-row-label {
+      font-size: 0.7em;
+      font-weight: 800;
+    }
+
+    .drum-step {
+      height: 26px;
+      min-height: 26px;
+      padding: 0;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+    }
+
+    .drum-step.beat-start {
+      border-left: 2.5px solid var(--ink);
+    }
+
+    .drum-step.on {
+      background: var(--c-drums);
+      border-color: var(--c-drums);
+    }
+
+    .drum-step.playing-step {
+      outline: 2.5px solid var(--ink);
+      outline-offset: -1px;
+    }
+
+    /* Basgitaar Fretboard */
+    .fretboard {
+      border: 2px solid var(--c-bass);
+      border-radius: var(--radius);
+      background: #f4f7fc;
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .bass-string-row {
+      display: grid;
+      grid-template-columns: 38px repeat(7, 1fr);
+      gap: 0.3rem;
+      align-items: center;
+      position: relative;
+    }
+
+    .bass-string-row::before {
+      content: "";
+      position: absolute;
+      left: 38px;
+      right: 4px;
+      top: 50%;
+      height: 3px;
+      background: rgba(30, 64, 175, 0.35);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bass-string-row.vibrate::before {
+      background: var(--c-bass);
+      height: 5px;
+      box-shadow: 0 0 8px rgba(30, 64, 175, 0.6);
+    }
+
+    .string-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 900;
+      font-size: 0.82em;
+      color: var(--c-bass);
+      text-align: center;
+    }
+
+    .fret-btn {
+      position: relative;
+      z-index: 1;
+      min-height: 44px;
+      padding: 0.2rem;
+      border: 1.5px solid var(--c-bass);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--c-bass);
+      font-size: 0.7em;
+      font-weight: 800;
+      flex-direction: column;
+      gap: 0.08rem;
+    }
+
+    .fret-btn.dorian-sixth-fret {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .fret-btn.plucked {
+      background: var(--c-bass);
+      color: #ffffff;
+      transform: scale(0.95);
+    }
+
+    .fret-btn.dorian-sixth-fret.plucked {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       SECTIE 4 // 6-KANAALS MIXER & MASTER
+       ========================================================================= */
+    .mixer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1.05rem;
+    }
+
+    .channel-strip {
+      border: 2px solid var(--border);
+      border-top: 6px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .channel-strip[data-ch="piano"] { border-top-color: var(--c-piano); }
+    .channel-strip[data-ch="bass"] { border-top-color: var(--c-bass); }
+    .channel-strip[data-ch="pad"] { border-top-color: var(--c-pad); }
+    .channel-strip[data-ch="marimba"] { border-top-color: var(--c-marimba); }
+    .channel-strip[data-ch="drums"] { border-top-color: var(--c-drums); }
+    .channel-strip[data-ch="video"] { border-top-color: var(--c-video); }
+
+    .ch-title {
+      font-weight: 900;
+      font-size: 0.82em;
+    }
+
+    .ch-buttons {
+      display: grid;
+      grid-template-columns: 1fr 44px;
+      gap: 0.35rem;
+    }
+
+    .btn-mute.is-on {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn-mute.is-off {
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .btn-solo.is-solo {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .ch-slider-group {
+      font-size: 0.72em;
+      font-weight: 700;
+    }
+
+    .ch-slider-group label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.12rem;
+    }
+
+    .ch-slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--ink);
+    }
+
+    .vu-track {
+      height: 11px;
+      background: #e5e5e5;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .vu-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #16a34a 0%, #eab308 72%, #A31C1C 100%);
+      transition: width 0.06s linear;
+    }
+
+    .master-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    .scope-wrap {
+      display: none;
+      margin-top: 0.9rem;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: #ffffff;
+      height: 155px;
+      overflow: hidden;
+    }
+
+    .scope-wrap.open {
+      display: block;
+    }
+
+    #scopeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* =========================================================================
+       SECTIE 5 // DORISCHE ARCHITECTUUR & EXPORT
+       ========================================================================= */
+    .palindrome-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.8rem 1rem;
+      font-weight: 800;
+      font-size: 0.86em;
+      margin: 0.75rem 0;
+    }
+
+    footer {
+      max-width: 1460px;
+      margin: 0.5rem auto 0 auto;
+      padding: 1.1rem 1.4rem 2rem 1.4rem;
+      border-top: 2px solid var(--ink);
+      font-size: 0.8em;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       HEADER & SECTIE 0 // TRANSPORT, TAP TEMPO & DORISCHE TOONSOORTEN
+       ======================================================================= -->
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>DORISCHE MUZIEKARCHITECTUUR &times; VIDEO MIXER</h1>
+        <p>De Studio van de Nerd Oma, voor Violet &amp; Vrienden &mdash; 100% Client-Side Web Audio API</p>
+      </div>
+      <div class="header-controls">
+        <button id="btnViewMode" type="button" class="small active-state" title="Schakel tussen Split-View en Focus-View">
+          Weergave: Split-View (Video + Studio)
+        </button>
+        <button id="btnFontMinus" type="button" class="small" title="Kleiner lettertype">A-</button>
+        <button id="btnFontReset" type="button" class="small" title="Standaard 19px">A+</button>
+        <button id="btnFontPlus" type="button" class="small" title="Groter lettertype">A++</button>
+      </div>
+    </div>
+
+    <div class="transport-bar" aria-label="Transport, Tap Tempo en Toonsoorten">
+      <div class="transport-row">
+        <button id="btnPlayStudio" type="button" class="primary">&#9654; Play Studio</button>
+        <button id="btnSyncAll" type="button">&#9654; Sync Video + Studio</button>
+        <button id="btnStopAll" type="button">&#9209; Stop</button>
+        <button id="btnTapTempo" type="button" title="Tik mee met de video om de BPM te berekenen">&#129345; Tap Tempo</button>
+
+        <div class="slider-pill">
+          <label for="bpmSlider">BPM</label>
+          <input type="range" id="bpmSlider" min="60" max="160" step="1" value="104" />
+          <span id="bpmVal" style="min-width:34px;">104</span>
+        </div>
+
+        <div class="slider-pill">
+          <label for="swingSlider">Swing</label>
+          <input type="range" id="swingSlider" min="0" max="40" step="1" value="12" />
+          <span id="swingVal" style="min-width:36px;">12%</span>
+        </div>
+      </div>
+
+      <div class="transport-row">
+        <select id="keySelect" aria-label="Kies Dorische toonsoort">
+          <option value="D" selected>D-Dorisch (D E F G A B C)</option>
+          <option value="F">F-Dorisch (F G Ab Bb C D Eb)</option>
+          <option value="C">C-Dorisch (C D Eb F G A Bb)</option>
+          <option value="G">G-Dorisch (G A Bb C D E F)</option>
+          <option value="A">A-Dorisch (A B C D E F# G)</option>
+        </select>
+
+        <select id="presetSelect" aria-label="Kies muzikale preset">
+          <option value="nerd_oma" selected>1. Een Dorische? (Nerd Oma's Schets)</option>
+          <option value="violet_jam">2. Violet's Drum &amp; Bas Jam</option>
+          <option value="kathedraal">3. Dorische Kathedraal</option>
+          <option value="leeg">4. Leeg Vel</option>
+        </select>
+
+        <button id="btnGenJam" type="button">&#10024; Genereer Dorische Jam</button>
+      </div>
+
+      <div class="scale-strip" id="scaleStrip" aria-label="Actieve Dorische toonladder"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Status-melding (geen alert) -->
+    <div id="toastBar" class="toast-bar" role="status" aria-live="polite">
+      <span id="toastMsg"></span>
+      <button type="button" class="small" onclick="document.getElementById('toastBar').classList.remove('visible')">Sluit</button>
+    </div>
+
+    <!-- =====================================================================
+         WORKSPACE: SPLIT-VIEW (VIDEO LINKS, STUDIO RECHTS) OF FOCUS-VIEW
+         ===================================================================== -->
+    <div id="workspaceGrid" class="workspace-grid split-view">
+
+      <!-- ===================================================================
+           SECTIE 1 // VIDEO VAN OMA DE NERD — LIVE VIDEO & AUDIO MIX DECK
+           =================================================================== -->
+      <section class="panel" aria-label="Video van Oma de Nerd — Live Video en Audio Mix Deck">
+        <div class="panel-header">
+          <h2 style="color:var(--c-video);">01 // Video van Oma de Nerd — Mix Deck</h2>
+        </div>
+
+        <!-- 3 Brontabs -->
+        <div class="source-tabs" role="tablist">
+          <button type="button" class="small source-tab active" data-src="yt">YouTube (Oma de Nerd)</button>
+          <button type="button" class="small source-tab" data-src="local">Eigen Video-bestand</button>
+          <button type="button" class="small source-tab" data-src="cam">Live Camera (Webcam)</button>
+        </div>
+
+        <!-- Video Stage met optionele Beat-Pulse & Noten-Overlay -->
+        <div id="videoStage" class="video-stage">
+          <!-- Pane 1: YouTube Click-to-Load -->
+          <div id="pane-yt" class="video-pane active">
+            <div id="ytEmbedWrap" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+              <div class="yt-cover">
+                <strong id="ytCoverTitle">Een Dorische? (KOTdFUBKu4o)</strong>
+                <span style="font-size:0.78em; opacity:0.8;">Privacy-vriendelijk: klik om YouTube te laden</span>
+                <button type="button" id="btnLoadYt" class="primary small">&#9654; Laad YouTube Video</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 2: Eigen Video-bestand -->
+          <div id="pane-local" class="video-pane">
+            <div id="videoDropzone" class="dropzone">
+              Sleep een lokaal .mp4 / .webm / .mov bestand hierheen<br/>
+              <label class="file-btn primary small" for="localVideoInput" style="margin-top:0.6rem;">Kies Video-bestand</label>
+              <input type="file" id="localVideoInput" accept="video/*" style="display:none;" />
+            </div>
+            <video id="localVideoEl" controls playsinline style="display:none;"></video>
+          </div>
+
+          <!-- Pane 3: Live Camera (Webcam) -->
+          <div id="pane-cam" class="video-pane">
+            <div id="camCover" class="yt-cover">
+              <strong>Live Camera (Standaard UIT)</strong>
+              <span style="font-size:0.78em; opacity:0.8;">Zet oma of Violet live in beeld tijdens de jam</span>
+              <button type="button" id="btnCamToggleInner" class="primary small">Start Webcam</button>
+            </div>
+            <video id="webcamVideoEl" autoplay playsinline muted style="display:none;"></video>
+          </div>
+
+          <!-- Transparante Noten-Overlay (Standaard UIT) -->
+          <div id="notesOverlay" class="notes-overlay" aria-hidden="true">
+            <div class="overlay-top">
+              <span id="ovKeyLabel">D-Dorisch</span>
+              <span id="ovStepLabel">Stap: -- / 16</span>
+            </div>
+            <div class="overlay-notes" id="ovNotesList">
+              <span class="overlay-note-chip">Klaar voor jam</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bron-specifieke bediening -->
+        <!-- YouTube Bediening -->
+        <div id="ctrl-yt" class="deck-subpanel">
+          <div style="display:flex; flex-wrap:wrap; gap:0.35rem;">
+            <button type="button" class="small yt-preset-btn active-state" data-id="KOTdFUBKu4o" data-title="Een Dorische?">Een Dorische?</button>
+            <button type="button" class="small yt-preset-btn" data-id="ikl-MBsa9g4" data-title="181 — Hexagonkompas">181 — Hexagonkompas</button>
+            <button type="button" class="small yt-preset-btn" data-id="LeCtovF-mSo" data-title="#radarlove">#radarlove</button>
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <input type="text" id="customYtInput" placeholder="Plak eigen YouTube URL of Video ID..." style="flex:1; min-width:160px;" />
+            <button type="button" id="btnLoadCustomYt" class="small primary">Laad</button>
+            <a id="ytExternalLink" class="btn-link small" href="https://www.youtube.com/watch?v=KOTdFUBKu4o" target="_blank" rel="noopener noreferrer">Open op YouTube &nearr;</a>
+          </div>
+        </div>
+
+        <!-- Lokale Video Bediening (Snelheid + A-B Loop) -->
+        <div id="ctrl-local" class="deck-subpanel" style="display:none;">
+          <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center;">
+            <span style="font-size:0.75em; font-weight:800;">Snelheid:</span>
+            <button type="button" class="small speed-btn" data-rate="0.5">0.5x</button>
+            <button type="button" class="small speed-btn" data-rate="0.75">0.75x</button>
+            <button type="button" class="small speed-btn active-state" data-rate="1">1.0x</button>
+            <button type="button" class="small speed-btn" data-rate="1.25">1.25x</button>
+            <button type="button" class="small speed-btn" data-rate="1.5">1.5x</button>
+            <label class="file-btn small" for="localVideoInput" style="margin-left:auto;">Andere video</label>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center;">
+            <button type="button" id="btnSetA" class="small">Zet Punt A</button>
+            <button type="button" id="btnSetB" class="small">Zet Punt B</button>
+            <button type="button" id="btnToggleAB" class="small" aria-pressed="false">A-B Loop: UIT</button>
+            <button type="button" id="btnClearAB" class="small">Wis A-B</button>
+          </div>
+          <div id="abStatus" style="font-size:0.74em; font-weight:700; color:var(--muted);">
+            A-B Loop: A = -- | B = -- (Audio loopt direct door Kanaal 6 &amp; Crossfader)
+          </div>
+        </div>
+
+        <!-- Webcam Bediening -->
+        <div id="ctrl-cam" class="deck-subpanel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <span style="font-size:0.78em; font-weight:700;">Webcam gebruikt alleen video (geen microfoon-echo).</span>
+            <button type="button" id="btnCamToggle" class="small primary">Webcam: UIT</button>
+          </div>
+        </div>
+
+        <!-- Visuele Mix-Schakelaars (beide standaard UIT) -->
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.8rem;">
+          <button type="button" id="btnToggleNotesOv" class="small" aria-pressed="false">Noten-Overlay op Video: UIT</button>
+          <button type="button" id="btnToggleBeatPulse" class="small" aria-pressed="false">Beat-Pulse Kader: UIT</button>
+        </div>
+
+        <!-- DJ-stijl Crossfader -->
+        <div class="crossfader-box">
+          <div class="crossfader-labels">
+            <span>100% Video van Oma</span>
+            <span id="crossfaderVal" style="color:var(--accent);">50 / 50 Mix</span>
+            <span>100% Dorische Studio</span>
+          </div>
+          <input type="range" id="crossfaderSlider" min="0" max="100" step="1" value="50" aria-label="DJ Crossfader tussen Video van Oma en Dorische Studio" />
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           RECHTERKOLOM: STUDIO (NOTENBALK + DRUMS + BAS)
+           =================================================================== -->
+      <div class="studio-column">
+
+        <!-- SECTIE 2 // INTERACTIEVE DORISCHE NOTENBALK -->
+        <section class="panel" aria-label="Interactieve Dorische Notenbalk">
+          <div class="panel-header">
+            <h2>02 // Interactieve Dorische Notenbalk (16-Staps SVG)</h2>
+            <button type="button" id="btnClearLayer" class="small">Wis actieve laag</button>
+          </div>
+
+          <div class="layer-tabs" role="tablist">
+            <button type="button" class="small layer-tab active" data-layer="piano">Piano (Melodie)</button>
+            <button type="button" class="small layer-tab" data-layer="bass">Basgitaar (Vrienden)</button>
+            <button type="button" class="small layer-tab" data-layer="pad">Dorische Pad (Akkoorden)</button>
+            <button type="button" class="small layer-tab" data-layer="marimba">Marimba (Sparkle)</button>
+          </div>
+
+          <div class="staff-container">
+            <svg id="staffSvg" viewBox="0 0 1120 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactieve Dorische muzieknotenbalk"></svg>
+          </div>
+        </section>
+
+        <!-- SECTIE 3 // VIOLET'S DRUMSTEL & BASGITAAR VOOR VRIENDEN -->
+        <div class="duo-grid">
+          <!-- Violet's Drumstel -->
+          <section class="panel" aria-label="Violet's Drumstel">
+            <div class="panel-header">
+              <h2 style="color:var(--c-drums);">03a // Violet's Drumstel</h2>
+              <div style="display:flex; gap:0.35rem;">
+                <button type="button" id="btnFillBeat" class="small primary">Vul Beat</button>
+                <button type="button" id="btnClearDrums" class="small">Wis Drums</button>
+              </div>
+            </div>
+
+            <div class="drum-pads">
+              <button type="button" class="drum-pad" data-drum="0" id="pad0"><span class="pad-key">Q</span><span>Kick</span></button>
+              <button type="button" class="drum-pad" data-drum="1" id="pad1"><span class="pad-key">W</span><span>Snare</span></button>
+              <button type="button" class="drum-pad" data-drum="2" id="pad2"><span class="pad-key">E</span><span>Hi-Hat</span></button>
+              <button type="button" class="drum-pad" data-drum="3" id="pad3"><span class="pad-key">R</span><span>Tom/Crash</span></button>
+            </div>
+
+            <div class="drum-seq-wrap" id="drumSeqContainer"></div>
+          </section>
+
+          <!-- Basgitaar voor Vrienden -->
+          <section class="panel" aria-label="Basgitaar voor Vrienden">
+            <div class="panel-header">
+              <h2 style="color:var(--c-bass);">03b // Basgitaar voor Vrienden</h2>
+              <span style="font-size:0.72em; font-weight:800; color:var(--muted);">Toetsen: A S D F G H J</span>
+            </div>
+            <div class="fretboard" id="bassFretboard"></div>
+          </section>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SECTIE 4 // 6-KANAALS INSTRUMENTEN- & VIDEO-MIXER
+         ===================================================================== -->
+    <section class="panel" aria-label="6-Kanaals Instrumenten- en Video-Mixer">
+      <div class="panel-header">
+        <h2>04 // 6-Kanaals Instrumenten- &amp; Video-Mixer</h2>
+        <button type="button" id="btnToggleScope" class="small" aria-pressed="false">
+          Live Oscilloscoop &amp; Spectrum: UIT
+        </button>
+      </div>
+
+      <div class="mixer-grid" id="mixerGrid"></div>
+
+      <div class="master-bar">
+        <div style="font-weight:900; font-size:0.92em;">MASTER SECTIE (Met Compressor &amp; Reverb)</div>
+        <div class="transport-row">
+          <div class="slider-pill">
+            <label for="masterVol">Master Volume</label>
+            <input type="range" id="masterVol" min="0" max="100" step="1" value="82" />
+            <span id="masterVolVal">82%</span>
+          </div>
+          <div class="slider-pill">
+            <label for="reverbWet">Ruimte / Reverb</label>
+            <input type="range" id="reverbWet" min="0" max="100" step="1" value="28" />
+            <span id="reverbWetVal">28%</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="scopeWrap" class="scope-wrap">
+        <canvas id="scopeCanvas" aria-label="Live oscilloscoop en frequentiespectrum"></canvas>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTIE 5 // DORISCHE ARCHITECTUUR & EXPORT
+         ===================================================================== -->
+    <section class="panel" aria-label="Dorische Architectuur en Export">
+      <div class="panel-header">
+        <h2>05 // Dorische Architectuur &amp; Compositie-Export</h2>
+      </div>
+
+      <div class="duo-grid">
+        <div>
+          <p style="font-size:0.86em; margin-top:0;">
+            De <strong>Dorische toonladder</strong> is een zuiver muzikaal palindroom: van laag naar hoog en van hoog naar laag exact symmetrisch, met de karakteristieke <strong>Dorische grote sext</strong> (6e trap) als stralend middelpunt.
+          </p>
+          <div class="palindrome-box">
+            Trappen: 1 &ndash; 2 &ndash; &flat;3 &ndash; 4 &ndash; 5 &ndash; <span style="color:var(--accent); text-decoration:underline;">6 (Dorische Sext)</span> &ndash; &flat;7 &ndash; 8<br/>
+            Halve tonen: <strong>2 &ndash; 1 &ndash; 2 &ndash; 2 &ndash; 2 &ndash; 1 &ndash; 2</strong>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; justify-content:center; gap:0.7rem;">
+          <strong style="font-size:0.86em;">Sla je hele Studio + Video-mix op of deel met vrienden:</strong>
+          <div class="transport-row">
+            <button type="button" id="btnExportJson" class="primary">Exporteer .JSON</button>
+            <label class="file-btn" for="importJsonInput">Importeer .JSON</label>
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+            <button type="button" id="btnExportMd">Exporteer Partituur (.MD)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>DORISCHE MUZIEKARCHITECTUUR &times; VIDEO MIXER</strong> &mdash; De Studio van de Nerd Oma, voor Violet &amp; Vrienden</div>
+    <div>100% client-side HTML5 &middot; Pure Web Audio API</div>
+  </footer>
+
+  <script>
+    (() => {
+      /* =======================================================================
+         1. DORISCHE THEORIE & KANAALDEFINITIES
+         ======================================================================= */
+      const DORIAN_INTERVALS = [0, 2, 3, 5, 7, 9, 10, 12];
+      const DEGREE_LABELS = ["1", "2", "♭3", "4", "5", "6 (Sext)", "♭7", "8"];
+
+      const KEYS = {
+        D: { rootMidi: 62, names: ["D", "E", "F", "G", "A", "B", "C", "D'"] },
+        F: { rootMidi: 65, names: ["F", "G", "A♭", "B♭", "C", "D", "E♭", "F'"] },
+        C: { rootMidi: 60, names: ["C", "D", "E♭", "F", "G", "A", "B♭", "C'"] },
+        G: { rootMidi: 67, names: ["G", "A", "B♭", "C", "D", "E", "F", "G'"] },
+        A: { rootMidi: 69, names: ["A", "B", "C", "D", "E", "F♯", "G", "A'"] }
+      };
+
+      const INSTRUMENTS = [
+        { id: "piano",   name: "1. Piano",                color: "#141414" },
+        { id: "bass",    name: "2. Basgitaar",            color: "#1E40AF" },
+        { id: "pad",     name: "3. Dorische Pad",         color: "#0F766E" },
+        { id: "marimba", name: "4. Marimba",              color: "#B45309" },
+        { id: "drums",   name: "5. Violet's Drums",       color: "#A31C1C" },
+        { id: "video",   name: "6. Video van Oma (Lokaal)", color: "#6D28D9" }
+      ];
+
+      const DRUM_NAMES = ["Kick", "Snare", "Hi-Hat", "Tom/Crash"];
+      const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+      const createEmptyGrid = (r, c) => Array.from({ length: r }, () => Array(c).fill(false));
+
+      /* =======================================================================
+         2. APPLICATIESTATE
+         ======================================================================= */
+      const state = {
+        isPlaying: false,
+        currentStep: -1,
+        bpm: 104,
+        swing: 12,
+        key: "D",
+        activeLayer: "piano",
+        splitView: true,
+        scopeEnabled: false,
+        notesOverlayOn: false,
+        beatPulseOn: false,
+        crossfader: 50, // 0 = 100% Video, 50 = 50/50, 100 = 100% Studio
+        activeSource: "yt",
+        ytId: "KOTdFUBKu4o",
+        ytTitle: "Een Dorische?",
+        ytLoaded: false,
+        localVideoLoaded: false,
+        abLoop: { a: null, b: null, enabled: false },
+        webcamStream: null,
+        grids: {
+          piano: createEmptyGrid(8, 16),
+          bass: createEmptyGrid(8, 16),
+          pad: createEmptyGrid(8, 16),
+          marimba: createEmptyGrid(8, 16)
+        },
+        drums: createEmptyGrid(4, 16),
+        mixer: {
+          piano:   { on: true, solo: false, vol: 0.80, filter: 0.85 },
+          bass:    { on: true, solo: false, vol: 0.82, filter: 0.68 },
+          pad:     { on: true, solo: false, vol: 0.55, filter: 0.62 },
+          marimba: { on: true, solo: false, vol: 0.72, filter: 0.88 },
+          drums:   { on: true, solo: false, vol: 0.85, filter: 0.92 },
+          video:   { on: true, solo: false, vol: 0.85, filter: 0.95 }
+        },
+        masterVol: 0.82,
+        reverbWet: 0.28
+      };
+
+      /* =======================================================================
+         3. PURE WEB AUDIO API ENGINE (6 KANALEN + CROSSFADER + REVERB)
+         ======================================================================= */
+      let audioCtx = null;
+      let studioSubmix = null;
+      let videoSubmix = null;
+      let masterComp = null;
+      let masterGain = null;
+      let masterAnalyser = null;
+      let reverbNode = null;
+      let reverbGain = null;
+      let mediaElementSource = null;
+      const channels = {};
+
+      function createImpulseResponse(ctx, duration = 2.0, decay = 2.4) {
+        const rate = ctx.sampleRate;
+        const len = Math.floor(rate * duration);
+        const buf = ctx.createBuffer(2, len, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+          }
+        }
+        return buf;
+      }
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+
+          studioSubmix = audioCtx.createGain();
+          videoSubmix = audioCtx.createGain();
+
+          masterComp = audioCtx.createDynamicsCompressor();
+          masterComp.threshold.value = -14;
+          masterComp.knee.value = 18;
+          masterComp.ratio.value = 6;
+
+          masterGain = audioCtx.createGain();
+          masterAnalyser = audioCtx.createAnalyser();
+          masterAnalyser.fftSize = 256;
+
+          reverbNode = audioCtx.createConvolver();
+          reverbNode.buffer = createImpulseResponse(audioCtx, 2.2, 2.5);
+          reverbGain = audioCtx.createGain();
+
+          reverbNode.connect(reverbGain);
+          reverbGain.connect(masterComp);
+
+          studioSubmix.connect(masterComp);
+          videoSubmix.connect(masterComp);
+          masterComp.connect(masterGain);
+          masterGain.connect(masterAnalyser);
+          masterAnalyser.connect(audioCtx.destination);
+
+          INSTRUMENTS.forEach((inst) => {
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = "lowpass";
+            const gain = audioCtx.createGain();
+            const analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 64;
+
+            filter.connect(gain);
+            gain.connect(analyser);
+            if (inst.id === "video") {
+              analyser.connect(videoSubmix);
+            } else {
+              analyser.connect(studioSubmix);
+              analyser.connect(reverbNode);
+            }
+
+            channels[inst.id] = { filter, gain, analyser, data: new Uint8Array(analyser.frequencyBinCount) };
+          });
+
+          // Koppel lokale <video> aan Kanaal 6 via createMediaElementSource()
+          const localVid = document.getElementById("localVideoEl");
+          try {
+            mediaElementSource = audioCtx.createMediaElementSource(localVid);
+            mediaElementSource.connect(channels.video.filter);
+          } catch (e) {
+            // Al gekoppeld of niet ondersteund
+          }
+
+          applyMixerToAudio();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function applyMixerToAudio() {
+        if (!audioCtx) return;
+        const anySolo = Object.values(state.mixer).some((c) => c.solo);
+        const now = audioCtx.currentTime;
+
+        INSTRUMENTS.forEach((inst) => {
+          const m = state.mixer[inst.id];
+          const ch = channels[inst.id];
+          const audible = anySolo ? m.solo : m.on;
+          ch.gain.gain.setTargetAtTime(audible ? m.vol : 0.0, now, 0.015);
+          const cutoff = 260 + Math.pow(m.filter, 2) * 12500;
+          ch.filter.frequency.setTargetAtTime(cutoff, now, 0.02);
+        });
+
+        // DJ-Crossfader (equal-power curve: 0 = 100% Video, 50 = 50/50, 100 = 100% Studio)
+        const x = state.crossfader / 100;
+        const videoGain = Math.cos(x * Math.PI * 0.5);
+        const studioGain = Math.sin(x * Math.PI * 0.5);
+        videoSubmix.gain.setTargetAtTime(videoGain, now, 0.02);
+        studioSubmix.gain.setTargetAtTime(studioGain, now, 0.02);
+
+        masterGain.gain.setTargetAtTime(state.masterVol, now, 0.015);
+        reverbGain.gain.setTargetAtTime(state.reverbWet, now, 0.02);
+      }
+
+      /* --- Synthesizers --- */
+      function playPiano(midi, time, dur = 0.42) {
+        ensureAudio();
+        const freq = midiToFreq(midi);
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc1.type = "triangle";
+        osc2.type = "sine";
+        osc1.frequency.setValueAtTime(freq, time);
+        osc2.frequency.setValueAtTime(freq * 2, time);
+        const g2 = audioCtx.createGain();
+        g2.gain.value = 0.16;
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(0.32, time + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+        osc1.connect(env);
+        osc2.connect(g2);
+        g2.connect(env);
+        env.connect(channels.piano.filter);
+        osc1.start(time); osc2.start(time);
+        osc1.stop(time + dur + 0.03); osc2.stop(time + dur + 0.03);
+      }
+
+      function playBass(midi, time, dur = 0.36) {
+        ensureAudio();
+        const freq = midiToFreq(midi - 24);
+        const osc = audioCtx.createOscillator();
+        const sub = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc.type = "sawtooth"; sub.type = "sine";
+        osc.frequency.setValueAtTime(freq, time);
+        sub.frequency.setValueAtTime(freq, time);
+        const subG = audioCtx.createGain(); subG.gain.value = 0.55;
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(1400, time);
+        flt.frequency.exponentialRampToValueAtTime(260, time + 0.18);
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(0.45, time + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        osc.connect(flt); sub.connect(subG); subG.connect(flt);
+        flt.connect(env); env.connect(channels.bass.filter);
+        osc.start(time); sub.start(time);
+        osc.stop(time + dur + 0.03); sub.stop(time + dur + 0.03);
+      }
+
+      function playPad(midi, time, dur = 0.95) {
+        ensureAudio();
+        const freq = midiToFreq(midi);
+        const env = audioCtx.createGain();
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(0.16, time + 0.14);
+        env.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+        env.connect(channels.pad.filter);
+        [-6, 6].forEach((d) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, time);
+          osc.detune.setValueAtTime(d, time);
+          osc.connect(env);
+          osc.start(time);
+          osc.stop(time + dur + 0.04);
+        });
+      }
+
+      function playMarimba(midi, time) {
+        ensureAudio();
+        const freq = midiToFreq(midi + 12);
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, time);
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(0.32, time + 0.004);
+        env.gain.exponentialRampToValueAtTime(0.0008, time + 0.22);
+        osc.connect(env); env.connect(channels.marimba.filter);
+        osc.start(time); osc.stop(time + 0.24);
+      }
+
+      function playDrum(idx, time) {
+        ensureAudio();
+        if (idx === 0) {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(145, time);
+          osc.frequency.exponentialRampToValueAtTime(42, time + 0.12);
+          env.gain.setValueAtTime(0.75, time);
+          env.gain.exponentialRampToValueAtTime(0.001, time + 0.24);
+          osc.connect(env); env.connect(channels.drums.filter);
+          osc.start(time); osc.stop(time + 0.26);
+        } else if (idx === 1 || idx === 2) {
+          const dur = idx === 1 ? 0.16 : 0.06;
+          const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buf;
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = idx === 1 ? 1100 : 6500;
+          const env = audioCtx.createGain();
+          env.gain.setValueAtTime(idx === 1 ? 0.42 : 0.24, time);
+          env.gain.exponentialRampToValueAtTime(0.001, time + dur - 0.005);
+          noise.connect(hp); hp.connect(env); env.connect(channels.drums.filter);
+          noise.start(time);
+        } else {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(210, time);
+          osc.frequency.exponentialRampToValueAtTime(95, time + 0.18);
+          env.gain.setValueAtTime(0.42, time);
+          env.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+          osc.connect(env); env.connect(channels.drums.filter);
+          osc.start(time); osc.stop(time + 0.24);
+        }
+      }
+
+      /* =======================================================================
+         4. SEQUENCER, SYNC VIDEO + STUDIO & TAP TEMPO
+         ======================================================================= */
+      let stepTimer = null;
+
+      function triggerStep(step) {
+        state.currentStep = step;
+        const now = audioCtx.currentTime;
+        const k = KEYS[state.key];
+        const activeNotes = [];
+
+        for (let row = 0; row < 8; row++) {
+          const midi = k.rootMidi + DORIAN_INTERVALS[row];
+          let hit = false;
+          if (state.grids.piano[row][step])   { playPiano(midi, now); hit = true; }
+          if (state.grids.bass[row][step])    { playBass(midi, now); hit = true; }
+          if (state.grids.pad[row][step])     { playPad(midi, now); hit = true; }
+          if (state.grids.marimba[row][step]) { playMarimba(midi, now); hit = true; }
+          if (hit) activeNotes.push(k.names[row]);
+        }
+
+        for (let d = 0; d < 4; d++) {
+          if (state.drums[d][step]) {
+            playDrum(d, now);
+            flashDrumPad(d);
+          }
+        }
+
+        // Beat-Pulse Kader (alleen als ingeschakeld, op kwartnoten 0, 4, 8, 12)
+        if (state.beatPulseOn && step % 4 === 0) {
+          const stage = document.getElementById("videoStage");
+          stage.classList.add("beat-pulse-hit");
+          setTimeout(() => stage.classList.remove("beat-pulse-hit"), 140);
+        }
+
+        // Noten-Overlay op Video updaten
+        if (state.notesOverlayOn) {
+          document.getElementById("ovKeyLabel").textContent = `${state.key}-Dorisch (${state.bpm} BPM)`;
+          document.getElementById("ovStepLabel").textContent = `Stap: ${step + 1} / 16`;
+          const list = document.getElementById("ovNotesList");
+          list.innerHTML = activeNotes.length
+            ? activeNotes.map((n) => `<span class="overlay-note-chip">${n}</span>`).join("")
+            : `<span class="overlay-note-chip" style="background:rgba(20,20,20,0.75);">&middot;</span>`;
+        }
+
+        updatePlayheadUI(step);
+      }
+
+      function scheduleNextStep() {
+        if (!state.isPlaying) return;
+        const nextStep = (state.currentStep + 1) % 16;
+        triggerStep(nextStep);
+        const base16th = (60 / state.bpm / 4) * 1000;
+        const swingFactor = (state.swing / 100) * 0.45;
+        const delay = nextStep % 2 === 0 ? base16th * (1 + swingFactor) : base16th * (1 - swingFactor);
+        stepTimer = setTimeout(scheduleNextStep, Math.max(40, delay));
+      }
+
+      function startStudio() {
+        ensureAudio();
+        if (state.isPlaying) return;
+        state.isPlaying = true;
+        state.currentStep = -1;
+        document.getElementById("btnPlayStudio").classList.add("active-state");
+        scheduleNextStep();
+      }
+
+      function stopAll() {
+        state.isPlaying = false;
+        clearTimeout(stepTimer);
+        state.currentStep = -1;
+        document.getElementById("btnPlayStudio").classList.remove("active-state");
+        document.getElementById("btnSyncAll").classList.remove("active-state");
+        const localVid = document.getElementById("localVideoEl");
+        if (state.localVideoLoaded && !localVid.paused) {
+          localVid.pause();
+        }
+        updatePlayheadUI(-1);
+      }
+
+      document.getElementById("btnPlayStudio").addEventListener("click", () => {
+        if (state.isPlaying) stopAll();
+        else startStudio();
+      });
+
+      document.getElementById("btnSyncAll").addEventListener("click", () => {
+        ensureAudio();
+        const localVid = document.getElementById("localVideoEl");
+        if (state.isPlaying) {
+          stopAll();
+        } else {
+          if (state.localVideoLoaded) {
+            if (state.abLoop.enabled && state.abLoop.a !== null) {
+              localVid.currentTime = state.abLoop.a;
+            }
+            localVid.play().catch(() => {});
+          } else if (state.activeSource === "yt" && !state.ytLoaded) {
+            loadYoutubeVideo(state.ytId, state.ytTitle);
+          }
+          document.getElementById("btnSyncAll").classList.add("active-state");
+          startStudio();
+        }
+      });
+
+      document.getElementById("btnStopAll").addEventListener("click", stopAll);
+
+      // Tap Tempo
+      let tapTimes = [];
+      document.getElementById("btnTapTempo").addEventListener("click", () => {
+        const now = performance.now();
+        if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2200) {
+          tapTimes = [];
+        }
+        tapTimes.push(now);
+        if (tapTimes.length > 6) tapTimes.shift();
+        if (tapTimes.length >= 2) {
+          let sum = 0;
+          for (let i = 1; i < tapTimes.length; i++) sum += tapTimes[i] - tapTimes[i - 1];
+          const avgMs = sum / (tapTimes.length - 1);
+          const calcBpm = Math.max(60, Math.min(160, Math.round(60000 / avgMs)));
+          state.bpm = calcBpm;
+          document.getElementById("bpmSlider").value = calcBpm;
+          document.getElementById("bpmVal").textContent = calcBpm;
+          showToast(`Tap Tempo gedetecteerd: ${calcBpm} BPM`);
+        }
+      });
+
+      /* =======================================================================
+         5. VIDEO MIX DECK LOGICA (YOUTUBE, LOKAAL + A-B LOOP, WEBCAM)
+         ======================================================================= */
+      function showToast(msg) {
+        const bar = document.getElementById("toastBar");
+        document.getElementById("toastMsg").textContent = msg;
+        bar.classList.add("visible");
+      }
+
+      // Brontabs
+      document.querySelectorAll(".source-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const src = tab.dataset.src;
+          state.activeSource = src;
+          document.querySelectorAll(".source-tab").forEach((t) => t.classList.toggle("active", t === tab));
+          ["yt", "local", "cam"].forEach((id) => {
+            document.getElementById(`pane-${id}`).classList.toggle("active", id === src);
+            document.getElementById(`ctrl-${id}`).style.display = id === src ? "flex" : "none";
+          });
+        });
+      });
+
+      // YouTube Click-to-Load + URL parser
+      function parseYoutubeId(input) {
+        const str = input.trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+        const m = str.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : null;
+      }
+
+      function loadYoutubeVideo(videoId, title) {
+        state.ytId = videoId;
+        state.ytTitle = title || videoId;
+        state.ytLoaded = true;
+        document.getElementById("ytEmbedWrap").innerHTML =
+          `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1" title="${state.ytTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        document.getElementById("ytExternalLink").href = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+      }
+
+      document.getElementById("btnLoadYt").addEventListener("click", () => {
+        loadYoutubeVideo(state.ytId, state.ytTitle);
+      });
+
+      document.querySelectorAll(".yt-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".yt-preset-btn").forEach((b) => b.classList.remove("active-state"));
+          btn.classList.add("active-state");
+          loadYoutubeVideo(btn.dataset.id, btn.dataset.title);
+        });
+      });
+
+      document.getElementById("btnLoadCustomYt").addEventListener("click", () => {
+        const val = document.getElementById("customYtInput").value;
+        const id = parseYoutubeId(val);
+        if (!id) {
+          showToast("Geen geldige YouTube URL of 11-teken Video ID gevonden.");
+          return;
+        }
+        loadYoutubeVideo(id, "Eigen YouTube Video");
+        showToast(`YouTube video geladen: ${id}`);
+      });
+
+      // Lokale Video-bestand + Drag-and-Drop + A-B Loop
+      const localVideoEl = document.getElementById("localVideoEl");
+      const videoDropzone = document.getElementById("videoDropzone");
+
+      function loadLocalVideoFile(file) {
+        if (!file || !file.type.startsWith("video/")) {
+          showToast("Kies een geldig videobestand (.mp4, .webm, .mov).");
+          return;
+        }
+        const url = URL.createObjectURL(file);
+        localVideoEl.src = url;
+        localVideoEl.style.display = "block";
+        videoDropzone.style.display = "none";
+        state.localVideoLoaded = true;
+        ensureAudio();
+        showToast(`Lokale video geladen: ${file.name} (gekoppeld aan Mixer Kanaal 6 & Crossfader).`);
+      }
+
+      document.getElementById("localVideoInput").addEventListener("change", (e) => {
+        if (e.target.files[0]) loadLocalVideoFile(e.target.files[0]);
+        e.target.value = "";
+      });
+
+      videoDropzone.addEventListener("dragover", (e) => { e.preventDefault(); videoDropzone.classList.add("dragover"); });
+      videoDropzone.addEventListener("dragleave", () => videoDropzone.classList.remove("dragover"));
+      videoDropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        videoDropzone.classList.remove("dragover");
+        if (e.dataTransfer.files[0]) loadLocalVideoFile(e.dataTransfer.files[0]);
+      });
+
+      localVideoEl.addEventListener("play", () => ensureAudio());
+
+      // Snelheid
+      document.querySelectorAll(".speed-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          localVideoEl.playbackRate = Number(btn.dataset.rate);
+          document.querySelectorAll(".speed-btn").forEach((b) => b.classList.remove("active-state"));
+          btn.classList.add("active-state");
+        });
+      });
+
+      // A-B Loop
+      function updateABStatus() {
+        const fmt = (t) => (t === null ? "--" : `${t.toFixed(1)}s`);
+        document.getElementById("abStatus").textContent =
+          `A-B Loop (${state.abLoop.enabled ? "AAN" : "UIT"}): A = ${fmt(state.abLoop.a)} | B = ${fmt(state.abLoop.b)}`;
+      }
+
+      document.getElementById("btnSetA").addEventListener("click", () => {
+        state.abLoop.a = localVideoEl.currentTime;
+        updateABStatus();
+      });
+      document.getElementById("btnSetB").addEventListener("click", () => {
+        state.abLoop.b = localVideoEl.currentTime;
+        updateABStatus();
+      });
+      document.getElementById("btnToggleAB").addEventListener("click", (e) => {
+        state.abLoop.enabled = !state.abLoop.enabled;
+        e.currentTarget.classList.toggle("active-state", state.abLoop.enabled);
+        e.currentTarget.setAttribute("aria-pressed", String(state.abLoop.enabled));
+        e.currentTarget.textContent = state.abLoop.enabled ? "A-B Loop: AAN" : "A-B Loop: UIT";
+        updateABStatus();
+      });
+      document.getElementById("btnClearAB").addEventListener("click", () => {
+        state.abLoop = { a: null, b: null, enabled: false };
+        const btn = document.getElementById("btnToggleAB");
+        btn.classList.remove("active-state");
+        btn.textContent = "A-B Loop: UIT";
+        updateABStatus();
+      });
+
+      localVideoEl.addEventListener("timeupdate", () => {
+        if (state.abLoop.enabled && state.abLoop.a !== null && state.abLoop.b !== null && state.abLoop.b > state.abLoop.a) {
+          if (localVideoEl.currentTime >= state.abLoop.b) {
+            localVideoEl.currentTime = state.abLoop.a;
+          }
+        }
+      });
+
+      // Live Camera (Webcam) — standaard UIT
+      const webcamVideoEl = document.getElementById("webcamVideoEl");
+      const camCover = document.getElementById("camCover");
+      const btnCamToggle = document.getElementById("btnCamToggle");
+
+      async function toggleWebcam() {
+        if (state.webcamStream) {
+          state.webcamStream.getTracks().forEach((t) => t.stop());
+          state.webcamStream = null;
+          webcamVideoEl.srcObject = null;
+          webcamVideoEl.style.display = "none";
+          camCover.style.display = "flex";
+          btnCamToggle.textContent = "Webcam: UIT";
+          btnCamToggle.classList.remove("active-state");
+        } else {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            state.webcamStream = stream;
+            webcamVideoEl.srcObject = stream;
+            webcamVideoEl.style.display = "block";
+            camCover.style.display = "none";
+            btnCamToggle.textContent = "Webcam: AAN (Stop)";
+            btnCamToggle.classList.add("active-state");
+          } catch (err) {
+            showToast("Webcam kon niet worden gestart (geen toestemming of geen camera gevonden).");
+          }
+        }
+      }
+
+      btnCamToggle.addEventListener("click", toggleWebcam);
+      document.getElementById("btnCamToggleInner").addEventListener("click", toggleWebcam);
+
+      // Visuele Overlays & Crossfader
+      document.getElementById("btnToggleNotesOv").addEventListener("click", (e) => {
+        state.notesOverlayOn = !state.notesOverlayOn;
+        e.currentTarget.classList.toggle("active-state", state.notesOverlayOn);
+        e.currentTarget.setAttribute("aria-pressed", String(state.notesOverlayOn));
+        e.currentTarget.textContent = state.notesOverlayOn ? "Noten-Overlay op Video: AAN" : "Noten-Overlay op Video: UIT";
+        document.getElementById("notesOverlay").classList.toggle("active", state.notesOverlayOn);
+      });
+
+      document.getElementById("btnToggleBeatPulse").addEventListener("click", (e) => {
+        state.beatPulseOn = !state.beatPulseOn;
+        e.currentTarget.classList.toggle("active-state", state.beatPulseOn);
+        e.currentTarget.setAttribute("aria-pressed", String(state.beatPulseOn));
+        e.currentTarget.textContent = state.beatPulseOn ? "Beat-Pulse Kader: AAN" : "Beat-Pulse Kader: UIT";
+      });
+
+      document.getElementById("crossfaderSlider").addEventListener("input", (e) => {
+        state.crossfader = Number(e.target.value);
+        const vPct = 100 - state.crossfader;
+        const sPct = state.crossfader;
+        document.getElementById("crossfaderVal").textContent = `${vPct}% Video / ${sPct}% Studio`;
+        applyMixerToAudio();
+      });
+
+      /* =======================================================================
+         6. UI RENDERERS: TOONLADDER, SVG NOTENBALK, DRUMS, BAS, 6-KANAALS MIXER
+         ======================================================================= */
+      function renderScaleBadges() {
+        const k = KEYS[state.key];
+        document.getElementById("scaleStrip").innerHTML =
+          `<span style="font-size:0.74em; font-weight:800; margin-right:0.3rem;">${state.key}-Dorisch:</span>` +
+          k.names.map((n, i) => `
+            <span class="scale-badge ${i === 5 ? "dorian-sixth" : ""}">
+              <span>${n}</span><small>${DEGREE_LABELS[i]}</small>
+            </span>
+          `).join("");
+      }
+
+      function renderStaff() {
+        const svg = document.getElementById("staffSvg");
+        const ns = "http://www.w3.org/2000/svg";
+        svg.innerHTML = "";
+        const add = (tag, attrs, text) => {
+          const el = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+          if (text !== undefined) el.textContent = text;
+          svg.appendChild(el);
+          return el;
+        };
+
+        const leftPad = 108, stepW = 61, topY = 42, rowH = 30;
+        const k = KEYS[state.key];
+        const layerColor = INSTRUMENTS.find((i) => i.id === state.activeLayer).color;
+        const grid = state.grids[state.activeLayer];
+
+        // Zacht meekrap-rood voor de Dorische grote sext (row 5)
+        const sextY = topY + (7 - 5) * rowH;
+        add("rect", { x: leftPad, y: sextY - rowH / 2, width: stepW * 16, height: rowH, fill: "rgba(163, 28, 28, 0.10)" });
+
+        // 5 Notenbalklijnen
+        [1, 2, 3, 4, 5].forEach((n) => {
+          const y = topY + n * rowH;
+          add("line", { x1: 14, y1: y, x2: leftPad + stepW * 16, y2: y, stroke: "#141414", "stroke-width": 1.6 });
+        });
+
+        // Vioolsleutel
+        add("text", { x: 26, y: topY + 132, "font-size": "124", "font-family": "Georgia, serif", fill: "#141414" }, "𝄞");
+
+        for (let row = 0; row < 8; row++) {
+          const y = topY + (7 - row) * rowH;
+          add("text", {
+            x: leftPad - 10, y: y + 5, "text-anchor": "end", "font-size": "13",
+            "font-weight": row === 5 ? "900" : "700", fill: row === 5 ? "#A31C1C" : "#333333"
+          }, k.names[row]);
+        }
+
+        for (let s = 0; s <= 16; s += 4) {
+          const x = leftPad + s * stepW;
+          add("line", { x1: x, y1: topY + rowH, x2: x, y2: topY + 5 * rowH, stroke: "#141414", "stroke-width": s % 16 === 0 ? 3 : 2 });
+        }
+
+        const phX = state.currentStep >= 0 ? leftPad + state.currentStep * stepW + stepW / 2 : -50;
+        add("line", { id: "svgPlayhead", x1: phX, y1: topY - 18, x2: phX, y2: topY + 7 * rowH + 18, stroke: "#A31C1C", "stroke-width": 3, opacity: state.currentStep >= 0 ? "0.95" : "0" });
+
+        for (let row = 0; row < 8; row++) {
+          const y = topY + (7 - row) * rowH;
+          for (let step = 0; step < 16; step++) {
+            const x = leftPad + step * stepW;
+            const cx = x + stepW / 2;
+            const hit = add("rect", { class: "staff-cell", x: x + 2, y: y - rowH / 2 + 1, width: stepW - 4, height: rowH - 2, fill: "transparent" });
+            hit.addEventListener("click", () => {
+              grid[row][step] = !grid[row][step];
+              if (grid[row][step]) {
+                ensureAudio();
+                const midi = k.rootMidi + DORIAN_INTERVALS[row];
+                const now = audioCtx.currentTime;
+                if (state.activeLayer === "piano") playPiano(midi, now);
+                else if (state.activeLayer === "bass") playBass(midi, now);
+                else if (state.activeLayer === "pad") playPad(midi, now);
+                else if (state.activeLayer === "marimba") playMarimba(midi, now);
+              }
+              renderStaff();
+            });
+
+            if (grid[row][step]) {
+              const isNow = step === state.currentStep;
+              if (row === 0 || row === 1 || row === 7) {
+                add("line", { x1: cx - 15, y1: y, x2: cx + 15, y2: y, stroke: "#141414", "stroke-width": 1.6 });
+              }
+              add("ellipse", { cx, cy: y, rx: 10, ry: 7.5, transform: `rotate(-18 ${cx} ${y})`, fill: isNow ? "#A31C1C" : layerColor, stroke: "#ffffff", "stroke-width": 1.2, "pointer-events": "none" });
+              const up = row < 4;
+              add("line", { x1: up ? cx + 9 : cx - 9, y1: y, x2: up ? cx + 9 : cx - 9, y2: up ? y - 34 : y + 34, stroke: isNow ? "#A31C1C" : layerColor, "stroke-width": 2.2, "pointer-events": "none" });
+            }
+          }
+        }
+      }
+
+      function renderDrumSequencer() {
+        const wrap = document.getElementById("drumSeqContainer");
+        wrap.innerHTML = "";
+        DRUM_NAMES.forEach((name, dIdx) => {
+          const row = document.createElement("div");
+          row.className = "drum-seq-row";
+          row.innerHTML = `<div class="drum-row-label">${name}</div>`;
+          for (let s = 0; s < 16; s++) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "drum-step" + (s % 4 === 0 ? " beat-start" : "") + (state.drums[dIdx][s] ? " on" : "");
+            btn.dataset.s = s;
+            btn.addEventListener("click", () => {
+              state.drums[dIdx][s] = !state.drums[dIdx][s];
+              btn.classList.toggle("on", state.drums[dIdx][s]);
+              if (state.drums[dIdx][s]) { ensureAudio(); playDrum(dIdx, audioCtx.currentTime); }
+            });
+            row.appendChild(btn);
+          }
+          wrap.appendChild(row);
+        });
+      }
+
+      function flashDrumPad(idx) {
+        const pad = document.getElementById(`pad${idx}`);
+        if (!pad) return;
+        pad.classList.add("hit");
+        setTimeout(() => pad.classList.remove("hit"), 110);
+      }
+
+      function renderBassFretboard() {
+        const fb = document.getElementById("bassFretboard");
+        fb.innerHTML = "";
+        const k = KEYS[state.key];
+        const strings = ["G", "D", "A", "E"];
+        const keyHints = ["A", "S", "D", "F", "G", "H", "J"];
+        strings.forEach((str, sIdx) => {
+          const row = document.createElement("div");
+          row.className = "bass-string-row";
+          row.innerHTML = `<div class="string-name">${str}</div>`;
+          for (let deg = 0; deg < 7; deg++) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "fret-btn" + (deg === 5 ? " dorian-sixth-fret" : "");
+            const midi = k.rootMidi + DORIAN_INTERVALS[deg] + (sIdx === 0 ? 12 : 0);
+            const hint = sIdx === 3 ? `<small style="opacity:0.75;">[${keyHints[deg]}]</small>` : "";
+            btn.innerHTML = `<span>${k.names[deg]}</span>${hint}`;
+            btn.addEventListener("click", () => {
+              ensureAudio();
+              playBass(midi, audioCtx.currentTime, 0.45);
+              btn.classList.add("plucked");
+              row.classList.add("vibrate");
+              setTimeout(() => { btn.classList.remove("plucked"); row.classList.remove("vibrate"); }, 160);
+            });
+            row.appendChild(btn);
+          }
+          fb.appendChild(row);
+        });
+      }
+
+      function renderMixer() {
+        const grid = document.getElementById("mixerGrid");
+        grid.innerHTML = "";
+        INSTRUMENTS.forEach((inst) => {
+          const m = state.mixer[inst.id];
+          const strip = document.createElement("div");
+          strip.className = "channel-strip";
+          strip.dataset.ch = inst.id;
+          strip.innerHTML = `
+            <div class="ch-title">${inst.name}</div>
+            <div class="ch-buttons">
+              <button type="button" class="small btn-mute ${m.on ? "is-on" : "is-off"}">${m.on ? "AAN" : "UIT"}</button>
+              <button type="button" class="small btn-solo ${m.solo ? "is-solo" : ""}" title="Solo">S</button>
+            </div>
+            <div class="ch-slider-group">
+              <label><span>Volume</span><span class="vol-lbl">${Math.round(m.vol * 100)}%</span></label>
+              <input type="range" class="vol-sl" min="0" max="100" value="${Math.round(m.vol * 100)}" />
+            </div>
+            <div class="ch-slider-group">
+              <label><span>Filter</span><span class="flt-lbl">${Math.round(m.filter * 100)}%</span></label>
+              <input type="range" class="flt-sl" min="5" max="100" value="${Math.round(m.filter * 100)}" />
+            </div>
+            <div class="vu-track"><div class="vu-fill" id="vu-${inst.id}"></div></div>
+          `;
+
+          const muteBtn = strip.querySelector(".btn-mute");
+          const soloBtn = strip.querySelector(".btn-solo");
+          muteBtn.addEventListener("click", () => {
+            m.on = !m.on;
+            muteBtn.textContent = m.on ? "AAN" : "UIT";
+            muteBtn.className = "small btn-mute " + (m.on ? "is-on" : "is-off");
+            applyMixerToAudio();
+          });
+          soloBtn.addEventListener("click", () => {
+            m.solo = !m.solo;
+            soloBtn.classList.toggle("is-solo", m.solo);
+            applyMixerToAudio();
+          });
+          strip.querySelector(".vol-sl").addEventListener("input", (e) => {
+            m.vol = Number(e.target.value) / 100;
+            strip.querySelector(".vol-lbl").textContent = `${e.target.value}%`;
+            applyMixerToAudio();
+          });
+          strip.querySelector(".flt-sl").addEventListener("input", (e) => {
+            m.filter = Number(e.target.value) / 100;
+            strip.querySelector(".flt-lbl").textContent = `${e.target.value}%`;
+            applyMixerToAudio();
+          });
+          grid.appendChild(strip);
+        });
+      }
+
+      function updatePlayheadUI(step) {
+        const ph = document.getElementById("svgPlayhead");
+        if (ph) {
+          if (step >= 0) {
+            const x = 108 + step * 61 + 30.5;
+            ph.setAttribute("x1", x); ph.setAttribute("x2", x); ph.setAttribute("opacity", "0.95");
+          } else {
+            ph.setAttribute("opacity", "0");
+          }
+        }
+        document.querySelectorAll(".drum-step").forEach((el) => {
+          el.classList.toggle("playing-step", Number(el.dataset.s) === step);
+        });
+      }
+
+      /* =======================================================================
+         7. PRESETS, GENERATOR, VU-METERS & OSCILLOSCOOP
+         ======================================================================= */
+      function clearAllPatterns() {
+        ["piano", "bass", "pad", "marimba"].forEach((k) => { state.grids[k] = createEmptyGrid(8, 16); });
+        state.drums = createEmptyGrid(4, 16);
+      }
+
+      function loadPreset(name) {
+        clearAllPatterns();
+        if (name === "nerd_oma") {
+          state.bpm = 104; state.swing = 12;
+          [[0,0],[2,2],[4,4],[5,6],[4,8],[2,10],[5,12],[6,14]].forEach(([r,s]) => state.grids.piano[r][s] = true);
+          [[0,0],[0,3],[4,8],[5,12]].forEach(([r,s]) => state.grids.bass[r][s] = true);
+          [[0,0],[2,0],[5,8],[4,8]].forEach(([r,s]) => state.grids.pad[r][s] = true);
+          [[5,6],[7,14]].forEach(([r,s]) => state.grids.marimba[r][s] = true);
+          [0, 8, 10].forEach((s) => state.drums[0][s] = true);
+          [4, 12].forEach((s) => state.drums[1][s] = true);
+          [0, 2, 4, 6, 8, 10, 12, 14].forEach((s) => state.drums[2][s] = true);
+        } else if (name === "violet_jam") {
+          state.bpm = 114; state.swing = 18;
+          [[0,0],[3,3],[5,6],[4,8],[5,11],[7,14]].forEach(([r,s]) => state.grids.piano[r][s] = true);
+          [[0,0],[0,2],[2,4],[5,6],[4,8],[4,10],[6,12],[5,14]].forEach(([r,s]) => state.grids.bass[r][s] = true);
+          [[5,2],[4,6],[7,10],[5,14]].forEach(([r,s]) => state.grids.marimba[r][s] = true);
+          [0, 3, 8, 10].forEach((s) => state.drums[0][s] = true);
+          [4, 12, 15].forEach((s) => state.drums[1][s] = true);
+          for (let s = 0; s < 16; s++) state.drums[2][s] = true;
+          [7, 14].forEach((s) => state.drums[3][s] = true);
+        } else if (name === "kathedraal") {
+          state.bpm = 84; state.swing = 0; state.reverbWet = 0.58;
+          document.getElementById("reverbWet").value = 58;
+          document.getElementById("reverbWetVal").textContent = "58%";
+          [[0,0],[2,0],[4,0],[5,8],[2,8],[7,8]].forEach(([r,s]) => state.grids.pad[r][s] = true);
+          [[0,0],[2,2],[4,4],[5,6],[7,8],[5,10],[4,12],[2,14]].forEach(([r,s]) => state.grids.piano[r][s] = true);
+          [[0,0],[5,8]].forEach(([r,s]) => state.grids.bass[r][s] = true);
+          [[7,4],[5,12]].forEach(([r,s]) => state.grids.marimba[r][s] = true);
+          [0, 8].forEach((s) => state.drums[0][s] = true);
+          [12].forEach((s) => state.drums[3][s] = true);
+        }
+        document.getElementById("bpmSlider").value = state.bpm;
+        document.getElementById("bpmVal").textContent = state.bpm;
+        document.getElementById("swingSlider").value = state.swing;
+        document.getElementById("swingVal").textContent = `${state.swing}%`;
+        applyMixerToAudio();
+        renderStaff();
+        renderDrumSequencer();
+      }
+
+      document.getElementById("btnGenJam").addEventListener("click", () => {
+        clearAllPatterns();
+        const pool = [0, 2, 3, 4, 5, 5, 6, 7];
+        for (let s = 0; s < 16; s += 2) {
+          if (Math.random() < 0.72) state.grids.piano[s === 0 ? 0 : pool[Math.floor(Math.random() * pool.length)]][s] = true;
+          if (Math.random() < 0.45) state.grids.marimba[[4, 5, 7][Math.floor(Math.random() * 3)]][s + 1] = true;
+        }
+        [0, 4, 8, 12].forEach((s, i) => {
+          const b = i === 0 ? 0 : (i === 2 ? 5 : [0, 3, 4][Math.floor(Math.random() * 3)]);
+          state.grids.bass[b][s] = true;
+        });
+        [0, 4, 5].forEach((r) => state.grids.pad[r][0] = true);
+        [2, 5, 7].forEach((r) => state.grids.pad[r][8] = true);
+        [0, 8, 10].forEach((s) => state.drums[0][s] = true);
+        [4, 12].forEach((s) => state.drums[1][s] = true);
+        for (let s = 0; s < 16; s += 2) state.drums[2][s] = true;
+        state.drums[3][14] = true;
+        renderStaff();
+        renderDrumSequencer();
+        showToast("Nieuwe Dorische Jam gegenereerd!");
+      });
+
+      const scopeCanvas = document.getElementById("scopeCanvas");
+      const scopeCtx = scopeCanvas.getContext("2d");
+
+      function resizeScope() {
+        const rect = scopeCanvas.parentElement.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        scopeCanvas.width = Math.floor(rect.width * dpr);
+        scopeCanvas.height = Math.floor(rect.height * dpr);
+        scopeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function visualLoop() {
+        if (audioCtx) {
+          INSTRUMENTS.forEach((inst) => {
+            const ch = channels[inst.id];
+            ch.analyser.getByteFrequencyData(ch.data);
+            let sum = 0;
+            for (let i = 0; i < ch.data.length; i++) sum += ch.data[i];
+            const pct = Math.min(100, (sum / ch.data.length / 170) * 100);
+            const bar = document.getElementById(`vu-${inst.id}`);
+            if (bar) bar.style.width = `${pct.toFixed(0)}%`;
+          });
+
+          if (state.scopeEnabled && masterAnalyser) {
+            const dpr = window.devicePixelRatio || 1;
+            const w = scopeCanvas.width / dpr;
+            const h = scopeCanvas.height / dpr;
+            if (w > 0 && h > 0) {
+              scopeCtx.fillStyle = "#ffffff";
+              scopeCtx.fillRect(0, 0, w, h);
+
+              const freq = new Uint8Array(masterAnalyser.frequencyBinCount);
+              masterAnalyser.getByteFrequencyData(freq);
+              const bw = w / freq.length;
+              scopeCtx.fillStyle = "rgba(163, 28, 28, 0.22)";
+              for (let i = 0; i < freq.length; i++) {
+                const bh = (freq[i] / 255) * h;
+                scopeCtx.fillRect(i * bw, h - bh, Math.max(1, bw - 1), bh);
+              }
+
+              const time = new Uint8Array(masterAnalyser.fftSize);
+              masterAnalyser.getByteTimeDomainData(time);
+              scopeCtx.beginPath();
+              scopeCtx.strokeStyle = "#141414";
+              scopeCtx.lineWidth = 2.2;
+              for (let i = 0; i < time.length; i++) {
+                const x = (i / time.length) * w;
+                const y = (time[i] / 255) * h;
+                if (i === 0) scopeCtx.moveTo(x, y);
+                else scopeCtx.lineTo(x, y);
+              }
+              scopeCtx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(visualLoop);
+      }
+
+      /* =======================================================================
+         8. EXPORT / IMPORT (.JSON & .MD) + ALGEMENE EVENTS
+         ======================================================================= */
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        showToast(`Opgeslagen: ${filename}`);
+      }
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const payload = {
+          studio: "Dorische Muziekarchitectuur × Video Mixer",
+          bpm: state.bpm, swing: state.swing, key: state.key,
+          crossfader: state.crossfader, ytId: state.ytId,
+          grids: state.grids, drums: state.drums, mixer: state.mixer
+        };
+        downloadFile(JSON.stringify(payload, null, 2), `dorische_video_mix_${state.key.toLowerCase()}.json`, "application/json");
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const d = JSON.parse(ev.target.result);
+            if (d.grids && d.drums) {
+              state.bpm = d.bpm || 104;
+              state.swing = d.swing || 0;
+              state.key = KEYS[d.key] ? d.key : "D";
+              state.crossfader = typeof d.crossfader === "number" ? d.crossfader : 50;
+              if (d.ytId) state.ytId = d.ytId;
+              state.grids = d.grids;
+              state.drums = d.drums;
+              if (d.mixer) state.mixer = Object.assign(state.mixer, d.mixer);
+
+              document.getElementById("bpmSlider").value = state.bpm;
+              document.getElementById("bpmVal").textContent = state.bpm;
+              document.getElementById("swingSlider").value = state.swing;
+              document.getElementById("swingVal").textContent = `${state.swing}%`;
+              document.getElementById("keySelect").value = state.key;
+              document.getElementById("crossfaderSlider").value = state.crossfader;
+              document.getElementById("crossfaderVal").textContent = `${100 - state.crossfader}% Video / ${state.crossfader}% Studio`;
+
+              renderScaleBadges(); renderStaff(); renderDrumSequencer(); renderBassFretboard(); renderMixer(); applyMixerToAudio();
+              showToast(`Mix geïmporteerd uit ${file.name}!`);
+            }
+          } catch (err) {
+            showToast("Ongeldig JSON-bestand: " + err.message);
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      document.getElementById("btnExportMd").addEventListener("click", () => {
+        const k = KEYS[state.key];
+        const lines = [
+          `# Dorische Muziekarchitectuur × Video Mixer (${state.key}-Dorisch)`,
+          `- **Tempo:** ${state.bpm} BPM | **Swing:** ${state.swing}% | **Crossfader:** ${100 - state.crossfader}% Video / ${state.crossfader}% Studio`,
+          `- **YouTube ID:** \`${state.ytId}\` | **Dorische Sext:** **${k.names[5]}**`,
+          "", "## Piano (Melodie)"
+        ];
+        for (let r = 7; r >= 0; r--) lines.push(`\`${k.names[r].padEnd(3, " ")}\` | ${state.grids.piano[r].map((v) => (v ? "●" : "·")).join(" ")}`);
+        lines.push("", "## Violet's Drumstel");
+        DRUM_NAMES.forEach((n, d) => lines.push(`\`${n.padEnd(10, " ")}\` | ${state.drums[d].map((v) => (v ? "X" : "·")).join(" ")}`));
+        downloadFile(lines.join("\n"), `dorische_partituur_${state.key.toLowerCase()}.md`, "text/markdown");
+      });
+
+      // Header & Layout controls
+      let fontSize = 19;
+      const setFont = (px) => {
+        fontSize = Math.max(14, Math.min(28, px));
+        document.documentElement.style.setProperty("--font-size", fontSize + "px");
+      };
+      document.getElementById("btnFontMinus").addEventListener("click", () => setFont(fontSize - 2));
+      document.getElementById("btnFontReset").addEventListener("click", () => setFont(19));
+      document.getElementById("btnFontPlus").addEventListener("click", () => setFont(fontSize + 2));
+
+      document.getElementById("btnViewMode").addEventListener("click", (e) => {
+        state.splitView = !state.splitView;
+        document.getElementById("workspaceGrid").classList.toggle("split-view", state.splitView);
+        e.currentTarget.textContent = state.splitView ? "Weergave: Split-View (Video + Studio)" : "Weergave: Focus-View (Gestapeld)";
+      });
+
+      document.getElementById("bpmSlider").addEventListener("input", (e) => { state.bpm = Number(e.target.value); document.getElementById("bpmVal").textContent = state.bpm; });
+      document.getElementById("swingSlider").addEventListener("input", (e) => { state.swing = Number(e.target.value); document.getElementById("swingVal").textContent = `${state.swing}%`; });
+      document.getElementById("keySelect").addEventListener("change", (e) => { state.key = e.target.value; renderScaleBadges(); renderStaff(); renderBassFretboard(); });
+      document.getElementById("presetSelect").addEventListener("change", (e) => loadPreset(e.target.value));
+
+      document.querySelectorAll(".layer-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.activeLayer = tab.dataset.layer;
+          document.querySelectorAll(".layer-tab").forEach((t) => t.classList.toggle("active", t === tab));
+          renderStaff();
+        });
+      });
+
+      document.getElementById("btnClearLayer").addEventListener("click", () => { state.grids[state.activeLayer] = createEmptyGrid(8, 16); renderStaff(); });
+
+      document.querySelectorAll(".drum-pad").forEach((pad) => {
+        pad.addEventListener("click", () => { const d = Number(pad.dataset.drum); ensureAudio(); playDrum(d, audioCtx.currentTime); flashDrumPad(d); });
+      });
+
+      document.getElementById("btnFillBeat").addEventListener("click", () => {
+        state.drums = createEmptyGrid(4, 16);
+        [0, 3, 8, 10].forEach((s) => state.drums[0][s] = true);
+        [4, 12].forEach((s) => state.drums[1][s] = true);
+        [0, 2, 4, 6, 8, 10, 12, 14].forEach((s) => state.drums[2][s] = true);
+        [15].forEach((s) => state.drums[3][s] = true);
+        renderDrumSequencer();
+      });
+
+      document.getElementById("btnClearDrums").addEventListener("click", () => { state.drums = createEmptyGrid(4, 16); renderDrumSequencer(); });
+
+      document.getElementById("masterVol").addEventListener("input", (e) => { state.masterVol = Number(e.target.value) / 100; document.getElementById("masterVolVal").textContent = `${e.target.value}%`; applyMixerToAudio(); });
+      document.getElementById("reverbWet").addEventListener("input", (e) => { state.reverbWet = Number(e.target.value) / 100; document.getElementById("reverbWetVal").textContent = `${e.target.value}%`; applyMixerToAudio(); });
+
+      document.getElementById("btnToggleScope").addEventListener("click", (e) => {
+        state.scopeEnabled = !state.scopeEnabled;
+        e.currentTarget.setAttribute("aria-pressed", String(state.scopeEnabled));
+        e.currentTarget.textContent = state.scopeEnabled ? "Live Oscilloscoop & Spectrum: AAN" : "Live Oscilloscoop & Spectrum: UIT";
+        document.getElementById("scopeWrap").classList.toggle("open", state.scopeEnabled);
+        if (state.scopeEnabled) { ensureAudio(); resizeScope(); }
+      });
+
+      // Toetsenbord: Q,W,E,R voor Drums | A..J voor Basgitaar
+      const DRUM_KEYS = { q: 0, w: 1, e: 2, r: 3 };
+      const BASS_KEYS = { a: 0, s: 1, d: 2, f: 3, g: 4, h: 5, j: 6 };
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+        const key = e.key.toLowerCase();
+        if (key in DRUM_KEYS) {
+          ensureAudio(); playDrum(DRUM_KEYS[key], audioCtx.currentTime); flashDrumPad(DRUM_KEYS[key]);
+        } else if (key in BASS_KEYS) {
+          ensureAudio(); playBass(KEYS[state.key].rootMidi + DORIAN_INTERVALS[BASS_KEYS[key]], audioCtx.currentTime, 0.45);
+        }
+      });
+
+      window.addEventListener("resize", resizeScope);
+
+      // Initialisatie
+      renderScaleBadges();
+      renderMixer();
+      renderBassFretboard();
+      loadPreset("nerd_oma");
+      requestAnimationFrame(visualLoop);
+    })();
+  </script>
+</body>
+</html>
