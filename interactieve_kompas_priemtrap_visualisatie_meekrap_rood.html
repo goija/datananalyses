@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kompas, Riemann-sommen &amp; De Priemtrap [1679, 6179] — Meekrap</title>
+  <style>
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-tint: #FDF6F6;
+      --bg-tint-strong: rgba(163, 28, 28, 0.08);
+      --meekrap: #A31C1C;
+      --meekrap-dark: #7E1414;
+      --meekrap-soft: rgba(163, 28, 28, 0.18);
+      --text-main: #111111;
+      --text-muted: #4A4A4A;
+      --border-light: rgba(163, 28, 28, 0.25);
+      --border-strong: #A31C1C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 19px;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Header */
+    .header {
+      border-bottom: 3px solid var(--meekrap);
+      padding-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.25rem;
+    }
+
+    .header-main {
+      flex: 1 1 560px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--meekrap);
+      margin-bottom: 0.35rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin-top: 0.6rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 44rem;
+    }
+
+    .subtitle strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .meta-box {
+      background-color: var(--bg-tint);
+      border: 2px solid var(--meekrap);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      min-width: 260px;
+    }
+
+    .meta-box span.label {
+      color: var(--text-muted);
+    }
+
+    .meta-box span.val {
+      color: var(--meekrap);
+      font-weight: 700;
+    }
+
+    /* KPI & Controls Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-light);
+      border-radius: 14px;
+      padding: 1.15rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--meekrap);
+    }
+
+    .card.tint {
+      background-color: var(--bg-tint);
+      border-color: var(--meekrap);
+    }
+
+    .card-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--meekrap);
+      margin-bottom: 0.45rem;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+      margin: 0.2rem 0 0.5rem;
+    }
+
+    .kpi-value.accent {
+      color: var(--meekrap);
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .kpi-sub strong {
+      color: var(--text-main);
+    }
+
+    /* Slider & Buttons */
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      background-color: var(--bg-page);
+      color: var(--meekrap);
+      border: 2px solid var(--meekrap);
+      border-radius: 8px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover,
+    .btn.active {
+      background-color: var(--meekrap);
+      color: #FFFFFF;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--meekrap);
+      cursor: pointer;
+      height: 8px;
+      margin: 0.35rem 0;
+    }
+
+    .card-footer {
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .card-footer strong {
+      color: var(--text-main);
+    }
+
+    /* Main Visualizations Grid */
+    .vis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 540px) {
+      .vis-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .vis-card {
+      background-color: var(--bg-page);
+      border: 2px solid var(--meekrap);
+      border-radius: 16px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .vis-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .vis-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .vis-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background-color: var(--bg-tint);
+      border: 1.5px solid var(--meekrap);
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      accent-color: var(--meekrap);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .readout-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--meekrap);
+      background-color: var(--bg-tint);
+      border: 1.5px solid var(--meekrap);
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+    }
+
+    .stage {
+      background-color: var(--bg-tint);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .stage svg {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      display: block;
+    }
+
+    .stage canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      padding-top: 0.25rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .swatch-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .swatch-line {
+      width: 18px;
+      height: 3px;
+      display: inline-block;
+    }
+
+    /* Reference Table */
+    .table-card {
+      background-color: var(--bg-page);
+      border: 2px solid var(--meekrap);
+      border-radius: 16px;
+      padding: 1.25rem;
+      overflow-x: auto;
+    }
+
+    .table-card h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.85rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    thead tr {
+      background-color: var(--bg-tint);
+      border-bottom: 2px solid var(--meekrap);
+    }
+
+    th {
+      padding: 0.7rem 0.75rem;
+      font-weight: 700;
+      color: var(--meekrap);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.7rem 0.75rem;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-main);
+      vertical-align: top;
+    }
+
+    tbody tr:hover {
+      background-color: var(--bg-tint);
+    }
+
+    .row-title {
+      font-weight: 700;
+      color: var(--meekrap);
+      white-space: nowrap;
+    }
+
+    .row-note {
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-main">
+        <span class="eyebrow">Zeeuws Meekrap-Rood &bull; Geometrie &amp; Getaltheorie</span>
+        <h1>Kompassector, Riemann-som &amp; Priemtrap</h1>
+        <p class="subtitle">
+          2D gelijkvormigheidstransformatie van het interval <strong class="mono">[1679, 6179]</strong> (breedte <strong class="mono">4500</strong>) vanuit bronstraal <strong class="mono">R = 6500</strong> naar de kompasringen (<strong class="mono">r = 61</strong> en <strong class="mono">r = 361</strong>), gekoppeld aan de priemtelfunctie <em>&pi;(x)</em> en logaritmische integraal <em>Li(x)</em>.
+        </p>
+      </div>
+      <div class="meta-box">
+        <div><span class="label">1679 =</span> <span class="val mono">23 &times; 73</span> (Arecibo-rooster)</div>
+        <div><span class="label">6179 =</span> <span class="val mono">37 &times; 167</span></div>
+        <div><span class="label">Booghoek &Delta;&theta; =</span> <span class="val mono">56,95&deg;</span> (14,97&deg; &rarr; 71,92&deg;)</div>
+        <div><span class="label">Ringoppervlak =</span> <span class="val mono">62.916,54</span></div>
+      </div>
+    </header>
+
+    <!-- Controls & KPI Cards -->
+    <section class="kpi-grid">
+      <div class="card tint">
+        <div>
+          <div class="card-label">Riemann-partitie (n stappen)</div>
+          <div class="control-row">
+            <span id="nDisplay" class="kpi-value accent mono" style="margin:0;">n = 61</span>
+            <div class="btn-group">
+              <button id="btn61" type="button" class="btn active" onclick="setSteps(61)">n = 61</button>
+              <button id="btn361" type="button" class="btn" onclick="setSteps(361)">n = 361</button>
+            </div>
+          </div>
+          <input id="stepSlider" type="range" min="10" max="361" value="61" aria-label="Aantal Riemann-stappen" />
+        </div>
+        <div class="card-footer">
+          <span>Stapgrootte &Delta;x:</span>
+          <strong id="dxDisplay" class="mono">73,77</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Riemann-benadering (Bronboog)</div>
+        <div id="riemannAreaDisplay" class="kpi-value mono">21.482.110</div>
+        <div class="kpi-sub">
+          Exacte integraal: <strong id="exactAreaDisplay" class="mono">21.253.720</strong><br />
+          Afwijking linksom: <strong id="areaDiffDisplay" class="mono">+1,07%</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Priemgetallen in [1679, 6179]</div>
+        <div class="kpi-value accent mono">542 priemen</div>
+        <div class="kpi-sub">
+          &pi;(1679) = <strong class="mono">263</strong> &nbsp;|&nbsp; &pi;(6179) = <strong class="mono">805</strong><br />
+          Li(6179) &minus; Li(1679) &approx; <strong class="mono">550,77</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Grootste Priemgat in Sector</div>
+        <div class="kpi-value mono">&Delta;p = 32</div>
+        <div class="kpi-sub">
+          Tussen <strong class="mono">5591</strong> en <strong class="mono">5623</strong><br />
+          Kompasboog: <strong class="mono">59,34&deg; &rarr; 59,89&deg;</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Visualizations Grid -->
+    <section class="vis-grid">
+
+      <!-- Left: Kompas SVG -->
+      <div class="vis-card">
+        <div class="vis-header">
+          <div>
+            <h2 class="vis-title">1. Kompasprojectie &amp; Priem-azimut</h2>
+            <p class="vis-desc">Ringen op r = 61 en r = 361 met alle 542 priemgetallen op de rand</p>
+          </div>
+          <label class="toggle-label">
+            <input id="togglePrimes" type="checkbox" checked />
+            Toon 542 priemen
+          </label>
+        </div>
+        <div class="stage">
+          <svg id="compassSvg" viewBox="0 0 500 500" role="img" aria-label="Kompassector met Riemann-stralen en priemgetallen"></svg>
+        </div>
+        <div class="legend">
+          <span class="legend-item">
+            <span class="swatch-box" style="background: rgba(163, 28, 28, 0.14); border: 2px solid #A31C1C;"></span>
+            Kompassector (14,97&deg; &ndash; 71,92&deg;)
+          </span>
+          <span class="legend-item">
+            <span class="swatch-line" style="background: rgba(163, 28, 28, 0.35);"></span>
+            Riemann-stralen (n)
+          </span>
+          <span class="legend-item">
+            <span class="swatch-line" style="background: #111111;"></span>
+            Priemgetallen (542&times;)
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Riemann & Prime Staircase Canvas -->
+      <div class="vis-card">
+        <div class="vis-header">
+          <div>
+            <h2 class="vis-title">2. Priemtrap &pi;(x) vs. Gladde Benadering Li(x)</h2>
+            <p class="vis-desc">De grillige priemtrap afgezet tegen Gauss' logaritmische integraal</p>
+          </div>
+          <span id="hoverReadout" class="readout-badge mono">Beweeg over grafiek</span>
+        </div>
+        <div class="stage">
+          <canvas id="primeCanvas" width="560" height="400"></canvas>
+        </div>
+        <div class="legend">
+          <span class="legend-item">
+            <span class="swatch-line" style="background: #A31C1C; height: 3px;"></span>
+            Werkelijke priemtrap &pi;(x)
+          </span>
+          <span class="legend-item">
+            <span class="swatch-line" style="background: #111111; border-bottom: 2px dashed #111111; height: 0;"></span>
+            Gladde kromme Li(x)
+          </span>
+          <span class="legend-item">
+            <span class="swatch-box" style="background: rgba(163, 28, 28, 0.10); border: 1.5px solid rgba(163, 28, 28, 0.45);"></span>
+            Riemann-partitie (n)
+          </span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Mathematical Reference Table -->
+    <section class="table-card">
+      <h2>3. Overzicht van Kenmerkende Punten op de Kompasboog</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Markering</th>
+            <th>Bronwaarde x</th>
+            <th>Azimut &theta;</th>
+            <th>Buitenring (r = 361)</th>
+            <th>Binnenring (r = 61)</th>
+            <th>Getaltheoretische betekenis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-title">Start interval (a)</td>
+            <td class="mono">1679</td>
+            <td class="mono">14,97&deg;</td>
+            <td class="mono">(93,25 ; 348,75)</td>
+            <td class="mono">(15,76 ; 58,93)</td>
+            <td class="row-note">23 &times; 73 (Arecibo-boodschap), &pi;(1679) = 263</td>
+          </tr>
+          <tr>
+            <td class="row-title">Eerste priem &gt; a</td>
+            <td class="mono">1693</td>
+            <td class="mono">15,10&deg;</td>
+            <td class="mono">(94,03 ; 348,54)</td>
+            <td class="mono">(15,89 ; 58,89)</td>
+            <td class="row-note">264e priemgetal; gevolgd door priemtweeling (1697, 1699)</td>
+          </tr>
+          <tr>
+            <td class="row-title">Midden interval</td>
+            <td class="mono">3929</td>
+            <td class="mono">37,19&deg;</td>
+            <td class="mono">(218,21 ; 287,56)</td>
+            <td class="mono">(36,87 ; 48,59)</td>
+            <td class="row-note">Zelf een priemgetal! &pi;(3929) = 545</td>
+          </tr>
+          <tr>
+            <td class="row-title">Grootste priemgat</td>
+            <td class="mono">5591 &ndash; 5623</td>
+            <td class="mono">59,34&deg; &ndash; 59,89&deg;</td>
+            <td class="mono">(310,52 ; 184,06)</td>
+            <td class="mono">(52,47 ; 31,10)</td>
+            <td class="row-note">31 opeenvolgende samengestelde getallen (&Delta;p = 32)</td>
+          </tr>
+          <tr>
+            <td class="row-title">Eind interval (b)</td>
+            <td class="mono">6179</td>
+            <td class="mono">71,92&deg;</td>
+            <td class="mono">(343,17 ; 112,04)</td>
+            <td class="mono">(57,99 ; 18,93)</td>
+            <td class="row-note">37 &times; 167, &pi;(6179) = 805 (542 priemen in sector)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+
+  <script>
+    // Basisparameters uit de berekening
+    const A = 1679;
+    const B = 6179;
+    const WIDTH = B - A; // 4500
+    const R_SRC = 6500;
+    const R_OUT = 361;
+    const R_IN = 61;
+
+    // Zeef van Eratosthenes tot 6200
+    const MAX_N = 6200;
+    const isPrime = new Uint8Array(MAX_N + 1);
+    isPrime.fill(1);
+    isPrime[0] = isPrime[1] = 0;
+    for (let i = 2; i * i <= MAX_N; i++) {
+      if (isPrime[i]) {
+        for (let j = i * i; j <= MAX_N; j += i) isPrime[j] = 0;
+      }
+    }
+
+    // Cumulatieve priemtelfunctie pi(x) en logaritmische integraal Li(x)
+    const piArr = new Int32Array(MAX_N + 1);
+    const liArr = new Float64Array(MAX_N + 1);
+    let count = 0;
+    let liSum = 0;
+    for (let x = 2; x <= MAX_N; x++) {
+      if (isPrime[x]) count++;
+      piArr[x] = count;
+      const sub = 10;
+      const h = 1 / sub;
+      for (let k = 0; k < sub; k++) {
+        const t = (x - 1) + (k + 0.5) * h;
+        liSum += h / Math.log(t);
+      }
+      liArr[x] = liSum;
+    }
+
+    const primesInInterval = [];
+    for (let x = A; x <= B; x++) {
+      if (isPrime[x]) primesInInterval.push(x);
+    }
+
+    // Exacte primitieve van sqrt(R^2 - x^2)
+    function circleIntegral(x, R) {
+      return 0.5 * (x * Math.sqrt(R * R - x * x) + R * R * Math.asin(x / R));
+    }
+    const exactArea = circleIntegral(B, R_SRC) - circleIntegral(A, R_SRC);
+    document.getElementById('exactAreaDisplay').textContent = Math.round(exactArea).toLocaleString('nl-NL');
+
+    let currentSteps = 61;
+
+    function setSteps(n) {
+      currentSteps = n;
+      document.getElementById('stepSlider').value = n;
+      updateAll();
+    }
+
+    document.getElementById('stepSlider').addEventListener('input', (e) => {
+      currentSteps = parseInt(e.target.value, 10);
+      updateAll();
+    });
+
+    document.getElementById('togglePrimes').addEventListener('change', () => {
+      drawCompass();
+    });
+
+    function computeRiemann(n) {
+      const dx = WIDTH / n;
+      let sum = 0;
+      for (let i = 0; i < n; i++) {
+        const xi = A + i * dx;
+        const yi = Math.sqrt(R_SRC * R_SRC - xi * xi);
+        sum += yi * dx;
+      }
+      return { dx, sum };
+    }
+
+    function drawCompass() {
+      const svg = document.getElementById('compassSvg');
+      const cx = 250, cy = 250;
+      const scale = 212 / R_OUT;
+      const rOutPx = R_OUT * scale;
+      const rInPx = R_IN * scale;
+      const showPrimes = document.getElementById('togglePrimes').checked;
+
+      const thetaStart = Math.asin(A / R_SRC);
+      const thetaEnd = Math.asin(B / R_SRC);
+
+      function polarToSvg(rPx, thetaRad) {
+        return {
+          x: cx + rPx * Math.sin(thetaRad),
+          y: cy - rPx * Math.cos(thetaRad)
+        };
+      }
+
+      const p1Out = polarToSvg(rOutPx, thetaStart);
+      const p2Out = polarToSvg(rOutPx, thetaEnd);
+      const p2In = polarToSvg(rInPx, thetaEnd);
+      const p1In = polarToSvg(rInPx, thetaStart);
+
+      let html = `
+        <!-- Witte kompasplaat & Meekrap referentiecirkels -->
+        <circle cx="${cx}" cy="${cy}" r="${rOutPx}" fill="#FFFFFF" stroke="#A31C1C" stroke-width="2" />
+        <circle cx="${cx}" cy="${cy}" r="${rInPx}" fill="#FDF6F6" stroke="#A31C1C" stroke-width="1.5" stroke-dasharray="4 3" />
+        
+        <!-- Hoofdassen -->
+        <line x1="${cx}" y1="${cy - rOutPx - 12}" x2="${cx}" y2="${cy + rOutPx + 12}" stroke="#111111" stroke-opacity="0.22" stroke-width="1.2" />
+        <line x1="${cx - rOutPx - 12}" y1="${cy}" x2="${cx + rOutPx + 12}" y2="${cy}" stroke="#111111" stroke-opacity="0.22" stroke-width="1.2" />
+        <text x="${cx}" y="${cy - rOutPx - 16}" fill="#A31C1C" font-size="13" font-weight="800" text-anchor="middle">N (0°)</text>
+        <text x="${cx + rOutPx + 22}" y="${cy + 4}" fill="#111111" font-size="12" font-weight="700" text-anchor="middle">O (90°)</text>
+        <text x="${cx}" y="${cy + rOutPx + 24}" fill="#4A4A4A" font-size="11" font-weight="600" text-anchor="middle">Z (180°)</text>
+        <text x="${cx - rOutPx - 24}" y="${cy + 4}" fill="#4A4A4A" font-size="11" font-weight="600" text-anchor="middle">W (270°)</text>
+      `;
+
+      // Graadstreepjes elke 10 graden
+      for (let deg = 0; deg < 360; deg += 10) {
+        const rad = (deg * Math.PI) / 180;
+        const isMajor = deg % 30 === 0;
+        const t1 = polarToSvg(rOutPx - (isMajor ? 9 : 5), rad);
+        const t2 = polarToSvg(rOutPx, rad);
+        html += `<line x1="${t1.x.toFixed(1)}" y1="${t1.y.toFixed(1)}" x2="${t2.x.toFixed(1)}" y2="${t2.y.toFixed(1)}" stroke="${isMajor ? '#A31C1C' : '#111111'}" stroke-opacity="${isMajor ? '0.85' : '0.35'}" stroke-width="${isMajor ? '1.6' : '1'}" />`;
+      }
+
+      // Uitgelichte Meekrap-kompassector [1679, 6179]
+      const sectorPath = `
+        M ${p1Out.x.toFixed(2)} ${p1Out.y.toFixed(2)}
+        A ${rOutPx.toFixed(2)} ${rOutPx.toFixed(2)} 0 0 1 ${p2Out.x.toFixed(2)} ${p2Out.y.toFixed(2)}
+        L ${p2In.x.toFixed(2)} ${p2In.y.toFixed(2)}
+        A ${rInPx.toFixed(2)} ${rInPx.toFixed(2)} 0 0 0 ${p1In.x.toFixed(2)} ${p1In.y.toFixed(2)}
+        Z
+      `;
+      html += `<path d="${sectorPath}" fill="#A31C1C" fill-opacity="0.12" stroke="#A31C1C" stroke-width="2.2" />`;
+
+      // Riemann-partitiestralen
+      const rayStep = Math.max(1, Math.floor(currentSteps / 90));
+      const dx = WIDTH / currentSteps;
+      for (let i = 0; i <= currentSteps; i += rayStep) {
+        const xi = A + i * dx;
+        const th = Math.asin(xi / R_SRC);
+        const ptIn = polarToSvg(rInPx, th);
+        const ptOut = polarToSvg(rOutPx, th);
+        html += `<line x1="${ptIn.x.toFixed(1)}" y1="${ptIn.y.toFixed(1)}" x2="${ptOut.x.toFixed(1)}" y2="${ptOut.y.toFixed(1)}" stroke="#A31C1C" stroke-opacity="0.32" stroke-width="1" />`;
+      }
+
+      // 542 priemgetallen langs de buitenrand
+      if (showPrimes) {
+        for (let p of primesInInterval) {
+          const th = Math.asin(p / R_SRC);
+          const pt1 = polarToSvg(rOutPx - 12, th);
+          const pt2 = polarToSvg(rOutPx + 4, th);
+          html += `<line x1="${pt1.x.toFixed(1)}" y1="${pt1.y.toFixed(1)}" x2="${pt2.x.toFixed(1)}" y2="${pt2.y.toFixed(1)}" stroke="#111111" stroke-opacity="0.72" stroke-width="1.05" />`;
+        }
+      }
+
+      // Middelpunt & labels
+      html += `
+        <circle cx="${cx}" cy="${cy}" r="4" fill="#A31C1C" />
+        <text x="${p1Out.x - 6}" y="${p1Out.y - 7}" fill="#A31C1C" font-size="11" font-weight="700" font-family="monospace" text-anchor="end">14,97° (1679)</text>
+        <text x="${p2Out.x + 6}" y="${p2Out.y + 4}" fill="#A31C1C" font-size="11" font-weight="700" font-family="monospace" text-anchor="start">71,92° (6179)</text>
+        <text x="${cx}" y="${cy + rInPx + 15}" fill="#111111" font-size="10.5" font-weight="700" font-family="monospace" text-anchor="middle">r = 61</text>
+      `;
+
+      svg.innerHTML = html;
+    }
+
+    function drawPrimeChart(hoverX = null) {
+      const canvas = document.getElementById('primeCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const pad = { top: 24, right: 24, bottom: 40, left: 56 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Witte plotachtergrond
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(pad.left, pad.top, plotW, plotH);
+
+      const minY = 250;
+      const maxY = 840;
+
+      const xToPx = (x) => pad.left + ((x - A) / WIDTH) * plotW;
+      const yToPx = (y) => pad.top + plotH - ((y - minY) / (maxY - minY)) * plotH;
+
+      // Rasterlijnen
+      ctx.strokeStyle = 'rgba(163, 28, 28, 0.15)';
+      ctx.lineWidth = 1;
+      ctx.font = 'bold 12px monospace';
+      ctx.fillStyle = '#111111';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      for (let y = 300; y <= 800; y += 100) {
+        const py = yToPx(y);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(W - pad.right, py);
+        ctx.stroke();
+        ctx.fillText(y.toString(), pad.left - 8, py);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let x = 2000; x <= 6000; x += 1000) {
+        const px = xToPx(x);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, H - pad.bottom);
+        ctx.stroke();
+        ctx.fillText(x.toString(), px, H - pad.bottom + 10);
+      }
+
+      // Riemann-stroken onder Li(x) in zacht meekrap-rood
+      const dx = WIDTH / currentSteps;
+      ctx.fillStyle = 'rgba(163, 28, 28, 0.08)';
+      ctx.strokeStyle = 'rgba(163, 28, 28, 0.28)';
+      ctx.lineWidth = 0.8;
+      for (let i = 0; i < currentSteps; i++) {
+        const xi = Math.round(A + i * dx);
+        const xNext = A + (i + 1) * dx;
+        const val = liArr[Math.min(MAX_N, xi)];
+        const px1 = xToPx(A + i * dx);
+        const px2 = xToPx(xNext);
+        const py = yToPx(val);
+        ctx.fillRect(px1, py, px2 - px1, H - pad.bottom - py);
+        if (currentSteps <= 120) {
+          ctx.strokeRect(px1, py, px2 - px1, H - pad.bottom - py);
+        }
+      }
+
+      // Gladde kromme Li(x) (diep antraciet/zwart gestippeld)
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      for (let x = A; x <= B; x += 10) {
+        const px = xToPx(x);
+        const py = yToPx(liArr[x]);
+        if (x === A) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Werkelijke priemtrap pi(x) (diep meekrap-rood)
+      ctx.strokeStyle = '#A31C1C';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let x = A; x <= B; x++) {
+        const px = xToPx(x);
+        const py = yToPx(piArr[x]);
+        if (x === A) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, yToPx(piArr[x - 1]));
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+
+      // Kaders rond grafiek
+      ctx.strokeStyle = '#A31C1C';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+      // Hover-inspectie
+      if (hoverX !== null && hoverX >= A && hoverX <= B) {
+        const xi = Math.round(hoverX);
+        const px = xToPx(xi);
+        const piVal = piArr[xi];
+        const liVal = liArr[xi];
+        const diff = (liVal - piVal).toFixed(2);
+
+        ctx.strokeStyle = '#111111';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, H - pad.bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Markeerpunten op beide curven
+        ctx.fillStyle = '#A31C1C';
+        ctx.beginPath();
+        ctx.arc(px, yToPx(piVal), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#111111';
+        ctx.beginPath();
+        ctx.arc(px, yToPx(liVal), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        document.getElementById('hoverReadout').textContent =
+          `x=${xi} | π(x)=${piVal} | Li(x)=${liVal.toFixed(1)} | Δ=${diff}`;
+      }
+    }
+
+    document.getElementById('primeCanvas').addEventListener('mousemove', (e) => {
+      const rect = e.target.getBoundingClientRect();
+      const scaleX = e.target.width / rect.width;
+      const mouseX = (e.clientX - rect.left) * scaleX;
+      const padLeft = 56;
+      const plotW = e.target.width - 56 - 24;
+      const xVal = A + ((mouseX - padLeft) / plotW) * WIDTH;
+      drawPrimeChart(xVal);
+    });
+
+    document.getElementById('primeCanvas').addEventListener('mouseleave', () => {
+      document.getElementById('hoverReadout').textContent = 'Beweeg over grafiek';
+      drawPrimeChart(null);
+    });
+
+    function updateAll() {
+      document.getElementById('nDisplay').textContent = `n = ${currentSteps}`;
+      document.getElementById('btn61').classList.toggle('active', currentSteps === 61);
+      document.getElementById('btn361').classList.toggle('active', currentSteps === 361);
+
+      const { dx, sum } = computeRiemann(currentSteps);
+      document.getElementById('dxDisplay').textContent = dx.toFixed(2).replace('.', ',');
+      document.getElementById('riemannAreaDisplay').textContent = Math.round(sum).toLocaleString('nl-NL');
+      const diffPct = (((sum - exactArea) / exactArea) * 100).toFixed(2).replace('.', ',');
+      document.getElementById('areaDiffDisplay').textContent = `${diffPct}%`;
+
+      drawCompass();
+      drawPrimeChart();
+    }
+
+    updateAll();
+  </script>
+</body>
+</html>
