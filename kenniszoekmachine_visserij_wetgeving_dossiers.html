@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kenniszoekmachine Visserij, Wetgeving & Dossiers</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            meekrap: '#A31C1C',
+            meekrapDark: '#7F1414',
+            maritiem: '#2C3E50',
+            juridisch: '#1E6F50',
+            kaart: '#F8F9FA',
+            inkt: '#1A1D20',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      font-size: 17px;
+    }
+    body {
+      background-color: #FFFFFF;
+      color: #1A1D20;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    mark.hl {
+      background-color: #FDE68A;
+      color: #1A1D20;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .facet-btn.active {
+      background-color: #A31C1C;
+      color: #FFFFFF;
+      border-color: #A31C1C;
+    }
+    .facet-btn.active .facet-count {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast melding -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-maritiem px-4 py-3 text-sm font-medium text-white shadow-lg">
+    <span id="toastMsg">Actie voltooid</span>
+  </div>
+
+  <!-- Verborgen file input voor lokale JSON import -->
+  <input id="fileImportJson" type="file" accept=".json,application/json" class="hidden" />
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto max-w-7xl px-4 py-3.5 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-block h-3.5 w-3.5 rounded-full bg-meekrap"></span>
+            <h1 class="text-lg font-bold tracking-tight text-maritiem sm:text-xl">
+              Kenniszoekmachine Visserij, Wetgeving &amp; Dossiers
+            </h1>
+          </div>
+          <p class="mt-0.5 text-xs text-slate-600 sm:text-sm">
+            Visserijwet 1963 &bull; Vistikhetmaar.nl &bull; GVB/GLB &amp; Jurisprudentie &bull; Marktordening &bull; Noordzee &bull; Woo, Waal &amp; Didam
+          </p>
+        </div>
+
+        <!-- Actiebalk: A-/A+, Import, Export -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center rounded-lg border border-slate-300 bg-kaart p-0.5">
+            <button id="btnFontDec" type="button" class="rounded-md px-2.5 py-1 text-sm font-semibold text-maritiem hover:bg-slate-200" title="Lettergrootte verkleinen">A-</button>
+            <span id="fontSizeLabel" class="px-2 font-mono text-xs text-slate-600">17px</span>
+            <button id="btnFontInc" type="button" class="rounded-md px-2.5 py-1 text-sm font-semibold text-maritiem hover:bg-slate-200" title="Lettergrootte vergroten">A+</button>
+          </div>
+          <button id="btnImportJson" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-maritiem hover:border-meekrap hover:text-meekrap transition">
+            Importeer JSON
+          </button>
+          <button id="btnExportMd" type="button" class="rounded-lg border border-maritiem bg-white px-3 py-1.5 text-xs font-semibold text-maritiem hover:bg-maritiem hover:text-white transition">
+            Exporteer (.md)
+          </button>
+          <button id="btnExportJson" type="button" class="rounded-lg bg-meekrap px-3 py-1.5 text-xs font-semibold text-white hover:bg-meekrapDark transition">
+            Exporteer (.json)
+          </button>
+        </div>
+      </div>
+
+      <!-- Zoekbalk + Statistieken -->
+      <div class="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <div class="relative flex-1">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Zoek in alle dossiers (bijv. '70 BRT Oslo', 'MZI Natura 2000', 'Didam', 'Visserijwet') — druk '/' om te focussen"
+            class="w-full rounded-xl border border-slate-300 bg-kaart py-2.5 pl-4 pr-20 text-sm text-inkt placeholder-slate-400 focus:border-meekrap focus:bg-white focus:outline-none focus:ring-2 focus:ring-meekrap/20"
+          />
+          <kbd class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-slate-300 bg-white px-2 py-0.5 font-mono text-xs text-slate-500">/</kbd>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded-lg border border-slate-200 bg-kaart px-3 py-2 font-medium text-slate-700">
+            Totaal: <strong id="statTotal" class="font-mono text-maritiem">0</strong>
+          </span>
+          <span class="rounded-lg border border-slate-200 bg-kaart px-3 py-2 font-medium text-slate-700">
+            Resultaten: <strong id="statFiltered" class="font-mono text-meekrap">0</strong>
+          </span>
+          <span class="rounded-lg border border-slate-200 bg-kaart px-3 py-2 font-medium text-slate-700">
+            Bladwijzers: <strong id="statBookmarks" class="font-mono text-juridisch">0</strong>
+          </span>
+          <button id="btnResetFilters" type="button" class="rounded-lg border border-meekrap/40 bg-white px-3 py-2 font-semibold text-meekrap hover:bg-meekrap hover:text-white transition">
+            Reset filters
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hoofdindeling: Zijbalk (Facetten) + Resultaten -->
+  <div class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:px-8">
+
+    <!-- Mobiele filter-toggle -->
+    <div class="lg:hidden">
+      <button id="btnToggleMobileFilters" type="button" class="flex w-full items-center justify-between rounded-xl border border-slate-300 bg-kaart px-4 py-2.5 text-sm font-bold text-maritiem">
+        <span>Facet-filters &amp; Dossiercategorieën</span>
+        <span id="mobileFilterIcon">▼</span>
+      </button>
+    </div>
+
+    <!-- Zijbalk met Facet-filters -->
+    <aside id="filterSidebar" class="hidden w-full shrink-0 space-y-5 lg:block lg:w-72">
+      <!-- Favorieten filter -->
+      <div class="rounded-2xl border border-slate-200 bg-kaart p-4">
+        <label class="flex cursor-pointer items-center justify-between text-sm font-semibold text-maritiem">
+          <span>★ Alleen bladwijzers tonen</span>
+          <input id="chkOnlyBookmarks" type="checkbox" class="h-4 w-4 accent-meekrap" />
+        </label>
+      </div>
+
+      <!-- Categorieën -->
+      <div class="rounded-2xl border border-slate-200 bg-kaart p-4">
+        <h2 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500">Dossiercategorie</h2>
+        <div id="facetCategories" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Documenttype -->
+      <div class="rounded-2xl border border-slate-200 bg-kaart p-4">
+        <h2 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500">Documenttype</h2>
+        <div id="facetTypes" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Tijdvak -->
+      <div class="rounded-2xl border border-slate-200 bg-kaart p-4">
+        <h2 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500">Tijdvak</h2>
+        <div id="facetPeriods" class="space-y-1.5"></div>
+      </div>
+    </aside>
+
+    <!-- Resultatengebied -->
+    <main class="min-w-0 flex-1">
+      <div id="activeFiltersBar" class="mb-4 hidden flex-wrap items-center gap-2 text-xs"></div>
+      <div id="resultsGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+      <div id="emptyState" class="hidden rounded-2xl border border-dashed border-slate-300 bg-kaart p-10 text-center">
+        <h3 class="text-base font-bold text-maritiem">Geen dossiers gevonden</h3>
+        <p class="mt-1 text-sm text-slate-600">Pas uw zoektermen aan of klik op &ldquo;Reset filters&rdquo; om alle dossiers weer te tonen.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 bg-kaart px-6 py-4">
+        <div class="min-w-0">
+          <div id="modalBadges" class="mb-1.5 flex flex-wrap gap-1.5"></div>
+          <h2 id="modalTitle" class="text-lg font-bold text-maritiem sm:text-xl"></h2>
+          <div id="modalRef" class="mt-0.5 font-mono text-xs text-slate-500"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnModalBookmark" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-maritiem hover:border-meekrap transition">
+            ☆ Bladwijzer
+          </button>
+          <button id="btnCloseModal" type="button" class="rounded-lg bg-slate-200 px-3 py-1.5 text-sm font-bold text-maritiem hover:bg-slate-300 transition" aria-label="Sluiten">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="overflow-y-auto px-6 py-5 space-y-5">
+        <p id="modalSummary" class="text-sm font-medium leading-relaxed text-inkt"></p>
+
+        <div id="modalContent" class="space-y-3 text-sm leading-relaxed text-slate-700"></div>
+
+        <!-- Juridische kernpunten -->
+        <div id="modalPointsWrap" class="rounded-xl border border-slate-200 bg-kaart p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-meekrap">Juridische &amp; Vakinhoudelijke Kernpunten</h3>
+          <ul id="modalPoints" class="mt-2 list-disc space-y-1.5 pl-5 text-sm text-inkt"></ul>
+        </div>
+
+        <!-- Wetsartikelen & Bronlinks -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Wetsartikelen / Kenmerken</h3>
+            <div id="modalArticles" class="mt-2 flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Bronnen &amp; Archieflinks</h3>
+            <ul id="modalSources" class="mt-2 space-y-1 text-xs"></ul>
+          </div>
+        </div>
+
+        <!-- Gerelateerde dossiers -->
+        <div id="modalRelatedWrap" class="rounded-xl border border-slate-200 bg-kaart p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-maritiem">Gerelateerde Dossiers (Kruisverwijzingen)</h3>
+          <div id="modalRelated" class="mt-2 flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Persoonlijke notitie -->
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Persoonlijke Dossiernotitie (lokaal opgeslagen)</h3>
+            <span id="noteSavedStatus" class="text-xs font-medium text-juridisch opacity-0 transition-opacity">Opgeslagen ✓</span>
+          </div>
+          <textarea
+            id="modalNoteInput"
+            rows="3"
+            placeholder="Voeg hier uw eigen aantekeningen, zaaknummers of archiefverwijzingen toe..."
+            class="mt-2 w-full rounded-lg border border-slate-300 bg-kaart p-2.5 text-sm text-inkt focus:border-meekrap focus:bg-white focus:outline-none"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-kaart py-4 text-center text-xs text-slate-500">
+    Kenniszoekmachine Visserij, Wetgeving &amp; Dossiers &bull; 100% Client-Side &bull; Lokale opslag via localStorage
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- INGEBOUWDE JSON-KENNISBANK & ZOEKMOTOR                                -->
+  <!-- ===================================================================== -->
+  <script>
+    const DEFAULT_DOSSIERS = [
+      // =======================================================================
+      // 1. DOSSIER VISSERIJWET 1963
+      // =======================================================================
+      {
+        id: 'vw63-h1',
+        category: 'Visserijwet 1963',
+        type: 'Wetgeving',
+        period: 'Doorlopend',
+        ref: 'BWBR0002416 — Hoofdstuk I (Art. 1 t/m 2c)',
+        title: 'Visserijwet 1963 — Hoofdstuk I: Algemene bepalingen & Definities',
+        summary: 'Wettelijke begripsbepalingen van vissen, visserijzone, zeegebied, kustwateren en binnenwateren als fundament van het Nederlandse visserijrecht.',
+        content: [
+          'Hoofdstuk I van de Visserijwet 1963 (art. 1 t/m 2c) legt de juridische afbakening vast tussen zeevisserij, kustvisserij en binnenvisserij. Het bepaalt wat onder "vissen" wordt verstaan (het te water brengen, hebben of lichten van vistuigen en het vangen van vis, schaal- en schelpdieren).',
+          'De geografische scheiding tussen het zeegebied, de kustwateren (waaronder de Waddenzee, Oosterschelde en Westerschelde) en de binnenwateren bepaalt welk vergunnings- en eigendomsregime van toepassing is.'
+        ],
+        points: [
+          'Definitie van "vissen" omvat zowel actieve als passieve vangstmethoden.',
+          'Scherpe territoriale afbakening tussen zeegebied, kustwateren en binnenwateren.',
+          'Basis voor de registratieplicht en de doorwerking van Europese visserijverordeningen.'
+        ],
+        articles: ['Art. 1 Visserijwet 1963', 'Art. 2–2c Visserijwet 1963', 'BWBR0002416'],
+        tags: ['visserijwet 1963', 'definities', 'kustwateren', 'binnenwateren', 'zeegebied', 'visserslatijn'],
+        sources: [
+          { label: 'Visserslatijn Archief (Wayback Machine 2016)', url: 'https://web.archive.org/web/20160307164734/http://www.visserslatijn.nl/wetgeving/index.html?page=wg_nl_viswet1963_i' },
+          { label: 'Wetten.overheid.nl — Visserijwet 1963 (BWBR0002416)', url: 'https://wetten.overheid.nl/BWBR0002416' }
+        ],
+        related: ['vw63-h2', 'vw63-h3', 'vw63-h4', 'vw63-h5']
+      },
+      {
+        id: 'vw63-h2',
+        category: 'Visserijwet 1963',
+        type: 'Wetgeving',
+        period: 'Doorlopend',
+        ref: 'BWBR0002416 — Hoofdstuk II & IIA',
+        title: 'Visserijwet 1963 — Hoofdstuk II & IIA: Registratie Vissersvaartuigen & EU-verplichtingen',
+        summary: 'Verplichte registratie van beroepsmatige vissersvaartuigen (lettertekens en nummers) en de wettelijke grondslag voor naleving van EU-verordeningen (GVB).',
+        content: [
+          'Hoofdstuk II (art. 3 e.v.) regelt het Besluit registratie vissersvaartuigen: elk beroepsmatig vissersvaartuig moet worden ingeschreven en voorzien zijn van officiële havenlettertekens en nummers (zoals TH, YE, UK, GO).',
+          'Hoofdstuk IIA vormt de schakel naar het Europese Gemeenschappelijk Visserijbeleid (GVB) en machtigt de minister om bindende Europese verordeningen en internationale verdragen direct in Nederland uit te voeren en te handhaven.'
+        ],
+        points: [
+          'Verplichte teboekstelling en registratie van lettertekens, tonnage (GT/BRT) en motorvermogen (kW).',
+          'Directe juridische haak voor uitvoering van EU-verordeningen zoals Verordening (EU) 1380/2013.',
+          'Koppeling tussen vaartuigregistratie, EU-visvergunning en individuele vangstquota.'
+        ],
+        articles: ['Art. 3 Visserijwet 1963', 'Hoofdstuk IIA Visserijwet 1963', 'Besluit registratie vissersvaartuigen'],
+        tags: ['registratie', 'vissersvaartuigen', 'GVB', 'EU-verordeningen', 'lettertekens', 'tonnage'],
+        sources: [
+          { label: 'Visserslatijn Archief (Wayback Machine 2016)', url: 'https://web.archive.org/web/20160307164734/http://www.visserslatijn.nl/wetgeving/index.html?page=wg_nl_viswet1963_i' },
+          { label: 'Wetten.overheid.nl — Visserijwet 1963', url: 'https://wetten.overheid.nl/BWBR0002416' }
+        ],
+        related: ['vw63-h1', 'eu-bout-1985', 'eu-gvb-glb', 'sec-quota']
+      },
+      {
+        id: 'vw63-h3',
+        category: 'Visserijwet 1963',
+        type: 'Wetgeving',
+        period: 'Doorlopend',
+        ref: 'BWBR0002416 — Hoofdstuk III (Art. 4 t/m 5)',
+        title: 'Visserijwet 1963 — Hoofdstuk III: De Zeevisserij',
+        summary: 'Grondslag voor ministeriële regelingen in de zeevisserij, waaronder de Uitvoeringsregeling zeevisserij, vangstbeperkingen, zeedagen en technische maatregelen.',
+        content: [
+          'Hoofdstuk III (art. 4 t/m 5) geeft de minister ruime bevoegdheid om bij algemene maatregel van bestuur of ministeriële regeling regels te stellen voor de uitoefening van de zeevisserij.',
+          'Hierop berusten de Nederlandse quotaregelingen (ITQ), de weeg- en registratieplichten bij aanlanding, maaswijdtes en gesloten gebieden op de Noordzee.'
+        ],
+        points: [
+          'Wettelijke basis voor de Uitvoeringsregeling zeevisserij.',
+          'Reguleert vangstbeperkingen, minimummaten en technische vistuigvoorschriften.',
+          'Maakt toewijzing en overdracht van individuele vangstcontingenten juridisch mogelijk.'
+        ],
+        articles: ['Art. 4–5 Visserijwet 1963', 'Uitvoeringsregeling zeevisserij'],
+        tags: ['zeevisserij', 'vangstbeperkingen', 'quota', 'ministeriële regeling', 'Noordzee'],
+        sources: [
+          { label: 'Visserslatijn Archief (Wayback Machine 2016)', url: 'https://web.archive.org/web/20160307164734/http://www.visserslatijn.nl/wetgeving/index.html?page=wg_nl_viswet1963_i' },
+          { label: 'Wetten.overheid.nl — Visserijwet 1963', url: 'https://wetten.overheid.nl/BWBR0002416' }
+        ],
+        related: ['vw63-h2', 'sec-quota', 'mkt-veilingplicht', 'mkt-biesheuvel']
+      },
+      {
+        id: 'vw63-h4',
+        category: 'Visserijwet 1963',
+        type: 'Wetgeving',
+        period: 'Doorlopend',
+        ref: 'BWBR0002416 — Hoofdstuk IV (Art. 6 t/m 9)',
+        title: 'Visserijwet 1963 — Hoofdstuk IV: De Kustvisserij',
+        summary: 'Specifiek vergunningenregime voor de kustwateren (Waddenzee, Oosterschelde, Westerschelde, Voordelta), inclusief schelpdiercultuur en garnalenvisserij.',
+        content: [
+          'Hoofdstuk IV (art. 6 t/m 9) regelt de visserij in de Nederlandse kustwateren. Voor het vissen in deze ecologisch gevoelige wateren is doorgaans een specifieke kustvisserijvergunning vereist.',
+          'In de praktijk overlapt dit hoofdstuk sterk met de Europese Habitatrichtlijn (Natura 2000) en de Omgevingswet, met name voor mosselzaadvisserij, oestercultuur, garnalenvisserij (GK) en weervisserij.'
+        ],
+        points: [
+          'Reguleert toegang tot Waddenzee, Oosterschelde, Westerschelde en kustzone.',
+          'Vergunningplicht voor schelpdiervisserij, garnalenkotters en vaste vistuigen.',
+          'Samenloop met Natura 2000-vergunningen en stikstofbeoordelingen.'
+        ],
+        articles: ['Art. 6–9 Visserijwet 1963', 'Reglement voor de kustvisserij'],
+        tags: ['kustvisserij', 'schelpdieren', 'Waddenzee', 'Oosterschelde', 'GK-vergunning'],
+        sources: [
+          { label: 'Visserslatijn Archief (Wayback Machine 2016)', url: 'https://web.archive.org/web/20160307164734/http://www.visserslatijn.nl/wetgeving/index.html?page=wg_nl_viswet1963_i' },
+          { label: 'Wetten.overheid.nl — Visserijwet 1963', url: 'https://wetten.overheid.nl/BWBR0002416' }
+        ],
+        related: ['sec-mossel', 'sec-garnaal', 'sec-weervisserij', 'sec-harder']
+      },
+      {
+        id: 'vw63-h5',
+        category: 'Visserijwet 1963',
+        type: 'Wetgeving',
+        period: 'Doorlopend',
+        ref: 'BWBR0002416 — Hoofdstuk V (Art. 33 e.v.)',
+        title: 'Visserijwet 1963 — Hoofdstuk V: De Binnenvisserij & Huur van Visrecht',
+        summary: 'Privaat- en bestuursrechtelijke regels voor de binnenvisserij: eigendom en huur/verhuur van visrecht, schriftelijke toestemming en de Kamer voor de Binnenvisserij.',
+        content: [
+          'Hoofdstuk V (art. 21 t/m 54, met name art. 33 e.v.) regelt het visrecht in de binnenwateren. In tegenstelling tot de open zee is het visrecht in binnenwateren gekoppeld aan de eigendom van het water of aan een afzonderlijk historisch zakelijk visrecht.',
+          'Huurovereenkomsten van visrecht moeten ter goedkeuring worden voorgelegd aan de Kamer voor de Binnenvisserij om een doelmatige bevissing en eerlijke verdeling te waarborgen.'
+        ],
+        points: [
+          'Schriftelijke toestemming (consent/vergunning) van de visrechthebbende is verplicht.',
+          'Toetsing van huurovereenkomsten door de Kamer voor de Binnenvisserij.',
+          'Raakvlak met oude zakelijke en heerlijke visrechten (zie Waal-arrest).'
+        ],
+        articles: ['Art. 21–54 Visserijwet 1963', 'Art. 33 e.v. Visserijwet 1963'],
+        tags: ['binnenvisserij', 'visrecht', 'huur', 'Kamer voor de Binnenvisserij', 'schriftelijke toestemming'],
+        sources: [
+          { label: 'Visserslatijn Archief (Wayback Machine 2016)', url: 'https://web.archive.org/web/20160307164734/http://www.visserslatijn.nl/wetgeving/index.html?page=wg_nl_viswet1963_i' },
+          { label: 'Wetten.overheid.nl — Visserijwet 1963', url: 'https://wetten.overheid.nl/BWBR0002416' }
+        ],
+        related: ['arc-waal', 'arc-didam', 'sec-harder']
+      },
+      {
+        id: 'vw63-h6',
+        category: 'Visserijwet 1963',
+        type: 'Wetgeving',
+        period: 'Doorlopend',
+        ref: 'BWBR0002416 — Hoofdstuk VI & WED',
+        title: 'Visserijwet 1963 — Hoofdstuk VI: Toezicht, Dwang- en Strafbepalingen',
+        summary: 'Handhavingskader via de Wet op de economische delicten (WED), toezicht door de NVWA (voorheen AID), bestuursrechtelijke boetes en strafrechtelijke vervolging.',
+        content: [
+          'Hoofdstuk VI wijst de toezichthouders aan en koppelt overtredingen van de Visserijwet 1963 en EU-visserijverordeningen aan de Wet op de economische delicten (WED).',
+          'Waar tussen 1970 en 1985 de Algemene Inspectiedienst (AID) en de Economische Politierechter (zoals in Middelburg bij Bout & Zonen) centraal stonden, ligt het toezicht tegenwoordig bij de NVWA, Kustwacht en RVO, inclusief het EU-puntensysteem voor ernstige inbreuken.'
+        ],
+        points: [
+          'Overtredingen zijn economische delicten onder de WED (boetes, inbeslagname, stillegging).',
+          'Historisch toezicht door AID; huidig toezicht door NVWA en RVO (digitaal logboek / VMS).',
+          'Samenloop met privaatrechtelijk tuchtrecht binnen Biesheuvelgroepen (PO\'s).'
+        ],
+        articles: ['Hoofdstuk VI Visserijwet 1963', 'Wet op de economische delicten (WED)'],
+        tags: ['handhaving', 'WED', 'NVWA', 'AID', 'strafrecht', 'toezicht', 'economische politierechter'],
+        sources: [
+          { label: 'Visserslatijn Archief (Wayback Machine 2016)', url: 'https://web.archive.org/web/20160307164734/http://www.visserslatijn.nl/wetgeving/index.html?page=wg_nl_viswet1963_i' },
+          { label: 'Wetten.overheid.nl — Visserijwet 1963', url: 'https://wetten.overheid.nl/BWBR0002416' }
+        ],
+        related: ['eu-bout-1985', 'mkt-productschap', 'mkt-biesheuvel']
+      },
+
+      // =======================================================================
+      // 2. DOSSIER VISTIKHETMAAR.NL
+      // =======================================================================
+      {
+        id: 'vthm-over',
+        category: 'Vistikhetmaar.nl',
+        type: 'Kennisdossier',
+        period: 'Doorlopend',
+        ref: 'Stichting Sectorraad Visserij / Stichting ProSea',
+        title: 'Over Vistikhetmaar.nl — Platform voor Kennisuitwisseling in de Visserij',
+        summary: 'Het Nederlandse kennisplatform voor het vak visserijkunde en actuele visserijdossiers, ontwikkeld door Stichting ProSea en beheerd door Stichting Sectorraad Visserij.',
+        content: [
+          'Vistikhetmaar.nl is het centrale platform voor kennisuitwisseling in de Nederlandse visserij. Op de website staat het lesmateriaal voor het vak visserijkunde en worden actuele kennisdossiers bijgehouden over duurzaamheid, regelgeving, techniek en veiligheid.',
+          'Het platform is ontwikkeld door Stichting ProSea in opdracht van het Ministerie van Economische Zaken en wordt beheerd door de Stichting Sectorraad Visserij (Makreelkade 9, 1976 DK IJmuiden). De Sectorraad werkt samen met de Redersvereniging voor de Zeevisserij, CNV, VisNed, Nederlandse Vissersbond, Wageningen Economic Research (WEcR), Wageningen Marine Research (WMR), de Nederlandse visserijscholen en de ministeries.'
+        ],
+        points: [
+          'Beheerder: Stichting Sectorraad Visserij, Makreelkade 9, 1976 DK IJmuiden (info@vistikhetmaar.nl).',
+          'Ontwikkeld door Stichting ProSea i.o.v. Ministerie van Economische Zaken.',
+          'Unieke samenwerking tussen sociale partners (VisNed, Vissersbond, Redersvereniging, CNV), onderzoek (WMR/WEcR) en visserijscholen.'
+        ],
+        articles: ['Stichting Sectorraad Visserij', 'Stichting ProSea', 'Visserijkunde'],
+        tags: ['vistikhetmaar', 'Sectorraad Visserij', 'ProSea', 'IJmuiden', 'VisNed', 'Vissersbond', 'WMR', 'opleidingen'],
+        sources: [
+          { label: 'Vistikhetmaar.nl — Over Vistikhetmaar', url: 'https://www.vistikhetmaar.nl' }
+        ],
+        related: ['vthm-bodem', 'vthm-kwaliteit', 'vthm-vangstadvies', 'vthm-rie', 'vthm-aanland']
+      },
+      {
+        id: 'vthm-bodem',
+        category: 'Vistikhetmaar.nl',
+        type: 'Kennisdossier',
+        period: 'Doorlopend',
+        ref: 'Vistikhetmaar — Kennisdossier Bodemberoering',
+        title: 'Kennisdossier Bodemberoering: Sleepnetten, Boomkor, SumWing & Flyshoot',
+        summary: 'Ecologische en technische analyse van bodemberoerende vistuigen op de Noordzee, de historische ontwikkeling en innovaties om bodemdruk en brandstofverbruik te verlagen.',
+        content: [
+          'Bodemberoerende visserij (zoals de boomkor met wekkerkettingen op platvis) raakt de zeebodem om tong en schol op te schrikken. Dit leidt tot verstoring van bodemdieren (benthos) en een hoog brandstofverbruik.',
+          'Het kennisdossier beschrijft de geschiedenis van bodemberoerende visserij en de zoektocht naar lichtere alternatieven: de SumWing (vleugelvormige boomkor die boven de bodem zweeft), twinrig, flyshoot (zegenvisserij met lange lijnen) en de inmiddels door de EU verboden pulskor.'
+        ],
+        points: [
+          'Boomkor met kettingen heeft de grootste mechanische bodemdruk; SumWing en flyshoot verlagen weerstand.',
+          'Direct verband met gesloten gebieden (15% in Noordzeeakkoord) en het verbod op bodemberoering in windparken op zee.',
+          'Innovatiegelden uit het Transitiefonds zijn mede gericht op lichtere, selectievere vistuigen.'
+        ],
+        articles: ['Kennisdossier Bodemberoering', 'EU-Actieplan mariene ecosystemen'],
+        tags: ['bodemberoering', 'boomkor', 'sumwing', 'flyshoot', 'sleepnetten', 'zeebodem', 'benthos'],
+        sources: [
+          { label: 'Vistikhetmaar.nl — Kennisdossiers', url: 'https://www.vistikhetmaar.nl' }
+        ],
+        related: ['vthm-over', 'nz-windparken', 'nz-akkoord', 'sec-quota']
+      },
+      {
+        id: 'vthm-kwaliteit',
+        category: 'Vistikhetmaar.nl',
+        type: 'Kennisdossier',
+        period: 'Doorlopend',
+        ref: 'Vistikhetmaar — Kennisdossier Zorg voor Kwaliteit',
+        title: 'Kennisdossier Zorg voor Kwaliteit: Verwerking aan Boord, Koeling & Traceerbaarheid',
+        summary: 'Praktijkrichtlijnen voor versheidsbehoud, hygiëne, snelle koeling in ijs/slurry, sortering aan boord en volledige digitale traceerbaarheid in de visketen.',
+        content: [
+          'De economische waarde van vis wordt grotendeels bepaald in de eerste uren na de vangst. Zorgvuldige behandeling aan boord (snel strippen, wassen, direct koelen op 0–2 °C) voorkomt kwaliteitsverlies en verlengt de houdbaarheid.',
+          'Daarnaast vereist de Europese levensmiddelen- en controlewetgeving volledige traceerbaarheid van "schip tot schap", gekoppeld aan de registratie bij erkende visafslagen of geregistreerde eerste kopers.'
+        ],
+        points: [
+          'Snelle koeling en hygiënische verwerking aan boord verhogen de afslagprijs.',
+          'Verplichte traceerbaarheid (lotnummers, vangstgebied ICES, vistuig) in de gehele keten.',
+          'Directe koppeling met de kwaliteitscontroles van de NVWA en veilingkeurmeesters.'
+        ],
+        articles: ['EG-hygiëneverordeningen 852/2004 & 853/2004', 'EU Controleverordening'],
+        tags: ['kwaliteit', 'koeling', 'hygiëne', 'traceerbaarheid', 'verwerking aan boord', 'visketen'],
+        sources: [
+          { label: 'Vistikhetmaar.nl — Zorg voor kwaliteit', url: 'https://www.vistikhetmaar.nl' }
+        ],
+        related: ['vthm-over', 'mkt-veilingplicht', 'mkt-mosselveiling']
+      },
+      {
+        id: 'vthm-vangstadvies',
+        category: 'Vistikhetmaar.nl',
+        type: 'Kennisdossier',
+        period: 'Doorlopend',
+        ref: 'Vistikhetmaar — Vangstadvies & Gegevens',
+        title: 'Kennisdossier Vangstadvies & Gegevens vanuit de Visserij (ICES, TAC & WMR)',
+        summary: 'Hoe wetenschappelijke bestandschattingen (ICES), zelfbemonstering door vissers en onderzoek van Wageningen Marine Research leiden tot de jaarlijkse EU-TAC\'s.',
+        content: [
+          'Jaarlijks adviseert de Internationale Raad voor het Onderzoek van de Zee (ICES) de Europese Commissie over de maximale duurzame opbrengst (MSY) per visbestand. Op basis daarvan stelt de EU-Raad de Total Allowable Catches (TAC\'s) vast.',
+          'Vissers leveren zelf cruciale praktijkdata aan (via elektronische logboeken, zelfbemonstering van bijvangst en samenwerking met Wageningen Marine Research) om bestandschattingen nauwkeuriger te maken.'
+        ],
+        points: [
+          'ICES-advies vormt de wetenschappelijke basis voor de jaarlijkse EU-quota (TAC).',
+          'Zelfbemonstering en praktijkdata vanuit de kottervloot verbeteren de datakwaliteit.',
+          'Directe invloed van TAC-wijzigingen op de marktprijs en huurprijs van Nederlandse ITQ\'s.'
+        ],
+        articles: ['ICES-advies', 'MSY (Art. 2 Verordening (EU) 1380/2013)'],
+        tags: ['ICES', 'TAC', 'vangstadvies', 'WMR', 'MSY', 'dataverzameling', 'zelfbemonstering'],
+        sources: [
+          { label: 'Vistikhetmaar.nl — Vangstadvies', url: 'https://www.vistikhetmaar.nl' }
+        ],
+        related: ['vthm-over', 'eu-gvb-glb', 'sec-quota', 'vthm-aanland']
+      },
+      {
+        id: 'vthm-rie',
+        category: 'Vistikhetmaar.nl',
+        type: 'Kennisdossier',
+        period: 'Doorlopend',
+        ref: 'Vistikhetmaar — RI&E Kotters & Veiligheid op Zee',
+        title: 'Kennisdossier RI&E Kotters, Veiligheid op Zee & Bemanningszaken',
+        summary: 'Risico-Inventarisatie & Evaluatie (RI&E) specifiek voor vissersvaartuigen, arbeidsomstandigheden aan dek, stabiliteit, reddingsmiddelen en bemanningsopleidingen.',
+        content: [
+          'Vissen op zee behoort tot de meest risicovolle beroepen. De Stichting Sectorraad Visserij ondersteunt reders en schippers met een branchespecifieke RI&E voor kotters, gericht op veilig werken met lieren, gieken, netten en zwaar weer.',
+          'Daarnaast regelt de Sectorraad samen met visserijscholen de verplichte veiligheidstrainingen (STCW-F), vaarbevoegdheden en arbeidsomstandigheden aan boord.'
+        ],
+        points: [
+          'Wettelijke verplichting tot een actuele Risico-Inventarisatie & Evaluatie (RI&E) aan boord.',
+          'Focus op stabiliteit, valbeveiliging, machinekamer-veiligheid en reddingsmiddelen.',
+          'Kerntaak van de Stichting Sectorraad Visserij (samenwerking werkgevers en vakbond CNV).'
+        ],
+        articles: ['Arbowet', 'STCW-F Verdrag', 'RI&E Visserij'],
+        tags: ['RI&E', 'veiligheid op zee', 'kotters', 'bemanning', 'arbeidsomstandigheden', 'STCW-F'],
+        sources: [
+          { label: 'Vistikhetmaar.nl — Veiligheid & RI&E', url: 'https://www.vistikhetmaar.nl' }
+        ],
+        related: ['vthm-over', 'sec-quota']
+      },
+      {
+        id: 'vthm-aanland',
+        category: 'Vistikhetmaar.nl',
+        type: 'Kennisdossier',
+        period: '2016–heden',
+        ref: 'Art. 15 Verordening (EU) nr. 1380/2013',
+        title: 'Kennisdossier Aanlandplicht (Discard Ban) — Verschil met Veilingplicht',
+        summary: 'De Europese verplichting om alle gevangen gequoteerde vis mee aan wal te brengen in plaats van overboord te zetten, en het juridische onderscheid met de veilingplicht.',
+        content: [
+          'Sinds 2015 (volledig van kracht per 1 januari 2019) geldt onder artikel 15 van de GVB-basisverordening de Europese aanlandplicht (discard ban). Vissers mogen ondermaatse of ongewenste bijvangst van gequoteerde soorten niet langer overboord zetten; alle vangst wordt afgeschreven van het quotum.',
+          'Belangrijk juridisch onderscheid: de aanlandplicht verplicht tot het aan land brengen en registreren van vis, maar schept géén verplichting om de vis via een veilingklok te verkopen. Ondermaatse vis mag bovendien niet voor directe menselijke consumptie worden verkocht.'
+        ],
+        points: [
+          'Verbod op teruggooien (discards) van gequoteerde vissoorten (art. 15 Vo. 1380/2013).',
+          'Risico op "choke species" (verstikkingssoorten) waardoor een kotter moet stoppen met vissen.',
+          'Strikt onderscheiden van de veilingplicht: aanlanden en wegen is verplicht, veilen niet.'
+        ],
+        articles: ['Art. 15 Verordening (EU) nr. 1380/2013'],
+        tags: ['aanlandplicht', 'discard ban', 'bijvangst', 'choke species', 'veilingplicht', 'quota'],
+        sources: [
+          { label: 'Vistikhetmaar.nl — Aanlandplicht', url: 'https://www.vistikhetmaar.nl' }
+        ],
+        related: ['eu-gvb-glb', 'mkt-veilingplicht', 'mkt-biesheuvel', 'vthm-vangstadvies']
+      },
+
+      // =======================================================================
+      // 3. DOSSIER EU-VISSERIJRECHT, GVB & JURISPRUDENTIE
+      // =======================================================================
+      {
+        id: 'eu-bout-1985',
+        category: 'EU-Visserijrecht & Jurisprudentie',
+        type: 'Jurisprudentie',
+        period: '1970–1985',
+        ref: 'HvJ EG 21 maart 1985, Gevoegde zaken 86 & 87/84 (ECLI:EU:C:1985:133)',
+        title: 'Arrest I. Bout en Zonen B.V. (1985) — 70 BRT & Nationale Meetbrieven (Oslo 1947)',
+        summary: 'Sleutelarrest van het Hof van Justitie: bij gebrek aan een uniforme EEG-meetmethode mochten Nederland (OM en Rechtbank Middelburg) de 70 BRT-grens handhaven op basis van het Verdrag van Oslo (1947).',
+        content: [
+          'In strafzaken tegen I. Bout en Zonen B.V. (Colijnsplaat) wegens overtreding van artikel 14, lid 3 van Verordening (EEG) nr. 171/83 (maximum 70 BRT voor het vissen met bepaalde netten binnen de 12-mijlszone) stelde de Economische Politierechter bij de Arrondissementsrechtbank Middelburg een prejudiciële vraag.',
+          'Het Hof van Justitie (Eerste Kamer: Bosco, Koopmans, Joliet; A-G Lenz) oordeelde dat Verordening 171/83 geen uniforme berekeningswijze bevatte. Daarom bleven de lidstaten bevoegd hun eigen meetmethode toe te passen (in Nederland: het Verdrag van Oslo van 1947). Dat technisch identieke schepen onder verschillende vlaggen ongelijk konden worden behandeld (bijv. Oslo 1947 vs. Londen 1969), was volgens het Hof het onvermijdelijke gevolg van ontbrekende harmonisatie door de Raad.'
+        ],
+        points: [
+          'Rechtstreekse handhaving op nationale Oslo-1947 meetbrieven door OM en Rechtbank Middelburg goedgekeurd.',
+          'Ongelijke behandeling tussen lidstaten is geen reden om nationale meetregels buiten toepassing te laten zolang EU-harmonisatie ontbreekt.',
+          'Later harmoniseerde de EU de scheepsmeting naar Gross Tonnage (GT) op basis van het Verdrag van Londen (1969).'
+        ],
+        articles: ['Art. 14 lid 3 Verordening (EEG) nr. 171/83', 'Verdrag van Oslo (1947)', 'Verdrag van Londen (1969)'],
+        tags: ['Bout en Zonen', '70 BRT', 'Oslo 1947', 'Londen 1969', '12-mijlszone', 'Middelburg', '171/83', 'ECLI:EU:C:1985:133'],
+        sources: [
+          { label: 'EUR-Lex — Gevoegde zaken 86 en 87/84 (I. Bout en Zonen)', url: 'https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:61984CJ0086' }
+        ],
+        related: ['eu-gvb-glb', 'eu-nevele-2020', 'vw63-h2', 'vw63-h6']
+      },
+      {
+        id: 'eu-gvb-glb',
+        category: 'EU-Visserijrecht & Jurisprudentie',
+        type: 'Beleid & Markt',
+        period: 'Doorlopend',
+        ref: 'Vo. 2141/70, 170/83 & Verordening (EU) 1380/2013',
+        title: 'Geschiedenis Gemeenschappelijk Visserijbeleid (GVB) & Vergelijking met GLB',
+        summary: 'Ontwikkeling van het GVB (1970, 1983, 2002, 2013) langs het spoor van het Gemeenschappelijk Landbouwbeleid (GLB): van prijsgaranties en melkquota naar TAC\'s, relatieve stabiliteit en MSY.',
+        content: [
+          'In het Verdrag van Rome (1957) viel visserij onder Landbouw. In 1970 volgden de eerste GVB-verordeningen (gelijke toegang en Gemeenschappelijke Marktordening). In 1983 kreeg het GVB zijn definitieve vorm (Vo. 170/83 en 171/83) met jaarlijkse TAC\'s en het principe van relatieve stabiliteit (vaste verdeelsleutels per lidstaat).',
+          'Parallel met het GLB (melkquota in 1984, MacSharry 1992, Fischler 2003, afschaffing melkquotum 2015 gevolgd door fosfaatrechten in 2018): in zowel landbouw als visserij veranderden publieke milieubeperkingen in schaarse, privaatrechtelijk verhandelbare productierechten met enorme kapitaalconcentratie tot gevolg.'
+        ],
+        points: [
+          '1970: Eerste GMO en principe van gelijke toegang tot elkaars wateren.',
+          '1983: Formele start GVB met TAC\'s, relatieve stabiliteit en 12-mijlszone.',
+          '2013 (Vo. 1380/2013): Invoering MSY (Maximum Sustainable Yield) en de aanlandplicht.',
+          'Structurele parallel tussen verhandelbare visquota (ITQ) en agrarische melk-/fosfaatrechten.'
+        ],
+        articles: ['Art. 3 lid 1 sub d VWEU', 'Verordening (EEG) 170/83', 'Verordening (EU) 1380/2013'],
+        tags: ['GVB', 'GLB', 'TAC', 'relatieve stabiliteit', 'MSY', 'melkquota', 'fosfaatrechten', 'geschiedenis'],
+        sources: [
+          { label: 'EUR-Lex — Verordening (EU) nr. 1380/2013 (GVB)', url: 'https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32013R1380' }
+        ],
+        related: ['eu-bout-1985', 'sec-quota', 'vthm-aanland', 'mkt-biesheuvel']
+      },
+      {
+        id: 'eu-nevele-2020',
+        category: 'EU-Visserijrecht & Jurisprudentie',
+        type: 'Jurisprudentie',
+        period: '2016–heden',
+        ref: 'HvJ EU 25 juni 2020, C-24/19 (ECLI:EU:C:2020:503)',
+        title: 'Nevele-arrest (2020) — Parallel met Bout & Zonen bij Windturbinenormen',
+        summary: 'Waar het Hof in Bout & Zonen (1985) nationale meetmethoden vrijliet, zette het Hof in het Nevele-arrest een harde streep door nationale windturbinenormen (Lden) zonder voorafgaande plan-MER.',
+        content: [
+          'Net als bij de 70 BRT-meting in 1985 kent de EU bij windturbines geen uniforme Europese afstands- of geluidsgrenswaarden: lidstaten hanteren eigen nationale rekenmodellen (zoals het Nederlandse Lden-jaargemiddelde vs. Duitse TA Lärm).',
+          'In het Nevele-arrest (2020) oordeelde het Hof van Justitie echter dat algemene nationale windturbinenormen juridisch kwalificeren als "plannen en programma\'s" onder de SMB-richtlijn. Zonder voorafgaande strategische milieubeoordeling (plan-MER) mogen nationale rechters deze normen niet toepassen — waardoor de Raad van State in 2021 de Nederlandse windturbinenormen buiten werking stelde.'
+        ],
+        points: [
+          'Parallel met Bout & Zonen: ontbreken van EU-harmonisatie leidt tot nationale rekenmodellen en ongelijkheid over de grens.',
+          'Cruciaal verschil: procedureel Europees milieurecht (plan-MER) begrenst nu de nationale beleidsvrijheid hard.',
+          'Directe doorwerking in Nederlandse vergunningverlening voor windenergie.'
+        ],
+        articles: ['Richtlijn 2001/42/EG (SMB-richtlijn)', 'Activiteitenbesluit / Omgevingswet'],
+        tags: ['Nevele-arrest', 'windmolens', 'Lden', 'plan-MER', 'Raad van State', 'C-24/19'],
+        sources: [
+          { label: 'EUR-Lex — Zaak C-24/19 (Nevele-arrest)', url: 'https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:62019CJ0024' }
+        ],
+        related: ['eu-bout-1985', 'nz-windparken', 'nz-mrp']
+      },
+
+      // =======================================================================
+      // 4. DOSSIER VISSERIJVORMEN, SCHEPEN & RECHTEN (5-SECTOREN)
+      // =======================================================================
+      {
+        id: 'sec-weervisserij',
+        category: 'Visserijvormen & Rechten',
+        type: 'Archief & Recht',
+        period: 'Doorlopend',
+        ref: 'Locatiegebonden recht — Oosterschelde / Bergen op Zoom',
+        title: 'Weervisserij: Passieve Ansjovisvisserij met Vaste Houten Weren',
+        summary: 'Eeuwenoude, getijde-afhankelijke kustvisserij op droogvallende platen in de Oosterschelde met V-vormige schermen van houten staken en een locatiegebonden pacht-/concessierecht.',
+        content: [
+          'Bij de weervisserij plaatsen vissers in het voorjaar duizenden dunne houten staken (weerhout) in een enorme V-vorm op een droogvallende zandplaat. Bij hoogwater zwemt ansjovis (en omvisch zoals geep) over de plaat; bij eb wordt de vis langs de vleuken naar het fuikgat geleid.',
+          'Juridisch bezit de weervisser een locatiegebonden recht (pacht/huur of concessie op een exact afgebakend visvak) zonder Europees vangstquotum. Het is erkend als immaterieel erfgoed, maar staat onder druk door verzanding, Natura 2000 en de Didam-discussie over pachtverlengingen.'
+        ],
+        points: [
+          'Schepen: kleine open platbodems en werkboten met geringe diepgang.',
+          'Recht: locatiegebonden pacht-/huurrecht; géén EU-quotum.',
+          'Historische wortels op het Verdronken Land van het Markiezaat en Reimerswaal.'
+        ],
+        articles: ['Hoofdstuk IV Visserijwet 1963', 'Omgevingswet / Natura 2000'],
+        tags: ['weervisserij', 'ansjovis', 'weren', 'Oosterschelde', 'Bergen op Zoom', 'locatiegebonden', 'erfgoed'],
+        sources: [
+          { label: 'Zeeuws Archief — Bestuur der Visserijen (Toegang 17)', url: 'https://www.zeeuwsarchief.nl' }
+        ],
+        related: ['sec-mossel', 'arc-zeeland', 'arc-didam', 'vw63-h4']
+      },
+      {
+        id: 'sec-mossel',
+        category: 'Visserijvormen & Rechten',
+        type: 'Beleid & Markt',
+        period: 'Doorlopend',
+        ref: 'Locatiegebonden huurrecht — Oosterschelde & Waddenzee',
+        title: 'Mosselkwekers & Oestercultuur: Onderwater-Akkerbouw op Gehuurde Percelen',
+        summary: 'Aquacultuur met brede mosselkotters (30–45 m) op exclusief gehuurde zeebodempercelen, verwaterpercelen bij Yerseke en de transitie naar MZI\'s onder Natura 2000.',
+        content: [
+          'Mossel- en oesterkwekers zijn juridisch aquacultuurbedrijven die exact ingemeten percelen zeebodem huren van de Rijksoverheid in de Oosterschelde en Waddenzee. Dat geeft een sterk, exclusief gebruiksrecht op die specifieke locatie.',
+          'De kwetsbare schakel is de aanvoer van jong mosselzaad: zowel bodemzaadvisserij als drijvende Mosselzaadinvanginstallaties (MZI\'s) vereisen strenge Natura 2000-vergunningen. Na de oogst worden mosselen verwaterd op de verwaterpercelen bij Yerseke.'
+        ],
+        points: [
+          'Schepen: brede platbodem mosselkotters (30–45 m) met 4 zware korren en spoelsystemen.',
+          'Sterke rechtsbescherming op het gehuurde kweekperceel (privaatrechtelijk huurcontract).',
+          'Afhankelijk van publiekrechtelijke Natura 2000-vergunningen voor zaadinvang (MZI).'
+        ],
+        articles: ['Hoofdstuk IV Visserijwet 1963', 'Art. 6 Habitatrichtlijn (Natura 2000)'],
+        tags: ['mosselkwekers', 'oestercultuur', 'mosselkotter', 'Yerseke', 'MZI', 'verwaterpercelen', 'Natura 2000'],
+        sources: [
+          { label: 'Nederlands Mosselbureau', url: 'https://www.mosselen.nl' }
+        ],
+        related: ['mkt-mosselveiling', 'sec-weervisserij', 'vw63-h4', 'arc-zeeland']
+      },
+      {
+        id: 'sec-harder',
+        category: 'Visserijvormen & Rechten',
+        type: 'Beleid & Markt',
+        period: 'Doorlopend',
+        ref: 'Toegangsrecht (niet-gequoteerd) — Kust & Binnenwater',
+        title: 'Hardervisserij: Kleinschalige Kust- en Estuariumvisserij',
+        summary: 'Seizoensgebonden visserij op diklipharder met kleine open boten (< 12 m), staand want en zegens, zonder Europees vangstquotum maar met strenge kust- en bijvangstregels.',
+        content: [
+          'Hardervissers opereren kleinschalig dicht onder de kust, bij spuisluizen, havens en ondiepe platen met lichte, selectieve netten (staand want, zegens, ringnetten).',
+          'De diklipharder is niet Europees gequoteerd. De visser leunt juridisch op een beroepsmatige visvergunning en schriftelijke toestemming van de visrechthebbende, maar ondervindt strikte beperkingen ter voorkoming van bijvangst van beschermde of gequoteerde soorten (zeebaars, zeeforel, zalm).'
+        ],
+        points: [
+          'Schepen: kleine open werkboten, vletten, sloepen of kustkottertjes (< 12 m).',
+          'Geen EU-TAC; wel vergunningplicht en toestemming van visrechthebbende.',
+          'Kwetsbaar voor kustsluitingen en Natura 2000-beheerplannen.'
+        ],
+        articles: ['Hoofdstuk IV & V Visserijwet 1963'],
+        tags: ['hardervisserij', 'diklipharder', 'staand want', 'zegen', 'kleinschalige visserij', 'kustwateren'],
+        sources: [
+          { label: 'Wetten.overheid.nl — Visserijwet 1963', url: 'https://wetten.overheid.nl/BWBR0002416' }
+        ],
+        related: ['vw63-h4', 'vw63-h5', 'sec-garnaal']
+      },
+      {
+        id: 'sec-garnaal',
+        category: 'Visserijvormen & Rechten',
+        type: 'Beleid & Markt',
+        period: 'Doorlopend',
+        ref: 'Toegangsrecht (GK-vergunning + N2000) — Waddenzee & Kust',
+        title: 'Garnalenvisserij: Eurokotters (≤ 221 kW), GK-Vergunning & Stikstofklem',
+        summary: 'Actieve kustvisserij op Noordzeegarnaal met lichte boomkor (klossenpees & zeeflap) binnen een gesloten GK-vergunningenstelsel, zwaar onder druk door Natura 2000 en stikstof.',
+        content: [
+          'Garnalenkotters (doorgaans 15–24 m, wettelijk maximum 221 kW / 300 pk binnen de 12-mijlszone en Waddenzee) vissen op Noordzeegarnaal (Crangon crangon) met een klossenpees en verplichte zeeflap om jonge vis te laten ontsnappen.',
+          'Hoewel Noordzeegarnaal niet Europees gequoteerd is, is de toegang strikt gesloten via GK-vergunningen en privaat MSC-beheer. Omdat vrijwel het gehele visgebied in Natura 2000-gebieden ligt, vormen de periodieke Natura 2000-vergunning en de stikstofemissie van scheepsmotoren een acute juridische bedreiging.'
+        ],
+        points: [
+          'Wettelijke grens: max. 221 kW (300 pk) voor 12-mijlszone en Waddenzee.',
+          'Geen EU-quotum, maar gesloten GK-vergunningstelsel + privaat MSC-urenbeheer.',
+          'Hoog juridisch risico door stikstofemissie (AERIUS) en Natura 2000-vergunningplicht.'
+        ],
+        articles: ['Hoofdstuk IV Visserijwet 1963', 'GK-vergunning', 'Omgevingswet / Natura 2000'],
+        tags: ['garnalenvisserij', 'garnalenkotter', '221 kW', 'GK-vergunning', 'Waddenzee', 'stikstof', 'Natura 2000', 'zeeflap'],
+        sources: [
+          { label: 'RVO — Garnalenvisserij & Vergunningen', url: 'https://www.rvo.nl' }
+        ],
+        related: ['vw63-h4', 'sec-quota', 'nz-akkoord']
+      },
+      {
+        id: 'sec-quota',
+        category: 'Visserijvormen & Rechten',
+        type: 'Beleid & Markt',
+        period: '1986–2015',
+        ref: 'Hoeveelheidsrecht (ITQ) — Open Noordzee',
+        title: 'Quotaschepen, Kottervloot & Maatschappelijke Gevolgen van ITQ-Verhandelbaarheid',
+        summary: 'Grote boomkorkotters, Eurokotters, flyshooters en trawlers met individuele verhandelbare quota (ITQ\'s): hoge efficiëntie, maar kapitaalconcentratie, "slipper skippers" en geen recht op de zeebodem.',
+        content: [
+          'Nederland voerde als een van de eerste landen ter wereld Individueel Verhandelbare Quota (ITQ\'s) in voor gequoteerde soorten zoals tong, schol, kabeljauw en haring. Een ITQ geeft recht op een percentage van het nationale quotum (kilo\'s vis), maar geeft géén eigendoms- of gebruiksrecht op een specifieke plek op de zeebodem.',
+          'De verhandelbaarheid leidde tot schaalvergroting, verticale integratie (rederij + verwerking + handel) en kapitaalconcentratie bij grote ondernemingen. Kleine familiebedrijven en jonge toetreders lopen vast op de miljoenenprijzen voor quota, terwijl bij verlies van visgronden door windparken de rechter oordeelt dat het quotum zelf juridisch niet is aangetast.'
+        ],
+        points: [
+          'Recht op kilo\'s (ITQ), niet op ruimte: zwakste juridische positie bij windparken en gebiedssluitingen.',
+          'Concentratie-effecten: hoge quotaprijzen, toetredingsdrempels en risico op "slipper skippers".',
+          'Verticale integratie en transferpricing in grote holdings drukken onafhankelijke prijsvorming.'
+        ],
+        articles: ['Art. 16–17 & 21 Verordening (EU) 1380/2013', 'Art. 5 lid 2 Verordening (EEG) 170/83'],
+        tags: ['ITQ', 'quota', 'kottervloot', 'verhandelbaarheid', 'concentratie', 'slipper skippers', 'verticale integratie'],
+        sources: [
+          { label: 'WUR / LEI — Evaluatie Nederlands ITQ-systeem', url: 'https://www.wur.nl' }
+        ],
+        related: ['eu-gvb-glb', 'mkt-biesheuvel', 'nz-nadeel', 'nz-akkoord']
+      },
+
+      // =======================================================================
+      // 5. DOSSIER MARKTORDENING, VEILINGPLICHT, PRODUCTSCHAP & BIESHEUVEL
+      // =======================================================================
+      {
+        id: 'mkt-veilingplicht',
+        category: 'Marktordening & Productschap',
+        type: 'Beleid & Markt',
+        period: '1970–1985',
+        ref: 'Uitvoeringsregeling zeevisserij & EEG-GMO 1970',
+        title: 'Veilingplicht 1970–1985 vs. Heden: Registratie-, Weegplicht & 30 kg-Vrijstelling',
+        summary: 'Nederland kent geen algemene wettelijke veilingplicht, maar via EEG-ophoudprijzen (PO\'s), het Productschap en quotumhandhaving verliep aanvoer feitelijk via de afslag; nu geldt weegplicht via afslag of geregistreerde eerste koper.',
+        content: [
+          'Zowel vandaag als in de periode 1970–1985 kende Nederland geen algemene rijkswet die elke visser verplichtte al zijn vis via de klok te veilen. Tussen 1970 en 1985 was aanvoer via de afslag echter in de praktijk dwingend voor PO-leden (voor Europese ophoudprijzen), voor mosselen (verplichte Mosselveiling Yerseke) en als controlepunt tegen "zwarte vis".',
+          'Tegenwoordig moet commerciële vangst officieel worden gewogen en geregistreerd via een door de NVWA erkende visafslag óf bij verkoop aan een geregistreerde eerste koper. Voor directe verkoop aan particuliere consumenten geldt een vrijstelling tot maximaal 30 kg per consument per dag.'
+        ],
+        points: [
+          'Geen algemene wettelijke veilingplicht, wel strikte weeg- en registratieplicht.',
+          'Verkoop mogelijk via erkende visafslag óf rechtstreeks aan een geregistreerde eerste koper.',
+          'Directe verkoop aan consumenten vrijgesteld tot 30 kg per consument per dag (wel registreren).'
+        ],
+        articles: ['Uitvoeringsregeling zeevisserij', 'Verordening (EEG) nr. 2142/70', 'EU Controleverordening'],
+        tags: ['veilingplicht', 'visafslag', 'weegplicht', 'geregistreerde eerste koper', '30 kg', 'ophoudprijs'],
+        sources: [
+          { label: 'NVWA — Registratie & Aanlanding Visserij', url: 'https://www.nvwa.nl' }
+        ],
+        related: ['mkt-mosselveiling', 'mkt-productschap', 'vthm-aanland', 'mkt-biesheuvel']
+      },
+      {
+        id: 'mkt-mosselveiling',
+        category: 'Marktordening & Productschap',
+        type: 'Beleid & Markt',
+        period: '1970–1985',
+        ref: 'Nederlandse Mosselveiling Yerseke (1967–heden)',
+        title: 'Mosselveiling Yerseke: Verplichte Aanvoer (1970–1985) & Afschaffing door EU-Mededinging',
+        summary: 'De enige mosselveiling ter wereld: van verplichte centrale aanvoer met keuring door het Mosselkantoor en ophoudprijzen tot vrijwillige privaatrechtelijke veiling vanaf de jaren \'90.',
+        content: [
+          'Tussen 1970 en 1985 waren Nederlandse mosselkwekers via verordeningen van het Productschap voor Vis verplicht hun consumptiemosselen aan te voeren via de Nederlandse Mosselveiling in Yerseke (opgericht 1967). Keurmeesters van het Mosselkantoor bepaalden vooraf het visgewicht (vleespercentage), de stuktelling en het tarrapercentage, waarna handelaren via de klok boden met een verplichte ophoudprijs als vangnet.',
+          'In de jaren \'90 kwam de publiekrechtelijk afgedwongen veilingplicht en bodemprijs in botsing met het Europese mededingingsrecht en het vrij verkeer van goederen. De verplichting werd losgelaten; vandaag functioneert de veiling op vrijwillige, privaatrechtelijke basis.'
+        ],
+        points: [
+          '1970–1985: Publiekrechtelijke aanvoerplicht via Productschap voor Vis & Mosselkantoor.',
+          'Objectieve keuring op visgewicht, stuktelling, tarra en schelpbreuk; verwateren bij Yerseke.',
+          'Afschaffing verplichting in jaren \'90 wegens strijd met Europees mededingingsrecht.'
+        ],
+        articles: ['Verordeningen Productschap voor Vis', 'Art. 101–102 VWEU (Mededinging)'],
+        tags: ['Mosselveiling', 'Yerseke', 'Mosselkantoor', 'visgewicht', 'stuktelling', 'tarra', 'ophoudprijs', 'mededinging'],
+        sources: [
+          { label: 'Nederlandse Mosselveiling Yerseke', url: 'https://www.mosselen.nl' }
+        ],
+        related: ['mkt-veilingplicht', 'mkt-productschap', 'sec-mossel']
+      },
+      {
+        id: 'mkt-productschap',
+        category: 'Marktordening & Productschap',
+        type: 'Beleid & Markt',
+        period: '1970–1985',
+        ref: 'WBO (1950) / Instellingswet (1954) — Opgeheven 1 jan 2015',
+        title: 'Productschap voor Vis en Visproducten (1954–2015): PBO, Verordeningen & Opheffing',
+        summary: 'Publiekrechtelijke bedrijfsorganisatie met autonome verordenende macht, verplichte heffingen en strafrechtelijke handhaving (AID/WED), per 1 januari 2015 opgeheven en opgesplitst.',
+        content: [
+          'Het Productschap voor Vis en Visproducten was een publiekrechtelijk overheidsorgaan (PBO) dat algemeen verbindende verordeningen kon opleggen aan de gehele visketen (vissers, kwekers, handelaren en verwerkers), gefinancierd door verplichte heffingen. Overtredingen werden strafrechtelijk vervolgd via de WED en de AID.',
+          'Per 1 januari 2015 werden alle productschappen afgeschaft (Wet opheffing bedrijfslichamen) wegens verzet tegen verplichte heffingen, regeldruk en Europese mededingingsregels. Publieke taken gingen naar EZ/LVVN, RVO en NVWA; private taken naar het Nederlands Visbureau, Mosselbureau en Producentenorganisaties (PO\'s).'
+        ],
+        points: [
+          'Had echte overheidsmacht: autonome verordeningen, medebewind en verplichte sectorheffingen.',
+          'Handhaving via Algemene Inspectiedienst (AID), OM en Economische Politierechter (WED).',
+          'Per 1-1-2015 gesplitst: publiek naar LVVN/RVO/NVWA; privaat naar PO\'s, Visbureau en Mosselbureau.'
+        ],
+        articles: ['Wet op de Bedrijfsorganisatie (WBO)', 'Wet opheffing bedrijfslichamen (2015)'],
+        tags: ['Productschap voor Vis', 'PBO', 'WBO', 'heffingen', 'verordeningen', 'AID', 'RVO', 'NVWA', '2015'],
+        sources: [
+          { label: 'Wetten.overheid.nl — Wet opheffing bedrijfslichamen', url: 'https://wetten.overheid.nl/BWBR0035917' }
+        ],
+        related: ['mkt-biesheuvel', 'mkt-mosselveiling', 'vw63-h6']
+      },
+      {
+        id: 'mkt-biesheuvel',
+        category: 'Marktordening & Productschap',
+        type: 'Beleid & Markt',
+        period: '1986–2015',
+        ref: 'Co-management (1993–heden) & EU GMO-Verordening',
+        title: 'Biesheuvel-systeem (1993) & Producentenorganisaties (PO\'s): Co-Management van Quota',
+        summary: 'Privaatrechtelijk medebeheer waarbij vissers hun individuele quota bundelen in Biesheuvelgroepen bij erkende PO\'s, met onderling ruilen/huren en een onafhankelijke voorzitter.',
+        content: [
+          'Na de ernstige quotumcrisis van eind jaren \'80 (zwarte vis, overschrijdingen en het aftreden van minister Braks in 1990) introduceerde Nederland in 1993 op advies van de Stuurgroep Biesheuvel een systeem van co-management.',
+          'Vissers blijven eigenaar van hun ITQ\'s, maar brengen het dagelijks beheer vrijwillig onder bij Biesheuvelgroepen binnen erkende Producentenorganisaties (privaatrechtelijke verenigingen met EU-vrijstelling van het kartelverbod). Leden kunnen snel onderling quota en zeedagen ruilen/huren, onder strikte interne tucht door een onafhankelijke voorzitter.'
+        ],
+        points: [
+          'Verschil met Productschap: PO is privaatrechtelijk en vrijwillig (statuten/contracten i.p.v. wetgeving).',
+          'Flexibiliteit: snel onderling ruilen en huren van kilo\'s en zeedagen voorkomt overschrijdingen.',
+          'Eindverantwoordelijkheid richting Brussel blijft publiekrechtelijk bij RVO en NVWA.'
+        ],
+        articles: ['Verordening (EU) nr. 1379/2013 (GMO)', 'Art. 101 VWEU (vrijstelling PO\'s)'],
+        tags: ['Biesheuvel-systeem', 'Producentenorganisatie', 'PO', 'co-management', 'pooling', 'ITQ', 'tuchtrecht'],
+        sources: [
+          { label: 'VisNed / Nederlandse Vissersbond', url: 'https://www.vissersbond.nl' }
+        ],
+        related: ['mkt-productschap', 'sec-quota', 'vthm-aanland']
+      },
+
+      // =======================================================================
+      // 6. DOSSIER NOORDZEE, WINDPARKEN & NOORDZEEAKKOORD
+      // =======================================================================
+      {
+        id: 'nz-mrp',
+        category: 'Noordzee & Windparken',
+        type: 'Beleid & Markt',
+        period: '2016–heden',
+        ref: 'Richtlijn 2014/89/EU & Programma Noordzee 2022–2027',
+        title: 'Kaderrichtlijn Maritieme Ruimtelijke Planning & Programma Noordzee 2022–2027',
+        summary: 'Het Europese kader dat kuststaten verplicht tot ruimtelijke ordening op zee, maar de concrete belangenafweging tussen energie, natuur en visserij aan de lidstaat overlaat.',
+        content: [
+          'De Europese Kaderrichtlijn Maritieme Ruimtelijke Planning (2014/89/EU) verplicht lidstaten om de schaarse ruimte in hun Exclusieve Economische Zone (EEZ) integraal te plannen. Nederland vertaalt dit in het Programma Noordzee 2022–2027 onder de Omgevingswet en de Wet windenergie op zee.',
+          'Net als in Bout & Zonen (1985) laat de EU de concrete invulling aan de lidstaat. In Nederland krijgt de energietransitie (grootschalige windparken) en natuurherstel (Natura 2000 / KRM) prioriteit, zonder juridisch verankerde Fisheries Protected Areas voor de kottervloot.'
+        ],
+        points: [
+          'Richtlijn 2014/89/EU schrijft planning voor, maar bepaalt niet welke sector voorrang krijgt.',
+          'Programma Noordzee 2022–2027 verankert de ruimtelijke keuzes uit het Noordzeeakkoord.',
+          'Grote verschillen tussen Noordzeelanden (NL vs. DK/VK) in ruimte voor visserij.'
+        ],
+        articles: ['Richtlijn 2014/89/EU (MRP)', 'Wet windenergie op zee', 'Omgevingswet'],
+        tags: ['Maritieme Ruimtelijke Planning', 'Programma Noordzee', 'EEZ', 'Noordzee', 'Omgevingswet'],
+        sources: [
+          { label: 'Noordzeeloket — Programma Noordzee 2022–2027', url: 'https://www.noordzeeloket.nl' }
+        ],
+        related: ['nz-windparken', 'nz-akkoord', 'nz-nadeel', 'eu-nevele-2020']
+      },
+      {
+        id: 'nz-windparken',
+        category: 'Noordzee & Windparken',
+        type: 'Beleid & Markt',
+        period: '2016–heden',
+        ref: 'Kavelbesluiten Wind op Zee — 500m Veiligheidszone',
+        title: 'Windmolenparken op Zee: 500m Veiligheidszone, Bodemberoering & Medegebruik',
+        summary: 'Strikte afsluiting van Nederlandse windparken (zoals Borssele en Hollandse Kust) voor actieve sleepnetvisserij vanwege kabelveiligheid, met slechts beperkte doorvaart en passief medegebruik.',
+        content: [
+          'Rondom Nederlandse windparken op zee geldt standaard een gesloten gebied met een veiligheidszone van 500 meter. Vanwege het risico op beschadiging van hoogspanningskabels en funderingen is bodemberoerende visserij (boomkor, bordenvisserij) volledig verboden.',
+          'Alleen doorvaart voor schepen tot 24 meter (onder strikte AIS- en weersvoorwaarden) en kleinschalig passief medegebruik (zoals korven of kooien) worden mondjesmaat toegestaan. Hierdoor verdwijnen traditionele, productieve visgronden voor de kottervloot.'
+        ],
+        points: [
+          '500 meter veiligheidszone en algeheel verbod op bodemberoerende visserij.',
+          'Doorvaart beperkt tot schepen ≤ 24 meter onder strikte voorwaarden.',
+          'Passief medegebruik (korven/kooien) vormt financieel geen volwaardig alternatief voor kotters.'
+        ],
+        articles: ['Wet windenergie op zee', 'Kavelbesluiten Borssele & Hollandse Kust'],
+        tags: ['windparken op zee', '500m veiligheidszone', 'Borssele', 'medegebruik', 'doorvaart', 'kabels'],
+        sources: [
+          { label: 'Rijksoverheid — Windenergie op zee & Medegebruik', url: 'https://www.noordzeeloket.nl' }
+        ],
+        related: ['nz-mrp', 'nz-nadeel', 'nz-akkoord', 'vthm-bodem']
+      },
+      {
+        id: 'nz-nadeel',
+        category: 'Noordzee & Windparken',
+        type: 'Jurisprudentie',
+        period: '2016–heden',
+        ref: 'Titel 4.5 Awb (Égalité-beginsel) — Raad van State',
+        title: 'Nadeelcompensatie voor Vissers bij Windparken: Hoge Drempels bij de Bestuursrechter',
+        summary: 'Waarom schadeclaims van vissers voor verloren visgronden vrijwel altijd stranden: geen exclusief bodemrecht, voorzienbaarheid, normaal maatschappelijk risico en het ontbreken van een speciale last.',
+        content: [
+          'In beroepen tegen kavelbesluiten scheidt de bestuursrechter de rechtmatigheid van het windpark van de schadevraag. In een aparte nadeelcompensatieprocedure (art. 4:126 Awb / égalité-beginsel) lopen vissers tegen drie harde muren aan:',
+          '(1) Een visquotum geeft geen exclusief recht op de zeebodem; (2) De uitrol van wind op zee geldt als voorzienbaar en valt grotendeels binnen het normaal maatschappelijk risico; (3) Per individueel kavelbesluit verdwijnt slechts een klein percentage (<1%) van het visgebied, waardoor een "speciale last" en causaal verband nauwelijks bewijsbaar zijn.'
+        ],
+        points: [
+          'Geen exclusief gebruiksrecht op het Nederlands Continentaal Plat (NCP).',
+          'Energietransitie is voorzienbaar en geldt als normaal maatschappelijk risico.',
+          'Cumulatieve schade van alle windparken samen valt buiten de individuele kaveltoets.'
+        ],
+        articles: ['Titel 4.5 Awb (Art. 4:126 Awb)', 'Égalité-beginsel'],
+        tags: ['nadeelcompensatie', 'schadevergoeding', 'normaal maatschappelijk risico', 'voorzienbaarheid', 'Raad van State', 'speciale last'],
+        sources: [
+          { label: 'Raad van State — Jurisprudentie Wind op Zee', url: 'https://www.raadvanstate.nl' }
+        ],
+        related: ['nz-windparken', 'nz-akkoord', 'sec-quota']
+      },
+      {
+        id: 'nz-akkoord',
+        category: 'Noordzee & Windparken',
+        type: 'Beleid & Markt',
+        period: '2016–heden',
+        ref: 'Noordzeeakkoord (juni 2020) — Transitiefonds € 200 mln',
+        title: 'Noordzeeakkoord (2020): 15% Natuursluiting, Transitiefonds & EU-Staatssteunklem',
+        summary: 'Bestuurlijk akkoord (niet ondertekend door de visserijsector) over 15% gesloten gebieden in 2030 en € 200 mln Transitiefonds (€ 119 mln voor sanering en innovatie kottervloot).',
+        content: [
+          'Omdat nadeelcompensatie via de rechter onhaalbaar bleek, werd compensatie verschoven naar het Noordzeeakkoord (juni 2020). Daarin is afgesproken dat 13,7% (oplopend tot 15% in 2030) van het Nederlands Continentaal Plat wordt gesloten voor bodemberoerende visserij.',
+          'Het Rijk stelde € 200 miljoen beschikbaar in het Transitiefonds, waarvan circa € 119 miljoen voor de visserij (sanering/sloop van kotters en verduurzaming). Omdat dit juridisch als subsidie kwalificeert en niet als schadevergoeding, grijpen de strenge Europese staatssteunregels direct in; bovendien blijft de visserijketen aan wal (afslagen, verwerkers) buiten schot.'
+        ],
+        points: [
+          '15% gesloten gebieden voor bodemberoerende visserij in 2030 (o.a. Friese Front).',
+          '€ 200 mln Transitiefonds, waarvan ca. € 119 mln voor kottersanering en innovatie.',
+          'Geen compensatie voor keten aan wal; uitkeringen gebonden aan strenge EU-staatssteunregels.'
+        ],
+        articles: ['Noordzeeakkoord (2020)', 'Art. 107–108 VWEU (Staatssteun)'],
+        tags: ['Noordzeeakkoord', 'Transitiefonds', 'sanering', 'staatssteun', '15%', 'kottervloot', 'Friese Front'],
+        sources: [
+          { label: 'Noordzeeloket — Het Noordzeeakkoord', url: 'https://www.noordzeeloket.nl' }
+        ],
+        related: ['nz-mrp', 'nz-windparken', 'nz-nadeel', 'sec-quota']
+      },
+
+      // =======================================================================
+      // 7. DOSSIER WOO, AARHUS, WAAL- & DIDAM-ARREST & ZEELAND-ARCHIEVEN
+      // =======================================================================
+      {
+        id: 'arc-waal',
+        category: 'Woo, Waal, Didam & Zeeland',
+        type: 'Jurisprudentie',
+        period: '2016–heden',
+        ref: 'Hoge Raad 15 juli 2022, ECLI:NL:HR:2022:1111',
+        title: 'Waal-arrest (2022): Watervaste Visrechten vs. Openbaar Gezag',
+        summary: 'De Hoge Raad bevestigt dat historische (15e-eeuwse) heerlijke visrechten een "watervast" karakter hebben en als oud privaat zakelijk recht kunnen voortbestaan in openbaar water.',
+        content: [
+          'In het Waal-arrest (HR 15 juli 2022) oordeelde de Hoge Raad over de juridische aard van eeuwenoude, door een landsheer uitgegeven visrechten. Hoewel openbaar water toebehoort aan het openbaar gezag, kunnen historische visrechten als zelfstandig privaat zakelijk recht blijven voortbestaan onder het overgangsrecht van het BW (art. 150 Overgangswet NBW).',
+          'Het "watervaste" karakter betekent dat het visrecht is verbonden aan het stromende water zelf en niet enkel aan een statisch kadastraal bodemvak — waardoor het recht meebeweegt bij geul- of rivierverlegging.'
+        ],
+        points: [
+          'Historische visrechten zijn "watervast": verbonden aan het water, niet aan statische bodemgrenzen.',
+          'Scheiding tussen openbaar gezag over water en privaat oud zakelijk visrecht.',
+          'Vormt samen met het Didam-arrest een juridische tang bij discussies over gemeentelijke pachtinning.'
+        ],
+        articles: ['Art. 150 Overgangswet NBW', 'Boek 5 BW (Zakelijke rechten)'],
+        tags: ['Waal-arrest', 'watervast', 'visrecht', 'oud zakelijk recht', 'ECLI:NL:HR:2022:1111', 'Hoge Raad'],
+        sources: [
+          { label: 'Rechtspraak.nl — ECLI:NL:HR:2022:1111', url: 'https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:HR:2022:1111' }
+        ],
+        related: ['arc-didam', 'arc-woo-aarhus', 'arc-zeeland', 'vw63-h5']
+      },
+      {
+        id: 'arc-didam',
+        category: 'Woo, Waal, Didam & Zeeland',
+        type: 'Jurisprudentie',
+        period: '2016–heden',
+        ref: 'Hoge Raad 26 november 2021, ECLI:NL:HR:2021:1778',
+        title: 'Didam-arrest (2021): Schaarse Publieke Rechten, Pacht & Transparantieplicht',
+        summary: 'Overheden moeten bij verkoop, verhuur of verpachting van schaarse gronden en rechten (zoals vispercelen en gekoppelde stikstofruimte) mededingingsruimte en transparante selectiecriteria bieden.',
+        content: [
+          'Op grond van het Didam-arrest en artikel 3:14 BW mag een overheid bij privaatrechtelijk handelen (zoals het uitgeven of verlengen van pachtcontracten voor viswateren) het gelijkheidsbeginsel niet schenden.',
+          'Onderhandse, stilzwijgende verlenging binnen vaste familielijnen is slechts toegestaan als op grond van objectieve, toetsbare en redelijke criteria vaststaat dat er maar één serieuze gegadigde is — én dit vooraf openbaar wordt gepubliceerd.'
+        ],
+        points: [
+          'Gelijkheidsbeginsel verplicht tot openbare mededingingsruimte bij schaarse pacht- en visrechten.',
+          'Uitzondering voor één serieuze gegadigde vereist voorafgaande openbare motivering (Didam-publicatie).',
+          'Koppeling met schaarse stikstofruimte rond Natura 2000-gebieden verzwaart de transparantieplicht.'
+        ],
+        articles: ['Art. 3:14 BW', 'Gelijkheidsbeginsel', 'ECLI:NL:HR:2021:1778'],
+        tags: ['Didam-arrest', 'schaarse rechten', 'pacht', 'gelijkheidsbeginsel', 'transparantie', 'stikstofruimte'],
+        sources: [
+          { label: 'Rechtspraak.nl — ECLI:NL:HR:2021:1778', url: 'https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:HR:2021:1778' }
+        ],
+        related: ['arc-waal', 'arc-woo-aarhus', 'arc-zeeland', 'sec-weervisserij']
+      },
+      {
+        id: 'arc-woo-aarhus',
+        category: 'Woo, Waal, Didam & Zeeland',
+        type: 'Wetgeving',
+        period: '2016–heden',
+        ref: 'Wet open overheid (Woo), Verdrag van Aarhus & Awb',
+        title: 'Wet open overheid (Woo), Verdrag van Aarhus, Emissiegegevens & Dwangsom',
+        summary: 'Doelneutraliteit (art. 4.1 lid 3 Woo), verzwaard openbaarheidsregime voor milieu- en emissiegegevens (art. 5.1 lid 5 & 7 Woo), zorgvuldige zoekslag en dwangsommen bij niet tijdig beslissen.',
+        content: [
+          'De Wet open overheid (Woo, in werking sinds 1 mei 2022) is doelneutraal: eenieder heeft recht op toegang tot publieke informatie zonder een belang te hoeven stellen. De anti-misbruikbepaling (art. 4.6 Woo) kent volgens de Raad van State een zeer hoge drempel.',
+          'Voor milieu-informatie en emissiegegevens (Verdrag van Aarhus, art. 5.1 lid 5 en lid 7 Woo) weegt openbaarheid extra zwaar. Bij overschrijding van de beslistermijn (4 weken, max. +2 weken verdaging) kan de verzoeker na ingebrekestelling een bestuurlijke dwangsom (art. 4:17 Awb, max. € 1.442) en via beroep een rechterlijke dwangsom (art. 8:55d Awb) afdwingen.'
+        ],
+        points: [
+          'Doelneutraliteit (art. 4.1 lid 3 Woo): motief van de verzoeker is juridisch irrelevant.',
+          'Emissiegegevens (art. 5.1 lid 7 Woo): standaard weigeringsgronden zijn niet van toepassing.',
+          'Beslistermijn 4 (+2) weken; handhaving via art. 4:17 Awb en art. 8:55d Awb.'
+        ],
+        articles: ['Art. 4.1, 4.2, 4.4, 4.6 & 5.1 Woo', 'Verdrag van Aarhus', 'Art. 4:17 & 8:55d Awb'],
+        tags: ['Woo', 'Verdrag van Aarhus', 'emissiegegevens', 'doelneutraliteit', 'dwangsom', 'zoekslag', 'Awb'],
+        sources: [
+          { label: 'Wetten.overheid.nl — Wet open overheid (Woo)', url: 'https://wetten.overheid.nl/BWBR0045754' }
+        ],
+        related: ['arc-waal', 'arc-didam', 'arc-zeeland']
+      },
+      {
+        id: 'arc-zeeland',
+        category: 'Woo, Waal, Didam & Zeeland',
+        type: 'Archief & Recht',
+        period: 'Historisch (<1970)',
+        ref: 'Zeeuws Archief Toegang 17 (BVZS) & Dossier Zuurdeeg (Tholen)',
+        title: 'Historische Zeeland-Dossiers: BVZS (1825–1969), Zuurdeeg, Molenplaat & Reimerswaal',
+        summary: 'Archiefbronnen over het Bestuur der Visserijen op de Zeeuwse Stromen, het Visserij-dossier Zuurdeeg (Tholen), en de visgronden bij de Oosterschelde, Molenplaat, Speelmansplaten en Verdronken Land van Reimerswaal.',
+        content: [
+          'Het archief van het Bestuur der Visserijen op de Zeeuwse Stromen (BVZS, 1825–1969, Zeeuws Archief Toegang 17) documenteert ruim anderhalve eeuw aan verpachtingen, reglementen, consenten, oester- en mosselpercelen en weervisserijen in de Oosterschelde en Westerschelde.',
+          'In samenhang met het gemeentelijk Visserij-dossier van voormalig archivaris J.P.B. Zuurdeeg (Tholen) en de archieven van de Nassause Domeinraad vormen deze stukken de sleutel tot de historische titelketen rond de Molenplaat, de Speelmansplaten en het Verdronken Land van Reimerswaal (Rijksmonument).'
+        ],
+        points: [
+          'BVZS (1825–1969): kernarchief voor pachtleggers, consenten en verdeling van Zeeuwse visvakken.',
+          'Visserij-dossier Zuurdeeg (Tholen): lokale bestuurlijke en historische reconstructie van visrechten.',
+          'Ruimtelijke knooppunten: Oosterschelde, Molenplaat, Speelmansplaten, Oesterdam en Reimerswaal.'
+        ],
+        articles: ['Zeeuws Archief Toegang 17 (BVZS)', 'Archief Domeinen (2.08.16.02)', 'Erfgoedwet (Rijksmonument Reimerswaal)'],
+        tags: ['BVZS', 'Zeeuws Archief', 'Zuurdeeg', 'Tholen', 'Molenplaat', 'Speelmansplaten', 'Reimerswaal', 'Oosterschelde'],
+        sources: [
+          { label: 'Zeeuws Archief — Toegang 17 (BVZS)', url: 'https://www.zeeuwsarchief.nl' },
+          { label: 'Nationaal Archief — Afdeling Domeinen', url: 'https://www.nationaalarchief.nl' }
+        ],
+        related: ['arc-waal', 'arc-didam', 'arc-woo-aarhus', 'sec-weervisserij', 'sec-mossel']
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATIESTAAT & LOCALSTORAGE
+    // =========================================================================
+    const LS_BOOKMARKS = 'kz_visserij_bookmarks_v1';
+    const LS_NOTES = 'kz_visserij_notes_v1';
+    const LS_CUSTOM = 'kz_visserij_custom_dossiers_v1';
+
+    let allDossiers = [];
+    let bookmarks = new Set();
+    let notes = {};
+    let currentModalId = null;
+
+    const filters = {
+      query: '',
+      category: 'ALL',
+      type: 'ALL',
+      period: 'ALL',
+      onlyBookmarks: false
+    };
+    let fontSize = 17;
+
+    function loadPersistence() {
+      try {
+        const bm = JSON.parse(localStorage.getItem(LS_BOOKMARKS) || '[]');
+        bookmarks = new Set(Array.isArray(bm) ? bm : []);
+        notes = JSON.parse(localStorage.getItem(LS_NOTES) || '{}') || {};
+        const custom = JSON.parse(localStorage.getItem(LS_CUSTOM) || '[]');
+        allDossiers = [...DEFAULT_DOSSIERS, ...(Array.isArray(custom) ? custom : [])];
+      } catch (e) {
+        allDossiers = [...DEFAULT_DOSSIERS];
+      }
+    }
+
+    function saveBookmarks() {
+      try { localStorage.setItem(LS_BOOKMARKS, JSON.stringify([...bookmarks])); } catch (e) {}
+    }
+
+    function saveNotes() {
+      try { localStorage.setItem(LS_NOTES, JSON.stringify(notes)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // TOAST & HULPFUNCTIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightText(text, terms) {
+      const safe = escapeHtml(text);
+      if (!terms.length) return safe;
+      const pattern = new RegExp(`(${terms.map(escapeRegex).join('|')})`, 'gi');
+      return safe.replace(pattern, '<mark class="hl">$1</mark>');
+    }
+
+    function getQueryTerms() {
+      return filters.query
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    function dossierSearchBlob(d) {
+      return [
+        d.title,
+        d.summary,
+        d.category,
+        d.type,
+        d.period,
+        d.ref,
+        ...(d.content || []),
+        ...(d.points || []),
+        ...(d.articles || []),
+        ...(d.tags || []),
+        notes[d.id] || ''
+      ].join(' ').toLowerCase();
+    }
+
+    function getFilteredDossiers() {
+      const terms = getQueryTerms();
+      return allDossiers.filter(d => {
+        if (filters.onlyBookmarks && !bookmarks.has(d.id)) return false;
+        if (filters.category !== 'ALL' && d.category !== filters.category) return false;
+        if (filters.type !== 'ALL' && d.type !== filters.type) return false;
+        if (filters.period !== 'ALL' && d.period !== filters.period) return false;
+        if (terms.length > 0) {
+          const blob = dossierSearchBlob(d);
+          if (!terms.every(t => blob.includes(t))) return false;
+        }
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // RENDERING: FACETTEN & RESULTATEN
+    // =========================================================================
+    function renderFacetGroup(containerId, field, currentVal) {
+      const container = document.getElementById(containerId);
+      const counts = {};
+      allDossiers.forEach(d => {
+        const val = d[field] || 'Overig';
+        counts[val] = (counts[val] || 0) + 1;
+      });
+
+      const entries = Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0]));
+      container.innerHTML = '';
+
+      const makeBtn = (label, val, count) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = currentVal === val;
+        btn.className = `facet-btn flex w-full items-center justify-between rounded-lg border px-3 py-1.5 text-left text-xs font-medium transition ${
+          isActive ? 'active' : 'border-slate-200 bg-white text-maritiem hover:border-meekrap'
+        }`;
+        btn.innerHTML = `<span class="truncate pr-2">${escapeHtml(label)}</span><span class="facet-count shrink-0 rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-600">${count}</span>`;
+        btn.addEventListener('click', () => {
+          filters[field] = val;
+          renderAll();
+        });
+        return btn;
+      };
+
+      container.appendChild(makeBtn('Alle', 'ALL', allDossiers.length));
+      entries.forEach(([val, count]) => container.appendChild(makeBtn(val, val, count)));
+    }
+
+    function renderActiveFiltersBar() {
+      const bar = document.getElementById('activeFiltersBar');
+      const chips = [];
+      if (filters.category !== 'ALL') chips.push({ label: `Categorie: ${filters.category}`, clear: () => { filters.category = 'ALL'; } });
+      if (filters.type !== 'ALL') chips.push({ label: `Type: ${filters.type}`, clear: () => { filters.type = 'ALL'; } });
+      if (filters.period !== 'ALL') chips.push({ label: `Tijdvak: ${filters.period}`, clear: () => { filters.period = 'ALL'; } });
+      if (filters.onlyBookmarks) chips.push({ label: 'Alleen bladwijzers', clear: () => { filters.onlyBookmarks = false; document.getElementById('chkOnlyBookmarks').checked = false; } });
+      if (filters.query.trim()) chips.push({ label: `Zoekterm: "${filters.query.trim()}"`, clear: () => { filters.query = ''; document.getElementById('searchInput').value = ''; } });
+
+      if (!chips.length) {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+      bar.innerHTML = '<span class="font-semibold text-slate-500">Actieve filters:</span>';
+      chips.forEach(c => {
+        const span = document.createElement('button');
+        span.type = 'button';
+        span.className = 'inline-flex items-center gap-1.5 rounded-full bg-meekrap/10 px-3 py-1 font-semibold text-meekrap hover:bg-meekrap hover:text-white transition';
+        span.innerHTML = `<span>${escapeHtml(c.label)}</span><span>✕</span>`;
+        span.addEventListener('click', () => {
+          c.clear();
+          renderAll();
+        });
+        bar.appendChild(span);
+      });
+    }
+
+    function renderResults() {
+      const list = getFilteredDossiers();
+      const terms = getQueryTerms();
+      const grid = document.getElementById('resultsGrid');
+      const empty = document.getElementById('emptyState');
+
+      document.getElementById('statTotal').textContent = allDossiers.length;
+      document.getElementById('statFiltered').textContent = list.length;
+      document.getElementById('statBookmarks').textContent = bookmarks.size;
+
+      grid.innerHTML = '';
+      if (!list.length) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      list.forEach(d => {
+        const isBm = bookmarks.has(d.id);
+        const hasNote = Boolean(notes[d.id] && notes[d.id].trim());
+        const card = document.createElement('article');
+        card.className = 'group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-meekrap/60 hover:shadow-md';
+
+        const tagsHtml = (d.tags || []).slice(0, 5).map(t =>
+          `<button type="button" data-tag="${escapeHtml(t)}" class="tag-chip rounded-md bg-kaart px-2 py-0.5 text-[11px] font-medium text-slate-600 border border-slate-200 hover:border-meekrap hover:text-meekrap transition">#${escapeHtml(t)}</button>`
+        ).join(' ');
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="rounded-full bg-meekrap/10 px-2.5 py-0.5 text-[11px] font-bold text-meekrap">${escapeHtml(d.category)}</span>
+                <span class="rounded-full bg-maritiem/10 px-2.5 py-0.5 text-[11px] font-semibold text-maritiem">${escapeHtml(d.type)}</span>
+                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] text-slate-600">${escapeHtml(d.period)}</span>
+              </div>
+              <button type="button" data-bm="${escapeHtml(d.id)}" class="bm-btn shrink-0 rounded-lg border px-2 py-1 text-xs font-bold transition ${
+                isBm ? 'border-meekrap bg-meekrap text-white' : 'border-slate-200 bg-kaart text-slate-500 hover:border-meekrap hover:text-meekrap'
+              }" title="Bladwijzer aan/uit">${isBm ? '★' : '☆'}</button>
+            </div>
+
+            <h3 class="open-detail mt-3 cursor-pointer text-base font-bold leading-snug text-maritiem group-hover:text-meekrap transition">
+              ${highlightText(d.title, terms)}
+            </h3>
+            <div class="mt-1 font-mono text-[11px] text-slate-500">${highlightText(d.ref || '', terms)}</div>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-700">
+              ${highlightText(d.summary, terms)}
+            </p>
+          </div>
+
+          <div class="mt-4 space-y-3 border-t border-slate-100 pt-3">
+            <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-medium ${hasNote ? 'text-juridisch' : 'text-slate-400'}">
+                ${hasNote ? '✎ Eigen notitie aanwezig' : `${(d.related || []).length} kruisverwijzingen`}
+              </span>
+              <button type="button" class="open-detail rounded-lg bg-kaart px-3 py-1.5 text-xs font-bold text-maritiem border border-slate-200 hover:bg-meekrap hover:text-white hover:border-meekrap transition">
+                Open dossier &rarr;
+              </button>
+            </div>
+          </div>
+        `;
+
+        card.querySelectorAll('.open-detail').forEach(el => {
+          el.addEventListener('click', () => openModal(d.id));
+        });
+        card.querySelector('.bm-btn').addEventListener('click', e => {
+          e.stopPropagation();
+          toggleBookmark(d.id);
+        });
+        card.querySelectorAll('.tag-chip').forEach(chip => {
+          chip.addEventListener('click', e => {
+            e.stopPropagation();
+            filters.query = chip.dataset.tag;
+            document.getElementById('searchInput').value = chip.dataset.tag;
+            renderAll();
+          });
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderFacetGroup('facetCategories', 'category', filters.category);
+      renderFacetGroup('facetTypes', 'type', filters.type);
+      renderFacetGroup('facetPeriods', 'period', filters.period);
+      renderActiveFiltersBar();
+      renderResults();
+    }
+
+    function toggleBookmark(id) {
+      if (bookmarks.has(id)) {
+        bookmarks.delete(id);
+        showToast('Bladwijzer verwijderd');
+      } else {
+        bookmarks.add(id);
+        showToast('Toegevoegd aan bladwijzers');
+      }
+      saveBookmarks();
+      renderAll();
+      if (currentModalId === id) updateModalBookmarkBtn(id);
+    }
+
+    // =========================================================================
+    // DETAIL MODAL
+    // =========================================================================
+    function updateModalBookmarkBtn(id) {
+      const btn = document.getElementById('btnModalBookmark');
+      const isBm = bookmarks.has(id);
+      btn.textContent = isBm ? '★ Opgeslagen' : '☆ Bladwijzer';
+      btn.className = isBm
+        ? 'rounded-lg border border-meekrap bg-meekrap px-3 py-1.5 text-xs font-semibold text-white transition'
+        : 'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-maritiem hover:border-meekrap transition';
+    }
+
+    function openModal(id) {
+      const d = allDossiers.find(item => item.id === id);
+      if (!d) return;
+      currentModalId = id;
+      const terms = getQueryTerms();
+
+      document.getElementById('modalBadges').innerHTML = `
+        <span class="rounded-full bg-meekrap px-2.5 py-0.5 text-xs font-bold text-white">${escapeHtml(d.category)}</span>
+        <span class="rounded-full bg-maritiem px-2.5 py-0.5 text-xs font-semibold text-white">${escapeHtml(d.type)}</span>
+        <span class="rounded-full bg-slate-200 px-2.5 py-0.5 font-mono text-xs text-maritiem">${escapeHtml(d.period)}</span>
+      `;
+      document.getElementById('modalTitle').innerHTML = highlightText(d.title, terms);
+      document.getElementById('modalRef').textContent = d.ref || '';
+      document.getElementById('modalSummary').innerHTML = highlightText(d.summary, terms);
+
+      document.getElementById('modalContent').innerHTML = (d.content || [])
+        .map(p => `<p>${highlightText(p, terms)}</p>`)
+        .join('');
+
+      const pointsWrap = document.getElementById('modalPointsWrap');
+      if (d.points && d.points.length) {
+        pointsWrap.classList.remove('hidden');
+        document.getElementById('modalPoints').innerHTML = d.points
+          .map(pt => `<li>${highlightText(pt, terms)}</li>`)
+          .join('');
+      } else {
+        pointsWrap.classList.add('hidden');
+      }
+
+      document.getElementById('modalArticles').innerHTML = (d.articles || []).length
+        ? d.articles.map(a => `<span class="rounded-md border border-slate-200 bg-kaart px-2 py-1 font-mono text-xs text-maritiem">${escapeHtml(a)}</span>`).join('')
+        : '<span class="text-xs text-slate-400">Geen specifieke artikelen vermeld</span>';
+
+      document.getElementById('modalSources').innerHTML = (d.sources || []).length
+        ? d.sources.map(s => `<li><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="font-medium text-meekrap underline hover:text-meekrapDark">${escapeHtml(s.label)} ↗</a></li>`).join('')
+        : '<li class="text-slate-400">Geen externe links</li>';
+
+      // Gerelateerde dossiers
+      const relWrap = document.getElementById('modalRelatedWrap');
+      const relContainer = document.getElementById('modalRelated');
+      relContainer.innerHTML = '';
+      const relItems = (d.related || []).map(rid => allDossiers.find(x => x.id === rid)).filter(Boolean);
+      if (relItems.length) {
+        relWrap.classList.remove('hidden');
+        relItems.forEach(r => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-left text-xs font-semibold text-maritiem hover:border-meekrap hover:text-meekrap transition';
+          btn.textContent = `→ ${r.title}`;
+          btn.addEventListener('click', () => openModal(r.id));
+          relContainer.appendChild(btn);
+        });
+      } else {
+        relWrap.classList.add('hidden');
+      }
+
+      // Persoonlijke notitie
+      document.getElementById('modalNoteInput').value = notes[id] || '';
+      updateModalBookmarkBtn(id);
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      currentModalId = null;
+    }
+
+    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+    document.getElementById('detailModal').addEventListener('click', e => {
+      if (e.target.id === 'detailModal') closeModal();
+    });
+    document.getElementById('btnModalBookmark').addEventListener('click', () => {
+      if (currentModalId) toggleBookmark(currentModalId);
+    });
+
+    let noteTimer = null;
+    document.getElementById('modalNoteInput').addEventListener('input', e => {
+      if (!currentModalId) return;
+      notes[currentModalId] = e.target.value;
+      saveNotes();
+      const status = document.getElementById('noteSavedStatus');
+      status.style.opacity = '1';
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => { status.style.opacity = '0'; }, 1500);
+      renderResults();
+    });
+
+    // =========================================================================
+    // IMPORT & EXPORT (JSON / MARKDOWN)
+    // =========================================================================
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Gedownload: ${filename}`);
+    }
+
+    document.getElementById('btnExportMd').addEventListener('click', () => {
+      const list = getFilteredDossiers();
+      let md = `# Export Kenniszoekmachine Visserij, Wetgeving & Dossiers\n`;
+      md += `Gegenereerd op: ${new Date().toLocaleString('nl-NL')} | Aantal dossiers: ${list.length}\n\n`;
+      list.forEach((d, idx) => {
+        md += `## ${idx + 1}. ${d.title}\n`;
+        md += `- **Categorie:** ${d.category} | **Type:** ${d.type} | **Tijdvak:** ${d.period}\n`;
+        if (d.ref) md += `- **Kenmerk:** ${d.ref}\n`;
+        md += `\n${d.summary}\n\n`;
+        (d.content || []).forEach(p => { md += `${p}\n\n`; });
+        if (d.points && d.points.length) {
+          md += `**Kernpunten:**\n`;
+          d.points.forEach(pt => { md += `- ${pt}\n`; });
+          md += `\n`;
+        }
+        if (notes[d.id] && notes[d.id].trim()) {
+          md += `> **Persoonlijke notitie:** ${notes[d.id].trim()}\n\n`;
+        }
+        md += `---\n\n`;
+      });
+      downloadFile('kenniszoekmachine_export.md', md, 'text/markdown;charset=utf-8');
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const list = getFilteredDossiers().map(d => ({ ...d, personalNote: notes[d.id] || '' }));
+      downloadFile('kenniszoekmachine_export.json', JSON.stringify(list, null, 2), 'application/json;charset=utf-8');
+    });
+
+    document.getElementById('btnImportJson').addEventListener('click', () => {
+      document.getElementById('fileImportJson').click();
+    });
+
+    document.getElementById('fileImportJson').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const rawItems = Array.isArray(parsed) ? parsed : (parsed.dossiers || parsed.items || parsed.bugs || [parsed]);
+          const imported = rawItems.map((item, i) => ({
+            id: item.id || `import-${Date.now()}-${i}`,
+            category: item.category || 'Geïmporteerd Dossier',
+            type: item.type || 'Archief & Recht',
+            period: item.period || 'Doorlopend',
+            ref: item.ref || file.name,
+            title: item.title || item.name || item.subject || `Geïmporteerd record #${i + 1}`,
+            summary: item.summary || item.description || JSON.stringify(item).slice(0, 220),
+            content: Array.isArray(item.content) ? item.content : [typeof item.content === 'string' ? item.content : JSON.stringify(item, null, 2)],
+            points: Array.isArray(item.points) ? item.points : [],
+            articles: Array.isArray(item.articles) ? item.articles : [],
+            tags: Array.isArray(item.tags) ? item.tags : ['import', file.name.replace(/\.json$/i, '')],
+            sources: Array.isArray(item.sources) ? item.sources : [],
+            related: Array.isArray(item.related) ? item.related : []
+          }));
+
+          const existingCustom = JSON.parse(localStorage.getItem(LS_CUSTOM) || '[]');
+          const mergedCustom = [...(Array.isArray(existingCustom) ? existingCustom : []), ...imported];
+          localStorage.setItem(LS_CUSTOM, JSON.stringify(mergedCustom));
+          allDossiers = [...DEFAULT_DOSSIERS, ...mergedCustom];
+          renderAll();
+          showToast(`${imported.length} dossier(s) geïmporteerd uit ${file.name}`);
+        } catch (err) {
+          showToast('Ongeldig JSON-bestand. Controleer de structuur.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // =========================================================================
+    // EVENT LISTENERS, SNELTOETSEN & TYPOGRAFIE
+    // =========================================================================
+    document.getElementById('searchInput').addEventListener('input', e => {
+      filters.query = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('chkOnlyBookmarks').addEventListener('change', e => {
+      filters.onlyBookmarks = e.target.checked;
+      renderAll();
+    });
+
+    document.getElementById('btnResetFilters').addEventListener('click', () => {
+      filters.query = '';
+      filters.category = 'ALL';
+      filters.type = 'ALL';
+      filters.period = 'ALL';
+      filters.onlyBookmarks = false;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('chkOnlyBookmarks').checked = false;
+      renderAll();
+      showToast('Alle filters gereset');
+    });
+
+    document.getElementById('btnToggleMobileFilters').addEventListener('click', () => {
+      const sb = document.getElementById('filterSidebar');
+      const hidden = sb.classList.toggle('hidden');
+      document.getElementById('mobileFilterIcon').textContent = hidden ? '▼' : '▲';
+    });
+
+    function setFontSize(px) {
+      fontSize = Math.max(15, Math.min(22, px));
+      document.documentElement.style.fontSize = `${fontSize}px`;
+      document.getElementById('fontSizeLabel').textContent = `${fontSize}px`;
+    }
+    document.getElementById('btnFontDec').addEventListener('click', () => setFontSize(fontSize - 1));
+    document.getElementById('btnFontInc').addEventListener('click', () => setFontSize(fontSize + 1));
+
+    // Sneltoetsen: '/' voor zoeken, 'Escape' voor modal sluiten
+    window.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      } else if (e.key === 'Escape' && currentModalId) {
+        closeModal();
+      }
+    });
+
+    // Initialisatie
+    window.addEventListener('load', () => {
+      loadPersistence();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
