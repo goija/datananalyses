@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juridisch-Maritieme Simulator — Oslo 1947 / 70 BRT, Ternaire Inversies & Woo/Waal/Didam</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            meekrap: '#A31C1C',
+            meekrapDark: '#7F1414',
+            maritiem: '#2C3E50',
+            juridisch: '#1E6F50',
+            kaart: '#F8F9FA',
+            inkt: '#1A1D20',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      font-size: 17px;
+    }
+    body {
+      background-color: #FFFFFF;
+      color: #1A1D20;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Aangepaste schuifregelaars in Zeeuws meekraprood */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #A31C1C;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #A31C1C;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+    .tab-btn.active {
+      background-color: #A31C1C;
+      color: #FFFFFF;
+      border-color: #A31C1C;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 0.75rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast-melding (vervangt alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-maritiem px-4 py-3 text-sm font-medium text-white shadow-lg transition-opacity duration-300">
+    <span id="toastMsg">Actie voltooid</span>
+  </div>
+
+  <!-- Header & Bedieningsbalk -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block h-3 w-3 rounded-full bg-meekrap"></span>
+            <h1 class="text-lg font-bold tracking-tight text-maritiem sm:text-xl">
+              Juridisch-Maritieme Simulator
+            </h1>
+          </div>
+          <p class="text-xs text-slate-600 sm:text-sm">
+            Oslo 1947 / 70 BRT (Bout &amp; Zonen 1985) &bull; Ternaire Inversies ($3^3$) &bull; Woo-, Waal- &amp; Didam-arrest
+          </p>
+        </div>
+
+        <!-- Typografie A-/A+ en Exportbalk -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center rounded-lg border border-slate-300 bg-kaart p-0.5">
+            <button id="btnFontDec" type="button" class="rounded-md px-2.5 py-1 text-sm font-semibold text-maritiem hover:bg-slate-200" title="Lettergrootte verkleinen">A-</button>
+            <span id="fontSizeLabel" class="px-2 text-xs font-mono text-slate-600">17px</span>
+            <button id="btnFontInc" type="button" class="rounded-md px-2.5 py-1 text-sm font-semibold text-maritiem hover:bg-slate-200" title="Lettergrootte vergroten">A+</button>
+          </div>
+          <button id="btnHeaderExportMd" type="button" class="rounded-lg border border-maritiem bg-white px-3 py-1.5 text-sm font-medium text-maritiem hover:bg-maritiem hover:text-white transition">
+            Export .md
+          </button>
+          <button id="btnHeaderExportJson" type="button" class="rounded-lg bg-meekrap px-3 py-1.5 text-sm font-medium text-white hover:bg-meekrapDark transition">
+            Export .json
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigatietabs voor de 4 Modules -->
+      <nav class="mt-3 flex flex-wrap gap-2" aria-label="Simulator Modules">
+        <button data-tab="mod1" class="tab-btn active rounded-lg border border-slate-300 bg-kaart px-3.5 py-2 text-sm font-semibold text-maritiem transition hover:border-meekrap">
+          1. Oslo 1947 / 70 BRT
+        </button>
+        <button data-tab="mod2" class="tab-btn rounded-lg border border-slate-300 bg-kaart px-3.5 py-2 text-sm font-semibold text-maritiem transition hover:border-meekrap">
+          2. Ternaire Inversies (3³)
+        </button>
+        <button data-tab="mod3" class="tab-btn rounded-lg border border-slate-300 bg-kaart px-3.5 py-2 text-sm font-semibold text-maritiem transition hover:border-meekrap">
+          3. Woo, Waal &amp; Didam
+        </button>
+        <button data-tab="mod4" class="tab-btn rounded-lg border border-slate-300 bg-kaart px-3.5 py-2 text-sm font-semibold text-maritiem transition hover:border-meekrap">
+          4. Visrechten, ITQ &amp; Audit
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hoofdinhoud -->
+  <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: OSLO 1947 vs. LONDEN 1969 & 12-MIJLSZONE (70 BRT)           -->
+    <!-- ===================================================================== -->
+    <section id="mod1" class="module-panel space-y-6">
+      <div class="rounded-2xl border border-slate-200 bg-kaart p-5">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 class="text-xl font-bold text-maritiem">Module 1: Oslo 1947 vs. Londen 1969 &amp; 12-Mijlszone (70 BRT)</h2>
+            <p class="mt-1 text-sm text-slate-600">
+              Gebaseerd op <strong>Arrest I. Bout en Zonen B.V.</strong> (HvJ EG 21 maart 1985, Gevoegde zaken 86 &amp; 87/84) en art. 14 lid 3 Verordening (EEG) nr. 171/83.
+            </p>
+          </div>
+          <!-- Preset-knoppen -->
+          <div class="flex flex-wrap gap-2">
+            <button data-preset="kotter68" class="preset-btn rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-maritiem hover:border-meekrap hover:text-meekrap transition">
+              Kotter 68 BRT / 76 GT (12-mijl)
+            </button>
+            <button data-preset="bout1985" class="preset-btn rounded-lg border border-meekrap/40 bg-white px-3 py-1.5 text-xs font-semibold text-meekrap hover:bg-meekrap hover:text-white transition">
+              Grensgeval 70,5 BRT (Bout 1985)
+            </button>
+            <button data-preset="eurokotter" class="preset-btn rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-maritiem hover:border-meekrap hover:text-meekrap transition">
+              Grote Eurokotter buiten 12-mijl
+            </button>
+            <button data-preset="hoogaars" class="preset-btn rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-maritiem hover:border-meekrap hover:text-meekrap transition">
+              Thoolse Hoogaars / Kustvisser
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Linkerkolom: Invoer & Sliders -->
+        <div class="space-y-4 rounded-2xl border border-slate-200 bg-kaart p-5 lg:col-span-5">
+          <h3 class="text-base font-bold text-maritiem border-b border-slate-200 pb-2">Scheepsparameters &amp; Positie</h3>
+
+          <!-- Lengte L -->
+          <div>
+            <div class="flex justify-between text-sm font-medium">
+              <label for="inpL">Lengte over alles (L)</label>
+              <span id="valL" class="font-mono font-semibold text-meekrap">23.5 m</span>
+            </div>
+            <input id="inpL" type="range" min="10" max="45" step="0.5" value="23.5" class="mt-1.5 w-full" />
+          </div>
+
+          <!-- Breedte B -->
+          <div>
+            <div class="flex justify-between text-sm font-medium">
+              <label for="inpB">Breedte (B)</label>
+              <span id="valB" class="font-mono font-semibold text-meekrap">6.2 m</span>
+            </div>
+            <input id="inpB" type="range" min="3" max="10" step="0.1" value="6.2" class="mt-1.5 w-full" />
+          </div>
+
+          <!-- Holte D -->
+          <div>
+            <div class="flex justify-between text-sm font-medium">
+              <label for="inpD">Holte (D)</label>
+              <span id="valD" class="font-mono font-semibold text-meekrap">3.1 m</span>
+            </div>
+            <input id="inpD" type="range" min="1.5" max="5.5" step="0.1" value="3.1" class="mt-1.5 w-full" />
+          </div>
+
+          <!-- Blokcoëfficiënt Cb -->
+          <div>
+            <div class="flex justify-between text-sm font-medium">
+              <label for="inpCb">Blokcoëfficiënt (C<sub>b</sub>)</label>
+              <span id="valCb" class="font-mono font-semibold text-meekrap">0.58</span>
+            </div>
+            <input id="inpCb" type="range" min="0.45" max="0.75" step="0.01" value="0.58" class="mt-1.5 w-full" />
+          </div>
+
+          <!-- Opbouw volume -->
+          <div>
+            <div class="flex justify-between text-sm font-medium">
+              <label for="inpSup">Opbouw / Bovenbouw volume</label>
+              <span id="valSup" class="font-mono font-semibold text-meekrap">42 m³</span>
+            </div>
+            <input id="inpSup" type="range" min="0" max="150" step="1" value="42" class="mt-1.5 w-full" />
+          </div>
+
+          <!-- Oslo aftrek -->
+          <div>
+            <div class="flex justify-between text-sm font-medium">
+              <label for="inpDeduct">Machinekamer- &amp; bemanningsaftrek (Oslo 1947)</label>
+              <span id="valDeduct" class="font-mono font-semibold text-meekrap">26 %</span>
+            </div>
+            <input id="inpDeduct" type="range" min="0" max="40" step="1" value="26" class="mt-1.5 w-full" />
+          </div>
+
+          <!-- Afstand tot kust -->
+          <div class="pt-2 border-t border-slate-200">
+            <div class="flex justify-between text-sm font-medium">
+              <label for="inpDist">Afstand tot kustlijn (zeemijl)</label>
+              <span id="valDist" class="font-mono font-semibold text-maritiem">8.5 NM</span>
+            </div>
+            <input id="inpDist" type="range" min="0.5" max="24" step="0.5" value="8.5" class="mt-1.5 w-full" />
+            <div class="mt-1 flex justify-between text-xs text-slate-500">
+              <span>0.5 NM (Kust)</span>
+              <span class="font-semibold text-meekrap">12 NM Grens</span>
+              <span>24 NM (EEZ)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rechterkolom: Resultaten, Juridisch Oordeel & Canvas -->
+        <div class="space-y-5 lg:col-span-7">
+          <!-- KPI-kaarten -->
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+              <div class="text-xs font-medium text-slate-500">Bruto inhoud (V)</div>
+              <div id="outVol" class="mt-1 font-mono text-lg font-bold text-maritiem">304.0 m³</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+              <div class="text-xs font-medium text-slate-500">Oslo 1947 (BRT)</div>
+              <div id="outOslo" class="mt-1 font-mono text-lg font-bold text-meekrap">79.4 BRT</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+              <div class="text-xs font-medium text-slate-500">Londen 1969 (GT)</div>
+              <div id="outLondon" class="mt-1 font-mono text-lg font-bold text-maritiem">75.9 GT</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+              <div class="text-xs font-medium text-slate-500">Verschil Londen/Oslo</div>
+              <div id="outDiff" class="mt-1 font-mono text-lg font-bold text-slate-700">-4.4%</div>
+            </div>
+          </div>
+
+          <!-- Juridisch Oordeel Box -->
+          <div id="osloVerdictBox" class="rounded-2xl border-l-4 border-meekrap bg-kaart p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span id="osloVerdictBadge" class="inline-flex items-center rounded-full bg-meekrap px-3 py-0.5 text-xs font-bold text-white">
+                OVERTREDING ART. 14 LID 3 VO. 171/83
+              </span>
+              <span id="osloK1Label" class="font-mono text-xs text-slate-500">K₁ = 0.2497</span>
+            </div>
+            <p id="osloVerdictText" class="mt-2 text-sm leading-relaxed text-inkt"></p>
+          </div>
+
+          <!-- Canvas Visualisatie Module 1 -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-2 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-maritiem">Visualisatie: 12-Mijlszone &amp; Tonnagevergelijking (70 BRT-grens)</h3>
+              <span class="text-xs text-slate-500">Live HTML5 Canvas</span>
+            </div>
+            <div class="canvas-container">
+              <canvas id="canvasOslo" height="290"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: TERNAIRE INVERSIES ENGINE (3^3 = 27 STATEN)                 -->
+    <!-- ===================================================================== -->
+    <section id="mod2" class="module-panel hidden space-y-6">
+      <div class="rounded-2xl border border-slate-200 bg-kaart p-5">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-xl font-bold text-maritiem">Module 2: Ternaire Inversies Engine ($3^3 = 27$ Staten)</h2>
+            <p class="mt-1 text-sm text-slate-600">
+              Gebalanceerde 3-waardige juridische logica: <strong>-1</strong> (Negatief / Blokkade / Lacune), <strong>0</strong> (Neutraal / Grensgeval / Nationale terugval), <strong>+1</strong> (Positief / Conform / Uniform).
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnSyncMod1" type="button" class="rounded-lg border border-maritiem bg-white px-3 py-1.5 text-xs font-semibold text-maritiem hover:bg-maritiem hover:text-white transition">
+              Voed uit Module 1 (Oslo)
+            </button>
+            <button id="btnSyncMod3" type="button" class="rounded-lg border border-maritiem bg-white px-3 py-1.5 text-xs font-semibold text-maritiem hover:bg-maritiem hover:text-white transition">
+              Voed uit Module 3 (Woo/Didam)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Linkerkolom: Assen & Operatoren -->
+        <div class="space-y-4 rounded-2xl border border-slate-200 bg-kaart p-5 lg:col-span-5">
+          <h3 class="text-base font-bold text-maritiem border-b border-slate-200 pb-2">Besturing van de 3 Juridische Assen</h3>
+
+          <!-- As X -->
+          <div class="rounded-xl bg-white p-3.5 border border-slate-200">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">As X: Normkader</div>
+            <div class="mt-2 grid grid-cols-3 gap-2">
+              <button data-axis="x" data-val="-1" class="tern-btn rounded-lg border px-2 py-2 text-xs font-semibold transition">-1 Lacune</button>
+              <button data-axis="x" data-val="0" class="tern-btn rounded-lg border px-2 py-2 text-xs font-semibold transition">0 Nationaal</button>
+              <button data-axis="x" data-val="1" class="tern-btn rounded-lg border px-2 py-2 text-xs font-semibold transition">+1 EU-Uniform</button>
+            </div>
+          </div>
+
+          <!-- As Y -->
+          <div class="rounded-xl bg-white p-3.5 border border-slate-200">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">As Y: Feitelijke / Meetwaarde</div>
+            <div class="mt-2 grid grid-cols-3 gap-2">
+              <button data-axis="y" data-val="-1" class="tern-btn rounded-lg border px-2 py-2 text-xs font-semibold transition">-1 Overschrijding</button>
+              <button data-axis="y" data-val="0" class="tern-btn rounded-lg border px-2 py-2 text-xs font-semibold transition">0 Grensgeval</button>
+              <button data-axis="y" data-val="1" class="tern-btn rounded-lg border px-2 py-2 text-xs font-semibold transition">+1 Binnen Norm</button>
+            </div>
+          </div>
+
+          <!-- As Z -->
+          <div class="rounded-xl bg-white p-3.5 border border-slate-200">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">As Z: Handhaving / Rechtsgevolg</div>
+            <div class="mt-2 grid grid-cols-3 gap-2">
+              <button data-axis="z" data-val="-1" class="tern-btn rounded-lg border px-2 py-2 text-xs font-semibold transition">-1 Sanctie</button>
+              <button data-axis="z" data-val="0" class="tern-btn rounded-lg border px-2 py-2 text-xs font-semibold transition">0 Prejudicieel</button>
+              <button data-axis="z" data-val="1" class="tern-btn rounded-lg border px-2 py-2 text-xs font-semibold transition">+1 Rechtmatig</button>
+            </div>
+          </div>
+
+          <!-- Operatoren -->
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button id="btnTernInvert" type="button" class="flex-1 rounded-xl bg-meekrap px-4 py-2.5 text-sm font-bold text-white hover:bg-meekrapDark transition">
+              Voer Ternaire Inversie uit (x &rarr; -x)
+            </button>
+            <button id="btnTernShift" type="button" class="flex-1 rounded-xl bg-maritiem px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition">
+              Cyclische Shift (mod 3)
+            </button>
+          </div>
+
+          <!-- Vector & Gebalanceerde Waarde -->
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <div class="rounded-xl border border-slate-200 bg-white p-3">
+              <div class="text-xs text-slate-500">Ternaire Vector (t₁, t₂, t₃)</div>
+              <div id="outTernVec" class="mt-1 font-mono text-base font-bold text-meekrap">(0, +1, +1)</div>
+              <div id="outTernBal" class="text-xs font-mono text-slate-500">Basis 3: 0++</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-3">
+              <div class="text-xs text-slate-500">Decimale Waarde (-13..+13)</div>
+              <div id="outTernDec" class="mt-1 font-mono text-base font-bold text-maritiem">+4</div>
+              <div id="outTernInv" class="text-xs font-mono text-slate-500">Tegenpool: -4</div>
+            </div>
+          </div>
+
+          <div id="outTernInterpretation" class="rounded-xl border border-slate-200 bg-white p-3.5 text-xs leading-relaxed text-slate-700"></div>
+        </div>
+
+        <!-- Rechterkolom: 3D Fase-ruimte Canvas & 27-Staten Matrix -->
+        <div class="space-y-5 lg:col-span-7">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-maritiem">3D Ternaire Fase-Ruimte (3&times;3&times;3 Kubus)</h3>
+              <div class="flex items-center gap-3 text-xs">
+                <label class="flex items-center gap-1.5">
+                  <span>Hoek:</span>
+                  <input id="inpCubeYaw" type="range" min="0" max="360" value="35" class="w-24" />
+                </label>
+                <button id="btnCubeRotate" type="button" class="rounded-md border border-slate-300 bg-kaart px-2 py-1 font-semibold text-maritiem hover:bg-slate-200">
+                  Auto-rotatie: AAN
+                </button>
+              </div>
+            </div>
+            <div class="canvas-container">
+              <canvas id="canvasTernary" height="280"></canvas>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-4 text-xs text-slate-600">
+              <span class="flex items-center gap-1.5"><span class="inline-block h-3 w-3 rounded-full bg-meekrap"></span> Actieve staat</span>
+              <span class="flex items-center gap-1.5"><span class="inline-block h-3 w-3 rounded-full bg-maritiem"></span> Geïnverteerde tegenpool (-x)</span>
+              <span class="flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full bg-slate-300"></span> Overige 25 staten</span>
+            </div>
+          </div>
+
+          <!-- 27-Staten Interactieve Matrix -->
+          <div class="rounded-2xl border border-slate-200 bg-kaart p-4">
+            <h3 class="mb-2 text-sm font-bold text-maritiem">Interactieve 27-Staten Matrix (klik op een staat)</h3>
+            <div id="ternaryMatrix" class="grid grid-cols-3 gap-1.5 sm:grid-cols-9"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: WOO-, WAAL-ARREST & DIDAM-ARREST ("DE JURIDISCHE TANG")     -->
+    <!-- ===================================================================== -->
+    <section id="mod3" class="module-panel hidden space-y-6">
+      <div class="rounded-2xl border border-slate-200 bg-kaart p-5">
+        <h2 class="text-xl font-bold text-maritiem">Module 3: Woo-, Waal-arrest &amp; Didam-arrest Simulator (&ldquo;De Juridische Tang&rdquo;)</h2>
+        <p class="mt-1 text-sm text-slate-600">
+          Combineer de privaatrechtelijke eigendomsvraag (<strong>Waal-arrest</strong>, HR 15 juli 2022), de publiekrechtelijke verdelingsnorm (<strong>Didam-arrest</strong>, HR 26 nov 2021) en de transparantie- &amp; dwangsomplicht (<strong>Woo / Awb / Verdrag van Aarhus</strong>).
+        </p>
+      </div>
+
+      <!-- Deelpaneel A: Waal-arrest -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="space-y-4 rounded-2xl border border-slate-200 bg-kaart p-5 lg:col-span-5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h3 class="text-base font-bold text-maritiem">A. Waal-arrest Simulator (Watervast Visrecht)</h3>
+            <span class="font-mono text-xs text-slate-500">ECLI:NL:HR:2022:1111</span>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm font-medium">
+              <label for="inpRiverShift">Geul- / Rivierverlegging</label>
+              <span id="valRiverShift" class="font-mono font-semibold text-meekrap">+45 m</span>
+            </div>
+            <input id="inpRiverShift" type="range" min="-100" max="100" step="5" value="45" class="mt-1.5 w-full" />
+            <div class="mt-1 flex justify-between text-xs text-slate-500">
+              <span>-100 m (West/Noord)</span>
+              <span>0 m (Oorspronkelijk)</span>
+              <span>+100 m (Oost/Zuid)</span>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Juridisch Regime</label>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button id="btnRegimeWatervast" type="button" class="rounded-xl border-2 border-meekrap bg-meekrap px-3 py-2 text-xs font-bold text-white transition">
+                Watervast Visrecht (Waal-arrest)
+              </button>
+              <button id="btnRegimeKadaster" type="button" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-maritiem transition">
+                Kadastraal Negatief Stelsel (Statisch)
+              </button>
+            </div>
+          </div>
+
+          <div id="waalVerdictBox" class="rounded-xl border-l-4 border-juridisch bg-white p-3.5 text-sm leading-relaxed text-inkt shadow-sm"></div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-7">
+          <div class="mb-2 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-maritiem">Dynamische Rivier- &amp; Geulverlegging (Waal / Oosterschelde)</h3>
+            <span id="waalRegimeBadge" class="rounded-full bg-juridisch px-2.5 py-0.5 text-xs font-semibold text-white">Watervast</span>
+          </div>
+          <div class="canvas-container">
+            <canvas id="canvasWaal" height="250"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deelpanelen B & C: Didam-toetser & Woo-Dwangsom Calculator -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Deelpaneel B: Didam-arrest -->
+        <div class="space-y-4 rounded-2xl border border-slate-200 bg-kaart p-5 lg:col-span-5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h3 class="text-base font-bold text-maritiem">B. Didam-arrest &amp; Schaarse Rechten</h3>
+            <span class="font-mono text-xs text-slate-500">HR 26 nov 2021</span>
+          </div>
+
+          <div class="space-y-2.5 text-sm">
+            <label class="flex items-start gap-2.5 rounded-lg bg-white p-2.5 border border-slate-200 cursor-pointer">
+              <input id="chkDidamMededinging" type="checkbox" class="mt-1 h-4 w-4 accent-meekrap" />
+              <span><strong>Mededingingsruimte geboden?</strong> (Openbare inschrijving of transparante selectie voor pacht/vispercelen)</span>
+            </label>
+            <label class="flex items-start gap-2.5 rounded-lg bg-white p-2.5 border border-slate-200 cursor-pointer">
+              <input id="chkDidamCriteria" type="checkbox" class="mt-1 h-4 w-4 accent-meekrap" />
+              <span><strong>Objectieve selectiecriteria vooraf gepubliceerd?</strong> (Toetsbaar, redelijk en non-discriminatoir)</span>
+            </label>
+            <label class="flex items-start gap-2.5 rounded-lg bg-white p-2.5 border border-slate-200 cursor-pointer">
+              <input id="chkDidamEnige" type="checkbox" class="mt-1 h-4 w-4 accent-meekrap" />
+              <span><strong>Onderhandse gunning aan één gegadigde gemotiveerd &amp; vooraf gepubliceerd?</strong></span>
+            </label>
+            <label class="flex items-start gap-2.5 rounded-lg bg-white p-2.5 border border-slate-200 cursor-pointer">
+              <input id="chkDidamStikstof" type="checkbox" checked class="mt-1 h-4 w-4 accent-meekrap" />
+              <span><strong>Koppeling met stikstof / Natura 2000-ruimte?</strong> (Verhoogde schaarste &amp; milieurelevantie)</span>
+            </label>
+          </div>
+
+          <div id="didamVerdictBox" class="rounded-xl border-l-4 border-meekrap bg-white p-4 shadow-sm">
+            <div id="didamVerdictTitle" class="text-sm font-bold text-meekrap">ONRECHTMATIG / AANTASTBAAR</div>
+            <p id="didamVerdictText" class="mt-1 text-xs leading-relaxed text-slate-700"></p>
+          </div>
+        </div>
+
+        <!-- Deelpaneel C: Woo-Procedure, Aarhus & Dwangsom-Calculator -->
+        <div class="space-y-4 rounded-2xl border border-slate-200 bg-kaart p-5 lg:col-span-7">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h3 class="text-base font-bold text-maritiem">C. Woo-Procedure, Aarhus &amp; Dwangsom-Calculator</h3>
+            <span class="font-mono text-xs text-slate-500">Art. 4.1–5.1 Woo &bull; 4:17 / 8:55d Awb</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="inpWooDate" class="block text-xs font-semibold text-slate-600">Indieningsdatum Woo-verzoek</label>
+              <input id="inpWooDate" type="date" value="2026-01-13" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="selWooType" class="block text-xs font-semibold text-slate-600">Type gevraagde informatie</label>
+              <select id="selWooType" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="aarhus">Milieu- / emissiegegevens (Verdrag van Aarhus, art. 5.1 lid 5 Woo)</option>
+                <option value="pacht">Pachtadministratie / Didam-gunning (openbaar bestuur)</option>
+                <option value="privacy">Persoonsgegevens derden (art. 5.1 lid 2 sub e Woo)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-600">
+                <label for="inpWooDays">Dagen na ingebrekestelling (overschrijding)</label>
+                <span id="valWooDays" class="font-mono font-bold text-meekrap">42 dagen</span>
+              </div>
+              <input id="inpWooDays" type="range" min="0" max="60" step="1" value="42" class="mt-1.5 w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-600">
+                <label for="inpJudgePenalty">Rechterlijke dwangsom (art. 8:55d Awb)</label>
+                <span id="valJudgePenalty" class="font-mono font-bold text-maritiem">€ 250 / dag</span>
+              </div>
+              <input id="inpJudgePenalty" type="range" min="100" max="500" step="25" value="250" class="mt-1.5 w-full" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-4 text-sm">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chkWooVerdaging" type="checkbox" checked class="h-4 w-4 accent-meekrap" />
+              <span>Verdaging toegepast (+2 weken, art. 4.4 lid 2 Woo)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chkWooMisbruik" type="checkbox" checked class="h-4 w-4 accent-meekrap" />
+              <span class="font-semibold text-meekrap">Bestuursorgaan beroept zich op art. 4.6 Woo (Misbruik van recht)</span>
+            </label>
+          </div>
+
+          <!-- Dwangsom KPI's -->
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-slate-200 bg-white p-3">
+              <div class="text-xs text-slate-500">Uiterste beslistermijn</div>
+              <div id="outWooDeadline" class="mt-1 font-mono text-sm font-bold text-maritiem">24 feb 2026</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-3">
+              <div class="text-xs text-slate-500">Bestuurlijke dwangsom (4:17 Awb)</div>
+              <div id="outPenaltyAdmin" class="mt-1 font-mono text-base font-bold text-meekrap">€ 1.442,-</div>
+              <div class="text-[11px] text-slate-500">Max. 42 dgn (€23 / €35 / €45)</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-3">
+              <div class="text-xs text-slate-500">Rechterlijke dwangsom (8:55d Awb)</div>
+              <div id="outPenaltyJudge" class="mt-1 font-mono text-base font-bold text-maritiem">€ 7.000,-</div>
+              <div id="outPenaltyJudgeSub" class="text-[11px] text-slate-500">28 dgn na 14-dgn termijn</div>
+            </div>
+          </div>
+
+          <!-- Tegen-analyse Art. 4.6 Woo & Aarhus -->
+          <div id="wooAnalysisBox" class="rounded-xl border border-slate-200 bg-white p-3.5 text-xs leading-relaxed text-slate-700"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: VISSERIJRECHTEN, ITQ-MARKT & AUDIT-EXPORT                   -->
+    <!-- ===================================================================== -->
+    <section id="mod4" class="module-panel hidden space-y-6">
+      <div class="rounded-2xl border border-slate-200 bg-kaart p-5">
+        <h2 class="text-xl font-bold text-maritiem">Module 4: Visserijrechten, ITQ-Markt &amp; Live Audit-Rapport</h2>
+        <p class="mt-1 text-sm text-slate-600">
+          Vergelijk de vijf Nederlandse visserijtypen op hun rechtspositie (locatiegebonden vs. hoeveelheidsgebonden), simuleer de rentabiliteit onder ITQ-concentratie en exporteer het volledige auditrapport.
+        </p>
+      </div>
+
+      <!-- Filterbare Vergelijkingstabel 5 Visserijtypen -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-maritiem">Vergelijking van de 5 Nederlandse Visserijvormen</h3>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-filter="all" class="filter-btn rounded-lg bg-maritiem px-3 py-1 text-xs font-semibold text-white">Alle (5)</button>
+            <button data-filter="locatie" class="filter-btn rounded-lg border border-slate-300 bg-kaart px-3 py-1 text-xs font-semibold text-maritiem">Locatiegebonden</button>
+            <button data-filter="toegang" class="filter-btn rounded-lg border border-slate-300 bg-kaart px-3 py-1 text-xs font-semibold text-maritiem">Toegangsrecht</button>
+            <button data-filter="hoeveelheid" class="filter-btn rounded-lg border border-slate-300 bg-kaart px-3 py-1 text-xs font-semibold text-maritiem">Hoeveelheidsgebonden (ITQ)</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b-2 border-slate-200 bg-kaart text-xs uppercase tracking-wider text-slate-600">
+                <th class="p-3">Sector</th>
+                <th class="p-3">Scheepstype</th>
+                <th class="p-3">Aard van het Recht</th>
+                <th class="p-3">Effect Windparken / N2000</th>
+                <th class="p-3">Bescherming</th>
+              </tr>
+            </thead>
+            <tbody id="fisheryTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ITQ & Concentratie-simulator -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="space-y-4 rounded-2xl border border-slate-200 bg-kaart p-5 lg:col-span-5">
+          <h3 class="text-base font-bold text-maritiem border-b border-slate-200 pb-2">ITQ- &amp; Concentratie-Simulator (Biesheuvel-systeem)</h3>
+
+          <div>
+            <div class="flex justify-between text-sm font-medium">
+              <label for="inpTac">EU TAC-wijziging (vangstlimiet)</label>
+              <span id="valTac" class="font-mono font-semibold text-meekrap">-15 %</span>
+            </div>
+            <input id="inpTac" type="range" min="-40" max="30" step="5" value="-15" class="mt-1.5 w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm font-medium">
+              <label for="inpFuel">Brandstofprijsindex (basis = 100)</label>
+              <span id="valFuel" class="font-mono font-semibold text-meekrap">135</span>
+            </div>
+            <input id="inpFuel" type="range" min="70" max="180" step="5" value="135" class="mt-1.5 w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm font-medium">
+              <label for="inpLease">Quotahuurprijs (ITQ-lease per kg)</label>
+              <span id="valLease" class="font-mono font-semibold text-meekrap">€ 4.20 / kg</span>
+            </div>
+            <input id="inpLease" type="range" min="1.5" max="8.0" step="0.1" value="4.2" class="mt-1.5 w-full" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+          <!-- 1-Kotter Familiebedrijf -->
+          <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div>
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-maritiem">1-Kotter Familiebedrijf</span>
+              <h4 class="mt-2 text-base font-bold text-inkt">Exploitatieresultaat (Jaarbasis)</h4>
+              <div id="outFamProfit" class="mt-2 font-mono text-2xl font-bold text-meekrap">-€ 38.400</div>
+              <p id="outFamStatus" class="mt-2 text-xs leading-relaxed text-slate-600"></p>
+            </div>
+            <div class="mt-4 border-t border-slate-100 pt-2 text-xs text-slate-500">
+              Afhankelijk van veilingprijs, hoge marginale brandstof- en leasekosten.
+            </div>
+          </div>
+
+          <!-- Verticaal Geïntegreerde Rederij -->
+          <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div>
+              <span class="rounded-full bg-juridisch/10 px-2.5 py-0.5 text-xs font-bold text-juridisch">Verticaal Geïntegreerde Rederij</span>
+              <h4 class="mt-2 text-base font-bold text-inkt">Exploitatieresultaat (Per Schip)</h4>
+              <div id="outCorpProfit" class="mt-2 font-mono text-2xl font-bold text-juridisch">+€ 142.800</div>
+              <p id="outCorpStatus" class="mt-2 text-xs leading-relaxed text-slate-600"></p>
+            </div>
+            <div class="mt-4 border-t border-slate-100 pt-2 text-xs text-slate-500">
+              Eigen ITQ-portefeuille, schaalvoordeel, verwerking in holding &amp; interne prijsstelling.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Audit-Rapport & Export -->
+      <div class="rounded-2xl border border-slate-200 bg-kaart p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-maritiem">Live Gegenereerd Audit-Rapport (Modules 1 t/m 4)</h3>
+            <p class="text-xs text-slate-500">Automatisch bijgewerkt bij elke parameterwijziging.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnCopyMd" type="button" class="rounded-lg border border-maritiem bg-white px-3 py-1.5 text-xs font-semibold text-maritiem hover:bg-maritiem hover:text-white transition">
+              Kopieer Markdown
+            </button>
+            <button id="btnDownloadMd" type="button" class="rounded-lg bg-maritiem px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition">
+              Download audit-simulatie.md
+            </button>
+            <button id="btnDownloadJson" type="button" class="rounded-lg bg-meekrap px-3 py-1.5 text-xs font-semibold text-white hover:bg-meekrapDark transition">
+              Download state.json
+            </button>
+          </div>
+        </div>
+        <pre id="auditPreview" class="max-h-96 overflow-auto rounded-xl border border-slate-300 bg-white p-4 font-mono text-xs leading-relaxed text-inkt whitespace-pre-wrap"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-kaart py-4 text-center text-xs text-slate-500">
+    Juridisch-Maritieme Simulator &bull; Volledig client-side (HTML5 Canvas &amp; JS) &bull; Geen externe API-calls
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATIELOGICA                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. CENTRALE APPLICATIESTAAT
+    // =========================================================================
+    const state = {
+      fontSize: 17,
+      activeTab: 'mod1',
+      oslo: {
+        L: 23.5,
+        B: 6.2,
+        D: 3.1,
+        Cb: 0.58,
+        V_sup: 42,
+        deductOslo: 26,
+        distanceNM: 8.5,
+        // Berekende waarden
+        V_total: 0,
+        BRT_oslo: 0,
+        GT_london: 0,
+        K1: 0,
+        diffPct: 0,
+        verdictCode: '',
+        verdictText: ''
+      },
+      ternary: {
+        x: 0,
+        y: 1,
+        z: 1,
+        yaw: 35,
+        autoRotate: true
+      },
+      waal: {
+        shift: 45,
+        regime: 'watervast' // 'watervast' | 'kadaster'
+      },
+      didam: {
+        mededinging: false,
+        criteria: false,
+        enige: false,
+        stikstof: true,
+        verdict: ''
+      },
+      woo: {
+        date: '2026-01-13',
+        type: 'aarhus',
+        days: 42,
+        judgeRate: 250,
+        verdaging: true,
+        misbruik: true,
+        deadlineStr: '',
+        adminPenalty: 0,
+        judgePenalty: 0
+      },
+      itq: {
+        tac: -15,
+        fuel: 135,
+        lease: 4.2,
+        famProfit: 0,
+        corpProfit: 0
+      },
+      fisheryFilter: 'all'
+    };
+
+    const FISHERIES = [
+      {
+        name: 'Weervisserij',
+        cat: 'locatie',
+        ship: 'Open platbodems / werkboten (< 10 m)',
+        right: 'Locatiegebonden: pacht-/huurrecht op specifieke zandplaat (Oosterschelde)',
+        impact: 'Beperkt door verzanding & Natura 2000; geen windparken op slikken.',
+        protection: 'Sterk (contractueel / erfgoed)'
+      },
+      {
+        name: 'Mosselkwekers',
+        cat: 'locatie',
+        ship: 'Mosselkotters (30–45 m, 4 korren) & MZI-vaartuigen',
+        right: 'Locatiegebonden: huurcontract zeebodempercelen + MZI-vergunning',
+        impact: 'Hoge druk op zaadvisserij & MZI door Habitatrichtlijn (Natura 2000).',
+        protection: 'Sterk op perceel, kwetsbaar op zaad'
+      },
+      {
+        name: 'Hardervisserij',
+        cat: 'toegang',
+        ship: 'Kleine open boten, vletten & kustkottertjes (< 12 m)',
+        right: 'Toegangsrecht: beroepsvergunning + toestemming visrechthebbende',
+        impact: 'Geen EU-TAC; kwetsbaar voor kustsluitingen en bijvangstregels.',
+        protection: 'Matig / Kwetsbaar'
+      },
+      {
+        name: 'Garnalenvisserij',
+        cat: 'toegang',
+        ship: 'Garnalenkotters (GK; max. 221 kW / 300 pk, 15–24 m)',
+        right: 'Toegangsrecht: gesloten GK-vergunning + Natura 2000-vergunning',
+        impact: 'Zeer hoge druk door stikstofemissie en N2000-vergunningplicht.',
+        protection: 'Kwetsbaar (publiekrechtelijk)'
+      },
+      {
+        name: 'Quotavissers (ITQ / Biesheuvel)',
+        cat: 'hoeveelheid',
+        ship: 'Grote kotters (>221 kW), Eurokotters, Flyshooters, Trawlers',
+        right: 'Hoeveelheidsgebonden: verhandelbaar ITQ (kg vis), géén recht op zeebodem',
+        impact: 'Verlies visgronden door windparken & Noordzeeakkoord (15% sluiting).',
+        protection: 'Zwak ruimtelijk (geen schadeplicht)'
+      }
+    ];
+
+    // =========================================================================
+    // 2. HULPFUNCTIES (TOAST, EXPORT, FORMAT)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2800);
+    }
+
+    function fmtEuro(num) {
+      const sign = num < 0 ? '-' : '';
+      return sign + '€ ' + Math.abs(Math.round(num)).toLocaleString('nl-NL') + ',-';
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Bestand gedownload: ${filename}`);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Markdown gekopieerd naar klembord!');
+      } catch (e) {
+        showToast('Kopiëren mislukt in deze browser.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 3. MODULE 1: OSLO 1947 vs. LONDEN 1969 & CANVAS
+    // =========================================================================
+    function updateOslo() {
+      const o = state.oslo;
+      o.L = parseFloat(document.getElementById('inpL').value);
+      o.B = parseFloat(document.getElementById('inpB').value);
+      o.D = parseFloat(document.getElementById('inpD').value);
+      o.Cb = parseFloat(document.getElementById('inpCb').value);
+      o.V_sup = parseFloat(document.getElementById('inpSup').value);
+      o.deductOslo = parseFloat(document.getElementById('inpDeduct').value);
+      o.distanceNM = parseFloat(document.getElementById('inpDist').value);
+
+      document.getElementById('valL').textContent = `${o.L.toFixed(1)} m`;
+      document.getElementById('valB').textContent = `${o.B.toFixed(1)} m`;
+      document.getElementById('valD').textContent = `${o.D.toFixed(1)} m`;
+      document.getElementById('valCb').textContent = o.Cb.toFixed(2);
+      document.getElementById('valSup').textContent = `${o.V_sup} m³`;
+      document.getElementById('valDeduct').textContent = `${o.deductOslo} %`;
+      document.getElementById('valDist').textContent = `${o.distanceNM.toFixed(1)} NM`;
+
+      // Formules
+      const V_hull = o.L * o.B * o.D * o.Cb;
+      o.V_total = V_hull + o.V_sup;
+      const V_oslo = o.V_total * (1 - o.deductOslo / 100);
+      o.BRT_oslo = V_oslo / 2.83168;
+      o.K1 = 0.2 + 0.02 * Math.log10(Math.max(o.V_total, 1));
+      o.GT_london = o.K1 * o.V_total;
+      o.diffPct = ((o.GT_london - o.BRT_oslo) / Math.max(o.BRT_oslo, 0.01)) * 100;
+
+      document.getElementById('outVol').textContent = `${o.V_total.toFixed(1)} m³`;
+      document.getElementById('outOslo').textContent = `${o.BRT_oslo.toFixed(1)} BRT`;
+      document.getElementById('outLondon').textContent = `${o.GT_london.toFixed(1)} GT`;
+      document.getElementById('outDiff').textContent = `${o.diffPct >= 0 ? '+' : ''}${o.diffPct.toFixed(1)}%`;
+      document.getElementById('osloK1Label').textContent = `K₁ = ${o.K1.toFixed(4)}`;
+
+      // Juridische toetsing
+      const box = document.getElementById('osloVerdictBox');
+      const badge = document.getElementById('osloVerdictBadge');
+      const txt = document.getElementById('osloVerdictText');
+
+      if (o.distanceNM > 12) {
+        o.verdictCode = 'BUITEN 12-MIJLSZONE';
+        o.verdictText = `Het vaartuig bevindt zich op ${o.distanceNM.toFixed(1)} NM (buiten de 12-mijls kustzone). De 70 BRT-beperking van artikel 14, lid 3 van Verordening (EEG) nr. 171/83 is hier niet van toepassing.`;
+        box.className = 'rounded-2xl border-l-4 border-maritiem bg-kaart p-4 shadow-sm';
+        badge.className = 'inline-flex items-center rounded-full bg-maritiem px-3 py-0.5 text-xs font-bold text-white';
+      } else if (o.BRT_oslo > 70) {
+        o.verdictCode = 'OVERTREDING (> 70 BRT BINNEN 12-MIJL)';
+        o.verdictText = `Overschrijding van de 70 BRT-grens binnen de 12-mijlszone (${o.BRT_oslo.toFixed(1)} BRT volgens Verdrag van Oslo 1947). Conform Arrest I. Bout en Zonen B.V. (HvJ EG 21 maart 1985, 86 & 87/84) mogen het OM en de Arrondissementsrechtbank Middelburg strafrechtelijk handhaven op basis van de nationale meetbrief.`;
+        box.className = 'rounded-2xl border-l-4 border-meekrap bg-kaart p-4 shadow-sm';
+        badge.className = 'inline-flex items-center rounded-full bg-meekrap px-3 py-0.5 text-xs font-bold text-white';
+      } else {
+        o.verdictCode = 'CONFORM (≤ 70 BRT BINNEN 12-MIJL)';
+        let extra = o.GT_london > 70
+          ? ` Let op: volgens Londen 1969 meet dit schip ${o.GT_london.toFixed(1)} GT (> 70), wat de juridische inversie bij het ontbreken van EEG-harmonisatie illustreert.`
+          : '';
+        o.verdictText = `Het vaartuig blijft met ${o.BRT_oslo.toFixed(1)} BRT binnen de 70 BRT-grens van art. 14 lid 3 Vo. 171/83 op basis van de Nederlandse Oslo-meetbrief.${extra}`;
+        box.className = 'rounded-2xl border-l-4 border-juridisch bg-kaart p-4 shadow-sm';
+        badge.className = 'inline-flex items-center rounded-full bg-juridisch px-3 py-0.5 text-xs font-bold text-white';
+      }
+      badge.textContent = o.verdictCode;
+      txt.textContent = o.verdictText;
+
+      drawOsloCanvas();
+      updateAuditReport();
+    }
+
+    function drawOsloCanvas() {
+      const canvas = document.getElementById('canvasOslo');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = 290 * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = 290;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#F8F9FA';
+      ctx.fillRect(0, 0, W, H);
+
+      // Bovenste helft: Kustlijn & 12-mijlszone
+      const seaTop = 20;
+      const seaH = 120;
+      const coastW = 52;
+      const seaX = coastW;
+      const seaW = W - coastW - 20;
+
+      // Kust
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillRect(10, seaTop, coastW - 10, seaH);
+      ctx.fillStyle = '#2C3E50';
+      ctx.font = 'bold 11px Inter';
+      ctx.save();
+      ctx.translate(28, seaTop + seaH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.fillText('KUSTLIJN', 0, 0);
+      ctx.restore();
+
+      // Zee
+      ctx.fillStyle = '#EBF3FA';
+      ctx.fillRect(seaX, seaTop, seaW, seaH);
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.strokeRect(seaX, seaTop, seaW, seaH);
+
+      // 12-mijlsgrens (midden van 0..24 NM)
+      const x12 = seaX + (12 / 24) * seaW;
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#A31C1C';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x12, seaTop);
+      ctx.lineTo(x12, seaTop + seaH);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#A31C1C';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.textAlign = 'center';
+      ctx.fillText('12-MIJLSZONE GRENS', x12, seaTop - 5);
+
+      // Positie vaartuig
+      const shipX = seaX + (state.oslo.distanceNM / 24) * seaW;
+      const shipY = seaTop + seaH / 2;
+      const isViolation = state.oslo.distanceNM <= 12 && state.oslo.BRT_oslo > 70;
+
+      // Teken schip (eenvoudige kotter-silhouet)
+      ctx.fillStyle = isViolation ? '#A31C1C' : '#1E6F50';
+      ctx.beginPath();
+      ctx.moveTo(shipX - 18, shipY);
+      ctx.lineTo(shipX + 18, shipY);
+      ctx.lineTo(shipX + 12, shipY + 10);
+      ctx.lineTo(shipX - 14, shipY + 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(shipX - 6, shipY - 10, 12, 10);
+
+      ctx.fillStyle = '#1A1D20';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${state.oslo.distanceNM.toFixed(1)} NM`, shipX, shipY + 26);
+
+      // Onderste helft: Vergelijkingsbalken Oslo BRT vs Londen GT t.o.v. 70 BRT
+      const barTop = 175;
+      const barX = 115;
+      const barW = W - barX - 30;
+      const maxScale = Math.max(120, state.oslo.BRT_oslo * 1.15, state.oslo.GT_london * 1.15);
+
+      ctx.fillStyle = '#2C3E50';
+      ctx.font = 'bold 12px Inter';
+      ctx.textAlign = 'left';
+      ctx.fillText('Tonnagevergelijking t.o.v. 70 BRT-grens:', 12, barTop - 12);
+
+      // Balk Oslo 1947
+      const wOslo = (state.oslo.BRT_oslo / maxScale) * barW;
+      ctx.fillStyle = '#1A1D20';
+      ctx.font = '600 12px Inter';
+      ctx.fillText('Oslo 1947 (BRT)', 12, barTop + 18);
+      ctx.fillStyle = state.oslo.BRT_oslo > 70 ? '#A31C1C' : '#1E6F50';
+      ctx.fillRect(barX, barTop + 4, Math.max(4, wOslo), 22);
+      ctx.fillStyle = '#1A1D20';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.fillText(`${state.oslo.BRT_oslo.toFixed(1)} BRT`, barX + wOslo + 6, barTop + 19);
+
+      // Balk Londen 1969
+      const wLon = (state.oslo.GT_london / maxScale) * barW;
+      ctx.fillStyle = '#1A1D20';
+      ctx.font = '600 12px Inter';
+      ctx.fillText('Londen 1969 (GT)', 12, barTop + 54);
+      ctx.fillStyle = '#2C3E50';
+      ctx.fillRect(barX, barTop + 40, Math.max(4, wLon), 22);
+      ctx.fillStyle = '#1A1D20';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.fillText(`${state.oslo.GT_london.toFixed(1)} GT`, barX + wLon + 6, barTop + 55);
+
+      // 70 BRT referentielijn
+      const x70 = barX + (70 / maxScale) * barW;
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#A31C1C';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x70, barTop - 2);
+      ctx.lineTo(x70, barTop + 72);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#A31C1C';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.textAlign = 'center';
+      ctx.fillText('70 BRT', x70, barTop + 86);
+    }
+
+    // Presets Module 1
+    const PRESETS = {
+      kotter68: { L: 23.0, B: 6.1, D: 3.1, Cb: 0.56, V_sup: 40, deductOslo: 32, distanceNM: 7.5 },
+      bout1985: { L: 23.5, B: 6.2, D: 3.1, Cb: 0.57, V_sup: 38, deductOslo: 32, distanceNM: 6.0 },
+      eurokotter: { L: 24.0, B: 6.8, D: 3.6, Cb: 0.62, V_sup: 65, deductOslo: 24, distanceNM: 18.0 },
+      hoogaars: { L: 14.5, B: 4.4, D: 1.8, Cb: 0.50, V_sup: 8, deductOslo: 18, distanceNM: 2.5 }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        document.getElementById('inpL').value = p.L;
+        document.getElementById('inpB').value = p.B;
+        document.getElementById('inpD').value = p.D;
+        document.getElementById('inpCb').value = p.Cb;
+        document.getElementById('inpSup').value = p.V_sup;
+        document.getElementById('inpDeduct').value = p.deductOslo;
+        document.getElementById('inpDist').value = p.distanceNM;
+        updateOslo();
+        showToast(`Preset geladen: ${btn.textContent.trim()}`);
+      });
+    });
+
+    ['inpL', 'inpB', 'inpD', 'inpCb', 'inpSup', 'inpDeduct', 'inpDist'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateOslo);
+    });
+
+    // =========================================================================
+    // 4. MODULE 2: TERNAIRE INVERSIES ENGINE (3^3 = 27 STATEN)
+    // =========================================================================
+    function fmtTrit(v) {
+      return v === 1 ? '+1' : (v === -1 ? '-1' : '0');
+    }
+    function fmtBalChar(v) {
+      return v === 1 ? '+' : (v === -1 ? 'T' : '0');
+    }
+
+    function updateTernaryUI() {
+      const { x, y, z } = state.ternary;
+      const dec = x * 9 + y * 3 + z;
+      const invDec = -dec;
+
+      document.getElementById('outTernVec').textContent = `(${fmtTrit(x)}, ${fmtTrit(y)}, ${fmtTrit(z)})`;
+      document.getElementById('outTernBal').textContent = `Basis 3: ${fmtBalChar(x)}${fmtBalChar(y)}${fmtBalChar(z)}`;
+      document.getElementById('outTernDec').textContent = dec > 0 ? `+${dec}` : `${dec}`;
+      document.getElementById('outTernInv').textContent = `Tegenpool: ${invDec > 0 ? '+' + invDec : invDec}`;
+
+      // Highlight axis buttons
+      document.querySelectorAll('.tern-btn').forEach(btn => {
+        const ax = btn.dataset.axis;
+        const val = parseInt(btn.dataset.val, 10);
+        if (state.ternary[ax] === val) {
+          btn.className = 'tern-btn rounded-lg border border-meekrap bg-meekrap px-2 py-2 text-xs font-bold text-white transition';
+        } else {
+          btn.className = 'tern-btn rounded-lg border border-slate-300 bg-kaart px-2 py-2 text-xs font-semibold text-maritiem hover:border-meekrap transition';
+        }
+      });
+
+      const xTxt = x === 1 ? 'EU-harmonisatie (+1)' : (x === 0 ? 'Nationale bevoegdheid / terugval (0)' : 'Onrechtmatige lacune / verzwijging (-1)');
+      const yTxt = y === 1 ? 'Binnen norm / openbaar (+1)' : (y === 0 ? 'Grensgeval / inversie (0)' : 'Overschrijding / verhulling (-1)');
+      const zTxt = z === 1 ? 'Vrij / rechtmatig (+1)' : (z === 0 ? 'Prejudicieel / opschorting (0)' : 'Sanctie / dwangsom / nietig (-1)');
+
+      document.getElementById('outTernInterpretation').innerHTML =
+        `<strong>Juridische duiding staat (${dec}):</strong> Normkader = <em>${xTxt}</em>; Feitelijk = <em>${yTxt}</em>; Rechtsgevolg = <em>${zTxt}</em>.`;
+
+      renderTernaryMatrix();
+      drawTernaryCanvas();
+      updateAuditReport();
+    }
+
+    function renderTernaryMatrix() {
+      const container = document.getElementById('ternaryMatrix');
+      container.innerHTML = '';
+      const vals = [-1, 0, 1];
+      const activeDec = state.ternary.x * 9 + state.ternary.y * 3 + state.ternary.z;
+
+      for (const x of vals) {
+        for (const y of vals) {
+          for (const z of vals) {
+            const dec = x * 9 + y * 3 + z;
+            const isActive = dec === activeDec;
+            const isAntipode = dec === -activeDec && activeDec !== 0;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'rounded-lg border p-1.5 text-center font-mono text-[11px] transition ' + (
+              isActive
+                ? 'border-meekrap bg-meekrap font-bold text-white shadow'
+                : isAntipode
+                  ? 'border-maritiem bg-maritiem font-bold text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-meekrap'
+            );
+            btn.innerHTML = `<div>${fmtBalChar(x)}${fmtBalChar(y)}${fmtBalChar(z)}</div><div class="text-[10px] opacity-80">${dec > 0 ? '+' + dec : dec}</div>`;
+            btn.addEventListener('click', () => {
+              state.ternary.x = x;
+              state.ternary.y = y;
+              state.ternary.z = z;
+              updateTernaryUI();
+            });
+            container.appendChild(btn);
+          }
+        }
+      }
+    }
+
+    function drawTernaryCanvas() {
+      const canvas = document.getElementById('canvasTernary');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = 280 * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = 280;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#F8F9FA';
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W / 2;
+      const cy = H / 2;
+      const scale = Math.min(W, H) * 0.28;
+      const radY = (state.ternary.yaw * Math.PI) / 180;
+      const radX = (22 * Math.PI) / 180;
+
+      function project(x, y, z) {
+        // Rotatie om Y-as
+        const x1 = x * Math.cos(radY) - z * Math.sin(radY);
+        const z1 = x * Math.sin(radY) + z * Math.cos(radY);
+        // Rotatie om X-as
+        const y2 = y * Math.cos(radX) - z1 * Math.sin(radX);
+        const z2 = y * Math.sin(radX) + z1 * Math.cos(radX);
+        const fov = 4.5 / (4.5 + z2);
+        return { px: cx + x1 * scale * fov, py: cy - y2 * scale * fov, depth: z2 };
+      }
+
+      // Teken kubus-ribben
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1;
+      const vals = [-1, 0, 1];
+      for (const a of vals) {
+        for (const b of vals) {
+          const p1 = project(-1, a, b), p2 = project(1, a, b);
+          ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+          const p3 = project(a, -1, b), p4 = project(a, 1, b);
+          ctx.beginPath(); ctx.moveTo(p3.px, p3.py); ctx.lineTo(p4.px, p4.py); ctx.stroke();
+          const p5 = project(a, b, -1), p6 = project(a, b, 1);
+          ctx.beginPath(); ctx.moveTo(p5.px, p5.py); ctx.lineTo(p6.px, p6.py); ctx.stroke();
+        }
+      }
+
+      // Inversie-vector tussen actieve staat en tegenpool
+      const pAct = project(state.ternary.x, state.ternary.y, state.ternary.z);
+      const pInv = project(-state.ternary.x, -state.ternary.y, -state.ternary.z);
+      ctx.save();
+      ctx.strokeStyle = '#A31C1C';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pAct.px, pAct.py);
+      ctx.lineTo(pInv.px, pInv.py);
+      ctx.stroke();
+      ctx.restore();
+
+      // Verzamel en sorteer 27 knopen op diepte
+      const nodes = [];
+      for (const x of vals) {
+        for (const y of vals) {
+          for (const z of vals) {
+            const p = project(x, y, z);
+            const isAct = x === state.ternary.x && y === state.ternary.y && z === state.ternary.z;
+            const isInv = x === -state.ternary.x && y === -state.ternary.y && z === -state.ternary.z && !isAct;
+            nodes.push({ ...p, isAct, isInv, x, y, z });
+          }
+        }
+      }
+      nodes.sort((a, b) => b.depth - a.depth);
+
+      for (const n of nodes) {
+        ctx.beginPath();
+        const r = n.isAct ? 8.5 : (n.isInv ? 7 : 3.5);
+        ctx.arc(n.px, n.py, r, 0, Math.PI * 2);
+        ctx.fillStyle = n.isAct ? '#A31C1C' : (n.isInv ? '#2C3E50' : '#94A3B8');
+        ctx.fill();
+        if (n.isAct || n.isInv) {
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+    }
+
+    document.querySelectorAll('.tern-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.ternary[btn.dataset.axis] = parseInt(btn.dataset.val, 10);
+        updateTernaryUI();
+      });
+    });
+
+    document.getElementById('btnTernInvert').addEventListener('click', () => {
+      state.ternary.x = -state.ternary.x;
+      state.ternary.y = -state.ternary.y;
+      state.ternary.z = -state.ternary.z;
+      updateTernaryUI();
+      showToast('Ternaire inversie (x → -x) uitgevoerd');
+    });
+
+    document.getElementById('btnTernShift').addEventListener('click', () => {
+      const shift = v => (v === 1 ? -1 : v + 1);
+      state.ternary.x = shift(state.ternary.x);
+      state.ternary.y = shift(state.ternary.y);
+      state.ternary.z = shift(state.ternary.z);
+      updateTernaryUI();
+      showToast('Cyclische shift (mod 3) uitgevoerd');
+    });
+
+    document.getElementById('btnSyncMod1').addEventListener('click', () => {
+      state.ternary.x = 0; // Nationale bevoegdheid (Oslo 1947)
+      state.ternary.y = state.oslo.BRT_oslo <= 70 ? 1 : -1;
+      state.ternary.z = (state.oslo.distanceNM <= 12 && state.oslo.BRT_oslo > 70) ? -1 : 1;
+      updateTernaryUI();
+      showToast('Ternaire staat gesynchroniseerd met Module 1 (Oslo)');
+    });
+
+    document.getElementById('btnSyncMod3').addEventListener('click', () => {
+      state.ternary.x = state.woo.misbruik ? -1 : 1;
+      state.ternary.y = state.woo.type === 'aarhus' ? 1 : 0;
+      state.ternary.z = state.woo.adminPenalty > 0 ? -1 : 1;
+      updateTernaryUI();
+      showToast('Ternaire staat gesynchroniseerd met Module 3 (Woo/Didam)');
+    });
+
+    document.getElementById('inpCubeYaw').addEventListener('input', e => {
+      state.ternary.yaw = parseFloat(e.target.value);
+      drawTernaryCanvas();
+    });
+
+    document.getElementById('btnCubeRotate').addEventListener('click', e => {
+      state.ternary.autoRotate = !state.ternary.autoRotate;
+      e.target.textContent = `Auto-rotatie: ${state.ternary.autoRotate ? 'AAN' : 'UIT'}`;
+    });
+
+    // Animatielus voor 3D-kubus (alleen als Module 2 actief is)
+    function animateCube() {
+      if (state.activeTab === 'mod2' && state.ternary.autoRotate) {
+        state.ternary.yaw = (state.ternary.yaw + 0.4) % 360;
+        document.getElementById('inpCubeYaw').value = Math.round(state.ternary.yaw);
+        drawTernaryCanvas();
+      }
+      requestAnimationFrame(animateCube);
+    }
+
+    // =========================================================================
+    // 5. MODULE 3: WOO-, WAAL-ARREST & DIDAM-ARREST
+    // =========================================================================
+    function updateWaal() {
+      state.waal.shift = parseInt(document.getElementById('inpRiverShift').value, 10);
+      document.getElementById('valRiverShift').textContent = `${state.waal.shift >= 0 ? '+' : ''}${state.waal.shift} m`;
+
+      const isWatervast = state.waal.regime === 'watervast';
+      document.getElementById('btnRegimeWatervast').className = isWatervast
+        ? 'rounded-xl border-2 border-meekrap bg-meekrap px-3 py-2 text-xs font-bold text-white transition'
+        : 'rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-maritiem transition';
+      document.getElementById('btnRegimeKadaster').className = !isWatervast
+        ? 'rounded-xl border-2 border-meekrap bg-meekrap px-3 py-2 text-xs font-bold text-white transition'
+        : 'rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-maritiem transition';
+
+      const badge = document.getElementById('waalRegimeBadge');
+      const box = document.getElementById('waalVerdictBox');
+      if (isWatervast) {
+        badge.textContent = 'Watervast Visrecht (HR 2022)';
+        badge.className = 'rounded-full bg-juridisch px-2.5 py-0.5 text-xs font-semibold text-white';
+        box.className = 'rounded-xl border-l-4 border-juridisch bg-white p-3.5 text-sm leading-relaxed text-inkt shadow-sm';
+        box.innerHTML = `<strong>Conclusie (Waal-arrest, HR 15 juli 2022):</strong> Ondanks een geulverlegging van <strong>${state.waal.shift} m</strong> blijft het oud-vaderlandse visrecht <em>watervast</em> verbonden aan het verplaatste water. De overheid kan zich niet enkel op haar publiek gezag beroepen zonder historische eigendomstitel.`;
+      } else {
+        badge.textContent = 'Statisch Kadaster (Negatief Stelsel)';
+        badge.className = 'rounded-full bg-meekrap px-2.5 py-0.5 text-xs font-semibold text-white';
+        box.className = 'rounded-xl border-l-4 border-meekrap bg-white p-3.5 text-sm leading-relaxed text-inkt shadow-sm';
+        const lost = Math.abs(state.waal.shift) > 40 ? 'valt grotendeels droog / buiten de geul' : 'wijkt deels af van de actuele vaargeul';
+        box.innerHTML = `<strong>Conclusie (Statische perceelgrens):</strong> Bij een rigide kadastrale benadering (${state.waal.shift} m verschuiving) ${lost}. Omdat het Nederlandse Kadaster een <em>negatief stelsel</em> kent, vormt de kadastrale kaart echter géén sluitend bewijs tegen het voortbestaan van oude zakelijke visrechten.`;
+      }
+
+      drawWaalCanvas();
+      updateAuditReport();
+    }
+
+    function drawWaalCanvas() {
+      const canvas = document.getElementById('canvasWaal');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = 250 * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = 250;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#F1F5F9';
+      ctx.fillRect(0, 0, W, H);
+
+      const midY = H / 2;
+      const shiftPx = (state.waal.shift / 100) * 65;
+
+      // Oorspronkelijke rivierbedding (stippellijn)
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(20, midY - 35, W - 40, 70);
+      ctx.restore();
+      ctx.fillStyle = '#64748B';
+      ctx.font = '11px Inter';
+      ctx.fillText('Oorspronkelijke geul (1832)', 26, midY - 40);
+
+      // Verlegde rivier/geul
+      ctx.fillStyle = '#BFDBFE';
+      ctx.beginPath();
+      ctx.moveTo(20, midY - 35 + shiftPx * 0.4);
+      ctx.bezierCurveTo(W * 0.35, midY - 35 + shiftPx, W * 0.65, midY - 35 + shiftPx, W - 20, midY - 35 + shiftPx * 0.4);
+      ctx.lineTo(W - 20, midY + 35 + shiftPx * 0.4);
+      ctx.bezierCurveTo(W * 0.65, midY + 35 + shiftPx, W * 0.35, midY + 35 + shiftPx, 20, midY + 35 + shiftPx * 0.4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#2563EB';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Visrecht-zone
+      const zoneW = 140;
+      const zoneX = W / 2 - zoneW / 2;
+      const zoneY = state.waal.regime === 'watervast' ? (midY - 26 + shiftPx * 0.85) : (midY - 26);
+
+      ctx.fillStyle = state.waal.regime === 'watervast' ? 'rgba(30, 111, 80, 0.35)' : 'rgba(163, 28, 28, 0.28)';
+      ctx.strokeStyle = state.waal.regime === 'watervast' ? '#1E6F50' : '#A31C1C';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(zoneX, zoneY, zoneW, 52);
+      ctx.strokeRect(zoneX, zoneY, zoneW, 52);
+
+      ctx.fillStyle = '#1A1D20';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.waal.regime === 'watervast' ? 'WATERVAST VISRECHT' : 'STATISCH PERCEEL', W / 2, zoneY + 30);
+    }
+
+    document.getElementById('inpRiverShift').addEventListener('input', updateWaal);
+    document.getElementById('btnRegimeWatervast').addEventListener('click', () => { state.waal.regime = 'watervast'; updateWaal(); });
+    document.getElementById('btnRegimeKadaster').addEventListener('click', () => { state.waal.regime = 'kadaster'; updateWaal(); });
+
+    // Didam-toetser
+    function updateDidam() {
+      const d = state.didam;
+      d.mededinging = document.getElementById('chkDidamMededinging').checked;
+      d.criteria = document.getElementById('chkDidamCriteria').checked;
+      d.enige = document.getElementById('chkDidamEnige').checked;
+      d.stikstof = document.getElementById('chkDidamStikstof').checked;
+
+      const box = document.getElementById('didamVerdictBox');
+      const title = document.getElementById('didamVerdictTitle');
+      const txt = document.getElementById('didamVerdictText');
+
+      if ((d.mededinging && d.criteria) || d.enige) {
+        d.verdict = 'RECHTMATIG (CONFORM DIDAM-ARREST)';
+        box.className = 'rounded-xl border-l-4 border-juridisch bg-white p-4 shadow-sm';
+        title.className = 'text-sm font-bold text-juridisch';
+        txt.textContent = d.enige
+          ? 'Onderhandse gunning aan één serieuze gegadigde is vooraf gemotiveerd gepubliceerd. Voldoet aan het transparantie- en gelijkheidsbeginsel.'
+          : 'Openbare mededingingsruimte en objectieve selectiecriteria zijn geborgd. De uitgifte voldoet aan HR 26 november 2021 (Didam).';
+      } else if (d.mededinging || d.criteria) {
+        d.verdict = 'AANTASTBAAR (ONVOLLEDIGE TRANSPARANTIE)';
+        box.className = 'rounded-xl border-l-4 border-amber-500 bg-white p-4 shadow-sm';
+        title.className = 'text-sm font-bold text-amber-700';
+        txt.textContent = 'Slechts een deel van de Didam-vereisten is ingevuld. Belanghebbenden kunnen de pachtuitgifte aanvechten wegens onvoldoende gelijke kansen.';
+      } else {
+        d.verdict = 'ONRECHTMATIG (SCHENDING GELIJKHEIDSBEGINSEL)';
+        box.className = 'rounded-xl border-l-4 border-meekrap bg-white p-4 shadow-sm';
+        title.className = 'text-sm font-bold text-meekrap';
+        txt.textContent = `Onderhandse gunning zonder mededingingsruimte of voorafgaande Didam-publicatie is in strijd met art. 3:14 BW en het gelijkheidsbeginsel.${d.stikstof ? ' De koppeling met schaarse stikstof-/Natura 2000-ruimte verzwaart de transparantieplicht.' : ''}`;
+      }
+      title.textContent = d.verdict;
+      updateAuditReport();
+    }
+
+    ['chkDidamMededinging', 'chkDidamCriteria', 'chkDidamEnige', 'chkDidamStikstof'].forEach(id => {
+      document.getElementById(id).addEventListener('change', updateDidam);
+    });
+
+    // Woo & Dwangsom-calculator
+    function updateWoo() {
+      const w = state.woo;
+      w.date = document.getElementById('inpWooDate').value || '2026-01-13';
+      w.type = document.getElementById('selWooType').value;
+      w.days = parseInt(document.getElementById('inpWooDays').value, 10);
+      w.judgeRate = parseInt(document.getElementById('inpJudgePenalty').value, 10);
+      w.verdaging = document.getElementById('chkWooVerdaging').checked;
+      w.misbruik = document.getElementById('chkWooMisbruik').checked;
+
+      document.getElementById('valWooDays').textContent = `${w.days} dagen`;
+      document.getElementById('valJudgePenalty').textContent = `€ ${w.judgeRate} / dag`;
+
+      // Beslistermijn: 4 weken + optioneel 2 weken verdaging
+      const start = new Date(w.date);
+      const addDays = w.verdaging ? 42 : 28;
+      const deadline = new Date(start.getTime() + addDays * 86400000);
+      w.deadlineStr = deadline.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
+      document.getElementById('outWooDeadline').textContent = w.deadlineStr;
+
+      // Exacte berekening Art. 4:17 Awb:
+      // Eerste 14 dagen: € 23/dag; dagen 15-28: € 35/dag; dagen 29-42: € 45/dag (max € 1.442)
+      const d1 = Math.min(w.days, 14);
+      const d2 = Math.min(Math.max(w.days - 14, 0), 14);
+      const d3 = Math.min(Math.max(w.days - 28, 0), 14);
+      w.adminPenalty = d1 * 23 + d2 * 35 + d3 * 45;
+      document.getElementById('outPenaltyAdmin').textContent = fmtEuro(w.adminPenalty);
+
+      // Rechterlijke dwangsom (art. 8:55d Awb) over dagen na 14-dagen hersteltermijn
+      const judgeDays = Math.max(w.days - 14, 0);
+      w.judgePenalty = judgeDays * w.judgeRate;
+      document.getElementById('outPenaltyJudge').textContent = fmtEuro(w.judgePenalty);
+      document.getElementById('outPenaltyJudgeSub').textContent = `${judgeDays} dgn na 14-dgn termijn`;
+
+      // Juridische analyse Woo / Aarhus / Art. 4.6
+      let analysis = '';
+      if (w.type === 'aarhus') {
+        analysis += `<strong>Verdrag van Aarhus &amp; Art. 5.1 lid 5 Woo:</strong> Milieu- en emissiegegevens kennen een verzwaard openbaarheidsregime; weigeringsgronden worden zeer restrictief uitgelegd. `;
+      } else if (w.type === 'pacht') {
+        analysis += `<strong>Pacht- &amp; Didam-transparantie:</strong> Openbaarmaking van pachtleggers en gunningsbesluiten raakt de kern van democratische controle op schaarse publieke rechten. `;
+      } else {
+        analysis += `<strong>Privacy-uitzondering (art. 5.1 lid 2 sub e Woo):</strong> Persoonsgegevens van derden mogen worden geanonimiseerd, maar rechtvaardigen geen integrale weigering van het document. `;
+      }
+
+      if (w.misbruik) {
+        analysis += `<br><span class="text-meekrap font-semibold">Tegen-analyse art. 4.6 Woo (Misbruik van recht):</span> Conform <strong>art. 4.1 lid 3 Woo (doelneutraliteit)</strong> hoeft de verzoeker geen belang te stellen. Vaste jurisprudentie van de Raad van State (o.a. ECLI:NL:RVS:2023:491) hanteert een zeer hoge drempel: een kritische houding of juridisch geschil levert géén misbruik op.`;
+      }
+      document.getElementById('wooAnalysisBox').innerHTML = analysis;
+      updateAuditReport();
+    }
+
+    ['inpWooDate', 'selWooType', 'inpWooDays', 'inpJudgePenalty', 'chkWooVerdaging', 'chkWooMisbruik'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateWoo);
+      document.getElementById(id).addEventListener('change', updateWoo);
+    });
+
+    // =========================================================================
+    // 6. MODULE 4: VISSERIJRECHTEN, ITQ-SIMULATOR & AUDIT-EXPORT
+    // =========================================================================
+    function renderFisheryTable() {
+      const tbody = document.getElementById('fisheryTableBody');
+      tbody.innerHTML = '';
+      const filtered = state.fisheryFilter === 'all'
+        ? FISHERIES
+        : FISHERIES.filter(f => f.cat === state.fisheryFilter);
+
+      filtered.forEach(f => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-kaart transition';
+        tr.innerHTML = `
+          <td class="p-3 font-bold text-maritiem">${f.name}</td>
+          <td class="p-3 text-xs text-slate-700">${f.ship}</td>
+          <td class="p-3 text-xs text-slate-700">${f.right}</td>
+          <td class="p-3 text-xs text-slate-700">${f.impact}</td>
+          <td class="p-3 text-xs font-semibold ${f.cat === 'locatie' ? 'text-juridisch' : 'text-meekrap'}">${f.protection}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.fisheryFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = b.dataset.filter === state.fisheryFilter
+            ? 'filter-btn rounded-lg bg-maritiem px-3 py-1 text-xs font-semibold text-white'
+            : 'filter-btn rounded-lg border border-slate-300 bg-kaart px-3 py-1 text-xs font-semibold text-maritiem';
+        });
+        renderFisheryTable();
+      });
+    });
+
+    function updateITQ() {
+      const q = state.itq;
+      q.tac = parseInt(document.getElementById('inpTac').value, 10);
+      q.fuel = parseInt(document.getElementById('inpFuel').value, 10);
+      q.lease = parseFloat(document.getElementById('inpLease').value);
+
+      document.getElementById('valTac').textContent = `${q.tac >= 0 ? '+' : ''}${q.tac} %`;
+      document.getElementById('valFuel').textContent = `${q.fuel}`;
+      document.getElementById('valLease').textContent = `€ ${q.lease.toFixed(2)} / kg`;
+
+      // Gestileerd exploitatiemodel per kotter (jaarbasis)
+      const baseCatchKg = 90000 * (1 + q.tac / 100);
+      const revFam = baseCatchKg * 6.50;
+      const fuelCostFam = 195000 * (q.fuel / 100);
+      const leaseCostFam = (baseCatchKg * 0.35) * q.lease; // 35% bijgehuurd quotum
+      const fixedFam = 185000;
+      q.famProfit = revFam - fuelCostFam - leaseCostFam - fixedFam;
+
+      // Verticaal geïntegreerde rederij (eigen ITQ, 15% lagere brandstof/vaste kosten, ketenmarge)
+      const revCorp = baseCatchKg * 7.10;
+      const fuelCostCorp = 165000 * (q.fuel / 100);
+      const leaseCostCorp = (baseCatchKg * 0.05) * q.lease;
+      const fixedCorp = 160000;
+      q.corpProfit = revCorp - fuelCostCorp - leaseCostCorp - fixedCorp;
+
+      const elFam = document.getElementById('outFamProfit');
+      elFam.textContent = (q.famProfit >= 0 ? '+' : '') + fmtEuro(q.famProfit);
+      elFam.className = `mt-2 font-mono text-2xl font-bold ${q.famProfit >= 0 ? 'text-juridisch' : 'text-meekrap'}`;
+      document.getElementById('outFamStatus').textContent = q.famProfit < 0
+        ? 'Onder de rentabiliteitsdrempel: hoge kans op sanering of verkoop van ITQ aan grote rederijen.'
+        : 'Positief bedrijfsresultaat, maar kwetsbaar voor verdere TAC-reductie of brandstofpieken.';
+
+      const elCorp = document.getElementById('outCorpProfit');
+      elCorp.textContent = (q.corpProfit >= 0 ? '+' : '') + fmtEuro(q.corpProfit);
+      elCorp.className = `mt-2 font-mono text-2xl font-bold ${q.corpProfit >= 0 ? 'text-juridisch' : 'text-meekrap'}`;
+      document.getElementById('outCorpStatus').textContent = q.corpProfit >= 0
+        ? 'Winstgevend door eigen ITQ-bezit, schaalvoordeel en verticale integratie in de keten.'
+        : 'Zelfs bij schaalvoordeel staat de marge onder druk door extreme TAC-krimp of brandstofkosten.';
+
+      updateAuditReport();
+    }
+
+    ['inpTac', 'inpFuel', 'inpLease'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateITQ);
+    });
+
+    // =========================================================================
+    // 7. AUDIT-RAPPORT & EXPORT (MARKDOWN & JSON)
+    // =========================================================================
+    function buildMarkdownReport() {
+      const o = state.oslo;
+      const t = state.ternary;
+      const tDec = t.x * 9 + t.y * 3 + t.z;
+      const w = state.woo;
+      return `# Juridisch-Maritiem Auditrapport (Simulator-Export)
+Gegenereerd op: ${new Date().toLocaleString('nl-NL')}
+
+## 1. Oslo 1947 vs. Londen 1969 & 12-Mijlszone (Bout & Zonen, 1985)
+- **Scheepsdimensies:** L = ${o.L} m | B = ${o.B} m | D = ${o.D} m | Cb = ${o.Cb} | Opbouw = ${o.V_sup} m³
+- **Bruto inhoud (V):** ${o.V_total.toFixed(1)} m³
+- **Oslo 1947 (BRT):** ${o.BRT_oslo.toFixed(1)} BRT (aftrek ${o.deductOslo}%)
+- **Londen 1969 (GT):** ${o.GT_london.toFixed(1)} GT (K1 = ${o.K1.toFixed(4)}, verschil ${o.diffPct.toFixed(1)}%)
+- **Positie:** ${o.distanceNM.toFixed(1)} NM uit de kust
+- **Juridisch oordeel:** ${o.verdictCode} — ${o.verdictText}
+
+## 2. Ternaire Inversies Engine (3³ = 27 Staten)
+- **Actieve Vector (X, Y, Z):** (${fmtTrit(t.x)}, ${fmtTrit(t.y)}, ${fmtTrit(t.z)})
+- **Gebalanceerde Basis-3:** ${fmtBalChar(t.x)}${fmtBalChar(t.y)}${fmtBalChar(t.z)} (Decimaal: ${tDec > 0 ? '+' + tDec : tDec} | Tegenpool: ${-tDec > 0 ? '+' + (-tDec) : -tDec})
+
+## 3. Woo-, Waal-arrest & Didam-arrest ("De Juridische Tang")
+- **Waal-arrest (HR 15 juli 2022):** Geulverlegging ${state.waal.shift} m | Regime: ${state.waal.regime === 'watervast' ? 'Watervast visrecht' : 'Statisch Kadaster'}
+- **Didam-arrest (HR 26 nov 2021):** ${state.didam.verdict}
+- **Woo-procedure:** Indiening ${w.date} | Uiterste beslistermijn: ${w.deadlineStr} | Informatietype: ${w.type}
+- **Bestuurlijke dwangsom (art. 4:17 Awb):** ${fmtEuro(w.adminPenalty)} (${w.days} dagen na ingebrekestelling)
+- **Rechterlijke dwangsom (art. 8:55d Awb):** ${fmtEuro(w.judgePenalty)} (€ ${w.judgeRate}/dag)
+- **Beroep op art. 4.6 Woo (Misbruik):** ${w.misbruik ? 'Ja (weersproken via doelneutraliteit art. 4.1 lid 3 Woo)' : 'Nee'}
+
+## 4. ITQ-Markt & Concentratie-effecten
+- **Parameters:** TAC ${state.itq.tac}% | Brandstofindex ${state.itq.fuel} | Quotahuur € ${state.itq.lease.toFixed(2)}/kg
+- **1-Kotter Familiebedrijf:** ${fmtEuro(state.itq.famProfit)} / jaar
+- **Verticaal Geïntegreerde Rederij:** ${fmtEuro(state.itq.corpProfit)} / jaar per schip
+`;
+    }
+
+    function updateAuditReport() {
+      const pre = document.getElementById('auditPreview');
+      if (pre) pre.textContent = buildMarkdownReport();
+    }
+
+    document.getElementById('btnCopyMd').addEventListener('click', () => copyTextFallback(buildMarkdownReport()));
+    document.getElementById('btnDownloadMd').addEventListener('click', () => downloadFile('audit-simulatie.md', buildMarkdownReport(), 'text/markdown;charset=utf-8'));
+    document.getElementById('btnDownloadJson').addEventListener('click', () => downloadFile('state.json', JSON.stringify(state, null, 2), 'application/json;charset=utf-8'));
+    document.getElementById('btnHeaderExportMd').addEventListener('click', () => downloadFile('audit-simulatie.md', buildMarkdownReport(), 'text/markdown;charset=utf-8'));
+    document.getElementById('btnHeaderExportJson').addEventListener('click', () => downloadFile('state.json', JSON.stringify(state, null, 2), 'application/json;charset=utf-8'));
+
+    // =========================================================================
+    // 8. NAVIGATIE, TYPOGRAFIE (A-/A+) & INITIALISATIE
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        state.activeTab = target;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.module-panel').forEach(p => {
+          p.classList.toggle('hidden', p.id !== target);
+        });
+        // Herteken canvassen zodra tab zichtbaar is
+        if (target === 'mod1') drawOsloCanvas();
+        if (target === 'mod2') drawTernaryCanvas();
+        if (target === 'mod3') drawWaalCanvas();
+      });
+    });
+
+    function setRootFontSize(px) {
+      state.fontSize = Math.max(15, Math.min(22, px));
+      document.documentElement.style.fontSize = `${state.fontSize}px`;
+      document.getElementById('fontSizeLabel').textContent = `${state.fontSize}px`;
+    }
+    document.getElementById('btnFontDec').addEventListener('click', () => setRootFontSize(state.fontSize - 1));
+    document.getElementById('btnFontInc').addEventListener('click', () => setRootFontSize(state.fontSize + 1));
+
+    window.addEventListener('resize', () => {
+      if (state.activeTab === 'mod1') drawOsloCanvas();
+      if (state.activeTab === 'mod2') drawTernaryCanvas();
+      if (state.activeTab === 'mod3') drawWaalCanvas();
+    });
+
+    window.addEventListener('load', () => {
+      updateOslo();
+      updateTernaryUI();
+      updateWaal();
+      updateDidam();
+      updateWoo();
+      renderFisheryTable();
+      updateITQ();
+      requestAnimationFrame(animateCube);
+    });
+  </script>
+</body>
+</html>
