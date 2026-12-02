@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RADAR LOVE // Nachtrit &amp; Visueel Tableau</title>
+  <style>
+    /* =========================================================================
+       Design Tokens: Hoog-contrast Art Deco / Houtsnede
+       Helder wit (#FFFFFF), Diepzwart (#111111), Zeeuws meekrap-rood (#A31C1C)
+       ========================================================================= */
+    :root {
+      --bg: #ffffff;
+      --ink: #111111;
+      --muted: #4a4a4a;
+      --accent: #a31c1c;
+      --accent-soft: #fdf2f2;
+      --surface: #f7f7f7;
+      --border: 2px solid #111111;
+      --font-size: 19px;
+      --radius: 4px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       Header & Navigatie
+       ========================================================================= */
+    header {
+      border-bottom: 4px solid var(--ink);
+      background: var(--bg);
+      padding: 1.25rem 1.5rem;
+      position: relative;
+    }
+
+    header::after {
+      content: "";
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -8px;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.9em;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-dot {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      margin: 0.25rem 0 0 0;
+      font-size: 0.85em;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    /* =========================================================================
+       Knoppen & Interactieve Elementen
+       ========================================================================= */
+    button, .btn-link, .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: inherit;
+      font-size: 0.82em;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.55rem 0.95rem;
+      min-height: 44px;
+      border: var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    button:hover, .btn-link:hover, .file-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    button:active, .btn-link:active, .file-btn:active {
+      transform: translateY(1px);
+    }
+
+    button.active, .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.active:hover, .btn-accent:hover {
+      background: #7f1414;
+      border-color: #7f1414;
+      color: #ffffff;
+    }
+
+    .btn-group {
+      display: inline-flex;
+    }
+
+    .btn-group button {
+      border-radius: 0;
+      margin-left: -2px;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .btn-group button:first-child {
+      margin-left: 0;
+      border-top-left-radius: var(--radius);
+      border-bottom-left-radius: var(--radius);
+    }
+
+    .btn-group button:last-child {
+      border-top-right-radius: var(--radius);
+      border-bottom-right-radius: var(--radius);
+    }
+
+    /* =========================================================================
+       Hoofdlayout & Secties
+       ========================================================================= */
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.25rem;
+    }
+
+    .panel {
+      border: var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 1.4rem;
+      position: relative;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.15em;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .panel-tag {
+      font-size: 0.74em;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.6rem;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: var(--radius);
+    }
+
+    /* =========================================================================
+       Sectie 1: Hero / Art Deco Grafisch Tableau
+       ========================================================================= */
+    .tableau-stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .tableau-stage.split-view {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 860px) {
+      .tableau-stage.split-view {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tableau-frame {
+      position: relative;
+      border: 3px solid var(--ink);
+      background: #111111;
+      overflow: hidden;
+      border-radius: var(--radius);
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tableau-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tableau-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Snelheidslijnen animatie (standaard UIT) */
+    .speed-lines-group {
+      transform: translateX(0);
+    }
+
+    .animate-speed .speed-lines-group {
+      animation: speedRush 0.588s linear infinite; /* ~102 BPM */
+    }
+
+    .animate-speed .stars-group {
+      animation: starPulse 1.176s ease-in-out infinite alternate;
+    }
+
+    @keyframes speedRush {
+      0% { transform: translateX(0px); }
+      100% { transform: translateX(-48px); }
+    }
+
+    @keyframes starPulse {
+      0% { opacity: 0.65; }
+      100% { opacity: 1; }
+    }
+
+    /* Transparante meekrap-rode Radar-Sweep Overlay (standaard UIT) */
+    .radar-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .radar-overlay.active {
+      display: block;
+    }
+
+    .radar-overlay::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 150%;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      background: conic-gradient(
+        from 0deg,
+        rgba(163, 28, 28, 0.52) 0deg,
+        rgba(163, 28, 28, 0.14) 36deg,
+        rgba(163, 28, 28, 0) 68deg,
+        rgba(163, 28, 28, 0) 360deg
+      );
+      animation: overlaySweep 2.35s linear infinite;
+    }
+
+    .radar-overlay::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at center, transparent 18%, rgba(163, 28, 28, 0.35) 18.4%, transparent 18.8%),
+        radial-gradient(circle at center, transparent 36%, rgba(163, 28, 28, 0.35) 36.4%, transparent 36.8%),
+        radial-gradient(circle at center, transparent 54%, rgba(163, 28, 28, 0.35) 54.4%, transparent 54.8%);
+    }
+
+    @keyframes overlaySweep {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .tableau-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .status-note {
+      font-size: 0.8em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       Sectie 2: Dual YouTube Video Deck
+       ========================================================================= */
+    .video-deck {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .video-deck.focus-mode {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 960px) {
+      .video-deck {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .video-card {
+      border: var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .video-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 0.7rem;
+    }
+
+    .video-meta h3 {
+      margin: 0;
+      font-size: 1.05em;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .video-channel {
+      font-size: 0.8em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    .embed-16-9 {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 2px solid var(--ink);
+      background: #111111;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .embed-9-16-wrap {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .embed-9-16 {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 9 / 16;
+      border: 2px solid var(--ink);
+      background: #111111;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .timestamps-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .ts-btn {
+      font-size: 0.78em;
+      padding: 0.45rem 0.75rem;
+      text-transform: none;
+      letter-spacing: 0.01em;
+      font-weight: 700;
+    }
+
+    .ts-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .ts-btn:hover .ts-time, .ts-btn.active .ts-time {
+      color: #ffffff;
+    }
+
+    .video-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.5rem;
+      border-top: 1px solid #d4d4d4;
+    }
+
+    /* =========================================================================
+       Sectie 3: Interactieve Radar-Oscilloscoop & Groove-Simulator
+       ========================================================================= */
+    .radar-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 460px) 1fr;
+      gap: 1.75rem;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .radar-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .radar-canvas-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #radarCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .radar-controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .bpm-box {
+      border: var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      background: var(--surface);
+    }
+
+    .bpm-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+    }
+
+    .bpm-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.55em;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .blip-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .blip-item {
+      border: 2px solid var(--ink);
+      border-left: 6px solid var(--accent);
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78em;
+      font-weight: 800;
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* =========================================================================
+       Footer
+       ========================================================================= */
+    footer {
+      border-top: 3px solid var(--ink);
+      padding: 1.25rem 1.5rem 2rem 1.5rem;
+      max-width: 1320px;
+      margin: 0 auto;
+      font-size: 0.82em;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       1. HEADER
+       ======================================================================= -->
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1 class="brand-title"><span class="brand-dot" aria-hidden="true"></span>RADAR LOVE</h1>
+        <p class="brand-sub">Golden Earring &middot; 04:30 Nachtrit &amp; Visueel Tableau</p>
+      </div>
+      <div class="header-controls">
+        <div class="btn-group" role="group" aria-label="Tekstgrootte aanpassen">
+          <button id="btnFontMinus" type="button" title="Kleiner lettertype">A-</button>
+          <button id="btnFontReset" type="button" title="Standaard 19px">A+</button>
+          <button id="btnFontPlus" type="button" title="Groter lettertype">A++</button>
+        </div>
+        <button id="btnLayoutMode" type="button" title="Schakel tussen Naast elkaar en Focus">
+          Layout: Naast elkaar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- =====================================================================
+         2. HERO / GRAFISCH TABLEAU (Art Deco SVG + Eigen Afbeelding Laden)
+         ===================================================================== -->
+    <section class="panel" aria-label="Grafisch Tableau">
+      <div class="panel-header">
+        <h2 class="panel-title">01 // Grafisch Tableau — Art Deco Nachtrit</h2>
+        <span class="panel-tag">Zwart-Wit &amp; Meekrap</span>
+      </div>
+
+      <div id="tableauStage" class="tableau-stage">
+        <!-- Art Deco SVG-kader -->
+        <div id="svgFrame" class="tableau-frame">
+          <svg viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zwart-witte Art Deco houtsnede van een nachtelijke autorit met twee profielen met zonnebril en golvend haar">
+            <defs>
+              <!-- Zwart-wit golvend haarpatroon -->
+              <pattern id="waveHair" width="96" height="32" patternUnits="userSpaceOnUse">
+                <path d="M 0 10 Q 24 0 48 10 T 96 10" fill="none" stroke="#ffffff" stroke-width="6" />
+                <path d="M 0 24 Q 24 14 48 24 T 96 24" fill="none" stroke="#ffffff" stroke-width="5" />
+              </pattern>
+            </defs>
+
+            <!-- Zwarte nachtlucht -->
+            <rect x="0" y="0" width="1200" height="675" fill="#111111" />
+
+            <!-- Sterrenhemel & Volle Maan -->
+            <g class="stars-group" fill="#ffffff">
+              <circle cx="95" cy="68" r="3.5" />
+              <circle cx="215" cy="48" r="4.5" />
+              <circle cx="340" cy="82" r="3" />
+              <circle cx="480" cy="54" r="4" />
+              <circle cx="620" cy="72" r="3.5" />
+              <circle cx="770" cy="44" r="4.5" />
+              <circle cx="910" cy="78" r="3" />
+              <circle cx="1065" cy="58" r="4" />
+              <circle cx="1140" cy="110" r="3.5" />
+              <circle cx="150" cy="128" r="3" />
+              <circle cx="1010" cy="135" r="3" />
+              <!-- Maan rechtsboven bij voorruit -->
+              <circle cx="900" cy="215" r="44" fill="#ffffff" />
+            </g>
+
+            <!-- Horizontale Art Deco snelheidslijnen rechts buiten de auto -->
+            <g class="speed-lines-group" stroke="#ffffff" stroke-width="4">
+              <line x1="990" y1="155" x2="1240" y2="155" />
+              <line x1="1005" y1="175" x2="1240" y2="175" />
+              <line x1="1020" y1="195" x2="1240" y2="195" />
+              <line x1="1032" y1="215" x2="1240" y2="215" />
+              <line x1="1044" y1="235" x2="1240" y2="235" />
+              <line x1="1056" y1="255" x2="1240" y2="255" />
+              <line x1="1068" y1="275" x2="1240" y2="275" />
+              <line x1="1080" y1="295" x2="1240" y2="295" />
+              <line x1="1090" y1="315" x2="1240" y2="315" />
+              <line x1="1100" y1="335" x2="1240" y2="335" />
+              <line x1="1108" y1="355" x2="1240" y2="355" />
+              <line x1="1116" y1="375" x2="1240" y2="375" />
+              <line x1="1122" y1="395" x2="1240" y2="395" />
+              <line x1="1128" y1="415" x2="1240" y2="415" />
+              <line x1="1132" y1="435" x2="1240" y2="435" />
+            </g>
+
+            <!-- Buitenframe van de auto (Art Deco dak & A-stijl) -->
+            <path d="M 0 118 L 930 118 Q 975 118 995 162 L 1095 450 L 1095 570 L 0 570 Z" fill="none" stroke="#ffffff" stroke-width="14" />
+            <path d="M 0 142 L 912 142 Q 948 142 965 178 L 1052 440 L 1052 530 L 0 530" fill="none" stroke="#ffffff" stroke-width="6" />
+
+            <!-- Zijraam links & wapperend golvend zwart-wit haar -->
+            <polygon points="105,165 555,165 595,435 28,435" fill="url(#waveHair)" />
+            <polygon points="105,165 555,165 595,435 28,435" fill="none" stroke="#ffffff" stroke-width="6" />
+
+            <!-- Geometrische diagonale lichtbalk (straatverlichting / vangrail) -->
+            <g class="speed-lines-group">
+              <rect x="0" y="268" width="640" height="36" fill="#111111" />
+              <polygon points="15,268 75,268 95,304 35,304" fill="#ffffff" />
+              <polygon points="125,268 185,268 205,304 145,304" fill="#ffffff" />
+              <polygon points="235,268 295,268 315,304 255,304" fill="#ffffff" />
+              <polygon points="345,268 405,268 425,304 365,304" fill="#ffffff" />
+              <polygon points="455,268 515,268 535,304 475,304" fill="#ffffff" />
+              <polygon points="565,268 625,268 645,304 585,304" fill="#ffffff" />
+            </g>
+
+            <!-- Twee gestileerde Art Deco profielen met zonnebril achter het stuur -->
+            <!-- Profiel 2 (bestuurder, rechts) -->
+            <g>
+              <polygon points="755,195 855,195 895,335 835,390 775,365" fill="#ffffff" />
+              <!-- Zonnebril bestuurder -->
+              <path d="M 800 242 L 866 242 L 856 286 Q 828 298 806 282 Z" fill="#111111" />
+              <!-- Snor / mondlijn -->
+              <polygon points="840,322 882,322 874,336 836,336" fill="#111111" />
+              <!-- Stuurwiel & handen -->
+              <polygon points="945,390 1018,370 1030,415 955,432" fill="#ffffff" />
+              <line x1="952" y1="396" x2="1020" y2="396" stroke="#111111" stroke-width="5" />
+            </g>
+
+            <!-- Profiel 1 (passagier, midden) -->
+            <g>
+              <polygon points="625,210 735,210 785,355 725,418 655,380" fill="#ffffff" />
+              <!-- Zonnebril passagier -->
+              <path d="M 672 256 L 740 256 L 732 302 Q 702 316 678 296 Z" fill="#111111" />
+              <!-- Glimlach -->
+              <path d="M 720 342 Q 748 352 762 340 Q 746 368 718 354 Z" fill="#111111" />
+              <!-- Opgeheven arm / hand aan dakrand -->
+              <polygon points="585,530 618,240 535,142 582,142 662,245 648,530" fill="#ffffff" />
+              <line x1="552" y1="142" x2="578" y2="172" stroke="#111111" stroke-width="4" />
+              <line x1="572" y1="142" x2="594" y2="168" stroke="#111111" stroke-width="4" />
+            </g>
+
+            <!-- Dashboard & wegmarkeringen onderaan -->
+            <g stroke="#ffffff" stroke-width="5">
+              <line x1="650" y1="450" x2="930" y2="450" />
+              <line x1="650" y1="468" x2="945" y2="468" />
+              <line x1="650" y1="486" x2="960" y2="486" />
+              <line x1="650" y1="504" x2="975" y2="504" />
+            </g>
+
+            <!-- Wegmarkeringen / witte blokken onderaan -->
+            <g class="speed-lines-group" fill="#ffffff">
+              <polygon points="20,605 160,605 190,645 50,645" />
+              <polygon points="440,610 610,610 635,645 465,645" />
+              <rect x="720" y="608" width="480" height="22" />
+            </g>
+          </svg>
+          <div id="radarOverlaySvg" class="radar-overlay" aria-hidden="true"></div>
+        </div>
+
+        <!-- Optioneel kader voor eigen geladen afbeelding -->
+        <div id="customImgFrame" class="tableau-frame" style="display:none;">
+          <img id="customImgEl" src="" alt="Eigen geladen nachtrit-afbeelding" />
+          <div id="radarOverlayImg" class="radar-overlay" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Bediening onder het tableau -->
+      <div class="tableau-controls">
+        <div class="control-cluster">
+          <button id="btnToggleSpeed" type="button" aria-pressed="false">
+            Snelheidslijnen animeren: OFF
+          </button>
+          <button id="btnToggleOverlay" type="button" aria-pressed="false">
+            Radar-sweep overlay: OFF
+          </button>
+        </div>
+
+        <div class="control-cluster">
+          <label class="file-btn" for="imgUploadInput">
+            Eigen afbeelding laden
+          </label>
+          <input type="file" id="imgUploadInput" accept="image/*" style="display:none;" />
+          <button id="btnImgMode" type="button" style="display:none;">
+            Weergave: Vervang SVG
+          </button>
+          <button id="btnImgReset" type="button" style="display:none;">
+            Herstel SVG
+          </button>
+        </div>
+      </div>
+      <div id="tableauStatus" class="status-note" style="margin-top:0.65rem;">
+        Tip: laad bijvoorbeeld <code>afbeelding_4.jpg</code> om het originele tableau naast of in plaats van de Art Deco SVG te tonen.
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. DUAL YOUTUBE VIDEO DECK
+         ===================================================================== -->
+    <section class="panel" aria-label="Dual YouTube Video Deck">
+      <div class="panel-header">
+        <h2 class="panel-title">02 // Dual YouTube Video Deck</h2>
+        <span class="panel-tag">16:9 Official + 9:16 Short</span>
+      </div>
+
+      <div id="videoDeck" class="video-deck">
+        <!-- Kaart 1: Golden Earring Official Music Video -->
+        <article class="video-card">
+          <div class="video-meta">
+            <div>
+              <h3>Golden Earring — Radar Love (Official Music Video [HD])</h3>
+              <div class="video-channel">Kanaal: Red Bullet &middot; Duur: 5:03</div>
+            </div>
+          </div>
+
+          <div class="embed-16-9">
+            <iframe
+              id="ytMainIframe"
+              src="https://www.youtube.com/embed/aRlSHG5hRY4"
+              title="Golden Earring — Radar Love (Official Music Video [HD])"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            ></iframe>
+          </div>
+
+          <div>
+            <div style="font-size:0.78em; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.5rem;">
+              Spring direct naar tijdstempel:
+            </div>
+            <div class="timestamps-grid" id="timestampButtons">
+              <button type="button" class="ts-btn" data-start="0">
+                <span class="ts-time">00:00</span> Intro &amp; Drum/Bas-groove
+              </button>
+              <button type="button" class="ts-btn" data-start="47">
+                <span class="ts-time">00:47</span> "I've been driving all night..."
+              </button>
+              <button type="button" class="ts-btn" data-start="84">
+                <span class="ts-time">01:24</span> "We've got a wave in the air"
+              </button>
+              <button type="button" class="ts-btn" data-start="214">
+                <span class="ts-time">03:34</span> "No more speed, I'm almost there"
+              </button>
+              <button type="button" class="ts-btn" data-start="251">
+                <span class="ts-time">04:11</span> Finale &amp; Radar Love
+              </button>
+            </div>
+          </div>
+
+          <div class="video-actions">
+            <span class="status-note" id="tsStatus">Klik op een tijdstempel om direct te starten.</span>
+            <a class="btn-link btn-accent" href="https://www.youtube.com/watch?v=aRlSHG5hRY4" target="_blank" rel="noopener noreferrer">
+              Open op YouTube &nearr;
+            </a>
+          </div>
+        </article>
+
+        <!-- Kaart 2: YouTube Short — De Houtduif op de Beat -->
+        <article class="video-card">
+          <div class="video-meta">
+            <div>
+              <h3>#radarlove — De Houtduif op de Beat</h3>
+              <div class="video-channel">Kanaal: Lanseloet &middot; YouTube Short &middot; 0:22</div>
+            </div>
+          </div>
+
+          <div class="embed-9-16-wrap">
+            <div class="embed-9-16">
+              <iframe
+                src="https://www.youtube.com/embed/LeCtovF-mSo"
+                title="#radarlove — De Houtduif op de Beat"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </div>
+
+          <div class="video-actions">
+            <span class="status-note">Verticaal 9:16 formaat</span>
+            <a class="btn-link" href="https://www.youtube.com/shorts/LeCtovF-mSo" target="_blank" rel="noopener noreferrer">
+              Open Short op YouTube &nearr;
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. INTERACTIEVE RADAR-OSCILLOSCOOP & GROOVE-SIMULATOR
+         ===================================================================== -->
+    <section class="panel" aria-label="Interactieve Radar-Oscilloscoop en Groove-Simulator">
+      <div class="panel-header">
+        <h2 class="panel-title">03 // Radar-Oscilloscoop &amp; Groove-Simulator</h2>
+        <span class="panel-tag">HTML5 Canvas + Web Audio API</span>
+      </div>
+
+      <div class="radar-layout">
+        <div class="radar-canvas-box">
+          <canvas id="radarCanvas" aria-label="Interactieve zwart-wit en meekrap-rode radar-scope"></canvas>
+        </div>
+
+        <div class="radar-controls-panel">
+          <div class="control-cluster">
+            <button id="btnRadarToggle" type="button" class="btn-accent" aria-pressed="false">
+              Start Radar-Sweep
+            </button>
+            <button id="btnAudioToggle" type="button" aria-pressed="false">
+              Radar-ping geluid (Web Audio): OFF
+            </button>
+          </div>
+
+          <div class="bpm-box">
+            <div class="bpm-head">
+              <label for="bpmSlider" style="font-weight:800; text-transform:uppercase; font-size:0.84em; letter-spacing:0.05em;">
+                Tempo / Groove-puls
+              </label>
+              <span class="bpm-value"><span id="bpmLabel">102</span> BPM</span>
+            </div>
+            <input type="range" id="bpmSlider" min="60" max="140" step="1" value="102" />
+            <div style="display:flex; justify-content:space-between; font-size:0.75em; color:var(--muted); margin-top:0.35rem; font-weight:700;">
+              <span>60 BPM (Traag)</span>
+              <span>102 BPM (Radar Love)</span>
+              <span>140 BPM (Overdrive)</span>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.8em; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.5rem;">
+              Actieve Radar-Blips op Azimut:
+            </div>
+            <div class="blip-legend">
+              <div class="blip-item"><span>04:30</span><span>045&deg;</span></div>
+              <div class="blip-item"><span>WAVE IN THE AIR</span><span>135&deg;</span></div>
+              <div class="blip-item"><span>GOLDEN EARRING</span><span>225&deg;</span></div>
+              <div class="blip-item"><span>DUIF OP VENSTERBANK</span><span>315&deg;</span></div>
+            </div>
+          </div>
+
+          <div id="radarStatus" class="status-note">
+            Status: Ruststand (OFF). Klik op <strong>Start Radar-Sweep</strong> om de oscilloscoop te activeren.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div><strong>RADAR LOVE // Nachtrit &amp; Visueel Tableau</strong> &middot; 100% zelfstandige HTML5/CSS/JS</div>
+    <div>Ontwerp in hoog-contrast Wit (#FFFFFF), Zwart (#111111) &amp; Meekrap (#A31C1C)</div>
+  </footer>
+
+  <script>
+    (() => {
+      /* =======================================================================
+         1. TEKSTGROOTTE (A- / A+ / A++) & LAYOUT-MODUS
+         ======================================================================= */
+      let fontSize = 19;
+      const setFontSize = (px) => {
+        fontSize = Math.max(14, Math.min(28, px));
+        document.documentElement.style.setProperty("--font-size", fontSize + "px");
+      };
+
+      document.getElementById("btnFontMinus").addEventListener("click", () => setFontSize(fontSize - 2));
+      document.getElementById("btnFontReset").addEventListener("click", () => setFontSize(19));
+      document.getElementById("btnFontPlus").addEventListener("click", () => setFontSize(fontSize + 2));
+
+      let isFocusLayout = false;
+      const videoDeck = document.getElementById("videoDeck");
+      const btnLayoutMode = document.getElementById("btnLayoutMode");
+
+      btnLayoutMode.addEventListener("click", () => {
+        isFocusLayout = !isFocusLayout;
+        videoDeck.classList.toggle("focus-mode", isFocusLayout);
+        btnLayoutMode.classList.toggle("active", isFocusLayout);
+        btnLayoutMode.textContent = isFocusLayout ? "Layout: Focus" : "Layout: Naast elkaar";
+      });
+
+      /* =======================================================================
+         2. HERO TABLEAU: TOGGLES (STANDAARD OFF) & EIGEN AFBEELDING LADEN
+         ======================================================================= */
+      let speedAnimOn = false;
+      let overlayOn = false;
+      let customImgLoaded = false;
+      let imgDisplayMode = "replace"; // "replace" of "split"
+
+      const svgFrame = document.getElementById("svgFrame");
+      const customImgFrame = document.getElementById("customImgFrame");
+      const customImgEl = document.getElementById("customImgEl");
+      const tableauStage = document.getElementById("tableauStage");
+      const radarOverlaySvg = document.getElementById("radarOverlaySvg");
+      const radarOverlayImg = document.getElementById("radarOverlayImg");
+      const btnToggleSpeed = document.getElementById("btnToggleSpeed");
+      const btnToggleOverlay = document.getElementById("btnToggleOverlay");
+      const imgUploadInput = document.getElementById("imgUploadInput");
+      const btnImgMode = document.getElementById("btnImgMode");
+      const btnImgReset = document.getElementById("btnImgReset");
+      const tableauStatus = document.getElementById("tableauStatus");
+
+      btnToggleSpeed.addEventListener("click", () => {
+        speedAnimOn = !speedAnimOn;
+        svgFrame.classList.toggle("animate-speed", speedAnimOn);
+        btnToggleSpeed.classList.toggle("active", speedAnimOn);
+        btnToggleSpeed.setAttribute("aria-pressed", String(speedAnimOn));
+        btnToggleSpeed.textContent = speedAnimOn ? "Snelheidslijnen animeren: ON" : "Snelheidslijnen animeren: OFF";
+      });
+
+      btnToggleOverlay.addEventListener("click", () => {
+        overlayOn = !overlayOn;
+        radarOverlaySvg.classList.toggle("active", overlayOn);
+        radarOverlayImg.classList.toggle("active", overlayOn);
+        btnToggleOverlay.classList.toggle("active", overlayOn);
+        btnToggleOverlay.setAttribute("aria-pressed", String(overlayOn));
+        btnToggleOverlay.textContent = overlayOn ? "Radar-sweep overlay: ON" : "Radar-sweep overlay: OFF";
+      });
+
+      function updateTableauVisibility() {
+        if (!customImgLoaded) {
+          tableauStage.classList.remove("split-view");
+          svgFrame.style.display = "flex";
+          customImgFrame.style.display = "none";
+          btnImgMode.style.display = "none";
+          btnImgReset.style.display = "none";
+          return;
+        }
+        btnImgMode.style.display = "inline-flex";
+        btnImgReset.style.display = "inline-flex";
+
+        if (imgDisplayMode === "replace") {
+          tableauStage.classList.remove("split-view");
+          svgFrame.style.display = "none";
+          customImgFrame.style.display = "flex";
+          btnImgMode.textContent = "Weergave: Naast SVG tonen";
+        } else {
+          tableauStage.classList.add("split-view");
+          svgFrame.style.display = "flex";
+          customImgFrame.style.display = "flex";
+          btnImgMode.textContent = "Weergave: Alleen afbeelding";
+        }
+      }
+
+      imgUploadInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          customImgEl.src = ev.target.result;
+          customImgLoaded = true;
+          imgDisplayMode = "replace";
+          updateTableauVisibility();
+          tableauStatus.textContent = `Afbeelding geladen: ${file.name}. Schakel met de knop tussen alleen afbeelding of naast de Art Deco SVG.`;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      btnImgMode.addEventListener("click", () => {
+        imgDisplayMode = imgDisplayMode === "replace" ? "split" : "replace";
+        updateTableauVisibility();
+      });
+
+      btnImgReset.addEventListener("click", () => {
+        customImgLoaded = false;
+        customImgEl.src = "";
+        updateTableauVisibility();
+        tableauStatus.textContent = "Originele Art Deco SVG hersteld.";
+      });
+
+      /* =======================================================================
+         3. DUAL YOUTUBE VIDEO DECK — TIJDSTEMPELS
+         ======================================================================= */
+      const ytMainIframe = document.getElementById("ytMainIframe");
+      const tsStatus = document.getElementById("tsStatus");
+      const tsButtons = document.querySelectorAll("#timestampButtons .ts-btn");
+
+      tsButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const startSec = btn.getAttribute("data-start");
+          ytMainIframe.src = `https://www.youtube.com/embed/aRlSHG5hRY4?start=${encodeURIComponent(startSec)}&autoplay=1`;
+          tsButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          tsStatus.textContent = `Afspelen vanaf ${btn.textContent.trim()}`;
+        });
+      });
+
+      /* =======================================================================
+         4. INTERACTIEVE RADAR-OSCILLOSCOOP (CANVAS) + WEB AUDIO API
+         ======================================================================= */
+      const canvas = document.getElementById("radarCanvas");
+      const ctx = canvas.getContext("2d");
+      const btnRadarToggle = document.getElementById("btnRadarToggle");
+      const btnAudioToggle = document.getElementById("btnAudioToggle");
+      const bpmSlider = document.getElementById("bpmSlider");
+      const bpmLabel = document.getElementById("bpmLabel");
+      const radarStatus = document.getElementById("radarStatus");
+
+      let radarRunning = false;
+      let audioEnabled = false;
+      let bpm = 102;
+      let sweepAngle = 0; // radialen
+      let lastTime = 0;
+      let beatAccumulator = 0;
+      let animFrameId = null;
+      let audioCtx = null;
+
+      // Blips op de radar (hoek in graden, genormaliseerde straal 0..1, label)
+      const BLIPS = [
+        { deg: 45,  dist: 0.62, label: "04:30",              intensity: 0 },
+        { deg: 135, dist: 0.72, label: "WAVE IN THE AIR",    intensity: 0 },
+        { deg: 225, dist: 0.56, label: "GOLDEN EARRING",     intensity: 0 },
+        { deg: 315, dist: 0.76, label: "DUIF OP VENSTERBANK", intensity: 0 }
+      ];
+
+      function triggerRadarPing() {
+        if (!audioEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(1180, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } catch (err) {
+          // Negeer audio-blokkade in strikte omgevingen
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const size = Math.max(240, Math.floor(rect.width));
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawRadarFrame();
+      }
+
+      function drawRadarFrame() {
+        const dpr = window.devicePixelRatio || 1;
+        const size = canvas.width / dpr;
+        const cx = size / 2;
+        const cy = size / 2;
+        const maxR = size * 0.43;
+
+        // Witte achtergrond
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+
+        // Concentrische ringen
+        ctx.strokeStyle = "#111111";
+        [0.25, 0.5, 0.75, 1].forEach((ratio, idx) => {
+          ctx.beginPath();
+          ctx.lineWidth = idx === 3 ? 2.5 : 1.2;
+          ctx.arc(cx, cy, maxR * ratio, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Kruisdraden & diagonalen
+        ctx.strokeStyle = "rgba(17, 17, 17, 0.25)";
+        ctx.lineWidth = 1;
+        for (let deg = 0; deg < 360; deg += 45) {
+          const rad = (deg * Math.PI) / 180;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(rad) * maxR, cy + Math.sin(rad) * maxR);
+          ctx.stroke();
+        }
+
+        // Azimutgraden (0°, 90°, 180°, 270°)
+        ctx.fillStyle = "#111111";
+        ctx.font = "800 12px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const labels = [
+          { txt: "000°", x: cx, y: cy - maxR - 14 },
+          { txt: "090°", x: cx + maxR + 20, y: cy },
+          { txt: "180°", x: cx, y: cy + maxR + 14 },
+          { txt: "270°", x: cx - maxR - 20, y: cy }
+        ];
+        labels.forEach((l) => ctx.fillText(l.txt, l.x, l.y));
+
+        // Als radar actief is: teken roterende meekrap-rode sweep-waaier
+        if (radarRunning) {
+          const sweepSpan = Math.PI / 3.2;
+          const steps = 20;
+          for (let i = 0; i < steps; i++) {
+            const a0 = sweepAngle - (sweepSpan * (i + 1)) / steps;
+            const a1 = sweepAngle - (sweepSpan * i) / steps;
+            const alpha = (1 - i / steps) * 0.34;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, maxR, a0, a1);
+            ctx.closePath();
+            ctx.fillStyle = `rgba(163, 28, 28, ${alpha.toFixed(3)})`;
+            ctx.fill();
+          }
+
+          // Scherpe voorste radarstraal
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(sweepAngle) * maxR, cy + Math.sin(sweepAngle) * maxR);
+          ctx.strokeStyle = "#A31C1C";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        // Blips tekenen
+        BLIPS.forEach((b) => {
+          const rad = ((b.deg - 90) * Math.PI) / 180;
+          const bx = cx + Math.cos(rad) * (maxR * b.dist);
+          const by = cy + Math.sin(rad) * (maxR * b.dist);
+
+          // Basispunt
+          ctx.beginPath();
+          ctx.arc(bx, by, radarRunning ? 4 + b.intensity * 3.5 : 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = radarRunning && b.intensity > 0.08
+            ? `rgba(163, 28, 28, ${Math.min(1, 0.3 + b.intensity).toFixed(2)})`
+            : "#111111";
+          ctx.fill();
+
+          // Oplichtende ring + label bij sweep-passering
+          if (radarRunning && b.intensity > 0.05) {
+            ctx.beginPath();
+            ctx.arc(bx, by, 7 + (1 - b.intensity) * 14, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(163, 28, 28, ${(b.intensity * 0.85).toFixed(2)})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.font = "800 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+            ctx.fillStyle = `rgba(17, 17, 17, ${Math.min(1, b.intensity + 0.15).toFixed(2)})`;
+            ctx.textAlign = bx > cx ? "right" : "left";
+            ctx.fillText(b.label, bx > cx ? bx - 10 : bx + 10, by - 10);
+          }
+        });
+
+        // Middelpunt
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = radarRunning ? "#A31C1C" : "#111111";
+        ctx.fill();
+
+        // Ruststand-label
+        if (!radarRunning) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          ctx.fillRect(cx - 86, cy - 16, 172, 32);
+          ctx.strokeStyle = "#111111";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(cx - 86, cy - 16, 172, 32);
+          ctx.fillStyle = "#111111";
+          ctx.font = "800 12px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("STANDBY // OFF", cx, cy + 1);
+        }
+      }
+
+      function animateRadar(timestamp) {
+        if (!radarRunning) return;
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min(0.1, (timestamp - lastTime) / 1000);
+        lastTime = timestamp;
+
+        // 1 volledige rotatie per 4 tellen op basis van BPM
+        const beatsPerSec = bpm / 60;
+        const radPerSec = (Math.PI * 2) * (beatsPerSec / 4);
+        const prevAngle = sweepAngle;
+        sweepAngle = (sweepAngle + radPerSec * dt) % (Math.PI * 2);
+
+        // Beat-puls voor optioneel Web Audio geluid
+        beatAccumulator += dt * beatsPerSec;
+        if (beatAccumulator >= 1) {
+          beatAccumulator -= 1;
+          triggerRadarPing();
+        }
+
+        // Controleer of sweep langs een blip gaat
+        BLIPS.forEach((b) => {
+          const bRad = (((b.deg - 90) * Math.PI) / 180 + Math.PI * 2) % (Math.PI * 2);
+          const crossed = (prevAngle <= bRad && sweepAngle >= bRad) ||
+                          (prevAngle > sweepAngle && (bRad >= prevAngle || bRad <= sweepAngle));
+          if (crossed) {
+            b.intensity = 1.0;
+          } else {
+            b.intensity = Math.max(0, b.intensity - dt * 0.72);
+          }
+        });
+
+        drawRadarFrame();
+        animFrameId = requestAnimationFrame(animateRadar);
+      }
+
+      btnRadarToggle.addEventListener("click", () => {
+        radarRunning = !radarRunning;
+        btnRadarToggle.setAttribute("aria-pressed", String(radarRunning));
+        if (radarRunning) {
+          btnRadarToggle.textContent = "Stop Radar-Sweep";
+          btnRadarToggle.classList.add("active");
+          radarStatus.innerHTML = `Status: <strong>ACTIEF</strong> op ${bpm} BPM (1 rotatie per 4 tellen).`;
+          lastTime = 0;
+          beatAccumulator = 0;
+          animFrameId = requestAnimationFrame(animateRadar);
+        } else {
+          btnRadarToggle.textContent = "Start Radar-Sweep";
+          btnRadarToggle.classList.remove("active");
+          if (animFrameId) cancelAnimationFrame(animFrameId);
+          BLIPS.forEach((b) => (b.intensity = 0));
+          radarStatus.innerHTML = "Status: Ruststand (OFF). Klik op <strong>Start Radar-Sweep</strong> om de oscilloscoop te activeren.";
+          drawRadarFrame();
+        }
+      });
+
+      btnAudioToggle.addEventListener("click", () => {
+        audioEnabled = !audioEnabled;
+        btnAudioToggle.classList.toggle("active", audioEnabled);
+        btnAudioToggle.setAttribute("aria-pressed", String(audioEnabled));
+        btnAudioToggle.textContent = audioEnabled
+          ? "Radar-ping geluid (Web Audio): ON"
+          : "Radar-ping geluid (Web Audio): OFF";
+        if (audioEnabled && radarRunning) {
+          triggerRadarPing();
+        }
+      });
+
+      bpmSlider.addEventListener("input", (e) => {
+        bpm = parseInt(e.target.value, 10);
+        bpmLabel.textContent = bpm;
+        if (radarRunning) {
+          radarStatus.innerHTML = `Status: <strong>ACTIEF</strong> op ${bpm} BPM (1 rotatie per 4 tellen).`;
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("load", () => {
+        resizeCanvas();
+      });
+      // Directe eerste render
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
