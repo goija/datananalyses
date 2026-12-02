@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE LOVE BOAT — ATARI COACH &amp; INSTRUMENT GAME (Nerd Oma Editie)</title>
+  <style>
+    /* =========================================================================
+       Design Tokens — Hoog-Contrast Retro Atari Editorial & Zangstudio
+       Helder wit (#FFFFFF), Diepzwart (#111111), Zeeuws meekrap-rood (#A31C1C)
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F7;
+      --ink: #111111;
+      --muted: #525252;
+      --border: #D4D4D4;
+      --accent: #A31C1C;
+      --accent-soft: #FDF0F0;
+      --blue: #1C4E80;
+      --blue-soft: #EEF4FA;
+      --green: #1E7A45;
+      --green-soft: #EAF7EF;
+      --lila: #7C3AED;
+      --gold: #D97706;
+      --radius: 10px;
+      --font-size: 19px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       Header & Transportbalk
+       ========================================================================= */
+    header {
+      border-bottom: 4px solid var(--accent);
+      background: var(--bg);
+      padding: 1rem 1.35rem;
+    }
+
+    .header-top {
+      max-width: 1440px;
+      margin: 0 auto 0.85rem auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .coach-portrait-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      background: var(--surface);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.25em;
+    }
+
+    .coach-portrait-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand h1 {
+      margin: 0 0 0.15rem 0;
+      font-size: 1.32em;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.8em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    /* Retro Atari HUD */
+    .atari-hud {
+      max-width: 1440px;
+      margin: 0 auto 0.85rem auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 820px) {
+      .atari-hud {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .hud-tile {
+      border: 2px solid var(--ink);
+      border-top: 5px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 0.45rem 0.75rem;
+      text-align: center;
+    }
+
+    .hud-tile.blue { border-top-color: var(--blue); }
+    .hud-tile.green { border-top-color: var(--green); }
+    .hud-tile.gold { border-top-color: var(--gold); }
+
+    .hud-label {
+      display: block;
+      font-size: 0.66em;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .hud-val {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.2em;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    /* Transport Bar */
+    .transport-bar {
+      max-width: 1440px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 0.8rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .slider-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.25rem 0.65rem;
+      font-size: 0.76em;
+      font-weight: 800;
+      min-height: 44px;
+    }
+
+    .slider-pill input[type="range"] {
+      width: 96px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select {
+      font-family: inherit;
+      font-size: 0.76em;
+      font-weight: 800;
+      padding: 0.45rem 0.7rem;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       Knoppen (Retro Arcade Tactile Style)
+       ========================================================================= */
+    button, .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-family: inherit;
+      font-size: 0.76em;
+      font-weight: 800;
+      padding: 0.45rem 0.85rem;
+      min-height: 44px;
+      border-radius: var(--radius);
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+      transition: transform 0.08s, box-shadow 0.08s, background-color 0.14s, color 0.14s;
+    }
+
+    button:hover, .file-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    button:active, .file-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    button.primary, .file-btn.primary {
+      background: var(--accent);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    button.primary:hover, .file-btn.primary:hover {
+      background: #7F1414;
+      color: #FFFFFF;
+    }
+
+    button.active-state {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    button.green-btn {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 3px 0 var(--green);
+    }
+
+    button.green-btn:hover, button.green-btn.active-state {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    button.small, .file-btn.small {
+      min-height: 36px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.72em;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    /* =========================================================================
+       Hoofdlayout & Panelen
+       ========================================================================= */
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .toast-bar {
+      display: none;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--ink);
+      border-left: 7px solid var(--accent);
+      background: var(--accent-soft);
+      font-size: 0.82em;
+      font-weight: 700;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .toast-bar.visible {
+      display: flex;
+    }
+
+    .panel {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 1.05rem;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.06em;
+      font-weight: 900;
+    }
+
+    /* =========================================================================
+       Sectie 1 // Atari of America × Love Boat Canvas Stage + Arcade Knoppen
+       ========================================================================= */
+    .stage-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 8.5;
+      min-height: 340px;
+      max-height: 540px;
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #A9C4DC;
+      position: relative;
+      margin-bottom: 0.85rem;
+    }
+
+    #atariCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Karaoke Balk onder Canvas */
+    .karaoke-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 1rem;
+      border: 2px solid var(--ink);
+      border-left: 7px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 0.85rem;
+    }
+
+    .karaoke-lyric {
+      font-size: 1.1em;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .karaoke-lyric .hl {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    /* 5 Kleurrijke Atari Arcade Knoppen (A, S, D, F, G) */
+    .arcade-keys {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 600px) {
+      .arcade-keys {
+        gap: 0.35rem;
+      }
+      main {
+        padding: 0.85rem;
+      }
+    }
+
+    .arcade-btn {
+      flex-direction: column;
+      min-height: 68px;
+      padding: 0.45rem 0.25rem;
+      border: 2.5px solid var(--ink);
+      color: #FFFFFF;
+      font-weight: 900;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .arcade-btn[data-lane="0"] { background: #A31C1C; }
+    .arcade-btn[data-lane="1"] { background: #D97706; }
+    .arcade-btn[data-lane="2"] { background: #1E7A45; }
+    .arcade-btn[data-lane="3"] { background: #1C4E80; }
+    .arcade-btn[data-lane="4"] { background: #7C3AED; }
+
+    .arcade-btn.pressed {
+      transform: translateY(3px) scale(0.97);
+      filter: brightness(1.22);
+      box-shadow: 0 0 0 3px var(--ink);
+    }
+
+    .arcade-key-cap {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.15em;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 0.05rem 0.45rem;
+      border-radius: 5px;
+    }
+
+    /* =========================================================================
+       Sectie 2 // Kies je Coach (4 kaarten) & Kies je Instrument (6 kaarten)
+       ========================================================================= */
+    .duo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 1024px) {
+      .duo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .coach-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 560px) {
+      .coach-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .coach-card {
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 0.7rem 0.8rem;
+      border: 2px solid var(--border);
+      border-left: 7px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: none;
+    }
+
+    .coach-card:hover {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .coach-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--accent);
+    }
+
+    .coach-card .c-name {
+      font-weight: 900;
+      font-size: 0.92em;
+    }
+
+    .coach-card .c-meta {
+      font-size: 0.76em;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .coach-card .c-tip {
+      font-size: 0.76em;
+      font-style: italic;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .inst-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      .inst-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .inst-card {
+      flex-direction: column;
+      text-align: center;
+      padding: 0.6rem 0.5rem;
+      min-height: 68px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: none;
+    }
+
+    .inst-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    .inst-card.active {
+      background: var(--accent);
+      border-color: var(--ink);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    /* Compacte Atari Begeleidingsmixer */
+    .mini-mixer {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 0.75rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .mix-row {
+      display: grid;
+      grid-template-columns: 165px 62px 1fr 44px;
+      gap: 0.5rem;
+      align-items: center;
+      font-size: 0.76em;
+      font-weight: 800;
+    }
+
+    @media (max-width: 520px) {
+      .mix-row {
+        grid-template-columns: 120px 54px 1fr 38px;
+      }
+    }
+
+    .mix-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       Sectie 3 // Gesynchroniseerde SVG-Notenbalk & Live Microfoon Zang-Tuner
+       ========================================================================= */
+    .staff-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: #FFFFFF;
+      padding: 0.4rem;
+      margin-bottom: 0.9rem;
+    }
+
+    #staffSvg {
+      display: block;
+      width: 100%;
+      min-width: 740px;
+      height: auto;
+      user-select: none;
+    }
+
+    .note-hit {
+      cursor: pointer;
+    }
+
+    .tuner-box {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 1rem;
+      align-items: center;
+      padding: 0.8rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    @media (max-width: 720px) {
+      .tuner-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tuner-readout {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 0.65rem;
+      text-align: center;
+    }
+
+    .tuner-readout.locked {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .tuner-note {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.85em;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .cents-track {
+      position: relative;
+      height: 32px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(163, 28, 28, 0.22) 0%,
+        rgba(30, 122, 69, 0.25) 43%,
+        rgba(30, 122, 69, 0.25) 57%,
+        rgba(163, 28, 28, 0.22) 100%
+      );
+    }
+
+    .cents-center {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--green);
+      transform: translateX(-50%);
+    }
+
+    .cents-needle {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 50%;
+      width: 14px;
+      border-radius: 999px;
+      background: var(--ink);
+      transform: translateX(-50%);
+      transition: left 0.06s linear;
+    }
+
+    footer {
+      max-width: 1440px;
+      margin: 0.5rem auto 0 auto;
+      padding: 1rem 1.35rem 2rem 1.35rem;
+      border-top: 2px solid var(--ink);
+      font-size: 0.78em;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       HEADER, RETRO ATARI HUD & TRANSPORTBALK
+       ======================================================================= -->
+  <header>
+    <div class="header-top">
+      <div class="brand-cluster">
+        <div id="coachPortrait" class="coach-portrait-badge" title="Actieve Coach">KS</div>
+        <div class="brand">
+          <h1>THE LOVE BOAT &mdash; ATARI COACH &amp; INSTRUMENT GAME</h1>
+          <p>Nerd Oma Editie &middot; Klik op een Zanger/Zangeres Coach op het dek &amp; kies je instrument</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <label class="file-btn small" for="coachPhotoInput">Laad eigen Coach-foto</label>
+        <input type="file" id="coachPhotoInput" accept="image/*" style="display:none;" />
+        <button id="btnExportJson" type="button" class="small">Exporteer .JSON</button>
+        <button id="btnFontMinus" type="button" class="small" title="Kleiner">A-</button>
+        <button id="btnFontReset" type="button" class="small" title="Standaard 19px">A+</button>
+        <button id="btnFontPlus" type="button" class="small" title="Groter">A++</button>
+      </div>
+    </div>
+
+    <!-- Retro Atari HUD -->
+    <div class="atari-hud" aria-label="Atari Scorebord">
+      <div class="hud-tile">
+        <span class="hud-label">Score</span>
+        <span class="hud-val" id="hudScore">0</span>
+      </div>
+      <div class="hud-tile blue">
+        <span class="hud-label">Combo</span>
+        <span class="hud-val" id="hudCombo">x1</span>
+      </div>
+      <div class="hud-tile green">
+        <span class="hud-label">Gevangen Noten</span>
+        <span class="hud-val" id="hudAccuracy">0%</span>
+      </div>
+      <div class="hud-tile gold">
+        <span class="hud-label">Highscore</span>
+        <span class="hud-val" id="hudHighscore">0</span>
+      </div>
+      <div class="hud-tile">
+        <span class="hud-label">Actieve Coach &amp; Toonsoort</span>
+        <span class="hud-val" id="hudCoachKey" style="font-size:0.95em;">Sonny &middot; C</span>
+      </div>
+    </div>
+
+    <!-- Transport & Spelmodus -->
+    <div class="transport-bar" aria-label="Spelbediening">
+      <button id="btnStartGame" type="button" class="primary">&#9654; Start Spel</button>
+      <button id="btnStopGame" type="button">&#9209; Stop</button>
+
+      <button id="btnModeArcade" type="button" class="active-state">Arcade Mode (Noten Vangen)</button>
+      <button id="btnModeCoach" type="button">Zangcoach &amp; Oefenmode</button>
+
+      <div class="slider-pill">
+        <label for="bpmSlider">BPM</label>
+        <input type="range" id="bpmSlider" min="70" max="130" step="1" value="94" />
+        <span id="bpmVal" style="min-width:32px;">94</span>
+      </div>
+
+      <button id="btnSlow85" type="button" aria-pressed="false">Rustig Oefenen (85%): UIT</button>
+      <button id="btnCountIn" type="button" aria-pressed="false">Aftellen (1-2-3-4): UIT</button>
+
+      <select id="phraseSelect" aria-label="Kies hele liedje of één regel">
+        <option value="all" selected>Hele liedje (Alle 8 regels)</option>
+        <option value="0">Regel 1: Love, exciting and new...</option>
+        <option value="1">Regel 2: Come aboard, we're expecting you...</option>
+        <option value="2">Regel 3: Love, life's sweetest reward...</option>
+        <option value="3">Regel 4: Let it flow, it floats back to you...</option>
+        <option value="4">Regel 5: The Love Boat, soon will be making...</option>
+        <option value="5">Regel 6: The Love Boat, promises something...</option>
+        <option value="6">Regel 7: Set a course for adventure...</option>
+        <option value="7">Regel 8: Your mind on a new romance!</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <!-- Status-melding (geen alert) -->
+    <div id="toastBar" class="toast-bar" role="status" aria-live="polite">
+      <span id="toastMsg"></span>
+      <button type="button" class="small" onclick="document.getElementById('toastBar').classList.remove('visible')">Sluit</button>
+    </div>
+
+    <!-- =====================================================================
+         SECTIE 1 // ATARI OF AMERICA × LOVE BOAT DECK CANVAS + ARCADE KNOPPEN
+         ===================================================================== -->
+    <section class="panel" aria-label="Atari Love Boat Speelveld">
+      <div class="panel-header">
+        <h2>01 // ATARI OF AMERICA &times; LOVE BOAT DEK (Klik op een Coach!)</h2>
+        <span style="font-size:0.74em; font-weight:800; color:var(--muted);">
+          Arcade-toetsen: <strong>A &middot; S &middot; D &middot; F &middot; G</strong> (of klik op de gekleurde banen/knoppen)
+        </span>
+      </div>
+
+      <div class="stage-wrap">
+        <canvas id="atariCanvas" aria-label="1983 Atari of America retro Love Boat deck met 4 klikbare coaches en notenbanen"></canvas>
+      </div>
+
+      <!-- Karaoke & Coach-status balk -->
+      <div class="karaoke-bar">
+        <div class="karaoke-lyric" id="karaokeLine">
+          Kies een Coach op het dek of druk op <span class="hl">&#9654; Start Spel</span>!
+        </div>
+        <div id="hitFeedback" style="font-family:monospace; font-weight:900; color:var(--accent); font-size:0.92em;">
+          KLAAR
+        </div>
+      </div>
+
+      <!-- 5 Kleurrijke Atari Arcade Knoppen -->
+      <div class="arcade-keys" role="group" aria-label="5 Atari Arcade Nootknoppen">
+        <button type="button" class="arcade-btn" data-lane="0" id="arcBtn0">
+          <span class="arcade-key-cap">A</span><span>Baan 1 (Laag)</span>
+        </button>
+        <button type="button" class="arcade-btn" data-lane="1" id="arcBtn1">
+          <span class="arcade-key-cap">S</span><span>Baan 2</span>
+        </button>
+        <button type="button" class="arcade-btn" data-lane="2" id="arcBtn2">
+          <span class="arcade-key-cap">D</span><span>Baan 3 (Midden)</span>
+        </button>
+        <button type="button" class="arcade-btn" data-lane="3" id="arcBtn3">
+          <span class="arcade-key-cap">F</span><span>Baan 4</span>
+        </button>
+        <button type="button" class="arcade-btn" data-lane="4" id="arcBtn4">
+          <span class="arcade-key-cap">G</span><span>Baan 5 (Hoog)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTIE 2 // KIES JE COACH (4) & KIES JE INSTRUMENT (6) + MIXER
+         ===================================================================== -->
+    <div class="duo-grid">
+      <!-- 4 Klikbare Coaches -->
+      <section class="panel" aria-label="Kies je Zanger of Zangeres Coach">
+        <div class="panel-header">
+          <h2>02 // Kies je Zanger of Zangeres Coach</h2>
+          <span style="font-size:0.74em; font-weight:700; color:var(--muted);">Ook klikbaar op het dek</span>
+        </div>
+        <div class="coach-grid" id="coachGrid"></div>
+      </section>
+
+      <!-- 6 Instrumenten + Atari Begeleidingsmixer -->
+      <section class="panel" aria-label="Kies je Instrument en Begeleidingsmixer">
+        <div class="panel-header">
+          <h2>03 // Kies je Instrument &amp; Atari Mixer</h2>
+          <button type="button" id="btnSoloBacking" class="small" aria-pressed="false">
+            Alleen Begeleiding (Solo Zingen): UIT
+          </button>
+        </div>
+
+        <div class="inst-grid" id="instGrid"></div>
+
+        <div class="mini-mixer" id="miniMixer"></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SECTIE 3 // GESYNCHRONISEERDE SVG-NOTENBALK & LIVE MICROFOON TUNER
+         ===================================================================== -->
+    <section class="panel" aria-label="Gesynchroniseerde SVG-Notenbalk en Live Microfoon Zang-Tuner">
+      <div class="panel-header">
+        <h2 id="staffHeading">04 // Gesynchroniseerde Love Boat SVG-Notenbalk (Klik op een noot om te horen)</h2>
+        <button type="button" id="btnMicToggle" class="green-btn small" aria-pressed="false">
+          &#127897;&#65039; Live Microfoon Zang-Tuner: UIT
+        </button>
+      </div>
+
+      <div class="staff-wrap">
+        <svg id="staffSvg" viewBox="0 0 1100 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gesynchroniseerde Love Boat notenbalk"></svg>
+      </div>
+
+      <div class="tuner-box">
+        <div id="tunerReadout" class="tuner-readout">
+          <div style="font-size:0.7em; font-weight:800; text-transform:uppercase; color:var(--muted);">Live Zangtoon</div>
+          <div id="tunerNote" class="tuner-note">--</div>
+          <div id="tunerHz" style="font-family:monospace; font-size:0.76em; color:var(--muted); font-weight:700;">Microfoon staat UIT</div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.78em; font-weight:800; margin-bottom:0.35rem;">
+            <span>Cents-meter (&minus;50c tot +50c)</span>
+            <span id="tunerFeedback" style="color:var(--muted);">Zet de microfoon aan om live mee te zingen op de balk</span>
+          </div>
+          <div class="cents-track">
+            <div class="cents-center"></div>
+            <div id="centsNeedle" class="cents-needle"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.7em; font-weight:800; color:var(--muted); margin-top:0.25rem;">
+            <span>&minus;50c te laag</span>
+            <span style="color:var(--green);">0c binnen de lijntjes</span>
+            <span>+50c te hoog</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    THE LOVE BOAT &mdash; ATARI COACH &amp; INSTRUMENT GAME (Nerd Oma Editie) &middot; 100% client-side HTML5 &middot; Pure Web Audio API
+  </footer>
+
+  <script>
+    (() => {
+      /* =======================================================================
+         1. DATA: 4 COACHES, 6 INSTRUMENTEN & 8 LOVE BOAT REGELS
+         ======================================================================= */
+      const COACHES = [
+        {
+          id: "sonny",
+          name: "Kapitein Sonny",
+          role: "Cruise-Host Bariton",
+          initials: "KS",
+          color: "#D97706",
+          hatColor: "#F59E0B",
+          bpm: 94,
+          key: "C",
+          shift: 0,
+          xFrac: 0.26,
+          tip: "Adem rustig in voor 'Love' en glimlach op het dek!"
+        },
+        {
+          id: "diva",
+          name: "Rode Fedora Diva",
+          role: "Meekrap-Alt",
+          initials: "RF",
+          color: "#A31C1C",
+          hatColor: "#7F1414",
+          bpm: 98,
+          key: "Bb",
+          shift: -2,
+          xFrac: 0.43,
+          tip: "Zing lekker laag en ontspannen — geen enkel nootje hoeft te schreeuwen!"
+        },
+        {
+          id: "spion",
+          name: "Blauwe Spion Tenor",
+          role: "Atari 8-Bit Ritme",
+          initials: "BS",
+          color: "#1C4E80",
+          hatColor: "#123456",
+          bpm: 104,
+          key: "D",
+          shift: 2,
+          xFrac: 0.60,
+          tip: "Pak de maat op de tel 1-2-3-4, dan scoor je direct combo's!"
+        },
+        {
+          id: "lila",
+          name: "Lila Zangeres",
+          role: "Nerd Oma's Favoriet",
+          initials: "LZ",
+          color: "#7C3AED",
+          hatColor: "#5B21B6",
+          bpm: 88,
+          key: "C",
+          shift: 0,
+          xFrac: 0.77,
+          tip: "Volg de rode lijn op de notenbalk — samen houden we elk nootje binnen de lijntjes!"
+        }
+      ];
+
+      const INSTRUMENTS = [
+        { id: "atari",   name: "Atari 2600 Chiptune", sub: "8-bit pulse + vibrato" },
+        { id: "piano",   name: "70s Cruise Piano",    sub: "Warme e-piano" },
+        { id: "brass",   name: "Love Boat Brass",     sub: "Retro koperblazers" },
+        { id: "bass",    name: "Basgitaar (Vrienden)",sub: "Warme cruise-bas" },
+        { id: "drums",   name: "Violet's Atari Drums",sub: "8-bit drum + bel" },
+        { id: "marimba", name: "Tropische Marimba",   sub: "Houten percussie" }
+      ];
+
+      // 8 iconische Love Boat zinnen in C-majeur basis (lane 0..4 voor Arcade)
+      const PHRASES = [
+        {
+          title: "Love, exciting and new...",
+          chords: [[48, 52, 55, 59], [45, 48, 52, 55]],
+          notes: [
+            { midi: 64, dur: 2,   lane: 1, lyric: "Love," },
+            { midi: 64, dur: 1,   lane: 1, lyric: "ex-" },
+            { midi: 67, dur: 1,   lane: 2, lyric: "ci-" },
+            { midi: 69, dur: 1,   lane: 3, lyric: "ting" },
+            { midi: 67, dur: 1,   lane: 2, lyric: "and" },
+            { midi: 64, dur: 2,   lane: 1, lyric: "new..." }
+          ]
+        },
+        {
+          title: "Come aboard, we're expecting you...",
+          chords: [[50, 53, 57, 60], [43, 47, 50, 53]],
+          notes: [
+            { midi: 62, dur: 1,   lane: 0, lyric: "Come" },
+            { midi: 65, dur: 1,   lane: 1, lyric: "a-" },
+            { midi: 69, dur: 2,   lane: 3, lyric: "board," },
+            { midi: 64, dur: 0.75,lane: 1, lyric: "we're" },
+            { midi: 67, dur: 0.75,lane: 2, lyric: "ex-pec-" },
+            { midi: 69, dur: 0.75,lane: 3, lyric: "ting" },
+            { midi: 72, dur: 1.75,lane: 4, lyric: "you..." }
+          ]
+        },
+        {
+          title: "Love, life's sweetest reward...",
+          chords: [[41, 45, 48, 52], [48, 52, 55, 59]],
+          notes: [
+            { midi: 72, dur: 2,   lane: 4, lyric: "Love," },
+            { midi: 69, dur: 1,   lane: 3, lyric: "life's" },
+            { midi: 67, dur: 1,   lane: 2, lyric: "swee-" },
+            { midi: 65, dur: 1,   lane: 1, lyric: "test" },
+            { midi: 64, dur: 1,   lane: 1, lyric: "re-" },
+            { midi: 67, dur: 2,   lane: 2, lyric: "ward..." }
+          ]
+        },
+        {
+          title: "Let it flow, it floats back to you...",
+          chords: [[50, 53, 57, 60], [43, 47, 50, 53]],
+          notes: [
+            { midi: 64, dur: 1,   lane: 1, lyric: "Let" },
+            { midi: 65, dur: 1,   lane: 1, lyric: "it" },
+            { midi: 67, dur: 1.5, lane: 2, lyric: "flow," },
+            { midi: 65, dur: 0.75,lane: 1, lyric: "it" },
+            { midi: 64, dur: 0.75,lane: 1, lyric: "floats" },
+            { midi: 62, dur: 1,   lane: 0, lyric: "back" },
+            { midi: 67, dur: 2,   lane: 2, lyric: "to you..." }
+          ]
+        },
+        {
+          title: "The Love Boat, soon will be making another run...",
+          chords: [[48, 52, 55, 59], [45, 48, 52, 55]],
+          notes: [
+            { midi: 67, dur: 1,   lane: 2, lyric: "The" },
+            { midi: 72, dur: 1.5, lane: 4, lyric: "Love" },
+            { midi: 71, dur: 1.5, lane: 4, lyric: "Boat," },
+            { midi: 69, dur: 1,   lane: 3, lyric: "soon" },
+            { midi: 67, dur: 1,   lane: 2, lyric: "will be" },
+            { midi: 64, dur: 1,   lane: 1, lyric: "ma-king" },
+            { midi: 67, dur: 1.5, lane: 2, lyric: "a-no-ther run" }
+          ]
+        },
+        {
+          title: "The Love Boat, promises something for everyone...",
+          chords: [[41, 45, 48, 52], [43, 47, 50, 53]],
+          notes: [
+            { midi: 69, dur: 1,   lane: 3, lyric: "The" },
+            { midi: 74, dur: 1.5, lane: 4, lyric: "Love" },
+            { midi: 72, dur: 1.5, lane: 4, lyric: "Boat," },
+            { midi: 71, dur: 1,   lane: 3, lyric: "pro-mi-" },
+            { midi: 69, dur: 1,   lane: 3, lyric: "ses" },
+            { midi: 67, dur: 1,   lane: 2, lyric: "some-thing" },
+            { midi: 72, dur: 1.5, lane: 4, lyric: "for ev-ry-one" }
+          ]
+        },
+        {
+          title: "Set a course for adventure...",
+          chords: [[48, 52, 55, 59], [50, 53, 57, 60]],
+          notes: [
+            { midi: 64, dur: 1,   lane: 1, lyric: "Set" },
+            { midi: 67, dur: 1,   lane: 2, lyric: "a" },
+            { midi: 72, dur: 1.5, lane: 4, lyric: "course" },
+            { midi: 71, dur: 1,   lane: 3, lyric: "for" },
+            { midi: 69, dur: 1,   lane: 3, lyric: "ad-" },
+            { midi: 67, dur: 2.5, lane: 2, lyric: "ven-ture..." }
+          ]
+        },
+        {
+          title: "Your mind on a new romance!",
+          chords: [[43, 47, 50, 53], [48, 52, 55, 59]],
+          notes: [
+            { midi: 65, dur: 1,   lane: 1, lyric: "Your" },
+            { midi: 69, dur: 1.5, lane: 3, lyric: "mind" },
+            { midi: 67, dur: 1,   lane: 2, lyric: "on" },
+            { midi: 64, dur: 1,   lane: 1, lyric: "a" },
+            { midi: 67, dur: 1,   lane: 2, lyric: "new" },
+            { midi: 72, dur: 2.5, lane: 4, lyric: "ro-mance!" }
+          ]
+        }
+      ];
+
+      const LANE_COLORS = ["#A31C1C", "#D97706", "#1E7A45", "#1C4E80", "#7C3AED"];
+      const NOTE_NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+      const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+      const midiToName = (m) => `${NOTE_NAMES[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`;
+      const HS_KEY = "loveboat_atari_highscore_v1";
+
+      /* =======================================================================
+         2. APPLICATIESTATE
+         ======================================================================= */
+      const state = {
+        coachId: "sonny",
+        instId: "atari",
+        mode: "arcade", // "arcade" | "coach"
+        isPlaying: false,
+        bpm: 94,
+        slow85: false,
+        countIn: false,
+        phraseSelection: "all",
+        activePhraseIdx: 0,
+        activeNoteIdx: -1,
+        score: 0,
+        combo: 1,
+        notesTotal: 0,
+        notesHit: 0,
+        highscore: Number(localStorage.getItem(HS_KEY) || 0),
+        customCoachPhoto: null,
+        coachDanceTimer: 0,
+        speechTimer: 4.5,
+        arcadeNotes: [], // { lane, midi, lyric, spawnTime, hitTime, hit, missed }
+        laneFlashes: [0, 0, 0, 0, 0],
+        mixer: {
+          lead:   { label: "Hoofdinstrument (Gids)", on: true, vol: 0.80 },
+          chords: { label: "Cruise Akkoorden",       on: true, vol: 0.65 },
+          bass:   { label: "Baslijn",                on: true, vol: 0.78 },
+          drums:  { label: "Atari Drums",            on: true, vol: 0.75 }
+        },
+        micOn: false,
+        micStream: null,
+        detectedMidi: null,
+        detectedCents: 0
+      };
+
+      const getCoach = () => COACHES.find((c) => c.id === state.coachId) || COACHES[0];
+
+      /* =======================================================================
+         3. PURE WEB AUDIO API ENGINE (6 INSTRUMENTEN + BEGELEIDINGSMIXER)
+         ======================================================================= */
+      let audioCtx = null;
+      let masterGain = null;
+      const mixNodes = {};
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.82;
+          masterGain.connect(audioCtx.destination);
+
+          ["lead", "chords", "bass", "drums"].forEach((id) => {
+            const g = audioCtx.createGain();
+            g.connect(masterGain);
+            mixNodes[id] = g;
+          });
+          applyMixer();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      }
+
+      function applyMixer() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        Object.keys(state.mixer).forEach((id) => {
+          const m = state.mixer[id];
+          mixNodes[id].gain.setTargetAtTime(m.on ? m.vol : 0, now, 0.015);
+        });
+      }
+
+      // 8-bit jingle bij coach-selectie
+      function playCoachJingle(shift = 0) {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        [60, 64, 67, 72].forEach((m, i) => {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(midiToFreq(m + shift), now + i * 0.065);
+          env.gain.setValueAtTime(0.14, now + i * 0.065);
+          env.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.12);
+          osc.connect(env); env.connect(masterGain);
+          osc.start(now + i * 0.065); osc.stop(now + i * 0.065 + 0.14);
+        });
+      }
+
+      // Speel een noot met het gekozen hoofdinstrument
+      function playLeadInstrument(midi, time, dur = 0.45) {
+        ensureAudio();
+        const freq = midiToFreq(midi);
+        const inst = state.instId;
+
+        if (inst === "atari") {
+          const osc = audioCtx.createOscillator();
+          const lfo = audioCtx.createOscillator();
+          const lfoG = audioCtx.createGain();
+          const env = audioCtx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq, time);
+          lfo.frequency.value = 5.5;
+          lfoG.gain.value = 4;
+          lfo.connect(lfoG); lfoG.connect(osc.frequency);
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(0.22, time + 0.01);
+          env.gain.exponentialRampToValueAtTime(0.001, time + dur);
+          osc.connect(env); env.connect(mixNodes.lead);
+          osc.start(time); lfo.start(time);
+          osc.stop(time + dur + 0.03); lfo.stop(time + dur + 0.03);
+        } else if (inst === "piano") {
+          const o1 = audioCtx.createOscillator();
+          const o2 = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          o1.type = "triangle"; o2.type = "sine";
+          o1.frequency.setValueAtTime(freq, time);
+          o2.frequency.setValueAtTime(freq * 2, time);
+          const g2 = audioCtx.createGain(); g2.gain.value = 0.2;
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(0.32, time + 0.012);
+          env.gain.exponentialRampToValueAtTime(0.001, time + dur);
+          o1.connect(env); o2.connect(g2); g2.connect(env);
+          env.connect(mixNodes.lead);
+          o1.start(time); o2.start(time);
+          o1.stop(time + dur + 0.03); o2.stop(time + dur + 0.03);
+        } else if (inst === "brass") {
+          const osc = audioCtx.createOscillator();
+          const flt = audioCtx.createBiquadFilter();
+          const env = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, time);
+          flt.type = "lowpass";
+          flt.frequency.setValueAtTime(550, time);
+          flt.frequency.linearRampToValueAtTime(2600, time + 0.06);
+          flt.frequency.exponentialRampToValueAtTime(950, time + dur);
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(0.26, time + 0.035);
+          env.gain.exponentialRampToValueAtTime(0.001, time + dur);
+          osc.connect(flt); flt.connect(env); env.connect(mixNodes.lead);
+          osc.start(time); osc.stop(time + dur + 0.03);
+        } else if (inst === "bass") {
+          playBassBacking(midi, time, dur, mixNodes.lead);
+        } else if (inst === "drums") {
+          playAtariDrum("snare", time, mixNodes.lead);
+          const bell = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          bell.type = "triangle";
+          bell.frequency.setValueAtTime(freq * 2, time);
+          env.gain.setValueAtTime(0.25, time);
+          env.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
+          bell.connect(env); env.connect(mixNodes.lead);
+          bell.start(time); bell.stop(time + 0.26);
+        } else {
+          // Tropische Marimba
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, time);
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(0.36, time + 0.004);
+          env.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
+          osc.connect(env); env.connect(mixNodes.lead);
+          osc.start(time); osc.stop(time + 0.30);
+        }
+      }
+
+      function playChordBacking(midis, time, dur = 1.4) {
+        ensureAudio();
+        midis.forEach((m) => {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(midiToFreq(m), time);
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(0.10, time + 0.02);
+          env.gain.exponentialRampToValueAtTime(0.001, time + dur);
+          osc.connect(env); env.connect(mixNodes.chords);
+          osc.start(time); osc.stop(time + dur + 0.03);
+        });
+      }
+
+      function playBassBacking(midi, time, dur = 0.35, dest = null) {
+        ensureAudio();
+        const osc = audioCtx.createOscillator();
+        const flt = audioCtx.createBiquadFilter();
+        const env = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(midiToFreq(midi - 12), time);
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(900, time);
+        flt.frequency.exponentialRampToValueAtTime(240, time + 0.16);
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(0.32, time + 0.01);
+        env.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        osc.connect(flt); flt.connect(env); env.connect(dest || mixNodes.bass);
+        osc.start(time); osc.stop(time + dur + 0.03);
+      }
+
+      function playAtariDrum(type, time, dest = null) {
+        ensureAudio();
+        const target = dest || mixNodes.drums;
+        if (type === "kick") {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(145, time);
+          osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
+          env.gain.setValueAtTime(0.55, time);
+          env.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
+          osc.connect(env); env.connect(target);
+          osc.start(time); osc.stop(time + 0.22);
+        } else if (type === "snare" || type === "hat") {
+          const dur = type === "snare" ? 0.12 : 0.05;
+          const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          const n = audioCtx.createBufferSource();
+          n.buffer = buf;
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = type === "snare" ? 1100 : 6200;
+          const env = audioCtx.createGain();
+          env.gain.setValueAtTime(type === "snare" ? 0.28 : 0.15, time);
+          env.gain.exponentialRampToValueAtTime(0.001, time + dur - 0.004);
+          n.connect(hp); hp.connect(env); env.connect(target);
+          n.start(time);
+        } else if (type === "click") {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(1050, time);
+          env.gain.setValueAtTime(0.22, time);
+          env.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
+          osc.connect(env); env.connect(masterGain);
+          osc.start(time); osc.stop(time + 0.05);
+        }
+      }
+
+      /* =======================================================================
+         4. SPEL- & SEQUENCER-ENGINE (ARCADE + ZANGCOACH)
+         ======================================================================= */
+      let timers = [];
+      const TRAVEL_TIME_MS = 1650; // Tijd dat een Atari blokje over de baan reist
+
+      function clearTimers() {
+        timers.forEach((t) => clearTimeout(t));
+        timers = [];
+      }
+
+      function getEffBpm() {
+        return state.slow85 ? Math.round(state.bpm * 0.85) : state.bpm;
+      }
+
+      function updateHud() {
+        document.getElementById("hudScore").textContent = state.score;
+        document.getElementById("hudCombo").textContent = `x${state.combo}`;
+        const pct = state.notesTotal > 0 ? Math.round((state.notesHit / state.notesTotal) * 100) : 0;
+        document.getElementById("hudAccuracy").textContent = `${pct}%`;
+        if (state.score > state.highscore) {
+          state.highscore = state.score;
+          try { localStorage.setItem(HS_KEY, String(state.highscore)); } catch {}
+        }
+        document.getElementById("hudHighscore").textContent = state.highscore;
+        const c = getCoach();
+        document.getElementById("hudCoachKey").textContent = `${c.name.split(" ")[0]} · ${c.key}`;
+      }
+
+      function schedulePhrase(phraseIdx, offsetMs = 0) {
+        if (!state.isPlaying) return;
+        state.activePhraseIdx = phraseIdx;
+        const ph = PHRASES[phraseIdx];
+        const shift = getCoach().shift;
+        const beatSec = 60 / getEffBpm();
+        const totalBeats = ph.notes.reduce((s, n) => s + n.dur, 0);
+
+        renderStaff();
+
+        // Begeleiding per tel
+        const wholeBeats = Math.ceil(totalBeats);
+        for (let b = 0; b < wholeBeats; b++) {
+          timers.push(setTimeout(() => {
+            if (!state.isPlaying) return;
+            const now = audioCtx.currentTime;
+            const chord = ph.chords[b < wholeBeats / 2 ? 0 : 1].map((m) => m + shift);
+            if (b === 0 || b === Math.floor(wholeBeats / 2)) playChordBacking(chord, now, beatSec * 2.1);
+            playBassBacking(chord[0], now, beatSec * 0.65);
+            playAtariDrum(b % 2 === 0 ? "kick" : "snare", now);
+            playAtariDrum("hat", now + beatSec * 0.5);
+          }, offsetMs + b * beatSec * 1000));
+        }
+
+        // Noten plannen (voor zowel Arcade-blokjes als Zangcoach-notenbalk)
+        let beatPos = 0;
+        ph.notes.forEach((n, idx) => {
+          const hitDelayMs = offsetMs + beatPos * beatSec * 1000;
+          const tMidi = n.midi + shift;
+
+          // In Arcade mode: spawn Atari blokje vóór het raakmoment
+          if (state.mode === "arcade") {
+            const spawnDelay = Math.max(0, hitDelayMs - TRAVEL_TIME_MS);
+            timers.push(setTimeout(() => {
+              if (!state.isPlaying) return;
+              const nowMs = performance.now();
+              state.arcadeNotes.push({
+                lane: n.lane,
+                midi: tMidi,
+                lyric: n.lyric,
+                spawnTime: nowMs,
+                hitTime: nowMs + Math.min(TRAVEL_TIME_MS, hitDelayMs - spawnDelay || TRAVEL_TIME_MS),
+                hit: false,
+                missed: false
+              });
+              state.notesTotal++;
+              updateHud();
+            }, spawnDelay));
+          }
+
+          // Op het exacte tel-moment: update karaoke, notenbalk en speel gidsnoot
+          timers.push(setTimeout(() => {
+            if (!state.isPlaying) return;
+            state.activeNoteIdx = idx;
+            document.getElementById("karaokeLine").innerHTML =
+              ph.notes.map((x, i) => (i === idx ? `<span class="hl">${x.lyric}</span>` : x.lyric)).join(" ");
+            playLeadInstrument(tMidi, audioCtx.currentTime, n.dur * beatSec * 0.9);
+            renderStaff();
+          }, hitDelayMs));
+
+          beatPos += n.dur;
+        });
+
+        // Volgende regel of herhalen
+        timers.push(setTimeout(() => {
+          if (!state.isPlaying) return;
+          state.activeNoteIdx = -1;
+          if (state.phraseSelection === "all") {
+            schedulePhrase((phraseIdx + 1) % PHRASES.length, 220);
+          } else {
+            schedulePhrase(phraseIdx, 300);
+          }
+        }, offsetMs + totalBeats * beatSec * 1000));
+      }
+
+      function startGame() {
+        ensureAudio();
+        if (state.isPlaying) return;
+        state.isPlaying = true;
+        state.arcadeNotes = [];
+        state.score = 0;
+        state.combo = 1;
+        state.notesTotal = 0;
+        state.notesHit = 0;
+        updateHud();
+        document.getElementById("btnStartGame").classList.add("active-state");
+
+        const startIdx = state.phraseSelection === "all" ? 0 : Number(state.phraseSelection);
+        const leadIn = state.mode === "arcade" ? TRAVEL_TIME_MS : 0;
+
+        if (state.countIn) {
+          const beatMs = (60 / getEffBpm()) * 1000;
+          for (let i = 0; i < 4; i++) {
+            timers.push(setTimeout(() => {
+              if (!state.isPlaying) return;
+              playAtariDrum("click", audioCtx.currentTime);
+              document.getElementById("hitFeedback").textContent = `AFTELLEN: ${i + 1}`;
+            }, i * beatMs));
+          }
+          schedulePhrase(startIdx, 4 * beatMs + leadIn);
+        } else {
+          schedulePhrase(startIdx, leadIn);
+        }
+      }
+
+      function stopGame() {
+        state.isPlaying = false;
+        clearTimers();
+        state.arcadeNotes = [];
+        state.activeNoteIdx = -1;
+        document.getElementById("btnStartGame").classList.remove("active-state");
+        document.getElementById("hitFeedback").textContent = "GESTOPT";
+        renderStaff();
+      }
+
+      function triggerArcadeLane(lane) {
+        ensureAudio();
+        state.laneFlashes[lane] = 1.0;
+        const btn = document.getElementById(`arcBtn${lane}`);
+        if (btn) {
+          btn.classList.add("pressed");
+          setTimeout(() => btn.classList.remove("pressed"), 120);
+        }
+
+        const shift = getCoach().shift;
+        const fallbackMidis = [62, 64, 67, 69, 72];
+        const nowMs = performance.now();
+
+        // Zoek dichtstbijzijnde actieve noot op deze baan
+        let best = null;
+        let bestDiff = Infinity;
+        state.arcadeNotes.forEach((n) => {
+          if (n.lane === lane && !n.hit && !n.missed) {
+            const diff = Math.abs(n.hitTime - nowMs);
+            if (diff < bestDiff) { bestDiff = diff; best = n; }
+          }
+        });
+
+        if (best && bestDiff <= 280) {
+          best.hit = true;
+          state.notesHit++;
+          const isPerfect = bestDiff <= 125;
+          const pts = (isPerfect ? 100 : 50) * state.combo;
+          state.score += pts;
+          state.combo = Math.min(12, state.combo + 1);
+          state.coachDanceTimer = 0.55;
+          playLeadInstrument(best.midi, audioCtx.currentTime, 0.35);
+          document.getElementById("hitFeedback").textContent = isPerfect ? `PERFECT! +${pts}` : `GOED! +${pts}`;
+          updateHud();
+        } else {
+          // Vrij meespelen op het gekozen instrument
+          playLeadInstrument(fallbackMidis[lane] + shift, audioCtx.currentTime, 0.32);
+          if (state.isPlaying && state.mode === "arcade") {
+            state.combo = 1;
+            document.getElementById("hitFeedback").textContent = "TE VROEG / MIS";
+            updateHud();
+          }
+        }
+      }
+
+      /* =======================================================================
+         5. ATARI OF AMERICA × LOVE BOAT CANVAS RENDERER (1983 KURT VARGO STIJL)
+         ======================================================================= */
+      const canvas = document.getElementById("atariCanvas");
+      const ctx = canvas.getContext("2d");
+      let coachHitboxes = [];
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawAtariStage(nowMs) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        if (w <= 0 || h <= 0) return;
+
+        // 1. Zonnige blauwe cruise-lucht & oceaanhorizon
+        const skyH = h * 0.34;
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, skyH);
+        skyGrad.addColorStop(0, "#8FB8DE");
+        skyGrad.addColorStop(1, "#CFE2F2");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, skyH);
+
+        // Oceaanstrook
+        ctx.fillStyle = "#2E6F9E";
+        ctx.fillRect(0, skyH - 14, w, 18);
+
+        // 2. Retro Skyline Landmarks: Griekse Tempel (links) & Kleurrijke Koepels (rechts)
+        // Griekse Tempel links
+        const tx = w * 0.08, ty = skyH - 62, tw = 96, th = 52;
+        ctx.fillStyle = "#F4EFE6";
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(tx - 6, ty + 14);
+        ctx.lineTo(tx + tw / 2, ty - 8);
+        ctx.lineTo(tx + tw + 6, ty + 14);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillRect(tx, ty + 14, tw, th - 14);
+        ctx.strokeRect(tx, ty + 14, tw, th - 14);
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = "#111111";
+          ctx.fillRect(tx + 8 + i * 14, ty + 18, 6, th - 22);
+        }
+
+        // Kleurrijke Koepels rechts
+        const dx = w * 0.78, dy = skyH - 12;
+        const domes = [
+          { ox: 0,  w: 24, h: 36, col: "#D97706" },
+          { ox: 22, w: 28, h: 48, col: "#A31C1C" },
+          { ox: 48, w: 26, h: 40, col: "#EAB308" },
+          { ox: 72, w: 22, h: 32, col: "#1C4E80" }
+        ];
+        domes.forEach((d) => {
+          ctx.fillStyle = "#F2D7D5";
+          ctx.fillRect(dx + d.ox, dy - d.h, d.w, d.h);
+          ctx.strokeRect(dx + d.ox, dy - d.h, d.w, d.h);
+          ctx.beginPath();
+          ctx.arc(dx + d.ox + d.w / 2, dy - d.h, d.w / 2, Math.PI, 0);
+          ctx.fillStyle = d.col;
+          ctx.fill(); ctx.stroke();
+        });
+
+        // 3. Centraal Halfrond Regenboog- / Coach-Rad ("HET COACH-RAD")
+        const archCx = w * 0.51;
+        const archCy = skyH + 14;
+        const archR = Math.min(w * 0.17, 130);
+        const archCols = ["#A31C1C", "#D97706", "#1C4E80", "#7C3AED"];
+        for (let i = 0; i < 4; i++) {
+          const a0 = Math.PI + (i * Math.PI) / 4;
+          const a1 = Math.PI + ((i + 1) * Math.PI) / 4;
+          ctx.beginPath();
+          ctx.moveTo(archCx, archCy);
+          ctx.arc(archCx, archCy, archR, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = archCols[i];
+          ctx.globalAlpha = 0.24;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = "#111111";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(archCx, archCy, archR * 0.44, Math.PI, 0);
+        ctx.fillStyle = "#F59E0B";
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#111111";
+        ctx.font = "900 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("HET COACH-RAD", archCx, archCy - 10);
+
+        // 4. Gestreepte horizontale Atari Deck-Platformen (5 banen voor Arcade)
+        const deckTop = skyH + 14;
+        const deckH = h - deckTop;
+        const laneH = deckH / 5;
+        const hitX = w * 0.16;
+
+        for (let i = 0; i < 5; i++) {
+          const ly = deckTop + i * laneH;
+          ctx.fillStyle = i % 2 === 0 ? "#F4F6F8" : "#E5EAEF";
+          ctx.fillRect(0, ly, w, laneH);
+
+          // Atari piano-toets / baksteen-streepjes
+          ctx.strokeStyle = "rgba(17, 17, 17, 0.14)";
+          ctx.lineWidth = 1;
+          for (let bx = 90; bx < w; bx += 46) {
+            ctx.beginPath();
+            ctx.moveTo(bx, ly);
+            ctx.lineTo(bx, ly + laneH);
+            ctx.stroke();
+          }
+
+          // Flash bij indrukken baan
+          if (state.laneFlashes[i] > 0.02) {
+            ctx.fillStyle = LANE_COLORS[i];
+            ctx.globalAlpha = state.laneFlashes[i] * 0.25;
+            ctx.fillRect(0, ly, w, laneH);
+            ctx.globalAlpha = 1;
+          }
+
+          ctx.strokeStyle = "#111111";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(0, ly);
+          ctx.lineTo(w, ly);
+          ctx.stroke();
+
+          // Hit-zone cirkel op elke baan
+          ctx.beginPath();
+          ctx.arc(hitX, ly + laneH / 2, Math.min(16, laneH * 0.34), 0, Math.PI * 2);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fill();
+          ctx.strokeStyle = LANE_COLORS[i];
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+
+          const keys = ["A", "S", "D", "F", "G"];
+          ctx.fillStyle = "#111111";
+          ctx.font = "900 12px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(keys[i], hitX, ly + laneH / 2);
+        }
+
+        // 5. Rood-Wit Geblokte Toren links (1983 Kurt Vargo stijl)
+        const towerW = Math.max(54, w * 0.068);
+        const sq = 18;
+        for (let r = 0; r * sq < deckH; r++) {
+          for (let c = 0; c * sq < towerW; c++) {
+            ctx.fillStyle = (r + c) % 2 === 0 ? "#A31C1C" : "#FFFFFF";
+            ctx.fillRect(c * sq, deckTop + r * sq, sq, sq);
+            ctx.strokeStyle = "#111111";
+            ctx.lineWidth = 0.8;
+            ctx.strokeRect(c * sq, deckTop + r * sq, sq, sq);
+          }
+        }
+
+        // 6. Arcade Nootblokjes die over de banen naar de Hit-Zone reizen
+        state.arcadeNotes.forEach((n) => {
+          if (n.hit || n.missed) return;
+          const prog = (nowMs - n.spawnTime) / Math.max(1, n.hitTime - n.spawnTime);
+          if (prog > 1.2) {
+            n.missed = true;
+            state.combo = 1;
+            updateHud();
+            return;
+          }
+          const nx = w - prog * (w - hitX);
+          const ny = deckTop + n.lane * laneH + laneH / 2;
+
+          ctx.fillStyle = LANE_COLORS[n.lane];
+          ctx.strokeStyle = "#111111";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(nx - 26, ny - 15, 52, 30, 6);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "900 11px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(n.lyric.slice(0, 7), nx, ny);
+        });
+
+        // 7. De 4 Klikbare Retro Silhouette Coaches op het dek (Fedora / Kapiteinsjas)
+        coachHitboxes = [];
+        const coachBaseY = deckTop + laneH * 2.1;
+        COACHES.forEach((c) => {
+          const isSel = c.id === state.coachId;
+          const cx = w * c.xFrac;
+          const bounce = isSel && state.coachDanceTimer > 0 ? Math.abs(Math.sin(nowMs * 0.022)) * 16 : 0;
+          const cy = coachBaseY - bounce;
+
+          // Schaduw (Kurt Vargo zwarte slagschaduw)
+          ctx.fillStyle = "rgba(17, 17, 17, 0.28)";
+          ctx.beginPath();
+          ctx.ellipse(cx + 8, coachBaseY + 26, 22, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Jas / Silhouette lichaam
+          ctx.fillStyle = c.color;
+          ctx.strokeStyle = "#111111";
+          ctx.lineWidth = isSel ? 3 : 2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 18, cy + 24);
+          ctx.lineTo(cx - 12, cy - 12);
+          ctx.lineTo(cx + 12, cy - 12);
+          ctx.lineTo(cx + 18, cy + 24);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // Hoofd
+          ctx.beginPath();
+          ctx.arc(cx, cy - 22, 11, 0, Math.PI * 2);
+          ctx.fillStyle = "#FDE6D0";
+          ctx.fill(); ctx.stroke();
+
+          // Fedora Hoed / Kapiteinspet
+          ctx.fillStyle = c.hatColor;
+          ctx.fillRect(cx - 18, cy - 31, 36, 5);
+          ctx.strokeRect(cx - 18, cy - 31, 36, 5);
+          ctx.beginPath();
+          ctx.moveTo(cx - 11, cy - 31);
+          ctx.lineTo(cx - 8, cy - 44);
+          ctx.lineTo(cx + 8, cy - 44);
+          ctx.lineTo(cx + 11, cy - 31);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // Naamlabel onder coach
+          ctx.fillStyle = isSel ? "#A31C1C" : "#111111";
+          ctx.font = isSel ? "900 12px system-ui, sans-serif" : "700 11px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(c.name.split(" ")[0], cx, coachBaseY + 40);
+
+          coachHitboxes.push({ id: c.id, x: cx - 28, y: cy - 48, w: 56, h: 92 });
+
+          // Spraakwolkje bij de actieve coach
+          if (isSel && state.speechTimer > 0) {
+            const bubbleW = Math.min(340, w * 0.44);
+            const bx = Math.max(towerW + 10, Math.min(w - bubbleW - 10, cx - bubbleW / 2));
+            const by = Math.max(8, cy - 96);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.strokeStyle = "#A31C1C";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bubbleW, 42, 8);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#111111";
+            ctx.font = "700 12px system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(c.tip.slice(0, 52) + (c.tip.length > 52 ? "…" : ""), bx + bubbleW / 2, by + 21);
+          }
+        });
+      }
+
+      // Klikken op canvas: selecteer een coach of trigger een arcade-baan
+      canvas.addEventListener("click", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        for (const hb of coachHitboxes) {
+          if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
+            selectCoach(hb.id);
+            return;
+          }
+        }
+
+        // Anders: klik op een van de 5 banen
+        const skyH = rect.height * 0.34;
+        const deckTop = skyH + 14;
+        if (y >= deckTop) {
+          const lane = Math.min(4, Math.floor((y - deckTop) / ((rect.height - deckTop) / 5)));
+          triggerArcadeLane(lane);
+        }
+      });
+
+      /* =======================================================================
+         6. GESYNCHRONISEERDE SVG-NOTENBALK & LIVE MICROFOON ZANG-TUNER
+         ======================================================================= */
+      const midiToStaffY = (m) => 172 - (m - 64) * 5.6;
+
+      function renderStaff() {
+        const svg = document.getElementById("staffSvg");
+        const ns = "http://www.w3.org/2000/svg";
+        svg.innerHTML = "";
+        const add = (tag, attrs, text) => {
+          const el = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+          if (text !== undefined) el.textContent = text;
+          svg.appendChild(el);
+          return el;
+        };
+
+        const ph = PHRASES[state.activePhraseIdx];
+        const coach = getCoach();
+        document.getElementById("staffHeading").textContent =
+          `04 // Love Boat Notenbalk — “${ph.title}” (${coach.key}-majeur)`;
+
+        [102, 120, 138, 156, 174].forEach((y) => {
+          add("line", { x1: 20, y1: y, x2: 1080, y2: y, stroke: "#111111", "stroke-width": 1.6 });
+        });
+        add("text", { x: 26, y: 178, "font-size": "116", "font-family": "Georgia, serif", fill: "#111111" }, "𝄞");
+
+        const startX = 130;
+        const stepX = 920 / Math.max(1, ph.notes.length);
+
+        ph.notes.forEach((n, idx) => {
+          const tMidi = n.midi + coach.shift;
+          const cx = startX + idx * stepX + stepX / 2;
+          const cy = midiToStaffY(tMidi);
+          const isCur = idx === state.activeNoteIdx;
+
+          if (isCur) {
+            add("rect", { x: cx - 26, y: 50, width: 52, height: 160, fill: "rgba(163, 28, 28, 0.11)", rx: 6 });
+            add("line", { x1: cx, y1: 50, x2: cx, y2: 210, stroke: "#A31C1C", "stroke-width": 2.5 });
+          }
+
+          if (tMidi <= 61) {
+            add("line", { x1: cx - 18, y1: 192, x2: cx + 18, y2: 192, stroke: "#111111", "stroke-width": 1.5 });
+          }
+
+          const g = add("g", { class: "note-hit" });
+          g.addEventListener("click", () => {
+            ensureAudio();
+            playLeadInstrument(tMidi, audioCtx.currentTime, 0.55);
+            showToast(`Noot ${midiToName(tMidi)} (${midiToFreq(tMidi).toFixed(1)} Hz) — “${n.lyric}”`);
+          });
+
+          const el = document.createElementNS(ns, "ellipse");
+          el.setAttribute("cx", cx); el.setAttribute("cy", cy);
+          el.setAttribute("rx", 11); el.setAttribute("ry", 8);
+          el.setAttribute("transform", `rotate(-18 ${cx} ${cy})`);
+          el.setAttribute("fill", isCur ? "#A31C1C" : LANE_COLORS[n.lane]);
+          el.setAttribute("stroke", "#FFFFFF"); el.setAttribute("stroke-width", 1.5);
+          g.appendChild(el);
+
+          const up = cy > 138;
+          const stem = document.createElementNS(ns, "line");
+          stem.setAttribute("x1", up ? cx + 10 : cx - 10);
+          stem.setAttribute("y1", cy);
+          stem.setAttribute("x2", up ? cx + 10 : cx - 10);
+          stem.setAttribute("y2", up ? cy - 36 : cy + 36);
+          stem.setAttribute("stroke", isCur ? "#A31C1C" : "#111111");
+          stem.setAttribute("stroke-width", 2.2);
+          g.appendChild(stem);
+
+          add("text", { x: cx, y: 38, "text-anchor": "middle", "font-size": "13", "font-weight": "800", "font-family": "monospace", fill: isCur ? "#A31C1C" : "#555555" }, midiToName(tMidi));
+          add("text", { x: cx, y: 244, "text-anchor": "middle", "font-size": "15.5", "font-weight": isCur ? "900" : "700", fill: isCur ? "#A31C1C" : "#111111" }, n.lyric);
+        });
+
+        // Live microfoon stip op de notenbalk
+        if (state.micOn && state.detectedMidi !== null) {
+          const ly = Math.max(26, Math.min(215, midiToStaffY(state.detectedMidi)));
+          const lx = state.activeNoteIdx >= 0 ? startX + state.activeNoteIdx * stepX + stepX / 2 : 102;
+          const ok = Math.abs(state.detectedCents) <= 18;
+          add("circle", { cx: lx, cy: ly, r: 9, fill: ok ? "#1E7A45" : "#A31C1C", stroke: "#FFFFFF", "stroke-width": 2.5 });
+        }
+      }
+
+      // Autocorrelatie Pitch Detection (Standaard UIT)
+      let micAnalyser = null;
+      let micBuf = null;
+
+      function autoCorrelate(buf, sr) {
+        let rms = 0;
+        for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+        if (Math.sqrt(rms / buf.length) < 0.015) return -1;
+        let r1 = 0, r2 = buf.length - 1;
+        for (let i = 0; i < buf.length / 2; i++) { if (Math.abs(buf[i]) < 0.2) { r1 = i; break; } }
+        for (let i = 1; i < buf.length / 2; i++) { if (Math.abs(buf[buf.length - i]) < 0.2) { r2 = buf.length - i; break; } }
+        const t = buf.slice(r1, r2);
+        const c = new Float32Array(t.length);
+        for (let i = 0; i < t.length; i++) {
+          for (let j = 0; j < t.length - i; j++) c[i] += t[j] * t[j + i];
+        }
+        let d = 0;
+        while (d < t.length - 1 && c[d] > c[d + 1]) d++;
+        let maxV = -1, maxP = -1;
+        for (let i = d; i < t.length; i++) { if (c[i] > maxV) { maxV = c[i]; maxP = i; } }
+        return maxP > 0 ? sr / maxP : -1;
+      }
+
+      async function toggleMic() {
+        const btn = document.getElementById("btnMicToggle");
+        if (state.micOn) {
+          if (state.micStream) state.micStream.getTracks().forEach((t) => t.stop());
+          state.micStream = null;
+          state.micOn = false;
+          state.detectedMidi = null;
+          btn.classList.remove("active-state");
+          btn.setAttribute("aria-pressed", "false");
+          btn.innerHTML = "&#127897;&#65039; Live Microfoon Zang-Tuner: UIT";
+          document.getElementById("tunerNote").textContent = "--";
+          document.getElementById("tunerHz").textContent = "Microfoon staat UIT";
+          document.getElementById("tunerReadout").classList.remove("locked");
+          document.getElementById("centsNeedle").style.left = "50%";
+          renderStaff();
+        } else {
+          try {
+            ensureAudio();
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            state.micStream = stream;
+            const src = audioCtx.createMediaStreamSource(stream);
+            micAnalyser = audioCtx.createAnalyser();
+            micAnalyser.fftSize = 2048;
+            micBuf = new Float32Array(micAnalyser.fftSize);
+            src.connect(micAnalyser);
+
+            state.micOn = true;
+            btn.classList.add("active-state");
+            btn.setAttribute("aria-pressed", "true");
+            btn.innerHTML = "&#127897;&#65039; Stop Live Zang-Tuner: AAN";
+          } catch {
+            showToast("Microfoon kon niet worden gestart (geen toestemming of geen microfoon).");
+          }
+        }
+      }
+
+      /* =======================================================================
+         7. UI RENDERERS: COACHES, INSTRUMENTEN, MIXER & ANIMATIELUS
+         ======================================================================= */
+      function showToast(msg) {
+        const bar = document.getElementById("toastBar");
+        document.getElementById("toastMsg").textContent = msg;
+        bar.classList.add("visible");
+      }
+
+      function selectCoach(id) {
+        state.coachId = id;
+        const c = getCoach();
+        state.bpm = c.bpm;
+        state.coachDanceTimer = 0.7;
+        state.speechTimer = 5.0;
+        document.getElementById("bpmSlider").value = c.bpm;
+        document.getElementById("bpmVal").textContent = c.bpm;
+
+        // Update portretbadge
+        const badge = document.getElementById("coachPortrait");
+        badge.style.borderColor = c.color;
+        if (!state.customCoachPhoto) {
+          badge.innerHTML = c.initials;
+          badge.style.color = c.color;
+        }
+
+        playCoachJingle(c.shift);
+        renderCoaches();
+        renderStaff();
+        updateHud();
+        showToast(`${c.name} (${c.key}-majeur, ${c.bpm} BPM): “${c.tip}”`);
+      }
+
+      function renderCoaches() {
+        const grid = document.getElementById("coachGrid");
+        grid.innerHTML = "";
+        COACHES.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "coach-card" + (c.id === state.coachId ? " active" : "");
+          btn.style.borderLeftColor = c.color;
+          btn.innerHTML = `
+            <span class="c-name">${c.name}</span>
+            <span class="c-meta">${c.role} &middot; ${c.key}-majeur &middot; ${c.bpm} BPM</span>
+            <span class="c-tip">&ldquo;${c.tip}&rdquo;</span>
+          `;
+          btn.addEventListener("click", () => selectCoach(c.id));
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderInstruments() {
+        const grid = document.getElementById("instGrid");
+        grid.innerHTML = "";
+        INSTRUMENTS.forEach((inst) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "inst-card" + (inst.id === state.instId ? " active" : "");
+          btn.innerHTML = `<strong>${inst.name}</strong><small style="font-size:0.8em; opacity:0.85;">${inst.sub}</small>`;
+          btn.addEventListener("click", () => {
+            state.instId = inst.id;
+            renderInstruments();
+            ensureAudio();
+            playLeadInstrument(67 + getCoach().shift, audioCtx.currentTime, 0.35);
+            showToast(`Instrument gekozen: ${inst.name}`);
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderMiniMixer() {
+        const wrap = document.getElementById("miniMixer");
+        wrap.innerHTML = "";
+        Object.entries(state.mixer).forEach(([id, m]) => {
+          const row = document.createElement("div");
+          row.className = "mix-row";
+          row.innerHTML = `
+            <span>${m.label}</span>
+            <button type="button" class="small ${m.on ? "active-state" : ""}">${m.on ? "AAN" : "UIT"}</button>
+            <input type="range" min="0" max="100" value="${Math.round(m.vol * 100)}" />
+            <span>${Math.round(m.vol * 100)}%</span>
+          `;
+          const btn = row.querySelector("button");
+          const sl = row.querySelector("input");
+          const lbl = row.querySelectorAll("span")[1];
+          btn.addEventListener("click", () => {
+            m.on = !m.on;
+            btn.textContent = m.on ? "AAN" : "UIT";
+            btn.classList.toggle("active-state", m.on);
+            applyMixer();
+          });
+          sl.addEventListener("input", (e) => {
+            m.vol = Number(e.target.value) / 100;
+            lbl.textContent = `${e.target.value}%`;
+            applyMixer();
+          });
+          wrap.appendChild(row);
+        });
+      }
+
+      let lastFrame = 0;
+      function animLoop(nowMs) {
+        const dt = lastFrame ? Math.min(0.1, (nowMs - lastFrame) / 1000) : 0.016;
+        lastFrame = nowMs;
+
+        if (state.coachDanceTimer > 0) state.coachDanceTimer = Math.max(0, state.coachDanceTimer - dt);
+        if (state.speechTimer > 0) state.speechTimer = Math.max(0, state.speechTimer - dt);
+        for (let i = 0; i < 5; i++) state.laneFlashes[i] = Math.max(0, state.laneFlashes[i] - dt * 4);
+
+        drawAtariStage(nowMs);
+
+        // Live microfoon pitch detection
+        if (state.micOn && micAnalyser && micBuf) {
+          micAnalyser.getFloatTimeDomainData(micBuf);
+          const hz = autoCorrelate(micBuf, audioCtx.sampleRate);
+          if (hz > 75 && hz < 1100) {
+            const exact = 69 + 12 * Math.log2(hz / 440);
+            const near = Math.round(exact);
+            const cents = Math.round((exact - near) * 100);
+            state.detectedMidi = exact;
+            state.detectedCents = cents;
+            const ok = Math.abs(cents) <= 18;
+            document.getElementById("tunerNote").textContent = midiToName(near);
+            document.getElementById("tunerHz").textContent = `${hz.toFixed(1)} Hz (${cents >= 0 ? "+" : ""}${cents}c)`;
+            document.getElementById("tunerReadout").classList.toggle("locked", ok);
+            document.getElementById("tunerFeedback").textContent = ok ? "Binnen de lijntjes! Top!" : (cents < 0 ? "Iets te laag" : "Iets te hoog");
+            document.getElementById("centsNeedle").style.left = `${Math.max(4, Math.min(96, 50 + (cents / 50) * 46))}%`;
+            renderStaff();
+          }
+        }
+        requestAnimationFrame(animLoop);
+      }
+
+      /* =======================================================================
+         8. EVENT LISTENERS & INITIALISATIE
+         ======================================================================= */
+      let fontSize = 19;
+      const setFont = (px) => {
+        fontSize = Math.max(15, Math.min(25, px));
+        document.documentElement.style.setProperty("--font-size", fontSize + "px");
+      };
+      document.getElementById("btnFontMinus").addEventListener("click", () => setFont(fontSize - 2));
+      document.getElementById("btnFontReset").addEventListener("click", () => setFont(19));
+      document.getElementById("btnFontPlus").addEventListener("click", () => setFont(fontSize + 2));
+
+      document.getElementById("btnStartGame").addEventListener("click", startGame);
+      document.getElementById("btnStopGame").addEventListener("click", stopGame);
+
+      document.getElementById("btnModeArcade").addEventListener("click", () => {
+        state.mode = "arcade";
+        document.getElementById("btnModeArcade").classList.add("active-state");
+        document.getElementById("btnModeCoach").classList.remove("active-state");
+      });
+      document.getElementById("btnModeCoach").addEventListener("click", () => {
+        state.mode = "coach";
+        document.getElementById("btnModeCoach").classList.add("active-state");
+        document.getElementById("btnModeArcade").classList.remove("active-state");
+      });
+
+      document.getElementById("bpmSlider").addEventListener("input", (e) => {
+        state.bpm = Number(e.target.value);
+        document.getElementById("bpmVal").textContent = state.bpm;
+      });
+
+      document.getElementById("btnSlow85").addEventListener("click", (e) => {
+        state.slow85 = !state.slow85;
+        e.currentTarget.classList.toggle("active-state", state.slow85);
+        e.currentTarget.setAttribute("aria-pressed", String(state.slow85));
+        e.currentTarget.textContent = state.slow85 ? "Rustig Oefenen (85%): AAN" : "Rustig Oefenen (85%): UIT";
+      });
+
+      document.getElementById("btnCountIn").addEventListener("click", (e) => {
+        state.countIn = !state.countIn;
+        e.currentTarget.classList.toggle("active-state", state.countIn);
+        e.currentTarget.setAttribute("aria-pressed", String(state.countIn));
+        e.currentTarget.textContent = state.countIn ? "Aftellen (1-2-3-4): AAN" : "Aftellen (1-2-3-4): UIT";
+      });
+
+      document.getElementById("phraseSelect").addEventListener("change", (e) => {
+        state.phraseSelection = e.target.value;
+        if (state.phraseSelection !== "all") {
+          state.activePhraseIdx = Number(state.phraseSelection);
+          renderStaff();
+        }
+      });
+
+      document.getElementById("btnSoloBacking").addEventListener("click", (e) => {
+        state.mixer.lead.on = !state.mixer.lead.on;
+        const soloOff = !state.mixer.lead.on;
+        e.currentTarget.classList.toggle("active-state", soloOff);
+        e.currentTarget.setAttribute("aria-pressed", String(soloOff));
+        e.currentTarget.textContent = soloOff ? "Alleen Begeleiding (Solo Zingen): AAN" : "Alleen Begeleiding (Solo Zingen): UIT";
+        renderMiniMixer();
+        applyMixer();
+      });
+
+      document.querySelectorAll(".arcade-btn").forEach((btn) => {
+        btn.addEventListener("click", () => triggerArcadeLane(Number(btn.dataset.lane)));
+      });
+
+      const LANE_KEYS = { a: 0, s: 1, d: 2, f: 3, g: 4 };
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+        const k = e.key.toLowerCase();
+        if (k in LANE_KEYS) triggerArcadeLane(LANE_KEYS[k]);
+      });
+
+      document.getElementById("btnMicToggle").addEventListener("click", toggleMic);
+
+      // Eigen Coach-foto uploaden via FileReader
+      document.getElementById("coachPhotoInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          state.customCoachPhoto = ev.target.result;
+          document.getElementById("coachPortrait").innerHTML = `<img src="${ev.target.result}" alt="Eigen Coach-foto" />`;
+          showToast(`Eigen Coach-foto geladen: ${file.name}`);
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      // Sessie & Highscore exporteren als .json
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const payload = {
+          game: "THE LOVE BOAT — ATARI COACH & INSTRUMENT GAME (Nerd Oma Editie)",
+          coach: getCoach().name,
+          key: getCoach().key,
+          instrument: state.instId,
+          score: state.score,
+          highscore: state.highscore,
+          accuracyPct: state.notesTotal > 0 ? Math.round((state.notesHit / state.notesTotal) * 100) : 0,
+          timestamp: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `love_boat_atari_score_${payload.timestamp.slice(0, 10)}.json`;
+        a.click();
+        showToast("Sessie & Highscore geëxporteerd als .json!");
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("load", () => {
+        renderCoaches();
+        renderInstruments();
+        renderMiniMixer();
+        renderStaff();
+        updateHud();
+        resizeCanvas();
+        requestAnimationFrame(animLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
