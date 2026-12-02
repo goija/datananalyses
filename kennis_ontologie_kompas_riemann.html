@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Databanksystemen, Kennisgraaf &amp; Ontologie — Kompas &amp; Riemann [1679, 6179]</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FDF6F6;
+      --surface-alt: #FAF0F0;
+      --accent: #A31C1C;
+      --accent-dark: #7A1414;
+      --accent-soft: rgba(163, 28, 28, 0.12);
+      --text: #111111;
+      --text-muted: #4A3838;
+      --border: #D9B8B8;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 19px;
+      line-height: 1.6;
+    }
+
+    header {
+      border-bottom: 4px solid var(--accent);
+      background-color: var(--surface);
+      padding: 1.5rem 2rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem 0;
+      font-size: 1.8rem;
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    main {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 1.75rem 2rem 3.5rem 2rem;
+      display: grid;
+      gap: 2rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 1100px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    section.card {
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      padding: 1.5rem;
+    }
+
+    section.card h2 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      font-size: 1.38rem;
+      color: var(--accent);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    section.card h3 {
+      margin-top: 1.2rem;
+      margin-bottom: 0.5rem;
+      font-size: 1.12rem;
+      color: var(--accent-dark);
+    }
+
+    .layer-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 1.2rem 1.3rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .layer-box:hover,
+    .layer-box.active {
+      border-color: var(--accent);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.12rem 0.55rem;
+      border-radius: 3px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      margin-bottom: 0.45rem;
+    }
+
+    .badge-outline {
+      display: inline-block;
+      background: var(--bg);
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+      padding: 0.1rem 0.45rem;
+      border-radius: 3px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.1rem;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 4px;
+      border: 2px solid var(--accent);
+      background: var(--bg);
+      color: var(--accent);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    button:hover,
+    button.active {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .toggle-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.6rem;
+      overflow-x: auto;
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .table-wrap {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #FFFBFB;
+    }
+
+    tbody tr:hover td,
+    tbody tr.selected-row td {
+      background: var(--accent-soft);
+    }
+
+    pre.code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1rem 1.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 0.6rem 0 0 0;
+      max-height: 380px;
+    }
+
+    .readout-box {
+      background: var(--surface);
+      border-left: 5px solid var(--accent);
+      padding: 0.9rem 1.1rem;
+      margin-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.5rem 1rem;
+    }
+
+    .readout-box span.val {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .cwa-owa-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 820px) {
+      .cwa-owa-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cwa-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      padding: 1rem 1.15rem;
+    }
+
+    .cwa-card h4 {
+      margin: 0 0 0.5rem 0;
+      color: var(--accent);
+      font-size: 1.05rem;
+    }
+
+    .small-note {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Databanksystemen, Kennisgraaf &amp; Ontologie (OBDA)</h1>
+    <p>Van relationele SQL-opslag (CWA) via R2RML naar RDF/OWL-ontologie (OWA), SPARQL-inferentie en de Riemann-kompassector [1679, 6179]</p>
+  </header>
+
+  <main>
+    <!-- SECTIE 1: DE DRIE ABSTRACTIELAGEN -->
+    <section class="card">
+      <h2>1. Drie Abstractielagen: Databank, Kennisgraaf en Ontologie</h2>
+      <div class="grid-3">
+        <div class="layer-box active" data-focus="sql">
+          <span class="badge">Laag 1 &middot; SQL / RDBMS</span>
+          <h3 style="margin-top:0.2rem;">Databanksysteem</h3>
+          <p style="margin:0; font-size:0.94rem;">
+            Gericht op snelle opslag, ACID-transacties en tabelintegriteit. Hanteert de <strong>Closed-World Assumption (CWA)</strong>: wat niet in een rij staat, is onwaar.
+          </p>
+        </div>
+
+        <div class="layer-box" data-focus="kg">
+          <span class="badge">Laag 2 &middot; RDF / SPARQL</span>
+          <h3 style="margin-top:0.2rem;">Kennisgraaf (Knowledge Graph)</h3>
+          <p style="margin:0; font-size:0.94rem;">
+            Verbindt losse feiten als <em>subject&ndash;predikaat&ndash;object</em>-triples. Maakt directe graafvragen over relaties mogelijk zonder starre <code>JOIN</code>-tabellen.
+          </p>
+        </div>
+
+        <div class="layer-box" data-focus="owl">
+          <span class="badge">Laag 3 &middot; OWL 2 / RDFS</span>
+          <h3 style="margin-top:0.2rem;">Formele Ontologie</h3>
+          <p style="margin:0; font-size:0.94rem;">
+            Legt klassenhiërarchieën, disjunctheid en symmetrie vast. Hanteert de <strong>Open-World Assumption (OWA)</strong> en laat een <em>reasoner</em> nieuwe kennis afleiden.
+          </p>
+        </div>
+      </div>
+
+      <table style="margin-top: 1.25rem;">
+        <thead>
+          <tr>
+            <th>Dimensie</th>
+            <th>Databanksysteem (SQL)</th>
+            <th>Kennisgraaf (RDF / SPARQL)</th>
+            <th>Ontologie (OWL 2 / RDFS)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Structuur</strong></td>
+            <td>Tabellen, rijen, kolommen, <em>foreign keys</em></td>
+            <td>Gerichte graaf van URI's en literals (triples)</td>
+            <td>Klassen, object-/datatype-eigenschappen, axioma's</td>
+          </tr>
+          <tr>
+            <td><strong>Wereldaanname</strong></td>
+            <td>Closed-World (CWA): ontbrekend = onwaar</td>
+            <td>Hybride (validatie via SHACL-vormen)</td>
+            <td>Open-World (OWA): ontbrekend = onbekend</td>
+          </tr>
+          <tr>
+            <td><strong>Redeneren</strong></td>
+            <td>Alleen expliciete SQL-queries</td>
+            <td>Patroonherkenning over graafpaden</td>
+            <td>Automatische inferentie via <em>reasoner</em></td>
+          </tr>
+          <tr>
+            <td><strong>Rol in dit model</strong></td>
+            <td>Opslag van 542 priemrijen (<code>kompas_priemen</code>)</td>
+            <td>Koppeling priempunten aan kompas- &amp; zèta-entiteiten</td>
+            <td>Zijnslagen (<code>Atomair</code>/<code>Continu</code>/<code>Structureel</code>) &amp; dualiteit</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTIE 2: OBDA-ARCHITECTUUR & VISUELE KENNISGRAAF -->
+    <section class="card">
+      <h2>2. OBDA-Architectuur &amp; Semantische Inferentiegraaf</h2>
+      <div class="controls-panel">
+        <label class="toggle-item">
+          <input type="checkbox" id="chkInfer" />
+          <span>Toon afgeleide OWL-inferentie (Reasoner-pijlen)</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="chkTriad" />
+          <span>Toon triadische cyclus (Mellin &harr; Perron)</span>
+        </label>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="obdaSvg" viewBox="0 0 1120 340" width="1120" height="340" role="img" aria-label="OBDA architectuur van SQL via R2RML naar RDF kennisgraaf en OWL ontologie">
+          <defs>
+            <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#A31C1C" />
+            </marker>
+            <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#111111" />
+            </marker>
+          </defs>
+
+          <rect x="0" y="0" width="1120" height="340" fill="#FFFFFF" />
+
+          <!-- Pijlen hoofdroute -->
+          <g stroke="#A31C1C" stroke-width="2.2" fill="none">
+            <line x1="225" y1="150" x2="295" y2="150" marker-end="url(#arrRed)" />
+            <line x1="505" y1="150" x2="575" y2="150" marker-end="url(#arrRed)" />
+            <line x1="815" y1="150" x2="885" y2="150" marker-end="url(#arrRed)" />
+          </g>
+
+          <!-- Blok 1: SQL -->
+          <rect x="25" y="75" width="200" height="150" rx="6" fill="#FDF6F6" stroke="#111111" stroke-width="2" />
+          <text x="125" y="105" text-anchor="middle" font-size="16" font-weight="bold" fill="#111111">1. SQL Databank</text>
+          <text x="125" y="130" text-anchor="middle" font-size="13" font-family="monospace" fill="#4A3838">kompas_priemen</text>
+          <text x="125" y="155" text-anchor="middle" font-size="13" fill="#111111">542 rijen [1679, 6179]</text>
+          <text x="125" y="180" text-anchor="middle" font-size="12.5" fill="#A31C1C">CWA &middot; ACID &middot; Snel</text>
+          <text x="125" y="205" text-anchor="middle" font-size="12" font-family="monospace" fill="#4A3838">PK: index_n (264..805)</text>
+
+          <!-- Blok 2: R2RML -->
+          <rect x="305" y="75" width="200" height="150" rx="6" fill="#FFFFFF" stroke="#A31C1C" stroke-width="2.2" />
+          <text x="405" y="105" text-anchor="middle" font-size="16" font-weight="bold" fill="#A31C1C">2. R2RML Mapping</text>
+          <text x="405" y="130" text-anchor="middle" font-size="13" font-family="monospace" fill="#4A3838">rr:TriplesMap</text>
+          <text x="405" y="155" text-anchor="middle" font-size="13" fill="#111111">Virtuele OBDA-brug</text>
+          <text x="405" y="180" text-anchor="middle" font-size="12.5" fill="#111111">Kolom &rarr; RDF-predikaat</text>
+          <text x="405" y="205" text-anchor="middle" font-size="12" font-family="monospace" fill="#4A3838">priem-{priem_p}</text>
+
+          <!-- Blok 3: RDF + OWL -->
+          <rect x="585" y="75" width="230" height="150" rx="6" fill="#FDF6F6" stroke="#A31C1C" stroke-width="2.4" />
+          <text x="700" y="105" text-anchor="middle" font-size="16" font-weight="bold" fill="#A31C1C">3. Kennisgraaf + OWL</text>
+          <text x="700" y="130" text-anchor="middle" font-size="13" font-family="monospace" fill="#4A3838">rh: &amp; kompas: vocab</text>
+          <text x="700" y="155" text-anchor="middle" font-size="13" fill="#111111">Zijnslagen &amp; Axioma's</text>
+          <text x="700" y="180" text-anchor="middle" font-size="12.5" fill="#A31C1C">OWA &middot; Reasoner</text>
+          <text x="700" y="205" text-anchor="middle" font-size="12" font-family="monospace" fill="#4A3838">Re(ρ) = 1/2 | isDuaalAan</text>
+
+          <!-- Blok 4: SPARQL -->
+          <rect x="895" y="75" width="200" height="150" rx="6" fill="#A31C1C" />
+          <text x="995" y="105" text-anchor="middle" font-size="16" font-weight="bold" fill="#FFFFFF">4. SPARQL Engine</text>
+          <text x="995" y="132" text-anchor="middle" font-size="13" font-family="monospace" fill="#FDF6F6">SELECT ?priem ?azimut</text>
+          <text x="995" y="158" text-anchor="middle" font-size="13" fill="#FFFFFF">Semantische bevraging</text>
+          <text x="995" y="183" text-anchor="middle" font-size="12.5" fill="#FDF6F6">Priemtweelingen (&Delta;=2)</text>
+          <text x="995" y="206" text-anchor="middle" font-size="12" fill="#FDF6F6">Zijnslaag-inferentie</text>
+
+          <!-- Optionele laag: OWL-inferentie (standaard UIT) -->
+          <g id="layerInfer" display="none">
+            <path d="M 700 75 C 700 22, 995 22, 995 72" fill="none" stroke="#111111" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrDark)" />
+            <text x="848" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#111111">OWL Reasoner: subClassOf* + SymmetricProperty (isDuaalAan)</text>
+            <path d="M 995 225 C 995 295, 125 295, 125 228" fill="none" stroke="#111111" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrDark)" />
+            <text x="560" y="305" text-anchor="middle" font-size="13" font-family="monospace" fill="#111111">OBDA Query Rewriting: SPARQL &rarr; automatische SQL-vertaling naar kompas_priemen</text>
+          </g>
+
+          <!-- Optionele laag: Triadische cyclus (standaard UIT) -->
+          <g id="layerTriad" display="none">
+            <rect x="585" y="242" width="230" height="72" rx="5" fill="#FFFFFF" stroke="#A31C1C" stroke-width="1.8" />
+            <text x="700" y="264" text-anchor="middle" font-size="13" font-weight="bold" fill="#A31C1C">Triadische Cyclus</text>
+            <text x="700" y="284" text-anchor="middle" font-size="12" fill="#111111">Atomair &rarr; Mellin &rarr; Continu</text>
+            <text x="700" y="302" text-anchor="middle" font-size="12" fill="#111111">Structureel &rarr; Perron &rarr; Atomair</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTIE 3: SQL DATABANK & LIVE R2RML-TRIPLE INSPECTOR -->
+    <div class="grid-2">
+      <section class="card">
+        <h2>3. SQL-tabel <code>kompas_priemen</code> (542 rijen)</h2>
+        <div class="controls-panel">
+          <button type="button" class="filter-btn active" data-filter="all">Alle 542 priemen</button>
+          <button type="button" class="filter-btn" data-filter="twins">Priemtweelingen (&Delta; = 2)</button>
+          <button type="button" class="filter-btn" data-filter="biggap">Grote gaten (&Delta; &ge; 20)</button>
+          <button type="button" class="filter-btn" data-filter="start">Start (1693, 1697, 1699)</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>index_n</th>
+                <th>priem_p</th>
+                <th>&Delta;</th>
+                <th>azimut (&deg;)</th>
+                <th>x_buiten (r=361)</th>
+                <th>y_buiten (r=361)</th>
+              </tr>
+            </thead>
+            <tbody id="sqlTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="readout-box">
+          <div>Zichtbare rijen: <span class="val" id="roRowCount">542</span></div>
+          <div>Geselecteerde PK: <span class="val" id="roSelectedPk">index_n = 264 (p = 1693)</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4. Live R2RML-vertaling naar RDF/Turtle</h2>
+        <p class="small-note" style="margin-top:0;">
+          Klik op een rij links om direct te zien welke RDF-triples de R2RML-mapping virtueel aanmaakt voor dat priemgetal.
+        </p>
+
+        <div class="controls-panel">
+          <button type="button" id="btnViewTriples" class="active">Gegenereerde RDF-triples</button>
+          <button type="button" id="btnViewR2rml">R2RML-mapping (.r2rml.ttl)</button>
+          <button type="button" id="btnViewSql">SQL Schema &amp; INSERT</button>
+        </div>
+
+        <pre class="code-block" id="mappingDisplay"></pre>
+      </section>
+    </div>
+
+    <!-- SECTIE 4: INTERACTIEVE SPARQL- & REASONER-SIMULATOR -->
+    <section class="card">
+      <h2>5. Interactieve SPARQL-Query &amp; OWL-Reasoner Simulator</h2>
+      <div class="controls-panel">
+        <button type="button" class="sparql-btn active" data-query="A">Query A: Priemtweelingen (&Delta; = 2)</button>
+        <button type="button" class="sparql-btn" data-query="B">Query B: Zijnslagen &amp; Dualiteit (OWL)</button>
+        <button type="button" class="sparql-btn" data-query="C">Query C: Priemgaten (&Delta; &ge; 20)</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">SPARQL-broncode</h3>
+          <pre class="code-block" id="sparqlCodeBox"></pre>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Uitvoerresultaat (<span id="sparqlCount">0</span> resultaten)</h3>
+          <div class="table-wrap" style="max-height: 360px;">
+            <table>
+              <thead id="sparqlResHead"></thead>
+              <tbody id="sparqlResBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTIE 5: CWA vs OWA & EXPORT -->
+    <section class="card">
+      <h2>6. Gesloten Wereld (CWA) vs. Open Wereld (OWA) &amp; Export</h2>
+      <p style="margin-top:0; font-size:0.95rem;">
+        Test hoe een SQL-databank en een OWL-ontologie verschillend reageren op een stelling die <em>niet</em> in de lokale dataset staat:
+      </p>
+
+      <div class="controls-panel">
+        <button type="button" class="world-btn active" data-case="prime">Casus 1: Is 6197 een priemgetal?</button>
+        <button type="button" class="world-btn" data-case="zero">Casus 2: Ligt nulpunt &rho;<sub>1000</sub> op Re(s) = 1/2?</button>
+        <button type="button" class="world-btn" data-case="disjoint">Casus 3: Is Perron_Operator ook een MellinTransformatie?</button>
+      </div>
+
+      <div class="cwa-owa-grid">
+        <div class="cwa-card">
+          <h4>Databanksysteem (SQL &mdash; Closed-World Assumption)</h4>
+          <p id="cwaText" style="margin:0; font-size:0.94rem;"></p>
+        </div>
+        <div class="cwa-card">
+          <h4>Ontologie (OWL 2 &mdash; Open-World Assumption + Reasoner)</h4>
+          <p id="owaText" style="margin:0; font-size:0.94rem;"></p>
+        </div>
+      </div>
+
+      <h3>Zelfstandige bestanden exporteren</h3>
+      <div class="controls-panel" style="margin-bottom:0;">
+        <button type="button" id="dlSql">Download kompas_priemen.sql (542 rijen)</button>
+        <button type="button" id="dlR2rml">Download kompas_mapping.r2rml.ttl</button>
+        <button type="button" id="dlTtl">Download kennisgraaf_542.ttl (RDF/OWL)</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const R_BRON = 6500;
+      const R_BUITEN = 361;
+      const R_BINNEN = 61;
+      const A = 1679;
+      const B = 6179;
+
+      // 1. Priemzeef voor [1679, 6179] -> exact 542 priemgetallen (n = 264..805)
+      const isPrime = new Uint8Array(B + 1);
+      isPrime.fill(1);
+      isPrime[0] = 0;
+      isPrime[1] = 0;
+      for (let i = 2; i * i <= B; i++) {
+        if (isPrime[i]) {
+          for (let j = i * i; j <= B; j += i) isPrime[j] = 0;
+        }
+      }
+
+      const records = [];
+      let prevP = 1669; // p_263
+      let idxN = 264;
+      for (let x = A + 1; x <= B; x++) {
+        if (isPrime[x]) {
+          const theta = Math.asin(x / R_BRON);
+          const deg = (theta * 180) / Math.PI;
+          const xb = R_BUITEN * Math.sin(theta);
+          const yb = R_BUITEN * Math.cos(theta);
+          const xi = R_BINNEN * Math.sin(theta);
+          const yi = R_BINNEN * Math.cos(theta);
+          records.push({
+            index_n: idxN,
+            priem_p: x,
+            gap: idxN === 264 ? (x - A) : (x - prevP),
+            true_gap: x - prevP,
+            azimut_deg: deg,
+            x_buiten: xb,
+            y_buiten: yb,
+            x_binnen: xi,
+            y_binnen: yi
+          });
+          prevP = x;
+          idxN++;
+        }
+      }
+
+      // 2. Laag-focus kaarten
+      document.querySelectorAll(".layer-box").forEach((box) => {
+        box.addEventListener("click", () => {
+          document.querySelectorAll(".layer-box").forEach((b) => b.classList.remove("active"));
+          box.classList.add("active");
+        });
+      });
+
+      // 3. OBDA SVG-lagen (standaard UIT)
+      const chkInfer = document.getElementById("chkInfer");
+      const chkTriad = document.getElementById("chkTriad");
+      chkInfer.checked = false;
+      chkTriad.checked = false;
+      chkInfer.addEventListener("change", () => {
+        document.getElementById("layerInfer").setAttribute("display", chkInfer.checked ? "inline" : "none");
+      });
+      chkTriad.addEventListener("change", () => {
+        document.getElementById("layerTriad").setAttribute("display", chkTriad.checked ? "inline" : "none");
+      });
+
+      // 4. SQL-tabel + R2RML Live Inspector
+      let selectedRec = records[0];
+      let mappingView = "triples";
+
+      const r2rmlSource = `@prefix rr:     <http://www.w3.org/ns/r2rml#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rh:     <https://w3id.org/riemann-ontologie/vocab#> .
+@prefix kompas: <https://w3id.org/kompas-riemann/vocab#> .
+
+<#KompasPriemMap> a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "kompas_priemen" ] ;
+
+    rr:subjectMap [
+        rr:template "https://w3id.org/kompas-riemann/data/priem-{priem_p}" ;
+        rr:class rh:Priemgetal , kompas:PriemPunt
+    ] ;
+
+    rr:predicateObjectMap [
+        rr:predicate rh:heeftWaarde ;
+        rr:objectMap [ rr:column "priem_p" ; rr:datatype xsd:integer ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate kompas:priemIndex ;
+        rr:objectMap [ rr:column "index_n" ; rr:datatype xsd:integer ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate kompas:priemGatVoorgaand ;
+        rr:objectMap [ rr:column "gat_voorgaand" ; rr:datatype xsd:integer ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate kompas:azimutGraden ;
+        rr:objectMap [ rr:column "azimut_deg" ; rr:datatype xsd:double ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate kompas:xBuiten ;
+        rr:objectMap [ rr:column "x_buiten_361" ; rr:datatype xsd:double ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate kompas:yBuiten ;
+        rr:objectMap [ rr:column "y_buiten_361" ; rr:datatype xsd:double ]
+    ] .`;
+
+      function formatTriplesForRecord(r) {
+        return `@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rh:     <https://w3id.org/riemann-ontologie/vocab#> .
+@prefix kompas: <https://w3id.org/kompas-riemann/vocab#> .
+@prefix data:   <https://w3id.org/kompas-riemann/data/> .
+
+data:priem-${r.priem_p}
+    a rh:Priemgetal , kompas:PriemPunt ;
+    # Afgeleid door OWL-reasoner via rdfs:subClassOf:
+    # a rh:AtomairZijn , rh:Zijnswijze ;
+    rh:heeftWaarde "${r.priem_p}"^^xsd:integer ;
+    kompas:priemIndex "${r.index_n}"^^xsd:integer ;
+    kompas:priemGatVoorgaand "${r.gap}"^^xsd:integer ;
+    kompas:azimutGraden "${r.azimut_deg.toFixed(4)}"^^xsd:double ;
+    kompas:xBuiten "${r.x_buiten.toFixed(4)}"^^xsd:double ;
+    kompas:yBuiten "${r.y_buiten.toFixed(4)}"^^xsd:double ;
+    kompas:xBinnen "${r.x_binnen.toFixed(4)}"^^xsd:double ;
+    kompas:yBinnen "${r.y_binnen.toFixed(4)}"^^xsd:double .`;
+      }
+
+      function formatSqlForRecord(r) {
+        return `CREATE TABLE kompas_priemen (
+    index_n        INTEGER PRIMARY KEY,
+    priem_p        INTEGER NOT NULL UNIQUE,
+    gat_voorgaand  INTEGER NOT NULL,
+    azimut_deg     DOUBLE PRECISION NOT NULL,
+    x_buiten_361   DOUBLE PRECISION NOT NULL,
+    y_buiten_361   DOUBLE PRECISION NOT NULL,
+    x_binnen_61    DOUBLE PRECISION NOT NULL,
+    y_binnen_61    DOUBLE PRECISION NOT NULL
+);
+
+-- Geselecteerde rij:
+INSERT INTO kompas_priemen VALUES
+(${r.index_n}, ${r.priem_p}, ${r.gap}, ${r.azimut_deg.toFixed(4)}, ${r.x_buiten.toFixed(4)}, ${r.y_buiten.toFixed(4)}, ${r.x_binnen.toFixed(4)}, ${r.y_binnen.toFixed(4)});`;
+      }
+
+      function updateMappingDisplay() {
+        const box = document.getElementById("mappingDisplay");
+        if (mappingView === "triples") box.textContent = formatTriplesForRecord(selectedRec);
+        else if (mappingView === "r2rml") box.textContent = r2rmlSource;
+        else box.textContent = formatSqlForRecord(selectedRec);
+      }
+
+      function renderSqlTable(filter) {
+        const tbody = document.getElementById("sqlTableBody");
+        tbody.innerHTML = "";
+        const filtered = records.filter((r) => {
+          if (filter === "twins") return r.true_gap === 2;
+          if (filter === "biggap") return r.true_gap >= 20;
+          if (filter === "start") return [1693, 1697, 1699].includes(r.priem_p);
+          return true;
+        });
+
+        filtered.forEach((r) => {
+          const tr = document.createElement("tr");
+          if (r.index_n === selectedRec.index_n) tr.classList.add("selected-row");
+          tr.innerHTML = `
+            <td>${r.index_n}</td>
+            <td><strong>${r.priem_p}</strong></td>
+            <td>${r.gap}</td>
+            <td>${r.azimut_deg.toFixed(2).replace(".", ",")}</td>
+            <td>${r.x_buiten.toFixed(2).replace(".", ",")}</td>
+            <td>${r.y_buiten.toFixed(2).replace(".", ",")}</td>
+          `;
+          tr.addEventListener("click", () => {
+            selectedRec = r;
+            tbody.querySelectorAll("tr").forEach((row) => row.classList.remove("selected-row"));
+            tr.classList.add("selected-row");
+            document.getElementById("roSelectedPk").textContent = `index_n = ${r.index_n} (p = ${r.priem_p})`;
+            updateMappingDisplay();
+          });
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById("roRowCount").textContent = String(filtered.length);
+      }
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderSqlTable(btn.getAttribute("data-filter"));
+        });
+      });
+
+      function setMappingTab(mode, btnId) {
+        mappingView = mode;
+        ["btnViewTriples", "btnViewR2rml", "btnViewSql"].forEach((id) => {
+          document.getElementById(id).classList.toggle("active", id === btnId);
+        });
+        updateMappingDisplay();
+      }
+
+      document.getElementById("btnViewTriples").addEventListener("click", () => setMappingTab("triples", "btnViewTriples"));
+      document.getElementById("btnViewR2rml").addEventListener("click", () => setMappingTab("r2rml", "btnViewR2rml"));
+      document.getElementById("btnViewSql").addEventListener("click", () => setMappingTab("sql", "btnViewSql"));
+
+      // 5. Interactieve SPARQL Simulator
+      const sparqlQueries = {
+        A: {
+          code: `PREFIX rh:     <https://w3id.org/riemann-ontologie/vocab#>
+PREFIX kompas: <https://w3id.org/kompas-riemann/vocab#>
+
+SELECT ?index ?priem ?azimut ?xBuiten ?yBuiten
+WHERE {
+  ?punt a rh:Priemgetal ;
+        kompas:priemIndex ?index ;
+        rh:heeftWaarde ?priem ;
+        kompas:priemGatVoorgaand 2 ;
+        kompas:azimutGraden ?azimut ;
+        kompas:xBuiten ?xBuiten ;
+        kompas:yBuiten ?yBuiten .
+}
+ORDER BY ?priem`,
+          run: () => {
+            const cols = ["?index", "?priem (paar)", "?azimut", "?xBuiten", "?yBuiten"];
+            const rows = records
+              .filter((r) => r.true_gap === 2)
+              .map((r) => [
+                r.index_n,
+                `${r.priem_p - 2}, ${r.priem_p}`,
+                `${r.azimut_deg.toFixed(2).replace(".", ",")}°`,
+                r.x_buiten.toFixed(2).replace(".", ","),
+                r.y_buiten.toFixed(2).replace(".", ",")
+              ]);
+            return { cols, rows };
+          }
+        },
+        B: {
+          code: `PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rh:   <https://w3id.org/riemann-ontologie/vocab#>
+
+SELECT ?entiteit ?klasse ?zijnslaag ?dualePartner
+WHERE {
+  ?entiteit a ?klasse .
+  ?klasse rdfs:subClassOf* ?zijnslaag .
+  ?zijnslaag rdfs:subClassOf rh:Zijnswijze .
+  OPTIONAL { ?entiteit rh:isDuaalAan ?dualePartner . }
+}
+ORDER BY ?zijnslaag ?entiteit`,
+          run: () => {
+            const cols = ["?entiteit", "?klasse", "?zijnslaag (afgeleid)", "?dualePartner (symm.)"];
+            const rows = [
+              ["data:priem-1693", "rh:Priemgetal", "rh:AtomairZijn", "—"],
+              ["data:Telfunctie_Psi", "rh:PriemtelFunctie", "rh:AtomairZijn", "—"],
+              ["data:Zeta_Analytisch", "rh:ZetaFunctie", "rh:ContinuZijn", "—"],
+              ["data:Li_Integraal", "rh:LogaritmischeIntegraal", "rh:ContinuZijn", "—"],
+              ["data:Nulpunt_1", "rh:NietTriviaalNulpunt", "rh:StructureelZijn", "—"],
+              ["data:MellinOperator_Zeta", "rh:MellinTransformatie", "rh:StructureelZijn", "data:Perron_Operator (afgeleid)"],
+              ["data:Perron_Operator", "rh:InverseMellinTransformatie", "rh:StructureelZijn", "data:MellinOperator_Zeta"]
+            ];
+            return { cols, rows };
+          }
+        },
+        C: {
+          code: `PREFIX rh:     <https://w3id.org/riemann-ontologie/vocab#>
+PREFIX kompas: <https://w3id.org/kompas-riemann/vocab#>
+
+SELECT ?vorigePriem ?priem ?gat ?azimut
+WHERE {
+  ?punt a rh:Priemgetal ;
+        rh:heeftWaarde ?priem ;
+        kompas:priemGatVoorgaand ?gat ;
+        kompas:azimutGraden ?azimut .
+  FILTER (?gat >= 20)
+  BIND (?priem - ?gat AS ?vorigePriem)
+}
+ORDER BY DESC(?gat)`,
+          run: () => {
+            const cols = ["?vorigePriem", "?priem", "?gat (Δ)", "?azimut"];
+            const rows = records
+              .filter((r) => r.true_gap >= 20)
+              .sort((a, b) => b.true_gap - a.true_gap)
+              .map((r) => [
+                r.priem_p - r.true_gap,
+                r.priem_p,
+                r.true_gap,
+                `${r.azimut_deg.toFixed(2).replace(".", ",")}°`
+              ]);
+            return { cols, rows };
+          }
+        }
+      };
+
+      function runSparql(key) {
+        const q = sparqlQueries[key];
+        document.getElementById("sparqlCodeBox").textContent = q.code;
+        const { cols, rows } = q.run();
+        document.getElementById("sparqlCount").textContent = String(rows.length);
+
+        const thead = document.getElementById("sparqlResHead");
+        thead.innerHTML = "<tr>" + cols.map((c) => `<th>${c}</th>`).join("") + "</tr>";
+
+        const tbody = document.getElementById("sparqlResBody");
+        tbody.innerHTML = rows
+          .map((row) => "<tr>" + row.map((cell) => `<td>${cell}</td>`).join("") + "</tr>")
+          .join("");
+      }
+
+      document.querySelectorAll(".sparql-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sparql-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          runSparql(btn.getAttribute("data-query"));
+        });
+      });
+
+      // 6. CWA vs OWA interactieve casussen
+      const worldCases = {
+        prime: {
+          cwa: "SELECT * FROM kompas_priemen WHERE priem_p = 6197; → 0 rijen. Onder CWA concludeert de databank: '6197 is GEEN priemgetal binnen de bekende wereld', enkel omdat het getal buiten het opgeslagen interval [1679, 6179] valt.",
+          owa: "Ontbreekt in de triple-store, maar de OWL-reasoner concludeert onder OWA: 'ONBEKEND' (niet onwaar). De kennisgraaf blijft open voor uitbreiding met data:priem-6197 zonder bestaande feiten tegen te spreken."
+        },
+        zero: {
+          cwa: "Als ρ_1000 niet in de nulpunten-tabel staat, geeft een SQL-check NULL of 0 rijen terug. De databank kan geen algemene uitspraak doen over ongeziene nulpunten.",
+          owa: "Omdat rh:NietTriviaalNulpunt via owl:Restriction (owl:hasValue 0.5) is gedefinieerd, leidt de reasoner automatisch af dat álle instanties van die klasse Re(ρ) = 1/2 hebben — zelfs als hun imaginaire deel t nog niet is opgeslagen."
+        },
+        disjoint: {
+          cwa: "Een SQL-tabel met losse tekstkolommen ('type') staat zonder expliciete CHECK-constraint toe dat een rij per ongeluk beide labels krijgt.",
+          owa: "Via het axioma 'rh:InverseMellinTransformatie owl:disjointWith rh:MellinTransformatie' detecteert de OWL-reasoner direct een logische INCONSISTENTIE en weigert het model."
+        }
+      };
+
+      function showWorldCase(key) {
+        document.getElementById("cwaText").textContent = worldCases[key].cwa;
+        document.getElementById("owaText").textContent = worldCases[key].owa;
+      }
+
+      document.querySelectorAll(".world-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".world-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          showWorldCase(btn.getAttribute("data-case"));
+        });
+      });
+
+      // 7. Downloads
+      function triggerDownload(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById("dlSql").addEventListener("click", () => {
+        const header = `CREATE TABLE kompas_priemen (
+    index_n INTEGER PRIMARY KEY,
+    priem_p INTEGER NOT NULL UNIQUE,
+    gat_voorgaand INTEGER NOT NULL,
+    azimut_deg DOUBLE PRECISION NOT NULL,
+    x_buiten_361 DOUBLE PRECISION NOT NULL,
+    y_buiten_361 DOUBLE PRECISION NOT NULL,
+    x_binnen_61 DOUBLE PRECISION NOT NULL,
+    y_binnen_61 DOUBLE PRECISION NOT NULL
+);
+
+INSERT INTO kompas_priemen VALUES
+`;
+        const vals = records
+          .map((r) => `(${r.index_n}, ${r.priem_p}, ${r.gap}, ${r.azimut_deg.toFixed(4)}, ${r.x_buiten.toFixed(4)}, ${r.y_buiten.toFixed(4)}, ${r.x_binnen.toFixed(4)}, ${r.y_binnen.toFixed(4)})`)
+          .join(",
+");
+        triggerDownload("kompas_priemen.sql", header + vals + ";
+", "text/sql;charset=utf-8;");
+      });
+
+      document.getElementById("dlR2rml").addEventListener("click", () => {
+        triggerDownload("kompas_mapping.r2rml.ttl", r2rmlSource, "text/turtle;charset=utf-8;");
+      });
+
+      document.getElementById("dlTtl").addEventListener("click", () => {
+        const prefix = `@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rh:     <https://w3id.org/riemann-ontologie/vocab#> .
+@prefix kompas: <https://w3id.org/kompas-riemann/vocab#> .
+@prefix data:   <https://w3id.org/kompas-riemann/data/> .
+
+rh:Priemgetal rdfs:subClassOf rh:AtomairZijn .
+rh:AtomairZijn rdfs:subClassOf rh:Zijnswijze .
+rh:InverseMellinTransformatie owl:disjointWith rh:MellinTransformatie .
+rh:isDuaalAan a owl:ObjectProperty, owl:SymmetricProperty .
+data:Perron_Operator a rh:InverseMellinTransformatie ;
+    rh:isDuaalAan data:MellinOperator_Zeta .
+
+`;
+        const body = records
+          .map((r) => `data:priem-${r.priem_p} a rh:Priemgetal, kompas:PriemPunt ;
+    rh:heeftWaarde ${r.priem_p} ;
+    kompas:priemIndex ${r.index_n} ;
+    kompas:priemGatVoorgaand ${r.gap} ;
+    kompas:azimutGraden "${r.azimut_deg.toFixed(4)}"^^xsd:double ;
+    kompas:xBuiten "${r.x_buiten.toFixed(4)}"^^xsd:double ;
+    kompas:yBuiten "${r.y_buiten.toFixed(4)}"^^xsd:double .`)
+          .join("
+
+");
+        triggerDownload("kennisgraaf_542.ttl", prefix + body + "
+", "text/turtle;charset=utf-8;");
+      });
+
+      // Initialisatie
+      renderSqlTable("all");
+      updateMappingDisplay();
+      runSparql("A");
+      showWorldCase("prime");
+    })();
+  </script>
+</body>
+</html>
