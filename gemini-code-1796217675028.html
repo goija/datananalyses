@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kompasroos, Riemann-som, Priemtrap &amp; Maxwell Dipoolveld [1679, 6179]</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FDF6F6;
+      --surface-alt: #FAF0F0;
+      --accent: #A31C1C;
+      --accent-dark: #7A1414;
+      --accent-soft: rgba(163, 28, 28, 0.14);
+      --text: #111111;
+      --text-muted: #4A3838;
+      --border: #D9B8B8;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 19px;
+      line-height: 1.6;
+    }
+
+    header {
+      border-bottom: 4px solid var(--accent);
+      background-color: var(--surface);
+      padding: 1.5rem 2rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.4rem 0;
+      font-size: 1.75rem;
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.75rem 2rem 3rem 2rem;
+      display: grid;
+      gap: 2rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    section.card {
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      padding: 1.5rem;
+    }
+
+    section.card h2 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      font-size: 1.35rem;
+      color: var(--accent);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .control-row label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 220px;
+      height: 8px;
+      cursor: pointer;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 4px;
+      border: 2px solid var(--accent);
+      background: var(--bg);
+      color: var(--accent);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    button:hover,
+    button.active {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.6rem 1rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.95rem;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.5rem;
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .readout-box {
+      background: var(--surface);
+      border-left: 5px solid var(--accent);
+      padding: 0.9rem 1.1rem;
+      margin-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.5rem 1rem;
+    }
+
+    .readout-box div span.val {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #FFFBFB;
+    }
+
+    pre.code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.1rem 0.5rem;
+      border-radius: 3px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kompasroos, Riemann-discretisatie, Priemtrap &amp; Maxwell-dipoolveld</h1>
+    <p>Bronstraal R = 6500 &middot; Interval [1679, 6179] (&Delta;x = 4500) &middot; Buitenring r = 361 &middot; Binnenring r = 61 &middot; 542 priemgetallen</p>
+  </header>
+
+  <main>
+    <div class="grid-2">
+      <!-- LINKER KOLOM: 800x800 KOMPASROOS + MAXWELL DIPOOLVELD -->
+      <section class="card">
+        <h2>1. Kompasroos (800 &times; 800) &amp; Magnetisch Dipoolveld</h2>
+
+        <div class="controls-panel">
+          <div class="control-row">
+            <label for="sliderN">Riemann-stappen (n): <span id="valN" class="badge">61</span></label>
+            <input type="range" id="sliderN" min="10" max="361" value="61" />
+            <button type="button" id="btnN61" class="active">n = 61</button>
+            <button type="button" id="btnN361">n = 361</button>
+          </div>
+
+          <div class="control-row">
+            <label for="sliderMag">Magneetas &alpha;: <span id="valMag" class="badge">0&deg;</span></label>
+            <input type="range" id="sliderMag" min="-180" max="180" value="0" />
+            <button type="button" id="btnMagReset">N-Z (0&deg;)</button>
+          </div>
+
+          <div class="toggles" aria-label="Kaartlagen (standaard uit)">
+            <label class="toggle-item">
+              <input type="checkbox" id="chkRiemann" />
+              <span>Riemann-stroken op boog</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkPrimes" />
+              <span>Alle 542 priemgetallen</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkStartPrimes" />
+              <span>Start-priemen (1693, 1697, 1699)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkMaxGap" />
+              <span>Max. priemgat (&Delta; = 32: 5591&ndash;5623)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkDipoleLines" />
+              <span>Maxwell dipoolveldlijnen (ijzervijlsel)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkDipoleNeedles" />
+              <span>Lokale kompasnaald-richting &theta;<sub>B</sub></span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkLorentz" />
+              <span>Lorentz-cirkelbaan (r<sub>L</sub>)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="compassSvg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="Kompasroos met ringsector 14,97 tot 71,92 graden en magnetisch dipoolveld">
+            <defs>
+              <marker id="needleArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#A31C1C" />
+              </marker>
+            </defs>
+
+            <!-- Basis-achtergrond -->
+            <rect x="0" y="0" width="800" height="800" fill="#FFFFFF" />
+
+            <!-- Hoofdassen N-Z en O-W -->
+            <line x1="400" y1="20" x2="400" y2="780" stroke="#D9B8B8" stroke-width="1.2" />
+            <line x1="20" y1="400" x2="780" y2="400" stroke="#D9B8B8" stroke-width="1.2" />
+
+            <!-- 32 kompasstreken -->
+            <g id="layerCompassTicks"></g>
+
+            <!-- Buitenring (r = 361) en Binnenring (r = 61) -->
+            <circle cx="400" cy="400" r="361" fill="none" stroke="#111111" stroke-width="2" />
+            <circle cx="400" cy="400" r="61" fill="none" stroke="#111111" stroke-width="1.8" />
+
+            <!-- Ringsector [1679, 6179] -> 14,97° tot 71,92° -->
+            <path id="sectorPath"
+                  d="M 493.25 51.25 A 361 361 0 0 1 743.17 287.96 L 457.99 381.07 A 61 61 0 0 0 415.76 341.07 Z"
+                  fill="#A31C1C" fill-opacity="0.14" stroke="#A31C1C" stroke-width="2.2" />
+
+            <!-- Dynamische lagen (standaard verborgen) -->
+            <g id="layerDipoleLines" display="none"></g>
+            <g id="layerDipoleNeedles" display="none"></g>
+            <g id="layerLorentz" display="none">
+              <circle cx="520" cy="240" r="68" fill="none" stroke="#7A1414" stroke-width="2.2" stroke-dasharray="6 4" />
+              <circle cx="520" cy="172" r="5" fill="#A31C1C" />
+              <text x="530" y="168" font-size="14" font-weight="bold" fill="#7A1414">q (Lorentz-baan)</text>
+            </g>
+            <g id="layerRiemann" display="none"></g>
+            <g id="layerPrimes" display="none"></g>
+            <g id="layerMaxGap" display="none"></g>
+            <g id="layerStartPrimes" display="none"></g>
+
+            <!-- Staafmagneet-icoon in centrum (zichtbaar bij dipoollagen) -->
+            <g id="magnetBar" display="none" transform="translate(400,400) rotate(0)">
+              <rect x="-9" y="-34" width="18" height="34" fill="#A31C1C" stroke="#111111" stroke-width="1.2" />
+              <rect x="-9" y="0" width="18" height="34" fill="#FFFFFF" stroke="#111111" stroke-width="1.2" />
+              <text x="0" y="-14" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">N</text>
+              <text x="0" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#111111">Z</text>
+            </g>
+
+            <!-- Windstreken -->
+            <text x="400" y="25" text-anchor="middle" font-size="20" font-weight="bold" fill="#A31C1C">N (0&deg;)</text>
+            <text x="780" y="406" text-anchor="end" font-size="18" font-weight="bold" fill="#111111">O (90&deg;)</text>
+            <text x="400" y="792" text-anchor="middle" font-size="18" font-weight="bold" fill="#111111">Z (180&deg;)</text>
+            <text x="20" y="406" text-anchor="start" font-size="18" font-weight="bold" fill="#111111">W (270&deg;)</text>
+          </svg>
+        </div>
+
+        <div class="readout-box" id="compassReadout">
+          <div>Stapgrootte &Delta;x: <span class="val" id="roDx">73,77</span></div>
+          <div>Riemann-som S<sub>n</sub>: <span class="val" id="roSum">23.438.412</span></div>
+          <div>Sectorhoek &Delta;&theta;: <span class="val">56,95&deg;</span></div>
+          <div>Sectoroppervlak: <span class="val">62.916,54</span></div>
+          <div>Cursor-azimut &theta;: <span class="val" id="roCursorTheta">&mdash;</span></div>
+          <div>Dipool-naald &theta;<sub>B</sub>: <span class="val" id="roDipoleTheta">&mdash;</span></div>
+        </div>
+      </section>
+
+      <!-- RECHTER KOLOM: PRIEMTRAP + TABEL + EXPORT -->
+      <div style="display: grid; gap: 2rem;">
+        <section class="card">
+          <h2>2. Priemtrap &pi;(x), Li(x) &amp; Riemann-trechter op [1679, 6179]</h2>
+          <p style="margin-top:0; font-size:0.95rem;">
+            Beweeg over de grafiek om voor elk getal <em>x</em> de priemtelling &pi;(x), de logaritmische integraal Li(x) en de directe koppeling naar het kompasazimut &theta; te inspecteren.
+          </p>
+
+          <div class="svg-wrap">
+            <svg id="primeChartSvg" viewBox="0 0 640 380" width="640" height="380" role="img" aria-label="Grafiek van priemtelfunctie pi(x) en Li(x) op interval 1679 tot 6179">
+              <rect x="0" y="0" width="640" height="380" fill="#FFFFFF" />
+              <g id="chartGrid"></g>
+              <path id="funnelPath" fill="#A31C1C" fill-opacity="0.10" stroke="none" />
+              <path id="liPath" fill="none" stroke="#111111" stroke-width="2" stroke-dasharray="6 4" />
+              <path id="piPath" fill="none" stroke="#A31C1C" stroke-width="2.4" />
+              <line id="hoverLine" x1="0" y1="30" x2="0" y2="330" stroke="#A31C1C" stroke-width="1.5" stroke-dasharray="3 3" display="none" />
+              <circle id="hoverDot" cx="0" cy="0" r="5" fill="#A31C1C" display="none" />
+              <rect id="chartOverlay" x="65" y="25" width="545" height="305" fill="transparent" style="cursor: crosshair;" />
+            </svg>
+          </div>
+
+          <div class="readout-box" id="primeReadout">
+            <div>x: <span class="val" id="prX">1693 (p&#8322;&#8326;&#8324;)</span></div>
+            <div>&pi;(x): <span class="val" id="prPi">264</span></div>
+            <div>Li(x): <span class="val" id="prLi">274,18</span></div>
+            <div>Verschil Li(x)&minus;&pi;(x): <span class="val" id="prDiff">+10,18</span></div>
+            <div>Azimut &theta;: <span class="val" id="prTheta">15,09&deg;</span></div>
+            <div>Buitenring (r=361): <span class="val" id="prBuiten">(94,00; 348,55)</span></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>3. Kernpunten, Transformatie &amp; Export</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Punt / Kenmerk</th>
+                <th>Waarde x</th>
+                <th>Azimut &theta;</th>
+                <th>Buitenring (r = 361)</th>
+                <th>Binnenring (r = 61)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Start grens (Arecibo 23&times;73)</td>
+                <td>1679</td>
+                <td>14,97&deg;</td>
+                <td>(93,25; 348,75)</td>
+                <td>(15,76; 58,93)</td>
+              </tr>
+              <tr>
+                <td>p<sub>264</sub> (1e priem in sector)</td>
+                <td>1693</td>
+                <td>15,09&deg;</td>
+                <td>(94,00; 348,55)</td>
+                <td>(15,88; 58,90)</td>
+              </tr>
+              <tr>
+                <td>p<sub>265</sub> (priemtweeling)</td>
+                <td>1697</td>
+                <td>15,13&deg;</td>
+                <td>(94,25; 348,48)</td>
+                <td>(15,93; 58,88)</td>
+              </tr>
+              <tr>
+                <td>p<sub>266</sub> (priemtweeling)</td>
+                <td>1699</td>
+                <td>15,15&deg;</td>
+                <td>(94,36; 348,45)</td>
+                <td>(15,94; 58,88)</td>
+              </tr>
+              <tr>
+                <td>Max. priemgat start</td>
+                <td>5591</td>
+                <td>59,34&deg;</td>
+                <td>(310,51; 184,09)</td>
+                <td>(52,47; 31,11)</td>
+              </tr>
+              <tr>
+                <td>Max. priemgat eind (&Delta;=32)</td>
+                <td>5623</td>
+                <td>59,89&deg;</td>
+                <td>(312,29; 181,05)</td>
+                <td>(52,77; 30,59)</td>
+              </tr>
+              <tr>
+                <td>Eind grens</td>
+                <td>6179</td>
+                <td>71,92&deg;</td>
+                <td>(343,17; 112,04)</td>
+                <td>(57,99; 18,93)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="control-row" style="margin-top: 1rem;">
+            <button type="button" id="btnExportCsv">Download CSV (361 stappen + 542 priemen)</button>
+            <button type="button" id="btnCopySympy">Kopieer SymPy-verificatie</button>
+          </div>
+
+          <pre class="code-block" id="sympyCode">import sympy
+p264, p265, p266 = sympy.prime(264), sympy.prime(265), sympy.prime(266)
+primes_arc = list(sympy.primerange(1679, 6180))
+print(p264, p265, p266, "| aantal:", len(primes_arc))</pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const R_BRON = 6500;
+      const R_BUITEN = 361;
+      const R_BINNEN = 61;
+      const A = 1679;
+      const B = 6179;
+      const CX = 400;
+      const CY = 400;
+
+      // 1. Priemzeef tot 6200
+      const MAX_N = 6200;
+      const isPrimeArr = new Uint8Array(MAX_N + 1);
+      isPrimeArr.fill(1);
+      isPrimeArr[0] = 0;
+      isPrimeArr[1] = 0;
+      for (let i = 2; i * i <= MAX_N; i++) {
+        if (isPrimeArr[i]) {
+          for (let j = i * i; j <= MAX_N; j += i) {
+            isPrimeArr[j] = 0;
+          }
+        }
+      }
+
+      const piArr = new Int32Array(MAX_N + 1);
+      let count = 0;
+      for (let i = 0; i <= MAX_N; i++) {
+        if (isPrimeArr[i]) count++;
+        piArr[i] = count;
+      }
+
+      const primesInArc = [];
+      for (let x = A + 1; x <= B; x++) {
+        if (isPrimeArr[x]) primesInArc.push(x);
+      }
+
+      // Logaritmische integraal Li(x) via Simpson-benadering vanaf t = 2
+      function li(x) {
+        if (x <= 2) return 0;
+        const steps = 200;
+        const h = (x - 2) / steps;
+        let sum = 1 / Math.log(2) + 1 / Math.log(x);
+        for (let i = 1; i < steps; i++) {
+          const t = 2 + i * h;
+          sum += (i % 2 === 0 ? 2 : 4) / Math.log(t);
+        }
+        return (h / 3) * sum;
+      }
+
+      // 2. 32 Kompasstreken tekenen
+      const ticksGroup = document.getElementById("layerCompassTicks");
+      for (let k = 0; k < 32; k++) {
+        const deg = k * 11.25;
+        const rad = (deg * Math.PI) / 180;
+        const isMain = k % 8 === 0;
+        const isHalf = k % 4 === 0;
+        const innerR = isMain ? 335 : isHalf ? 344 : 351;
+        const x1 = CX + innerR * Math.sin(rad);
+        const y1 = CY - innerR * Math.cos(rad);
+        const x2 = CX + 361 * Math.sin(rad);
+        const y2 = CY - 361 * Math.cos(rad);
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x1.toFixed(2));
+        line.setAttribute("y1", y1.toFixed(2));
+        line.setAttribute("x2", x2.toFixed(2));
+        line.setAttribute("y2", y2.toFixed(2));
+        line.setAttribute("stroke", isMain ? "#A31C1C" : "#665555");
+        line.setAttribute("stroke-width", isMain ? "2.2" : "1.1");
+        ticksGroup.appendChild(line);
+      }
+
+      // 3. Priemmarkeringen op de kompassector opbouwen
+      const primesGroup = document.getElementById("layerPrimes");
+      primesInArc.forEach((p, idx) => {
+        const theta = Math.asin(p / R_BRON);
+        // Radiale verdeling binnen de ring op basis van relatieve index
+        const frac = idx / (primesInArc.length - 1);
+        const rMid = R_BINNEN + 14 + frac * (R_BUITEN - R_BINNEN - 28);
+        const px = CX + rMid * Math.sin(theta);
+        const py = CY - rMid * Math.cos(theta);
+
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", px.toFixed(2));
+        dot.setAttribute("cy", py.toFixed(2));
+        dot.setAttribute("r", "2.4");
+        dot.setAttribute("fill", "#A31C1C");
+        primesGroup.appendChild(dot);
+      });
+
+      // Start-priemen (1693, 1697, 1699)
+      const startGroup = document.getElementById("layerStartPrimes");
+      [1693, 1697, 1699].forEach((p, idx) => {
+        const theta = Math.asin(p / R_BRON);
+        const x1 = CX + R_BINNEN * Math.sin(theta);
+        const y1 = CY - R_BINNEN * Math.cos(theta);
+        const x2 = CX + R_BUITEN * Math.sin(theta);
+        const y2 = CY - R_BUITEN * Math.cos(theta);
+
+        const ray = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        ray.setAttribute("x1", x1.toFixed(2));
+        ray.setAttribute("y1", y1.toFixed(2));
+        ray.setAttribute("x2", x2.toFixed(2));
+        ray.setAttribute("y2", y2.toFixed(2));
+        ray.setAttribute("stroke", "#7A1414");
+        ray.setAttribute("stroke-width", "1.8");
+        startGroup.appendChild(ray);
+
+        const rLabel = 250 + idx * 34;
+        const lx = CX + rLabel * Math.sin(theta);
+        const ly = CY - rLabel * Math.cos(theta);
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", lx.toFixed(2));
+        c.setAttribute("cy", ly.toFixed(2));
+        c.setAttribute("r", "4.5");
+        c.setAttribute("fill", "#A31C1C");
+        startGroup.appendChild(c);
+      });
+
+      // Maximaal priemgat (5591 - 5623, Δ = 32)
+      const gapGroup = document.getElementById("layerMaxGap");
+      const tGap1 = Math.asin(5591 / R_BRON);
+      const tGap2 = Math.asin(5623 / R_BRON);
+      const gx1Out = CX + R_BUITEN * Math.sin(tGap1);
+      const gy1Out = CY - R_BUITEN * Math.cos(tGap1);
+      const gx2Out = CX + R_BUITEN * Math.sin(tGap2);
+      const gy2Out = CY - R_BUITEN * Math.cos(tGap2);
+      const gx2In = CX + R_BINNEN * Math.sin(tGap2);
+      const gy2In = CY - R_BINNEN * Math.cos(tGap2);
+      const gx1In = CX + R_BINNEN * Math.sin(tGap1);
+      const gy1In = CY - R_BINNEN * Math.cos(tGap1);
+
+      const gapWedge = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      gapWedge.setAttribute(
+        "d",
+        `M ${gx1Out.toFixed(2)} ${gy1Out.toFixed(2)} A 361 361 0 0 1 ${gx2Out.toFixed(2)} ${gy2Out.toFixed(2)} L ${gx2In.toFixed(2)} ${gy2In.toFixed(2)} A 61 61 0 0 0 ${gx1In.toFixed(2)} ${gy1In.toFixed(2)} Z`
+      );
+      gapWedge.setAttribute("fill", "#111111");
+      gapWedge.setAttribute("fill-opacity", "0.28");
+      gapWedge.setAttribute("stroke", "#111111");
+      gapWedge.setAttribute("stroke-width", "1.6");
+      gapGroup.appendChild(gapWedge);
+
+      // 4. Riemann-stroken op de kompasboog
+      const riemannGroup = document.getElementById("layerRiemann");
+      function updateRiemann(n) {
+        riemannGroup.innerHTML = "";
+        const dx = (B - A) / n;
+        let sum = 0;
+
+        for (let i = 0; i < n; i++) {
+          const x0 = A + i * dx;
+          const x1 = A + (i + 1) * dx;
+          const y0 = Math.sqrt(R_BRON * R_BRON - x0 * x0);
+          sum += y0 * dx;
+
+          const t0 = Math.asin(x0 / R_BRON);
+          const t1 = Math.asin(x1 / R_BRON);
+
+          const ox0 = CX + R_BUITEN * Math.sin(t0);
+          const oy0 = CY - R_BUITEN * Math.cos(t0);
+          const ox1 = CX + R_BUITEN * Math.sin(t1);
+          const oy1 = CY - R_BUITEN * Math.cos(t1);
+          const ix1 = CX + R_BINNEN * Math.sin(t1);
+          const iy1 = CY - R_BINNEN * Math.cos(t1);
+          const ix0 = CX + R_BINNEN * Math.sin(t0);
+          const iy0 = CY - R_BINNEN * Math.cos(t0);
+
+          const strip = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          strip.setAttribute(
+            "points",
+            `${ox0.toFixed(2)},${oy0.toFixed(2)} ${ox1.toFixed(2)},${oy1.toFixed(2)} ${ix1.toFixed(2)},${iy1.toFixed(2)} ${ix0.toFixed(2)},${iy0.toFixed(2)}`
+          );
+          strip.setAttribute("fill", i % 2 === 0 ? "rgba(163,28,28,0.12)" : "rgba(163,28,28,0.04)");
+          strip.setAttribute("stroke", "#A31C1C");
+          strip.setAttribute("stroke-width", n > 140 ? "0.45" : "0.9");
+          riemannGroup.appendChild(strip);
+        }
+
+        document.getElementById("valN").textContent = String(n);
+        document.getElementById("roDx").textContent = dx.toFixed(2).replace(".", ",");
+        document.getElementById("roSum").textContent = Math.round(sum).toLocaleString("nl-NL");
+        document.getElementById("btnN61").classList.toggle("active", n === 61);
+        document.getElementById("btnN361").classList.toggle("active", n === 361);
+      }
+
+      // 5. Maxwell Dipoolveld (r = r_max * sin^2(phi) & kompasnaald-vectoren)
+      const dipoleLinesGroup = document.getElementById("layerDipoleLines");
+      const dipoleNeedlesGroup = document.getElementById("layerDipoleNeedles");
+      const magnetBar = document.getElementById("magnetBar");
+      let magAlphaDeg = 0;
+
+      function computeDipoleB(x, y, alphaRad) {
+        // Roteer punt naar magneetstelsel (magneetas langs y')
+        const cosA = Math.cos(alphaRad);
+        const sinA = Math.sin(alphaRad);
+        const xm = x * cosA - y * sinA;
+        const ym = x * sinA + y * cosA;
+
+        const r2 = xm * xm + ym * ym;
+        const r = Math.sqrt(r2);
+        const r5 = r2 * r2 * r;
+        if (r5 < 1e-6) return { bx: 0, by: 1 };
+
+        const bxm = (3 * xm * ym) / r5;
+        const bym = (2 * ym * ym - xm * xm) / r5;
+
+        // Roteer B terug naar wereldstelsel
+        const bx = bxm * cosA + bym * sinA;
+        const by = -bxm * sinA + bym * cosA;
+        return { bx, by };
+      }
+
+      function updateDipole(alphaDeg) {
+        magAlphaDeg = alphaDeg;
+        const alphaRad = (alphaDeg * Math.PI) / 180;
+        document.getElementById("valMag").textContent = `${alphaDeg}°`;
+        magnetBar.setAttribute("transform", `translate(400,400) rotate(${alphaDeg})`);
+
+        // Veldlijnen r(phi) = rMax * sin^2(phi)
+        dipoleLinesGroup.innerHTML = "";
+        const rMaxList = [140, 220, 310, 410, 520];
+        [-1, 1].forEach((side) => {
+          rMaxList.forEach((rMax) => {
+            let d = "";
+            for (let step = 2; step <= 178; step += 3) {
+              const phi = (step * Math.PI) / 180;
+              const r = rMax * Math.sin(phi) * Math.sin(phi);
+              // Lokale coördinaten t.o.v. magneetpool-as
+              const xm = side * r * Math.sin(phi);
+              const ym = r * Math.cos(phi);
+              const wx = xm * Math.cos(alphaRad) + ym * Math.sin(alphaRad);
+              const wy = -xm * Math.sin(alphaRad) + ym * Math.cos(alphaRad);
+              const sx = CX + wx;
+              const sy = CY - wy;
+              d += (step === 2 ? "M " : "L ") + `${sx.toFixed(1)} ${sy.toFixed(1)} `;
+            }
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", d);
+            path.setAttribute("fill", "none");
+            path.setAttribute("stroke", "#A31C1C");
+            path.setAttribute("stroke-width", "1.15");
+            path.setAttribute("stroke-opacity", "0.65");
+            dipoleLinesGroup.appendChild(path);
+          });
+        });
+
+        // Lokale kompasnaaldjes op ringen r = 135, 225, 315
+        dipoleNeedlesGroup.innerHTML = "";
+        [135, 225, 315].forEach((ringR) => {
+          for (let deg = 0; deg < 360; deg += 22.5) {
+            const rad = (deg * Math.PI) / 180;
+            const wx = ringR * Math.sin(rad);
+            const wy = ringR * Math.cos(rad);
+            const { bx, by } = computeDipoleB(wx, wy, alphaRad);
+            const thetaB = Math.atan2(bx, by);
+
+            const sx = CX + wx;
+            const sy = CY - wy;
+            const len = 13;
+            const x1 = sx - len * Math.sin(thetaB);
+            const y1 = sy + len * Math.cos(thetaB);
+            const x2 = sx + len * Math.sin(thetaB);
+            const y2 = sy - len * Math.cos(thetaB);
+
+            const needle = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            needle.setAttribute("x1", x1.toFixed(1));
+            needle.setAttribute("y1", y1.toFixed(1));
+            needle.setAttribute("x2", x2.toFixed(1));
+            needle.setAttribute("y2", y2.toFixed(1));
+            needle.setAttribute("stroke", "#A31C1C");
+            needle.setAttribute("stroke-width", "1.6");
+            needle.setAttribute("marker-end", "url(#needleArrow)");
+            dipoleNeedlesGroup.appendChild(needle);
+          }
+        });
+      }
+
+      // Kompas cursor uitlezing
+      const compassSvg = document.getElementById("compassSvg");
+      compassSvg.addEventListener("mousemove", (evt) => {
+        const rect = compassSvg.getBoundingClientRect();
+        const scaleX = 800 / rect.width;
+        const scaleY = 800 / rect.height;
+        const sx = (evt.clientX - rect.left) * scaleX;
+        const sy = (evt.clientY - rect.top) * scaleY;
+        const wx = sx - CX;
+        const wy = CY - sy;
+
+        let deg = (Math.atan2(wx, wy) * 180) / Math.PI;
+        if (deg < 0) deg += 360;
+        document.getElementById("roCursorTheta").textContent = `${deg.toFixed(2).replace(".", ",")}°`;
+
+        const alphaRad = (magAlphaDeg * Math.PI) / 180;
+        const { bx, by } = computeDipoleB(wx, wy, alphaRad);
+        let degB = (Math.atan2(bx, by) * 180) / Math.PI;
+        if (degB < 0) degB += 360;
+        document.getElementById("roDipoleTheta").textContent = `${degB.toFixed(2).replace(".", ",")}°`;
+      });
+
+      // 6. Priemtrap grafiek opbouwen
+      const chartGrid = document.getElementById("chartGrid");
+      const X0 = 65, X1 = 610, Y0 = 330, Y1 = 25;
+      const MIN_PI = 250, MAX_PI = 830;
+
+      function mapX(x) {
+        return X0 + ((x - A) / (B - A)) * (X1 - X0);
+      }
+      function mapY(val) {
+        return Y0 - ((val - MIN_PI) / (MAX_PI - MIN_PI)) * (Y0 - Y1);
+      }
+
+      // Rasterlijnen en labels
+      [1679, 2500, 3500, 4500, 5500, 6179].forEach((xv) => {
+        const px = mapX(xv);
+        const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        l.setAttribute("x1", px.toFixed(1));
+        l.setAttribute("y1", Y1);
+        l.setAttribute("x2", px.toFixed(1));
+        l.setAttribute("y2", Y0);
+        l.setAttribute("stroke", "#EFE0E0");
+        chartGrid.appendChild(l);
+
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", px.toFixed(1));
+        t.setAttribute("y", Y0 + 20);
+        t.setAttribute("text-anchor", "middle");
+        t.setAttribute("font-size", "12");
+        t.setAttribute("fill", "#4A3838");
+        t.textContent = String(xv);
+        chartGrid.appendChild(t);
+      });
+
+      [300, 450, 600, 750].forEach((yv) => {
+        const py = mapY(yv);
+        const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        l.setAttribute("x1", X0);
+        l.setAttribute("y1", py.toFixed(1));
+        l.setAttribute("x2", X1);
+        l.setAttribute("y2", py.toFixed(1));
+        l.setAttribute("stroke", "#EFE0E0");
+        chartGrid.appendChild(l);
+
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", X0 - 8);
+        t.setAttribute("y", py + 4);
+        t.setAttribute("text-anchor", "end");
+        t.setAttribute("font-size", "12");
+        t.setAttribute("fill", "#4A3838");
+        t.textContent = String(yv);
+        chartGrid.appendChild(t);
+      });
+
+      // Paden voor pi(x), Li(x) en trechter Li(x) +- sqrt(x)
+      let dPi = "";
+      let dLi = "";
+      const upperPts = [];
+      const lowerPts = [];
+
+      for (let x = A; x <= B; x += 4) {
+        const px = mapX(x);
+        const pyPi = mapY(piArr[x]);
+        const liVal = li(x);
+        const pyLi = mapY(liVal);
+        const margin = Math.sqrt(x) * 0.35;
+
+        dPi += (x === A ? "M " : "L ") + `${px.toFixed(1)} ${pyPi.toFixed(1)} `;
+        dLi += (x === A ? "M " : "L ") + `${px.toFixed(1)} ${pyLi.toFixed(1)} `;
+        upperPts.push(`${px.toFixed(1)},${mapY(liVal + margin).toFixed(1)}`);
+        lowerPts.unshift(`${px.toFixed(1)},${mapY(liVal - margin).toFixed(1)}`);
+      }
+
+      document.getElementById("piPath").setAttribute("d", dPi);
+      document.getElementById("liPath").setAttribute("d", dLi);
+      document.getElementById("funnelPath").setAttribute("d", `M ${upperPts.join(" L ")} L ${lowerPts.join(" L ")} Z`);
+
+      // Interactieve hover op priemtrap
+      const chartOverlay = document.getElementById("chartOverlay");
+      const hoverLine = document.getElementById("hoverLine");
+      const hoverDot = document.getElementById("hoverDot");
+
+      chartOverlay.addEventListener("mousemove", (evt) => {
+        const rect = chartOverlay.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (evt.clientX - rect.left) / rect.width));
+        const x = Math.round(A + ratio * (B - A));
+        const px = mapX(x);
+        const piVal = piArr[x];
+        const liVal = li(x);
+        const diff = liVal - piVal;
+        const theta = Math.asin(x / R_BRON);
+        const deg = (theta * 180) / Math.PI;
+        const bx = R_BUITEN * Math.sin(theta);
+        const by = R_BUITEN * Math.cos(theta);
+
+        hoverLine.setAttribute("x1", px.toFixed(1));
+        hoverLine.setAttribute("x2", px.toFixed(1));
+        hoverLine.setAttribute("display", "inline");
+
+        hoverDot.setAttribute("cx", px.toFixed(1));
+        hoverDot.setAttribute("cy", mapY(piVal).toFixed(1));
+        hoverDot.setAttribute("display", "inline");
+
+        const primeTag = isPrimeArr[x] ? ` (p_${piVal})` : "";
+        document.getElementById("prX").textContent = `${x}${primeTag}`;
+        document.getElementById("prPi").textContent = String(piVal);
+        document.getElementById("prLi").textContent = liVal.toFixed(2).replace(".", ",");
+        document.getElementById("prDiff").textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(2).replace(".", ",")}`;
+        document.getElementById("prTheta").textContent = `${deg.toFixed(2).replace(".", ",")}°`;
+        document.getElementById("prBuiten").textContent = `(${bx.toFixed(2).replace(".", ",")}; ${by.toFixed(2).replace(".", ",")})`;
+      });
+
+      // 7. Event listeners voor schuifregelaars en lagen
+      const sliderN = document.getElementById("sliderN");
+      sliderN.addEventListener("input", () => updateRiemann(Number(sliderN.value)));
+      document.getElementById("btnN61").addEventListener("click", () => {
+        sliderN.value = "61";
+        updateRiemann(61);
+      });
+      document.getElementById("btnN361").addEventListener("click", () => {
+        sliderN.value = "361";
+        updateRiemann(361);
+      });
+
+      const sliderMag = document.getElementById("sliderMag");
+      sliderMag.addEventListener("input", () => updateDipole(Number(sliderMag.value)));
+      document.getElementById("btnMagReset").addEventListener("click", () => {
+        sliderMag.value = "0";
+        updateDipole(0);
+      });
+
+      function bindLayerToggle(checkboxId, layerId, extraCallback) {
+        const cb = document.getElementById(checkboxId);
+        const layer = document.getElementById(layerId);
+        cb.checked = false; // Altijd UIT bij initialisatie
+        cb.addEventListener("change", () => {
+          layer.setAttribute("display", cb.checked ? "inline" : "none");
+          if (extraCallback) extraCallback();
+        });
+      }
+
+      function updateMagnetVisibility() {
+        const showMag =
+          document.getElementById("chkDipoleLines").checked ||
+          document.getElementById("chkDipoleNeedles").checked;
+        magnetBar.setAttribute("display", showMag ? "inline" : "none");
+      }
+
+      bindLayerToggle("chkRiemann", "layerRiemann");
+      bindLayerToggle("chkPrimes", "layerPrimes");
+      bindLayerToggle("chkStartPrimes", "layerStartPrimes");
+      bindLayerToggle("chkMaxGap", "layerMaxGap");
+      bindLayerToggle("chkDipoleLines", "layerDipoleLines", updateMagnetVisibility);
+      bindLayerToggle("chkDipoleNeedles", "layerDipoleNeedles", updateMagnetVisibility);
+      bindLayerToggle("chkLorentz", "layerLorentz");
+
+      // CSV Export (361 stappen + 542 priempunten)
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        const lines = [
+          "type,index,waarde_x,azimut_deg,x_bron,y_bron,x_buiten_361,y_buiten_361,x_binnen_61,y_binnen_61"
+        ];
+        const dx = (B - A) / 361;
+        for (let i = 0; i <= 361; i++) {
+          const x = A + i * dx;
+          const y = Math.sqrt(R_BRON * R_BRON - x * x);
+          const t = Math.asin(x / R_BRON);
+          const deg = (t * 180) / Math.PI;
+          lines.push(
+            `riemann_361,${i},${x.toFixed(4)},${deg.toFixed(4)},${x.toFixed(4)},${y.toFixed(4)},${(R_BUITEN * Math.sin(t)).toFixed(4)},${(R_BUITEN * Math.cos(t)).toFixed(4)},${(R_BINNEN * Math.sin(t)).toFixed(4)},${(R_BINNEN * Math.cos(t)).toFixed(4)}`
+          );
+        }
+        primesInArc.forEach((p, idx) => {
+          const n = 264 + idx;
+          const y = Math.sqrt(R_BRON * R_BRON - p * p);
+          const t = Math.asin(p / R_BRON);
+          const deg = (t * 180) / Math.PI;
+          lines.push(
+            `priem,${n},${p},${deg.toFixed(4)},${p.toFixed(4)},${y.toFixed(4)},${(R_BUITEN * Math.sin(t)).toFixed(4)},${(R_BUITEN * Math.cos(t)).toFixed(4)},${(R_BINNEN * Math.sin(t)).toFixed(4)},${(R_BINNEN * Math.cos(t)).toFixed(4)}`
+          );
+        });
+
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "kompas_riemann_361_en_542_priemen.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // SymPy kopieerknop
+      document.getElementById("btnCopySympy").addEventListener("click", async () => {
+        const code = document.getElementById("sympyCode").textContent;
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(code);
+          const btn = document.getElementById("btnCopySympy");
+          btn.textContent = "Gekopieerd!";
+          setTimeout(() => {
+            btn.textContent = "Kopieer SymPy-verificatie";
+          }, 1600);
+        }
+      });
+
+      // Initiële berekening uitvoeren
+      updateRiemann(61);
+      updateDipole(0);
+    })();
+  </script>
+</body>
+</html>
