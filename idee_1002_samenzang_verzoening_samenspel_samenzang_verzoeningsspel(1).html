@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDEE #1002: SAMENZANG &amp; VERZOENING — Samenspel, Samenzang &amp; Verzoeningsspel</title>
+  <style>
+    /* =========================================================================
+       Design Tokens — Hoog-Contrast Redactionele Vormgeving
+       Wit (#FFFFFF), Diepzwart (#111111), Zeeuws meekrap-rood (#A31C1C),
+       Warm robijn/roze (#E05A7A), Diep nachtblauw (#1C355E)
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F7;
+      --ink: #111111;
+      --muted: #4F4F4F;
+      --border: #D4D4D4;
+      --accent: #A31C1C;
+      --accent-soft: #FDF0F0;
+      --ruby: #E05A7A;
+      --ruby-soft: #FDF2F5;
+      --navy: #1C355E;
+      --navy-soft: #EEF2F8;
+      --green: #1B6B3A;
+      --green-soft: #EAF7EF;
+      --radius: 10px;
+      --font-size: 19px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       Header & Navigatie
+       ========================================================================= */
+    header {
+      border-bottom: 4px solid var(--accent);
+      background: var(--bg);
+      padding: 1.1rem 1.4rem;
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .brand-kicker {
+      font-size: 0.72em;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.2rem;
+    }
+
+    .brand h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.45em;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.82em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .font-controls {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    /* =========================================================================
+       Knoppen & Interactieve Controls
+       ========================================================================= */
+    button, .file-btn, a.btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-family: inherit;
+      font-size: 0.78em;
+      font-weight: 800;
+      padding: 0.45rem 0.88rem;
+      min-height: 44px;
+      border-radius: var(--radius);
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.14s, color 0.14s, border-color 0.14s, transform 0.08s;
+    }
+
+    button:hover, .file-btn:hover, a.btn-link:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    button:active, .file-btn:active {
+      transform: translateY(1px);
+    }
+
+    button.primary, .file-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    button.primary:hover, .file-btn.primary:hover {
+      background: #7F1414;
+      border-color: #7F1414;
+      color: #FFFFFF;
+    }
+
+    button.navy-btn {
+      background: var(--navy-soft);
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    button.navy-btn:hover, button.navy-btn.active-state {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    button.active-state {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    button.small, .file-btn.small, a.btn-link.small {
+      min-height: 36px;
+      padding: 0.28rem 0.62rem;
+      font-size: 0.72em;
+    }
+
+    /* =========================================================================
+       Hoofdlayout & Panelen
+       ========================================================================= */
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.45rem;
+    }
+
+    @media (max-width: 640px) {
+      main {
+        padding: 0.85rem;
+      }
+    }
+
+    .toast-bar {
+      display: none;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--ink);
+      border-left: 7px solid var(--accent);
+      background: var(--accent-soft);
+      font-size: 0.84em;
+      font-weight: 700;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .toast-bar.visible {
+      display: flex;
+    }
+
+    .toast-bar.harmony {
+      border-left-color: var(--green);
+      background: var(--green-soft);
+      color: var(--ink);
+    }
+
+    .panel {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 1.2rem;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.12em;
+      font-weight: 900;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.72em;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag-pill.navy {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+
+    /* =========================================================================
+       MODULE 1 // VERZOENINGSCANVAS, ETAPPES & STEMMEN A (-1) / B (+1)
+       ========================================================================= */
+    .stages-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 960px) {
+      .stages-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stage-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 0.55rem 0.7rem;
+      min-height: 68px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.74em;
+    }
+
+    .stage-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .stage-pill.done {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .stage-pill strong {
+      font-size: 1.05em;
+    }
+
+    .canvas-stage {
+      width: 100%;
+      aspect-ratio: 16 / 8.2;
+      min-height: 290px;
+      max-height: 480px;
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      background: #0E0E12;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 0.85rem;
+    }
+
+    #reconcileCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Live Harmoniemeter */
+    .harmony-dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .metric-box {
+      border: 2px solid var(--border);
+      border-top: 5px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 0.6rem 0.8rem;
+    }
+
+    .metric-box.accent { border-top-color: var(--accent); background: var(--accent-soft); }
+    .metric-box.ruby   { border-top-color: var(--ruby);   background: var(--ruby-soft); }
+    .metric-box.navy   { border-top-color: var(--navy);   background: var(--navy-soft); }
+    .metric-box.green  { border-top-color: var(--green);  background: var(--green-soft); }
+
+    .metric-label {
+      display: block;
+      font-size: 0.68em;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.08em;
+      font-weight: 900;
+      margin-top: 0.15rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 18px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #EFEFEF;
+      overflow: hidden;
+      margin-top: 0.35rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--ruby) 55%, var(--green) 100%);
+      transition: width 0.25s ease;
+    }
+
+    /* 2-Speler Besturing: Stem A (-1) vs. Stem B (+1) */
+    .voices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+
+    @media (max-width: 900px) {
+      .voices-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .voice-box {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      background: var(--surface);
+    }
+
+    .voice-box.voice-a {
+      border-left: 7px solid var(--accent);
+    }
+
+    .voice-box.voice-b {
+      border-left: 7px solid var(--navy);
+    }
+
+    .note-keys {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.45rem;
+      margin: 0.65rem 0;
+    }
+
+    .note-key-btn {
+      flex-direction: column;
+      min-height: 62px;
+      padding: 0.35rem 0.2rem;
+      font-size: 0.78em;
+      border-width: 2px;
+    }
+
+    .voice-a .note-key-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .voice-b .note-key-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .key-cap {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78em;
+      opacity: 0.75;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.76em;
+      font-weight: 800;
+      margin-top: 0.45rem;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       MODULE 2 // SAMENZANG MIXER & LIVE MICROFOON-COACH
+       ========================================================================= */
+    .duo-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .duo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mixer-channels {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.7rem;
+      margin-top: 0.8rem;
+    }
+
+    @media (max-width: 560px) {
+      .mixer-channels {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ch-card {
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .ch-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8em;
+      font-weight: 800;
+    }
+
+    .mic-card {
+      border: 2px solid var(--navy);
+      border-radius: var(--radius);
+      background: var(--navy-soft);
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .mic-readout {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .mic-readout.in-harmony {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .mic-note {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.85em;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    /* =========================================================================
+       MODULE 3 // THEATERCONCERT DECK — SONNY'S INC. IN SPANT! BUSSUM
+       ========================================================================= */
+    .yt-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111111;
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .yt-stage iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .yt-cover {
+      color: #FFFFFF;
+      text-align: center;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .ts-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+
+    .ts-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--accent);
+      font-weight: 900;
+    }
+
+    button:hover .ts-time, button.active-state .ts-time {
+      color: #FFFFFF;
+    }
+
+    .credits-box {
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--navy);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 0.85rem 1rem;
+      font-size: 0.84em;
+    }
+
+    /* =========================================================================
+       MODULE 4 // BOEKPAGINA "IDEE #1002" (1001 IDEEËN STIJL) & EXPORT
+       ========================================================================= */
+    .book-page {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: #FFFEFC;
+      padding: 1.5rem 1.75rem;
+      box-shadow: 6px 6px 0 rgba(17, 17, 17, 0.08);
+    }
+
+    .book-top-rule {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.4rem;
+      margin-bottom: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8em;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .book-title {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.6em;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .book-subtitle {
+      margin: 0 0 1rem 0;
+      font-size: 0.96em;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .book-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4rem;
+      font-size: 0.88em;
+    }
+
+    @media (max-width: 820px) {
+      .book-columns {
+        grid-template-columns: 1fr;
+      }
+      .book-page {
+        padding: 1.1rem;
+      }
+    }
+
+    .book-quote {
+      margin: 0.85rem 0;
+      padding: 0.75rem 1rem;
+      border-left: 4px solid var(--ruby);
+      background: var(--ruby-soft);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .book-footer {
+      margin-top: 1.15rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76em;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .card-editor {
+      margin-top: 1.25rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 1rem;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.86em;
+      padding: 0.55rem 0.75rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--ink);
+      margin-top: 0.3rem;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    footer {
+      max-width: 1380px;
+      margin: 0.5rem auto 0 auto;
+      padding: 1.15rem 1.4rem 2.2rem 1.4rem;
+      border-top: 2px solid var(--ink);
+      font-size: 0.82em;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       HEADER
+       ======================================================================= -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-kicker">Aanvulling op 1001 Idee&euml;n die ons denken veranderden &mdash; Robert Arp &amp; Arthur Caplan</div>
+        <h1>IDEE #1002: SAMENZANG &amp; VERZOENING</h1>
+        <p>Samenspel, Samenzang &amp; Verzoeningsspel &middot; Van dissonantie (&minus;1 / +1) naar gedeelde resonantie (0)</p>
+      </div>
+      <div class="font-controls" aria-label="Tekstgrootte aanpassen">
+        <button id="btnFontMinus" type="button" class="small" title="Kleiner">A-</button>
+        <button id="btnFontReset" type="button" class="small" title="Standaard 19px">A+</button>
+        <button id="btnFontPlus" type="button" class="small" title="Groter">A++</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Inline meldingen (geen alert/confirm) -->
+    <div id="toastBar" class="toast-bar" role="status" aria-live="polite">
+      <span id="toastMsg"></span>
+      <button type="button" class="small" onclick="document.getElementById('toastBar').classList.remove('visible')">Sluit</button>
+    </div>
+
+    <!-- =====================================================================
+         MODULE 1 // INTERACTIEF VERZOENINGSCANVAS & SAMENSPEL
+         ===================================================================== -->
+    <section class="panel" aria-label="Interactief Verzoeningscanvas en Samenspel">
+      <div class="panel-header">
+        <h2>01 // De Resonante Verbinding &mdash; 5 Etappes van Verzoening</h2>
+        <span class="tag-pill" id="lblStageGoal">Etappe 1: Madrid &mdash; Unisono of Octaaf</span>
+      </div>
+
+      <!-- 5 Etappes geïnspireerd op "Liefs uit Londen" -->
+      <div class="stages-strip" id="stagesStrip"></div>
+
+      <!-- Pop-Art Theater Canvas -->
+      <div class="canvas-stage">
+        <canvas id="reconcileCanvas" aria-label="Twee pop-art lippen verbonden door een trillende klankdraad"></canvas>
+      </div>
+
+      <!-- Canvas Toolbar -->
+      <div class="canvas-toolbar">
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+          <button type="button" id="btnToggleAnim" class="small" aria-pressed="false">Klankdraad-animatie: UIT</button>
+          <button type="button" id="btnSoundChoir" class="primary small">&#9835; Laat Stem A + B Samen Klinken</button>
+          <button type="button" id="btnSaveMoment" class="small navy-btn">Sla Verzoeningsmoment op</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+          <label class="file-btn small" for="bgImageInput">Laad eigen afbeelding (bijv. afbeelding_8.jpg)</label>
+          <input type="file" id="bgImageInput" accept="image/*" style="display:none;" />
+          <button type="button" id="btnClearBgImg" class="small" style="display:none;">Herstel Pop-Art Canvas</button>
+        </div>
+      </div>
+
+      <!-- Live Harmoniemeter -->
+      <div class="harmony-dashboard">
+        <div class="metric-box accent">
+          <span class="metric-label">Actueel Interval</span>
+          <span class="metric-val" id="mInterval">Grote Terts (5:4)</span>
+        </div>
+        <div class="metric-box ruby">
+          <span class="metric-label">Frequentieverhouding (Hz)</span>
+          <span class="metric-val" id="mRatio">261.6 Hz : 329.6 Hz</span>
+        </div>
+        <div class="metric-box navy">
+          <span class="metric-label">Ternaire Balans (&minus;1 / 0 / +1)</span>
+          <span class="metric-val" id="mTernary">0 (Verzoening!)</span>
+        </div>
+        <div class="metric-box green">
+          <span class="metric-label">Voortgang Verzoening (<span id="mProgPct">0%</span>)</span>
+          <div class="progress-track">
+            <div id="mProgFill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-Speler Besturing: Stem A (-1, Links) & Stem B (+1, Rechts) -->
+      <div class="voices-grid">
+        <!-- Stem A (-1) -->
+        <div class="voice-box voice-a">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+            <strong style="color:var(--accent);">Stem A (&minus;1, Links &mdash; Meekrap)</strong>
+            <span style="font-size:0.74em; color:var(--muted); font-weight:700;">Toetsen: A S D F G</span>
+          </div>
+          <div class="note-keys" id="keysA"></div>
+          <div class="slider-row">
+            <label for="detuneA">Fijnafstemming:</label>
+            <input type="range" id="detuneA" min="-50" max="50" step="1" value="0" />
+            <span id="detuneAVal" style="min-width:52px; font-family:monospace;">0c</span>
+          </div>
+        </div>
+
+        <!-- Stem B (+1) -->
+        <div class="voice-box voice-b">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+            <strong style="color:var(--navy);">Stem B (+1, Rechts &mdash; Nachtblauw)</strong>
+            <button type="button" id="btnAiVoice" class="small navy-btn" aria-pressed="false">AI Tegenzang: UIT</button>
+          </div>
+          <div class="note-keys" id="keysB"></div>
+          <div style="font-size:0.74em; color:var(--muted); font-weight:700; margin-top:0.45rem;">
+            Toetsenbord Speler 2: <strong>H &middot; J &middot; K &middot; L &middot; ;</strong> (of schakel <strong>AI Tegenzang</strong> in om solo te verzoenen)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 2 // SAMENZANG BEGELEIDINGSMIXER & LIVE MICROFOON-COACH
+         ===================================================================== -->
+    <section class="panel" aria-label="Samenzang Mixer en Live Microfoon Coach">
+      <div class="panel-header">
+        <h2>02 // Samenzang Begeleidingsmixer &amp; Live Microfoon-Coach</h2>
+        <span class="tag-pill navy">Pure Web Audio API &middot; Ballad in C/G/Am/F</span>
+      </div>
+
+      <div class="duo-grid">
+        <!-- 4-Kanaals Ballad Mixer -->
+        <div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
+            <button type="button" id="btnPlayBallad" class="primary">&#9654; Play Begeleiding</button>
+            <button type="button" id="btnStopBallad">&#9209; Stop</button>
+            <div style="display:flex; align-items:center; gap:0.45rem; border:1.5px solid var(--border); border-radius:var(--radius); padding:0.28rem 0.7rem; font-size:0.78em; font-weight:800; min-height:44px;">
+              <label for="bpmSlider">BPM</label>
+              <input type="range" id="bpmSlider" min="68" max="104" step="1" value="78" style="width:95px; accent-color:var(--accent);" />
+              <span id="bpmVal">78</span>
+            </div>
+          </div>
+
+          <div class="mixer-channels" id="mixerChannels"></div>
+        </div>
+
+        <!-- Live Microfoon-Coach (Standaard UIT) -->
+        <div class="mic-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <strong style="color:var(--navy); font-size:0.9em;">Live Microfoon-Coach</strong>
+            <button type="button" id="btnMicToggle" class="small navy-btn" aria-pressed="false">
+              &#127897;&#65039; Microfoon: UIT
+            </button>
+          </div>
+          <div id="micReadout" class="mic-readout">
+            <div style="font-size:0.7em; font-weight:800; text-transform:uppercase; color:var(--muted);">Jouw gezongen toon</div>
+            <div id="micNote" class="mic-note">--</div>
+            <div id="micHz" style="font-family:monospace; font-size:0.76em; color:var(--muted); font-weight:700;">Microfoon staat UIT</div>
+          </div>
+          <div id="micHarmonyStatus" style="font-size:0.78em; font-weight:700; color:var(--navy);">
+            Zet de microfoon aan om live te testen of jouw stem consonant samensmelt met Stem B op het verzoeningscanvas.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 3 // THEATERCONCERT DECK — SONNY'S INC. IN SPANT! BUSSUM
+         ===================================================================== -->
+    <section class="panel" aria-label="Theaterconcert Deck Sonny's Inc.">
+      <div class="panel-header">
+        <h2>03 // Theaterconcert Deck &mdash; Sonny's Inc. in Spant! Bussum</h2>
+        <a class="btn-link small" href="https://www.youtube.com/watch?v=4VaXB8aDbiQ" target="_blank" rel="noopener noreferrer">
+          Open op YouTube &nearr;
+        </a>
+      </div>
+
+      <div class="duo-grid">
+        <div>
+          <div class="yt-stage" id="ytStage">
+            <div class="yt-cover">
+              <strong>Liefs uit Londen / BL&Oslash;F door Sonny's Inc.</strong>
+              <span style="font-size:0.78em; opacity:0.85;">Theaterconcert in Spant! Bussum &middot; Click-to-Load (0 KB vooraf)</span>
+              <button type="button" id="btnLoadYt" class="primary">&#9654; Laad Theaterconcert (4VaXB8aDbiQ)</button>
+            </div>
+          </div>
+
+          <div class="ts-grid" id="tsGrid">
+            <button type="button" class="small ts-btn" data-sec="0"><span class="ts-time">00:00</span> Intro &amp; Piano</button>
+            <button type="button" class="small ts-btn" data-sec="31"><span class="ts-time">00:31</span> Aankondiging (&ldquo;Een Nederlands liedje van BL&Oslash;F&rdquo;)</button>
+            <button type="button" class="small ts-btn" data-sec="64"><span class="ts-time">01:04</span> Couplet 1 (&ldquo;Van de wereld weet ik niets&rdquo;)</button>
+            <button type="button" class="small ts-btn" data-sec="113"><span class="ts-time">01:53</span> Refrein (&ldquo;Gisteren uit Lissabon / Vandaag uit Praag&rdquo;)</button>
+            <button type="button" class="small ts-btn" data-sec="185"><span class="ts-time">03:05</span> Bridge (&ldquo;Wereldkaart aan de muur&rdquo;)</button>
+            <button type="button" class="small ts-btn" data-sec="218"><span class="ts-time">03:38</span> Slotrefrein (&ldquo;Liefs uit Londen&rdquo;)</button>
+          </div>
+        </div>
+
+        <div class="credits-box">
+          <h3 style="margin:0 0 0.5rem 0; font-size:0.98em; color:var(--navy);">Credits Theaterconcert Spant! Bussum</h3>
+          <p style="margin:0 0 0.5rem 0;">
+            <strong>Uitvoering:</strong> Sonny's Inc. &mdash; <em>Liefs uit Londen</em> (oorspronkelijk BL&Oslash;F)
+          </p>
+          <p style="margin:0 0 0.5rem 0;">
+            <strong>Musici:</strong> Sander Tournier, Job Kaihatu, Huig Ouwehand, Claus Tofft en Ramon Braumuller.
+          </p>
+          <p style="margin:0 0 0.5rem 0;">
+            <strong>Beeld &amp; Geluid:</strong> VJ Vince &middot; Mix door Jan Dekker (Dordrecht).
+          </p>
+          <p style="margin:0; color:var(--muted);">
+            Tip: klik op een tijdstempel om direct naar het refrein of de aankondiging te springen en speel op het Verzoeningscanvas mee.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 4 // IDEE #1002 BOEKPAGINA (1001 IDEEËN) & VERZOENINGSKAART EXPORT
+         ===================================================================== -->
+    <section class="panel" aria-label="Idee 1002 Boekpagina en Export">
+      <div class="panel-header">
+        <h2>04 // Idee #1002 &mdash; Aanvulling op <em>1001 Idee&euml;n die ons denken veranderden</em></h2>
+        <span class="tag-pill">Robert Arp &amp; Arthur Caplan &middot; Pagina 488</span>
+      </div>
+
+      <article class="book-page">
+        <div class="book-top-rule">
+          <span>2026 &middot; IDEE #1002</span>
+          <span>FILOSOFIE &amp; AKOESTIEK</span>
+        </div>
+        <h3 class="book-title">Samenzang &amp; Verzoening</h3>
+        <div class="book-subtitle">Hoe twee verschillende stemmen door gedeelde resonantie van dissonantie (&minus;1/+1) naar verzoening (0) bewegen</div>
+
+        <div class="book-columns">
+          <div>
+            <p style="margin-top:0;">
+              In het monumentale overzichtswerk <em>1001 Idee&euml;n die ons denken veranderden</em> (samengesteld door <strong>Robert Arp</strong>, met een voorwoord van <strong>Arthur Caplan</strong>) ontbreekt een fundamentele brug tussen wiskunde, muziek en menselijke ethiek: <strong>samenzang als verzoeningsmechanisme</strong>.
+            </p>
+            <p>
+              Al bij <strong>Pythagoras</strong> bleek dat twee trillingen pas in rust komen wanneer hun frequenties zich verhouden in eenvoudige gehele getallen: het octaaf (<code>2:1</code>), de reine kwint (<code>3:2</code>) en de grote terts (<code>5:4</code>). Waar dissonantie wringt als tegengestelde polen (<code>&minus;1</code> en <code>+1</code>), heft consonantie de spanning op zonder dat een van beide stemmen zijn eigen toonhoogte hoeft op te geven.
+            </p>
+          </div>
+          <div>
+            <p style="margin-top:0;">
+              Net als in <strong>William Rowan Hamiltons Ringtheorie (1843)</strong> doen volgorde en wederzijdse interactie ertoe: wie luistert voordat hij antwoordt, verandert de uitkomst van het geheel. En precies zoals <strong>John Stuart Mill (1843)</strong> in zijn <em>Emergentietheorie</em> beschreef, brengt tweestemmige samenzang een nieuwe boventoon en warmte voort die geen van beide stemmen afzonderlijk bezit.
+            </p>
+            <div class="book-quote">
+              &ldquo;Verzoening is geen gelijkvormigheid, maar sociale akoestiek: ademhalingssynchronisatie en wederzijds luisteren totdat twee stemmen samen een akkoord dragen.&rdquo;
+            </div>
+          </div>
+        </div>
+
+        <div class="book-footer">
+          <span>488 &nbsp; 2026 &mdash; Aanvulling op Arp &amp; Caplan</span>
+          <span>Dwarsverbanden: Pythagoras &middot; Hamilton (1843) &middot; Mill (1843)</span>
+        </div>
+      </article>
+
+      <!-- Persoonlijke Verzoeningskaart & Export -->
+      <div class="card-editor">
+        <h3 style="margin:0 0 0.5rem 0; font-size:0.98em;">Persoonlijke Verzoeningskaart &amp; Sessie-Export</h3>
+        <div class="duo-grid">
+          <div>
+            <label for="cardFrom" style="font-size:0.76em; font-weight:800; text-transform:uppercase; color:var(--muted);">Afzender / Stad</label>
+            <input type="text" id="cardFrom" value="Liefs uit Londen (via Madrid, Moskou, Lissabon & Praag)" />
+          </div>
+          <div>
+            <label for="cardMessage" style="font-size:0.76em; font-weight:800; text-transform:uppercase; color:var(--muted);">Jouw verzoeningsboodschap</label>
+            <input type="text" id="cardMessage" value="Twee stemmen, één resonantie — samenzang als Idee #1002." />
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.55rem; margin-top:0.85rem; align-items:center;">
+          <button type="button" id="btnExportJson" class="primary">Exporteer Sessie &amp; Idee #1002 (.JSON)</button>
+          <button type="button" id="btnExportMd" class="navy-btn">Exporteer Verzoeningskaart (.MD)</button>
+          <span id="savedCountLbl" style="font-size:0.78em; font-weight:700; color:var(--muted);">Opgeslagen verzoeningsmomenten: 0</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.</strong></div>
+    <div>IDEE #1002: SAMENZANG &amp; VERZOENING &middot; 100% client-side HTML5</div>
+  </footer>
+
+  <script>
+    (() => {
+      /* =======================================================================
+         1. MUZIKALE CONSTANTES & 5 VERZOENINGS-ETAPPES
+         ======================================================================= */
+      const NOTES_A = [
+        { key: "A", name: "C4", midi: 60 },
+        { key: "S", name: "D4", midi: 62 },
+        { key: "D", name: "E4", midi: 64 },
+        { key: "F", name: "F4", midi: 65 },
+        { key: "G", name: "G4", midi: 67 }
+      ];
+
+      const NOTES_B = [
+        { key: "H", name: "E4", midi: 64 },
+        { key: "J", name: "F4", midi: 65 },
+        { key: "K", name: "G4", midi: 67 },
+        { key: "L", name: "A4", midi: 69 },
+        { key: ";", name: "C5", midi: 72 }
+      ];
+
+      const STAGES = [
+        { id: 0, city: "1. Madrid",   title: "Eerste Luisterstap",     goal: "Unisono (1:1) of Octaaf (2:1)",      check: (st) => st === 0 || st === 12 },
+        { id: 1, city: "2. Moskou",   title: "Van Spanning naar Terts",goal: "Grote (5:4) of Kleine Terts (6:5)",  check: (st) => st === 3 || st === 4 },
+        { id: 2, city: "3. Lissabon", title: "De Warme Kwint",         goal: "Reine Kwint (3:2)",                  check: (st) => st === 7 },
+        { id: 3, city: "4. Praag",    title: "Samen op de Tel",        goal: "Consonante 2-stemmige harmonie",     check: (st) => [0, 3, 4, 7, 12].includes(st) },
+        { id: 4, city: "5. Londen",   title: "Volledige Verzoening",   goal: "3x op rij consonant (100%)",         check: (st) => [0, 3, 4, 7, 12].includes(st) }
+      ];
+
+      const INTERVAL_MAP = {
+        0:  { name: "Unisono (1:1) — Verzoening!", consonant: true },
+        1:  { name: "Kleine Secunde (16:15) — Spanning", consonant: false },
+        2:  { name: "Grote Secunde (9:8) — Zoekend", consonant: false },
+        3:  { name: "Kleine Terts (6:5) — Zachte Verzoening!", consonant: true },
+        4:  { name: "Grote Terts (5:4) — Warme Verzoening!", consonant: true },
+        5:  { name: "Reine Kwart (4:3) — Open", consonant: false },
+        6:  { name: "Tritonus — Hoge Spanning", consonant: false },
+        7:  { name: "Reine Kwint (3:2) — Diepe Verzoening!", consonant: true },
+        8:  { name: "Kleine Sext (8:5) — Melancholisch", consonant: false },
+        9:  { name: "Grote Sext (5:3) — Helder", consonant: false },
+        10: { name: "Kleine Septiem — Wringend", consonant: false },
+        11: { name: "Grote Septiem — Scherp", consonant: false },
+        12: { name: "Octaaf (2:1) — Volledige Resonantie!", consonant: true }
+      };
+
+      const NOTE_NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+      const midiToFreq = (m, cents = 0) => 440 * Math.pow(2, (m - 69 + cents / 100) / 12);
+      const midiToName = (m) => `${NOTE_NAMES[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`;
+
+      /* =======================================================================
+         2. APPLICATIESTATE
+         ======================================================================= */
+      const state = {
+        idxA: 0, // C4
+        idxB: 0, // E4
+        detuneA: 0,
+        aiVoiceOn: false,
+        animOn: false,
+        animPhase: 0,
+        customBgImg: null,
+        stageIdx: 0,
+        londenStreak: 0,
+        progressPct: 0,
+        savedMoments: [],
+        // Ballad Mixer
+        balladPlaying: false,
+        bpm: 78,
+        chordStep: 0,
+        mixer: {
+          piano: { label: "1. Theater-Piano",    on: true, vol: 0.72 },
+          choir: { label: "2. Warm Samenzang-Koor", on: true, vol: 0.65 },
+          bass:  { label: "3. Zachte Bas",       on: true, vol: 0.70 },
+          perc:  { label: "4. Theater-Percussie",on: true, vol: 0.55 }
+        },
+        // Live Microfoon
+        micOn: false,
+        micStream: null,
+        micMidi: null
+      };
+
+      /* =======================================================================
+         3. PURE WEB AUDIO API ENGINE (SAMENZANG KOOR + 4-KANAALS BALLAD MIXER)
+         ======================================================================= */
+      let audioCtx = null;
+      let masterGain = null;
+      const mixNodes = {};
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.82;
+          masterGain.connect(audioCtx.destination);
+
+          ["piano", "choir", "bass", "perc"].forEach((id) => {
+            const g = audioCtx.createGain();
+            g.connect(masterGain);
+            mixNodes[id] = g;
+          });
+          applyMixer();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      }
+
+      function applyMixer() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        Object.keys(state.mixer).forEach((id) => {
+          const m = state.mixer[id];
+          mixNodes[id].gain.setTargetAtTime(m.on ? m.vol : 0, now, 0.02);
+        });
+      }
+
+      function playVoiceTone(freq, dest, dur = 0.75, type = "triangle", gainVal = 0.28) {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(gainVal, now + 0.03);
+        env.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(env); env.connect(dest || masterGain);
+        osc.start(now); osc.stop(now + dur + 0.04);
+      }
+
+      // Warm koor-akkoord dat opbloeit bij Verzoening
+      function playChoirBloom(fA, fB) {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(1100, now);
+        flt.connect(mixNodes.choir);
+
+        [fA, fB, (fA + fB) * 0.5 * 2].forEach((f) => {
+          [-5, 5].forEach((det) => {
+            const osc = audioCtx.createOscillator();
+            const env = audioCtx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(f, now);
+            osc.detune.setValueAtTime(det, now);
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(0.06, now + 0.16);
+            env.gain.exponentialRampToValueAtTime(0.001, now + 1.35);
+            osc.connect(env); env.connect(flt);
+            osc.start(now); osc.stop(now + 1.4);
+          });
+        });
+      }
+
+      // Ballad-sequencer in C - G - Am - F (Liefs uit Londen sfeer)
+      const BALLAD_CHORDS = [
+        { bass: 48, notes: [60, 64, 67] }, // C
+        { bass: 43, notes: [59, 62, 67] }, // G
+        { bass: 45, notes: [60, 64, 69] }, // Am
+        { bass: 41, notes: [60, 65, 69] }  // F
+      ];
+      let balladTimer = null;
+
+      function scheduleBalladBeat() {
+        if (!state.balladPlaying) return;
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const beatSec = 60 / state.bpm;
+        const barIdx = Math.floor(state.chordStep / 4) % 4;
+        const beatInBar = state.chordStep % 4;
+        const ch = BALLAD_CHORDS[barIdx];
+
+        if (beatInBar === 0) {
+          ch.notes.forEach((m) => playVoiceTone(midiToFreq(m), mixNodes.piano, beatSec * 3.6, "triangle", 0.14));
+          playVoiceTone(midiToFreq(ch.bass), mixNodes.bass, beatSec * 3.5, "sine", 0.34);
+          // Zachte koor-pad op tel 1
+          ch.notes.forEach((m) => playVoiceTone(midiToFreq(m), mixNodes.choir, beatSec * 3.8, "sine", 0.08));
+        } else if (beatInBar === 2) {
+          ch.notes.forEach((m) => playVoiceTone(midiToFreq(m), mixNodes.piano, beatSec * 1.8, "triangle", 0.09));
+        }
+
+        // Zachte Theater-Percussie (lichte pauk / brush)
+        if (beatInBar === 0 || beatInBar === 2) {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(beatInBar === 0 ? 110 : 88, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+          env.gain.setValueAtTime(0.24, now);
+          env.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(env); env.connect(mixNodes.perc);
+          osc.start(now); osc.stop(now + 0.24);
+        }
+
+        state.chordStep = (state.chordStep + 1) % 16;
+        balladTimer = setTimeout(scheduleBalladBeat, beatSec * 1000);
+      }
+
+      /* =======================================================================
+         4. HARMONIE-ANALYSE, ETAPPES & CANVAS RENDERER
+         ======================================================================= */
+      function showToast(msg, isHarmony = false) {
+        const bar = document.getElementById("toastBar");
+        bar.className = "toast-bar visible" + (isHarmony ? " harmony" : "");
+        document.getElementById("toastMsg").textContent = msg;
+      }
+
+      function evaluateHarmony(triggerAudio = false) {
+        const nA = NOTES_A[state.idxA];
+        const nB = NOTES_B[state.idxB];
+        const fA = midiToFreq(nA.midi, state.detuneA);
+        const fB = midiToFreq(nB.midi, 0);
+        const semitones = Math.abs(nB.midi - nA.midi);
+        const info = INTERVAL_MAP[semitones] || { name: `${semitones} halve tonen`, consonant: false };
+        const inTune = info.consonant && Math.abs(state.detuneA) <= 18;
+
+        document.getElementById("mInterval").textContent = inTune ? info.name : (info.consonant ? `${info.name} (fijnstemmen!)` : info.name);
+        document.getElementById("mRatio").textContent = `${fA.toFixed(1)} Hz : ${fB.toFixed(1)} Hz`;
+        document.getElementById("mTernary").textContent = inTune
+          ? "0 (Verzoening!)"
+          : (state.detuneA < 0 ? "−1 (Te laag / Spanning)" : "+1 (Dissonantie / Zoekend)");
+
+        if (triggerAudio) {
+          playVoiceTone(fA, mixNodes.piano, 0.7, "triangle", 0.26);
+          playVoiceTone(fB, mixNodes.piano, 0.7, "triangle", 0.26);
+          if (inTune) {
+            playChoirBloom(fA, fB);
+            checkStageProgress(semitones);
+          } else {
+            state.londenStreak = 0;
+          }
+        }
+
+        drawCanvas(inTune, semitones);
+        return { nA, nB, fA, fB, semitones, info, inTune };
+      }
+
+      function checkStageProgress(semitones) {
+        if (state.stageIdx >= STAGES.length) return;
+        const st = STAGES[state.stageIdx];
+        if (st.check(semitones)) {
+          if (state.stageIdx === 4) {
+            state.londenStreak++;
+            if (state.londenStreak >= 3) {
+              state.stageIdx = 5;
+              state.progressPct = 100;
+              showToast("100% VOLLEDIGE VERZOENING IN LONDEN! Alle 5 etappes voltooid.", true);
+            } else {
+              state.progressPct = 80 + state.londenStreak * 6;
+              showToast(`Londen: ${state.londenStreak}/3 consonante samenzangen op rij!`, true);
+            }
+          } else {
+            state.stageIdx++;
+            state.progressPct = Math.min(100, state.stageIdx * 20);
+            showToast(`Etappe ${st.city} voltooid! Op weg naar ${STAGES[state.stageIdx].city}.`, true);
+          }
+          renderStages();
+        }
+      }
+
+      function renderStages() {
+        const strip = document.getElementById("stagesStrip");
+        strip.innerHTML = "";
+        STAGES.forEach((s, i) => {
+          const div = document.createElement("div");
+          div.className = "stage-pill" + (i < state.stageIdx ? " done" : (i === state.stageIdx ? " active" : ""));
+          div.innerHTML = `<strong>${s.city}</strong><span>${s.title}</span><small style="opacity:0.8;">${s.goal}</small>`;
+          strip.appendChild(div);
+        });
+        document.getElementById("mProgPct").textContent = `${state.progressPct}%`;
+        document.getElementById("mProgFill").style.width = `${state.progressPct}%`;
+        const cur = STAGES[Math.min(state.stageIdx, STAGES.length - 1)];
+        document.getElementById("lblStageGoal").textContent =
+          state.stageIdx >= STAGES.length ? "100% Verzoening Bereikt!" : `Etappe ${cur.city} — ${cur.goal}`;
+      }
+
+      // Pop-Art Lippen & Elastische Klankdraad Canvas
+      const canvas = document.getElementById("reconcileCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        evaluateHarmony(false);
+      }
+
+      function drawPopArtLips(cx, cy, scale, mirror, fillColor) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(mirror ? -scale : scale, scale);
+
+        // Bovenlip
+        ctx.beginPath();
+        ctx.moveTo(-78, 0);
+        ctx.bezierCurveTo(-45, -48, -10, -48, 0, -28);
+        ctx.bezierCurveTo(15, -48, 52, -42, 82, 0);
+        ctx.bezierCurveTo(35, -12, -35, -12, -78, 0);
+        ctx.closePath();
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Tanden (wit pop-art blokje)
+        ctx.beginPath();
+        ctx.moveTo(-48, -2);
+        ctx.quadraticCurveTo(0, -14, 52, -2);
+        ctx.quadraticCurveTo(0, 12, -48, -2);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+
+        // Onderlip
+        ctx.beginPath();
+        ctx.moveTo(-74, 2);
+        ctx.bezierCurveTo(-30, 56, 36, 56, 78, 2);
+        ctx.bezierCurveTo(30, 18, -30, 18, -74, 2);
+        ctx.closePath();
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Pop-art glanslicht
+        ctx.beginPath();
+        ctx.ellipse(-18, 26, 16, 4, -0.15, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawCanvas(inTune, semitones) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        if (w <= 0 || h <= 0) return;
+
+        ctx.fillStyle = "#0E0E12";
+        ctx.fillRect(0, 0, w, h);
+
+        // Optionele eigen afbeelding als achtergrond
+        if (state.customBgImg) {
+          ctx.save();
+          ctx.globalAlpha = 0.42;
+          const img = state.customBgImg;
+          const scale = Math.max(w / img.width, h / img.height);
+          const iw = img.width * scale, ih = img.height * scale;
+          ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+          ctx.restore();
+        }
+
+        // Lippen schuiven dichter naar elkaar toe bij consonantie
+        const gap = inTune ? w * 0.21 : w * 0.30;
+        const leftX = w / 2 - gap;
+        const rightX = w / 2 + gap;
+        const cy = h * 0.52;
+        const lipScale = Math.min(1.15, w / 760);
+
+        // Elastische roze-rode klankdraad tussen beide stemmen
+        ctx.save();
+        ctx.beginPath();
+        const steps = 64;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = leftX + t * (rightX - leftX);
+          const env = Math.sin(t * Math.PI);
+          let yOff = 0;
+          if (inTune) {
+            // Vloeiende harmonische golf
+            yOff = Math.sin(t * Math.PI * 4 + state.animPhase) * 20 * env;
+          } else {
+            // Grillige dissonante spanning
+            yOff = (Math.sin(t * Math.PI * 11 + state.animPhase * 2.4) * 18 +
+                    Math.cos(t * Math.PI * 19 - state.animPhase * 3.1) * 11) * env;
+          }
+          if (i === 0) ctx.moveTo(x, cy + yOff);
+          else ctx.lineTo(x, cy + yOff);
+        }
+        ctx.strokeStyle = inTune ? "#E05A7A" : "#A31C1C";
+        ctx.lineWidth = inTune ? 6 : 3.5;
+        if (inTune) {
+          ctx.shadowColor = "#E05A7A";
+          ctx.shadowBlur = 18;
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Teken beide Pop-Art Lippen
+        drawPopArtLips(leftX, cy, lipScale, false, "#A31C1C");
+        drawPopArtLips(rightX, cy, lipScale, true, "#D93848");
+
+        // Labels op canvas
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 13px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`STEM A (-1): ${NOTES_A[state.idxA].name}`, leftX, cy + 78 * lipScale);
+        ctx.fillText(`STEM B (+1): ${NOTES_B[state.idxB].name}`, rightX, cy + 78 * lipScale);
+
+        ctx.fillStyle = inTune ? "#E05A7A" : "#CCCCCC";
+        ctx.font = "900 14px system-ui, sans-serif";
+        ctx.fillText(inTune ? "● RESONANTE VERZOENING (0) ●" : "○ ZOEKEND NAAR HARMONIE ○", w / 2, 28);
+      }
+
+      /* =======================================================================
+         5. LIVE MICROFOON PITCH DETECTOR (STANDAARD UIT)
+         ======================================================================= */
+      let micAnalyser = null;
+      let micBuf = null;
+
+      function autoCorrelate(buf, sr) {
+        let rms = 0;
+        for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+        if (Math.sqrt(rms / buf.length) < 0.015) return -1;
+        let r1 = 0, r2 = buf.length - 1;
+        for (let i = 0; i < buf.length / 2; i++) { if (Math.abs(buf[i]) < 0.2) { r1 = i; break; } }
+        for (let i = 1; i < buf.length / 2; i++) { if (Math.abs(buf[buf.length - i]) < 0.2) { r2 = buf.length - i; break; } }
+        const t = buf.slice(r1, r2);
+        const c = new Float32Array(t.length);
+        for (let i = 0; i < t.length; i++) {
+          for (let j = 0; j < t.length - i; j++) c[i] += t[j] * t[j + i];
+        }
+        let d = 0;
+        while (d < t.length - 1 && c[d] > c[d + 1]) d++;
+        let maxV = -1, maxP = -1;
+        for (let i = d; i < t.length; i++) { if (c[i] > maxV) { maxV = c[i]; maxP = i; } }
+        return maxP > 0 ? sr / maxP : -1;
+      }
+
+      async function toggleMic() {
+        const btn = document.getElementById("btnMicToggle");
+        if (state.micOn) {
+          if (state.micStream) state.micStream.getTracks().forEach((t) => t.stop());
+          state.micStream = null;
+          state.micOn = false;
+          btn.classList.remove("active-state");
+          btn.setAttribute("aria-pressed", "false");
+          btn.innerHTML = "&#127897;&#65039; Microfoon: UIT";
+          document.getElementById("micNote").textContent = "--";
+          document.getElementById("micHz").textContent = "Microfoon staat UIT";
+          document.getElementById("micReadout").classList.remove("in-harmony");
+        } else {
+          try {
+            ensureAudio();
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            state.micStream = stream;
+            const src = audioCtx.createMediaStreamSource(stream);
+            micAnalyser = audioCtx.createAnalyser();
+            micAnalyser.fftSize = 2048;
+            micBuf = new Float32Array(micAnalyser.fftSize);
+            src.connect(micAnalyser);
+
+            state.micOn = true;
+            btn.classList.add("active-state");
+            btn.setAttribute("aria-pressed", "true");
+            btn.innerHTML = "&#127897;&#65039; Microfoon: AAN";
+          } catch {
+            showToast("Microfoon kon niet worden gestart (geen toestemming of geen microfoon gevonden).");
+          }
+        }
+      }
+
+      /* =======================================================================
+         6. UI RENDERERS & EVENTS
+         ======================================================================= */
+      function renderVoiceKeys() {
+        const wrapA = document.getElementById("keysA");
+        wrapA.innerHTML = "";
+        NOTES_A.forEach((n, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "note-key-btn" + (idx === state.idxA ? " active" : "");
+          btn.innerHTML = `<span class="key-cap">${n.key}</span><strong>${n.name}</strong>`;
+          btn.addEventListener("click", () => selectNoteA(idx));
+          wrapA.appendChild(btn);
+        });
+
+        const wrapB = document.getElementById("keysB");
+        wrapB.innerHTML = "";
+        NOTES_B.forEach((n, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "note-key-btn" + (idx === state.idxB ? " active" : "");
+          btn.innerHTML = `<span class="key-cap">${n.key}</span><strong>${n.name}</strong>`;
+          btn.addEventListener("click", () => selectNoteB(idx));
+          wrapB.appendChild(btn);
+        });
+      }
+
+      function selectNoteA(idx) {
+        state.idxA = idx;
+        // Als AI Tegenzang AAN staat, zoekt Stem B een consonant interval bij de huidige etappe
+        if (state.aiVoiceOn) {
+          const mA = NOTES_A[idx].midi;
+          const st = STAGES[Math.min(state.stageIdx, STAGES.length - 1)];
+          const matchIdx = NOTES_B.findIndex((nb) => st.check(Math.abs(nb.midi - mA)));
+          if (matchIdx >= 0) state.idxB = matchIdx;
+        }
+        renderVoiceKeys();
+        evaluateHarmony(true);
+      }
+
+      function selectNoteB(idx) {
+        state.idxB = idx;
+        renderVoiceKeys();
+        evaluateHarmony(true);
+      }
+
+      function renderMixer() {
+        const wrap = document.getElementById("mixerChannels");
+        wrap.innerHTML = "";
+        Object.entries(state.mixer).forEach(([id, m]) => {
+          const card = document.createElement("div");
+          card.className = "ch-card";
+          card.innerHTML = `
+            <div class="ch-head">
+              <span>${m.label}</span>
+              <button type="button" class="small ${m.on ? "active-state" : ""}">${m.on ? "AAN" : "UIT"}</button>
+            </div>
+            <div class="slider-row" style="margin-top:0;">
+              <input type="range" min="0" max="100" value="${Math.round(m.vol * 100)}" />
+              <span style="min-width:38px;">${Math.round(m.vol * 100)}%</span>
+            </div>
+          `;
+          const btn = card.querySelector("button");
+          const sl = card.querySelector("input");
+          const lbl = card.querySelectorAll("span")[1];
+          btn.addEventListener("click", () => {
+            m.on = !m.on;
+            btn.textContent = m.on ? "AAN" : "UIT";
+            btn.classList.toggle("active-state", m.on);
+            applyMixer();
+          });
+          sl.addEventListener("input", (e) => {
+            m.vol = Number(e.target.value) / 100;
+            lbl.textContent = `${e.target.value}%`;
+            applyMixer();
+          });
+          wrap.appendChild(card);
+        });
+      }
+
+      // YouTube Click-to-Load + Tijdstempels
+      function loadYoutubeAt(sec = 0) {
+        document.getElementById("ytStage").innerHTML =
+          `<iframe src="https://www.youtube.com/embed/4VaXB8aDbiQ?start=${encodeURIComponent(sec)}&autoplay=1" title="Liefs uit Londen — Sonny's Inc. in Spant! Bussum" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      }
+
+      document.getElementById("btnLoadYt").addEventListener("click", () => loadYoutubeAt(0));
+      document.querySelectorAll("#tsGrid .ts-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#tsGrid .ts-btn").forEach((b) => b.classList.remove("active-state"));
+          btn.classList.add("active-state");
+          loadYoutubeAt(Number(btn.dataset.sec));
+        });
+      });
+
+      // Overige knoppen
+      let fontSize = 19;
+      const setFont = (px) => {
+        fontSize = Math.max(15, Math.min(26, px));
+        document.documentElement.style.setProperty("--font-size", fontSize + "px");
+      };
+      document.getElementById("btnFontMinus").addEventListener("click", () => setFont(fontSize - 2));
+      document.getElementById("btnFontReset").addEventListener("click", () => setFont(19));
+      document.getElementById("btnFontPlus").addEventListener("click", () => setFont(fontSize + 2));
+
+      document.getElementById("btnToggleAnim").addEventListener("click", (e) => {
+        state.animOn = !state.animOn;
+        e.currentTarget.classList.toggle("active-state", state.animOn);
+        e.currentTarget.setAttribute("aria-pressed", String(state.animOn));
+        e.currentTarget.textContent = state.animOn ? "Klankdraad-animatie: AAN" : "Klankdraad-animatie: UIT";
+      });
+
+      document.getElementById("btnSoundChoir").addEventListener("click", () => evaluateHarmony(true));
+
+      document.getElementById("btnSaveMoment").addEventListener("click", () => {
+        const res = evaluateHarmony(false);
+        state.savedMoments.push({
+          timestamp: new Date().toISOString(),
+          stage: STAGES[Math.min(state.stageIdx, STAGES.length - 1)].city,
+          stemA: res.nA.name,
+          stemB: res.nB.name,
+          interval: res.info.name,
+          verzoend: res.inTune
+        });
+        document.getElementById("savedCountLbl").textContent = `Opgeslagen verzoeningsmomenten: ${state.savedMoments.length}`;
+        showToast(`Verzoeningsmoment opgeslagen: ${res.nA.name} + ${res.nB.name} (${res.info.name})`, res.inTune);
+      });
+
+      document.getElementById("detuneA").addEventListener("input", (e) => {
+        state.detuneA = Number(e.target.value);
+        document.getElementById("detuneAVal").textContent = `${state.detuneA >= 0 ? "+" : ""}${state.detuneA}c`;
+        evaluateHarmony(false);
+      });
+
+      document.getElementById("btnAiVoice").addEventListener("click", (e) => {
+        state.aiVoiceOn = !state.aiVoiceOn;
+        e.currentTarget.classList.toggle("active-state", state.aiVoiceOn);
+        e.currentTarget.setAttribute("aria-pressed", String(state.aiVoiceOn));
+        e.currentTarget.textContent = state.aiVoiceOn ? "AI Tegenzang: AAN" : "AI Tegenzang: UIT";
+      });
+
+      document.getElementById("bgImageInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          state.customBgImg = img;
+          document.getElementById("btnClearBgImg").style.display = "inline-flex";
+          evaluateHarmony(false);
+          showToast(`Eigen achtergrond geladen: ${file.name}`);
+        };
+        img.src = URL.createObjectURL(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btnClearBgImg").addEventListener("click", () => {
+        state.customBgImg = null;
+        document.getElementById("btnClearBgImg").style.display = "none";
+        evaluateHarmony(false);
+      });
+
+      document.getElementById("btnPlayBallad").addEventListener("click", () => {
+        if (state.balladPlaying) return;
+        state.balladPlaying = true;
+        state.chordStep = 0;
+        document.getElementById("btnPlayBallad").classList.add("active-state");
+        scheduleBalladBeat();
+      });
+
+      document.getElementById("btnStopBallad").addEventListener("click", () => {
+        state.balladPlaying = false;
+        clearTimeout(balladTimer);
+        document.getElementById("btnPlayBallad").classList.remove("active-state");
+      });
+
+      document.getElementById("bpmSlider").addEventListener("input", (e) => {
+        state.bpm = Number(e.target.value);
+        document.getElementById("bpmVal").textContent = state.bpm;
+      });
+
+      document.getElementById("btnMicToggle").addEventListener("click", toggleMic);
+
+      // Toetsenbord: A S D F G (Stem A) | H J K L ; (Stem B)
+      const KEY_A = { a: 0, s: 1, d: 2, f: 3, g: 4 };
+      const KEY_B = { h: 0, j: 1, k: 2, l: 3, ";": 4 };
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        const k = e.key.toLowerCase();
+        if (k in KEY_A) selectNoteA(KEY_A[k]);
+        else if (k in KEY_B) selectNoteB(KEY_B[k]);
+      });
+
+      // Export (.JSON & .MD)
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        showToast(`Geëxporteerd: ${filename}`, true);
+      }
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const payload = {
+          idee: "#1002: Samenzang & Verzoening (Aanvulling op 1001 Ideeën — Robert Arp & Arthur Caplan)",
+          afzender: document.getElementById("cardFrom").value.trim(),
+          boodschap: document.getElementById("cardMessage").value.trim(),
+          voortgangPct: state.progressPct,
+          voltooideEtappes: state.stageIdx,
+          opgeslagenMomenten: state.savedMoments,
+          timestamp: new Date().toISOString()
+        };
+        downloadFile(JSON.stringify(payload, null, 2), `idee_1002_verzoening_${payload.timestamp.slice(0, 10)}.json`, "application/json");
+      });
+
+      document.getElementById("btnExportMd").addEventListener("click", () => {
+        const from = document.getElementById("cardFrom").value.trim();
+        const msg = document.getElementById("cardMessage").value.trim();
+        const md = [
+          `# IDEE #1002: Samenzang & Verzoening`,
+          `*Aanvulling op 1001 Ideeën die ons denken veranderden (Robert Arp & Arthur Caplan) — Pagina 488 (2026)*`,
+          ``,
+          `## Verzoeningskaart`,
+          `- **Afzender:** ${from}`,
+          `- **Boodschap:** ${msg}`,
+          `- **Voortgang Verzoening:** ${state.progressPct}% (${state.stageIdx}/5 etappes)`,
+          ``,
+          `## Opgeslagen Verzoeningsmomenten`,
+          ...(state.savedMoments.length
+            ? state.savedMoments.map((m, i) => `${i + 1}. **${m.stage}** — ${m.stemA} + ${m.stemB}: ${m.interval}`)
+            : [`- Nog geen losse momenten opgeslagen.`])
+        ].join("\n");
+        downloadFile(md, `idee_1002_verzoeningskaart.md`, "text/markdown");
+      });
+
+      // Animatielus (alleen actief wanneer Klankdraad-animatie of Microfoon AAN staat)
+      function loop() {
+        if (state.animOn) {
+          state.animPhase += 0.08;
+          evaluateHarmony(false);
+        }
+        if (state.micOn && micAnalyser && micBuf) {
+          micAnalyser.getFloatTimeDomainData(micBuf);
+          const hz = autoCorrelate(micBuf, audioCtx.sampleRate);
+          if (hz > 75 && hz < 1100) {
+            const exact = 69 + 12 * Math.log2(hz / 440);
+            const near = Math.round(exact);
+            const targetB = NOTES_B[state.idxB].midi;
+            const st = Math.abs(near - targetB) % 12;
+            const isCons = [0, 3, 4, 7].includes(st);
+
+            document.getElementById("micNote").textContent = midiToName(near);
+            document.getElementById("micHz").textContent = `${hz.toFixed(1)} Hz`;
+            document.getElementById("micReadout").classList.toggle("in-harmony", isCons);
+            document.getElementById("micHarmonyStatus").textContent = isCons
+              ? `Consonant met Stem B (${NOTES_B[state.idxB].name}) — Verzoening!`
+              : `Zoekend ten opzichte van Stem B (${NOTES_B[state.idxB].name}).`;
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("load", () => {
+        renderStages();
+        renderVoiceKeys();
+        renderMixer();
+        resizeCanvas();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
