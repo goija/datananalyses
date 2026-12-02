@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arecibo-raster (1679), Kompasroos, Riemann-som &amp; Priemtrap</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FDF6F6;
+      --surface-alt: #FAF0F0;
+      --accent: #A31C1C;
+      --accent-dark: #7A1414;
+      --accent-soft: rgba(163, 28, 28, 0.14);
+      --text: #111111;
+      --text-muted: #4A3838;
+      --border: #D9B8B8;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 19px;
+      line-height: 1.6;
+    }
+
+    header {
+      border-bottom: 4px solid var(--accent);
+      background-color: var(--surface);
+      padding: 1.5rem 2rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.4rem 0;
+      font-size: 1.75rem;
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.75rem 2rem 3rem 2rem;
+      display: grid;
+      gap: 2rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    section.card {
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      padding: 1.5rem;
+    }
+
+    section.card h2 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      font-size: 1.35rem;
+      color: var(--accent);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .control-row label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 220px;
+      height: 8px;
+      cursor: pointer;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 4px;
+      border: 2px solid var(--accent);
+      background: var(--bg);
+      color: var(--accent);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    button:hover,
+    button.active {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .svg-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.5rem;
+      overflow-x: auto;
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .readout-box {
+      background: var(--surface);
+      border-left: 5px solid var(--accent);
+      padding: 0.9rem 1.1rem;
+      margin-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.5rem 1rem;
+    }
+
+    .readout-box div span.val {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #FFFBFB;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.1rem 0.5rem;
+      border-radius: 3px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .arecibo-grid {
+      display: grid;
+      gap: 2px;
+      background: var(--border);
+      padding: 2px;
+      border: 2px solid var(--accent);
+      border-radius: 4px;
+      margin: 0 auto;
+      width: fit-content;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .arecibo-cell {
+      width: 14px;
+      height: 14px;
+      background: #FFFFFF;
+    }
+
+    .arecibo-cell.on {
+      background: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Arecibo-raster (1679), Kompasroos, Riemann-som &amp; Priemtrap</h1>
+    <p>Wolfram Cloud demonstratie &middot; 1679 = 23 &times; 73 &middot; Bronstraal R = 6500 &middot; Buitenring r = 361 &middot; Binnenring r = 61[cite: 1, 2, 3]</p>
+  </header>
+
+  <main>
+    <div class="grid-2">
+      <!-- LINKER KOLOM: ARECIBO BITS & KOMPASROOS -->
+      <section class="card">
+        <h2>1. Arecibo-boodschap Decoder (1679 bits = 23 &times; 73)</h2>
+        <p style="margin-top:0; font-size:0.95rem;">
+          Pas het aantal kolommen aan. Alleen bij <strong>23 kolommen</strong> (en daarmee 73 rijen) vouwt het product van de twee priemgetallen zich in de juiste beeldverhouding.
+        </p>
+
+        <div class="controls-panel">
+          <div class="control-row">
+            <label for="sliderCols">Aantal kolommen: <span id="valCols" class="badge">23</span></label>
+            <input type="range" id="sliderCols" min="1" max="73" value="23" />
+            <button type="button" id="btnCol23" class="active">23 kolommen (Juist)</button>
+            <button type="button" id="btnCol73">73 kolommen (Omgekeerd)</button>
+          </div>
+        </div>
+
+        <div class="svg-wrap" style="padding: 1rem 0;">
+          <div id="areciboContainer" class="arecibo-grid"></div>
+        </div>
+
+        <div class="readout-box">
+          <div>Totale bits: <span class="val">1679</span></div>
+          <div>Prime 1: <span class="val">23</span></div>
+          <div>Prime 2: <span class="val">73</span></div>
+          <div>Rijen (berekend): <span class="val" id="valRows">73</span></div>
+        </div>
+      </section>
+
+      <!-- RECHTER KOLOM: KOMPASROOS -->
+      <section class="card">
+        <h2>2. Kompasroos &amp; Riemann-discretisatie</h2>
+        <p style="margin-top:0; font-size:0.95rem;">
+          De sector van 1679 tot 6179 op de bronboog (R = 6500) getransformeerd naar de buitenring (r = 361)[cite: 1, 2, 3].
+        </p>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="Kompasroos met ringsector">
+            <rect x="0" y="0" width="800" height="800" fill="#FFFFFF" />
+            <line x1="400" y1="20" x2="400" y2="780" stroke="#D9B8B8" stroke-width="1.2" />
+            <line x1="20" y1="400" x2="780" y2="400" stroke="#D9B8B8" stroke-width="1.2" />
+            <circle cx="400" cy="400" r="361" fill="none" stroke="#111111" stroke-width="2" />
+            <circle cx="400" cy="400" r="61" fill="none" stroke="#111111" stroke-width="1.8" />
+            <path d="M 493.25 51.25 A 361 361 0 0 1 743.17 287.96 L 457.99 381.07 A 61 61 0 0 0 415.76 341.07 Z"
+                  fill="#A31C1C" fill-opacity="0.15" stroke="#A31C1C" stroke-width="2.2" />
+            <text x="400" y="25" text-anchor="middle" font-size="20" font-weight="bold" fill="#A31C1C">N (0&deg;)</text>
+            <text x="780" y="406" text-anchor="end" font-size="18" font-weight="bold" fill="#111111">O (90&deg;)</text>
+            <text x="400" y="792" text-anchor="middle" font-size="18" font-weight="bold" fill="#111111">Z (180&deg;)</text>
+            <text x="20" y="406" text-anchor="start" font-size="18" font-weight="bold" fill="#111111">W (270&deg;)</text>
+          </svg>
+        </div>
+
+        <div class="readout-box">
+          <div>Interval: <span class="val">[1679, 6179]</span>[cite: 2]</div>
+          <div>Priemen in sector: <span class="val">542</span></div>
+          <div>Sectorhoek: <span class="val">56,95&deg;</span>[cite: 3]</div>
+          <div>Oppervlakte: <span class="val">62.916,54</span>[cite: 3]</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Pseudo-Arecibo bitstream (1679 bits met herkenbaar patroon)
+      const totalBits = 1679;
+      // Genereer een gestructureerde bitarray van 1679 bits ter demonstratie
+      const bits = new Uint8Array(totalBits);
+      for (let i = 0; i < totalBits; i++) {
+        // Wat geometrische structuren en getallen coderen
+        bits[i] = (i % 23 === 0 || i % 73 === 0 || (i > 100 && i < 300 && i % 3 === 0) || (i > 800 && i < 1100 && i % 7 === 0)) ? 1 : 0;
+      }
+
+      const container = document.getElementById("areciboContainer");
+      const sliderCols = document.getElementById("sliderCols");
+      const valCols = document.getElementById("valCols");
+      const valRows = document.getElementById("valRows");
+
+      function renderArecibo(cols) {
+        const rows = Math.ceil(totalBits / cols);
+        valCols.textContent = String(cols);
+        valRows.textContent = String(rows);
+        document.getElementById("btnCol23").classList.toggle("active", cols === 23);
+        document.getElementById("btnCol73").classList.toggle("active", cols === 73);
+
+        container.style.gridTemplateColumns = `repeat(${cols}, 14px)`;
+        container.innerHTML = "";
+
+        for (let i = 0; i < totalBits; i++) {
+          const cell = document.createElement("div");
+          cell.className = "arecibo-cell" + (bits[i] ? " on" : "");
+          container.appendChild(cell);
+        }
+      }
+
+      sliderCols.addEventListener("input", () => renderArecibo(Number(sliderCols.value)));
+      document.getElementById("btnCol23").addEventListener("click", () => {
+        sliderCols.value = "23";
+        renderArecibo(23);
+      });
+      document.getElementById("btnCol73").addEventListener("click", () => {
+        sliderCols.value = "73";
+        renderArecibo(73);
+      });
+
+      renderArecibo(23);
+    })();
+  </script>
+</body>
+</html>
