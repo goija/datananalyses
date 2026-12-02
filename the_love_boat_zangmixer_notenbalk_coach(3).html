@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE LOVE BOAT // ZANGMIXER &amp; NOTENBALK-COACH — De Oefenstudio van de Nerd Oma</title>
+  <style>
+    /* =========================================================================
+       Design Tokens — Hoog-Contrast Zangstudio & Notenbalk-Coach
+       Wit (#FFFFFF), Diepzwart (#111111), Zeeuws meekrap-rood (#A31C1C),
+       Zacht neutraal (#F7F7F7), Randen (#D8D8D8), Pitch-Lock Groen (#1E7A45)
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F7;
+      --ink: #111111;
+      --muted: #555555;
+      --border: #D8D8D8;
+      --accent: #A31C1C;
+      --accent-soft: #FDF0F0;
+      --green: #1E7A45;
+      --green-soft: #EAF7EF;
+      --blue: #1C4E80;
+      --blue-soft: #EEF4FA;
+      --amber: #B45309;
+      --purple: #6D28D9;
+      --radius: 10px;
+      --font-size: 19px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       Header & Transportbalk
+       ========================================================================= */
+    header {
+      border-bottom: 3px solid var(--accent);
+      background: var(--bg);
+      padding: 1rem 1.35rem;
+    }
+
+    .header-top {
+      max-width: 1400px;
+      margin: 0 auto 0.9rem auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    .brand h1 {
+      margin: 0 0 0.2rem 0;
+      font-size: 1.38em;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.82em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .font-controls {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .transport-bar {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .transport-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .slider-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.28rem 0.7rem;
+      font-size: 0.78em;
+      font-weight: 800;
+      min-height: 44px;
+    }
+
+    .slider-pill input[type="range"] {
+      width: 105px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select {
+      font-family: inherit;
+      font-size: 0.78em;
+      font-weight: 800;
+      padding: 0.45rem 0.7rem;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       Knoppen
+       ========================================================================= */
+    button, .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      font-family: inherit;
+      font-size: 0.78em;
+      font-weight: 800;
+      padding: 0.45rem 0.85rem;
+      min-height: 44px;
+      border-radius: var(--radius);
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.14s, color 0.14s, border-color 0.14s, transform 0.08s;
+    }
+
+    button:hover, .file-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    button:active, .file-btn:active {
+      transform: translateY(1px);
+    }
+
+    button.primary, .file-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    button.primary:hover, .file-btn.primary:hover {
+      background: #7F1414;
+      border-color: #7F1414;
+      color: #FFFFFF;
+    }
+
+    button.green-btn {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    button.green-btn:hover, button.green-btn.active-state {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+    }
+
+    button.active-state {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    button.small, .file-btn.small {
+      min-height: 36px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.72em;
+    }
+
+    /* =========================================================================
+       Regel-kiezer (8 Phrases + Alle 8 regels)
+       ========================================================================= */
+    .phrase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.45rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .phrase-btn {
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 0.48rem 0.7rem;
+      min-height: 54px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.74em;
+    }
+
+    .phrase-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    .phrase-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .phrase-btn .ph-meta {
+      font-size: 0.82em;
+      font-weight: 700;
+      opacity: 0.82;
+    }
+
+    .phrase-btn .ph-tip {
+      font-size: 0.76em;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 0.1rem;
+    }
+
+    .phrase-btn.active .ph-tip {
+      color: #FFE0E0;
+    }
+
+    /* =========================================================================
+       Hoofdlayout & Panelen
+       ========================================================================= */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .toast-bar {
+      display: none;
+      padding: 0.68rem 1rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--ink);
+      border-left: 7px solid var(--accent);
+      background: var(--accent-soft);
+      font-size: 0.84em;
+      font-weight: 700;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .toast-bar.visible {
+      display: flex;
+    }
+
+    .panel {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 1.1rem;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 0.6rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.08em;
+      font-weight: 900;
+    }
+
+    /* =========================================================================
+       Sectie 2 // Interactieve Love Boat SVG-Notenbalk
+       ========================================================================= */
+    .staff-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: #FFFFFF;
+      padding: 0.45rem;
+    }
+
+    #staffSvg {
+      display: block;
+      width: 100%;
+      min-width: 760px;
+      height: auto;
+      user-select: none;
+    }
+
+    .note-hit {
+      cursor: pointer;
+    }
+
+    .note-hit:hover ellipse {
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+
+    .coach-hint-box {
+      margin-top: 0.8rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      border-left: 6px solid var(--accent);
+      background: var(--surface);
+      font-size: 0.84em;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       Sectie 3 // Live Microfoon "Binnen de Lijntjes" Zangcoach
+       ========================================================================= */
+    .tuner-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1.1rem;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .tuner-grid {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 0.85rem;
+      }
+    }
+
+    .tuner-readout {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 0.85rem 1rem;
+      text-align: center;
+    }
+
+    .tuner-readout.locked {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .tuner-note {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 2.1em;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .tuner-hz {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    .cents-meter-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .cents-track {
+      position: relative;
+      height: 36px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(163, 28, 28, 0.22) 0%,
+        rgba(163, 28, 28, 0.08) 36%,
+        rgba(30, 122, 69, 0.25) 44%,
+        rgba(30, 122, 69, 0.25) 56%,
+        rgba(163, 28, 28, 0.08) 64%,
+        rgba(163, 28, 28, 0.22) 100%
+      );
+      overflow: hidden;
+    }
+
+    .cents-center-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--green);
+      transform: translateX(-50%);
+    }
+
+    .cents-needle {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 50%;
+      width: 14px;
+      border-radius: 999px;
+      background: var(--ink);
+      transform: translateX(-50%);
+      transition: left 0.06s linear, background-color 0.1s;
+    }
+
+    .cents-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74em;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* =========================================================================
+       Sectie 4 // 6-Kanaals Love Boat Zangmixer & Eigen Opname
+       ========================================================================= */
+    .mixer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .channel-strip {
+      border: 2px solid var(--border);
+      border-top: 6px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .channel-strip[data-ch="guide"]  { border-top-color: var(--accent); }
+    .channel-strip[data-ch="piano"]  { border-top-color: var(--ink); }
+    .channel-strip[data-ch="brass"]  { border-top-color: var(--amber); }
+    .channel-strip[data-ch="bass"]   { border-top-color: var(--blue); }
+    .channel-strip[data-ch="drums"]  { border-top-color: #333333; }
+    .channel-strip[data-ch="record"] { border-top-color: var(--purple); }
+
+    .ch-title {
+      font-weight: 900;
+      font-size: 0.8em;
+    }
+
+    .ch-buttons {
+      display: grid;
+      grid-template-columns: 1fr 44px;
+      gap: 0.35rem;
+    }
+
+    .btn-mute.is-on {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn-mute.is-off {
+      background: #FFFFFF;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .btn-solo.is-solo {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .ch-slider-group {
+      font-size: 0.72em;
+      font-weight: 700;
+    }
+
+    .ch-slider-group label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.12rem;
+    }
+
+    .ch-slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--ink);
+    }
+
+    .vu-track {
+      height: 10px;
+      background: #E5E5E5;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .vu-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1E7A45 0%, #EAB308 72%, #A31C1C 100%);
+      transition: width 0.06s linear;
+    }
+
+    .recording-deck {
+      border: 2px solid var(--purple);
+      border-radius: var(--radius);
+      background: #F6F3FD;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .recording-deck video {
+      width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: #111111;
+      display: none;
+    }
+
+    .master-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    /* =========================================================================
+       Sectie 5 // Oefenplan & Export
+       ========================================================================= */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .plan-card {
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.75rem 0.9rem;
+      background: var(--surface);
+      font-size: 0.82em;
+    }
+
+    .plan-card strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--accent);
+    }
+
+    footer {
+      max-width: 1400px;
+      margin: 0.5rem auto 0 auto;
+      padding: 1.1rem 1.35rem 2rem 1.35rem;
+      border-top: 2px solid var(--ink);
+      font-size: 0.8em;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       HEADER & SECTIE 1 // TRANSPORT, STEMHOOGTE & REGELKIEZER
+       ======================================================================= -->
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>THE LOVE BOAT // ZANGMIXER &amp; NOTENBALK-COACH</h1>
+        <p>De Oefenstudio van de Nerd Oma &mdash; Stap voor stap &ldquo;binnen de lijntjes&rdquo; zingen</p>
+      </div>
+      <div class="font-controls" aria-label="Tekstgrootte aanpassen">
+        <button id="btnFontMinus" type="button" class="small" title="Kleiner lettertype">A-</button>
+        <button id="btnFontReset" type="button" class="small" title="Standaard 19px">A+</button>
+        <button id="btnFontPlus" type="button" class="small" title="Groter lettertype">A++</button>
+      </div>
+    </div>
+
+    <div class="transport-bar" aria-label="Transport, Stemhoogte en Regels">
+      <div class="transport-row">
+        <button id="btnPlay" type="button" class="primary">&#9654; Play</button>
+        <button id="btnStop" type="button">&#9209; Stop</button>
+
+        <div class="slider-pill">
+          <label for="bpmSlider">BPM</label>
+          <input type="range" id="bpmSlider" min="72" max="128" step="1" value="100" />
+          <span id="bpmVal" style="min-width:34px;">100</span>
+        </div>
+
+        <button id="btnSlowMode" type="button" aria-pressed="false">Rustig Oefenen (85%): UIT</button>
+        <button id="btnCountIn" type="button" aria-pressed="false">Aftel-klik (1-2-3-4): UIT</button>
+
+        <select id="keySelect" aria-label="Kies stemhoogte (transponeert live)">
+          <option value="Bb">Bb-majeur (Extra relaxed &amp; warm)</option>
+          <option value="C" selected>C-majeur (Comfortabel midden &mdash; Aanbevolen voor Nerd Oma)</option>
+          <option value="D">D-majeur (Helder &amp; opgewekt)</option>
+          <option value="F">F-majeur (Originele 1979 hoogte)</option>
+        </select>
+
+        <button id="btnPlayAllMode" type="button" class="active-state" title="Speel alle 8 regels achter elkaar of loop 1 regel">
+          Modus: Alle 8 regels
+        </button>
+      </div>
+
+      <!-- 8 Regels van The Love Boat -->
+      <div class="phrase-grid" id="phraseGrid" role="radiogroup" aria-label="Kies een regel om te oefenen"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Inline meldingen (geen alert/confirm) -->
+    <div id="toastBar" class="toast-bar" role="status" aria-live="polite">
+      <span id="toastMsg"></span>
+      <button type="button" class="small" onclick="document.getElementById('toastBar').classList.remove('visible')">Sluit</button>
+    </div>
+
+    <!-- =====================================================================
+         SECTIE 2 // INTERACTIEVE LOVE BOAT NOTENBALK (SVG)
+         ===================================================================== -->
+    <section class="panel" aria-label="Interactieve Love Boat Notenbalk">
+      <div class="panel-header">
+        <h2 id="staffTitle">01 // Interactieve Love Boat Notenbalk &mdash; Regel 1: &ldquo;Love...&rdquo;</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+          <button type="button" id="btnToggleAnalysis" class="small" aria-pressed="false">
+            Toon opname-analyse (waar nootjes uit de lijntjes vielen): UIT
+          </button>
+          <button type="button" id="btnSoloSing" class="small" aria-pressed="false">
+            Zanghulp: AAN (Klik voor Solo zingen)
+          </button>
+        </div>
+      </div>
+
+      <div class="staff-wrap">
+        <svg id="staffSvg" viewBox="0 0 1100 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactieve Love Boat notenbalk met zangtekst en nootnamen"></svg>
+      </div>
+
+      <div id="coachHintBox" class="coach-hint-box">
+        Klik op een willekeurige noot op de balk om de exacte toonhoogte direct te horen. Zet de <strong>opname-analyse</strong> aan om te zien waar de nootjes in je opname net uit de lijntjes vielen.
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTIE 3 // LIVE MICROFOON "BINNEN DE LIJNTJES" ZANGCOACH (Starts OFF)
+         ===================================================================== -->
+    <section class="panel" aria-label="Live Microfoon Zangcoach">
+      <div class="panel-header">
+        <h2>02 // Live Microfoon &ldquo;Binnen de Lijntjes&rdquo; Zangcoach</h2>
+        <button type="button" id="btnMicToggle" class="green-btn" aria-pressed="false">
+          &#127897;&#65039; Start Live Zang-Tuner (Microfoon): UIT
+        </button>
+      </div>
+
+      <div class="tuner-grid">
+        <div id="tunerReadout" class="tuner-readout">
+          <div style="font-size:0.72em; font-weight:800; text-transform:uppercase; color:var(--muted);">Gedetecteerde toon</div>
+          <div id="tunerNote" class="tuner-note">--</div>
+          <div id="tunerHz" class="tuner-hz">Microfoon staat UIT</div>
+        </div>
+
+        <div class="cents-meter-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8em; font-weight:800;">
+            <span>Toonhoogte-meter (Cents)</span>
+            <span id="tunerStatusText" style="color:var(--muted);">Zet de microfoon aan om live op de notenbalk mee te kijken</span>
+          </div>
+          <div class="cents-track" aria-label="Cents meter van -50 tot +50 cents">
+            <div class="cents-center-line"></div>
+            <div id="centsNeedle" class="cents-needle"></div>
+          </div>
+          <div class="cents-labels">
+            <span>&minus;50c te laag</span>
+            <span style="color:var(--green);">0c binnen de lijntjes</span>
+            <span>+50c te hoog</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTIE 4 // 6-KANAALS LOVE BOAT ZANGMIXER (PURE WEB AUDIO API)
+         ===================================================================== -->
+    <section class="panel" aria-label="6-Kanaals Love Boat Zangmixer">
+      <div class="panel-header">
+        <h2>03 // 6-Kanaals Love Boat Zangmixer</h2>
+        <span style="font-size:0.76em; font-weight:700; color:var(--muted);">AAN/UIT, Solo (S), Volume &amp; Live VU-meters</span>
+      </div>
+
+      <div class="mixer-grid" id="mixerGrid"></div>
+
+      <!-- Kanaal 6: Eigen Video / Zangopname Speler -->
+      <div class="recording-deck">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.6rem;">
+          <div>
+            <strong style="color:var(--purple); font-size:0.88em;">Kanaal 6 // Eigen Video / Zangopname (bijv. video_1.mp4)</strong>
+            <div style="font-size:0.74em; color:var(--muted);">Laad je eigen opname lokaal om mee te mixen met de begeleiding (loopt door Kanaal 6 &amp; Reverb).</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center;">
+            <label class="file-btn primary small" for="localMediaInput">Laad Eigen Video / Audio</label>
+            <input type="file" id="localMediaInput" accept="video/*,audio/*" style="display:none;" />
+            <div class="slider-pill" style="min-height:36px; padding:0.15rem 0.55rem;">
+              <label for="mediaSpeedSlider">Snelheid</label>
+              <input type="range" id="mediaSpeedSlider" min="75" max="115" step="5" value="100" style="width:76px;" />
+              <span id="mediaSpeedVal">1.00x</span>
+            </div>
+          </div>
+        </div>
+        <video id="localMediaEl" controls playsinline></video>
+      </div>
+
+      <!-- Master Sectie -->
+      <div class="master-bar">
+        <div style="font-weight:900; font-size:0.9em;">MASTER SECTIE (Compressor + Cruise-Dek Galm)</div>
+        <div class="transport-row">
+          <div class="slider-pill">
+            <label for="masterVol">Master Volume</label>
+            <input type="range" id="masterVol" min="0" max="100" step="1" value="84" />
+            <span id="masterVolVal">84%</span>
+          </div>
+          <div class="slider-pill">
+            <label for="reverbWet">Cruise-Dek Galm (Reverb)</label>
+            <input type="range" id="reverbWet" min="0" max="100" step="1" value="32" />
+            <span id="reverbWetVal">32%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTIE 5 // OEFENPLAN (4 FOCUSPUNTEN) & EXPORT
+         ===================================================================== -->
+    <section class="panel" aria-label="Oefenplan en Export">
+      <div class="panel-header">
+        <h2>04 // Oefenplan voor de Volgende Ronde &amp; Export</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+          <button type="button" id="btnExportJson" class="small primary">Exporteer Instellingen (.JSON)</button>
+          <button type="button" id="btnExportMd" class="small">Exporteer Oefenblad (.MD)</button>
+        </div>
+      </div>
+
+      <div class="plan-grid">
+        <div class="plan-card">
+          <strong>1. Regel 2 (&ldquo;Exciting and new&rdquo;)</strong>
+          Op het woordje <em>&ldquo;new&rdquo;</em> zakte de toon net iets omlaag (te laag). Glimlach licht op de &ldquo;oo&rdquo;-klank en houd je ademsteun tot het einde van de tel vast.
+        </div>
+        <div class="plan-card">
+          <strong>2. Regel 4 (&ldquo;We're expecting you &mdash; yeah, love&rdquo;)</strong>
+          Bij de grote sprong omhoog op <em>&ldquo;you&rdquo;</em> en <em>&ldquo;yeah, love&rdquo;</em> bleef de stem iets onder de doellijn hangen. Klik de noot op de balk aan en &ldquo;denk&rdquo; de toon van bovenaf.
+        </div>
+        <div class="plan-card">
+          <strong>3. Regel 7 (&ldquo;The Love Boat&rdquo; &mdash; Refrein-sprong)</strong>
+          De refrein-inzet is een grote sprong. In de opname schoot de toon even door en wiebelde iets. Gebruik <strong>Rustig Oefenen (85%)</strong> en zet de zanghulp aan.
+        </div>
+        <div class="plan-card">
+          <strong>4. Regel 8 (&ldquo;The Love Boat &mdash; Promises...&rdquo;)</strong>
+          Hoge inzet! Haal rustig adem vóór <em>&ldquo;The&rdquo;</em>, begin zachtjes met de Gids-Melodie aan en zet daarna pas <strong>Zanghulp UIT</strong> om solo te testen.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    100% client-side HTML5 &middot; Pure Web Audio API &middot; Geen cloud, geen opnames verstuurd
+  </footer>
+
+  <script>
+    (() => {
+      /* =======================================================================
+         1. MUZIKALE DATA: THE LOVE BOAT (8 REGELS IN C-MAJEUR BASIS)
+            Alle noten worden live getransponeerd naar Bb, C, D of F majeur.
+         ======================================================================= */
+      const KEY_SHIFTS = {
+        Bb: { shift: -2, label: "Bb-majeur" },
+        C:  { shift:  0, label: "C-majeur" },
+        D:  { shift:  2, label: "D-majeur" },
+        F:  { shift:  5, label: "F-majeur" }
+      };
+
+      const NOTE_NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+      const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+      const midiToName = (m) => `${NOTE_NAMES[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`;
+
+      // 8 oefenregels met exacte melodienoten (MIDI in C-majeur), duur in kwartnoten,
+      // songtekst, akkoordprogressie (70s yacht-pop) en optionele opname-analyse (drift in halve tonen).
+      const PHRASES = [
+        {
+          id: 1, time: "00:02", title: "Love...", tip: "",
+          coachText: "Regel 1: Rustige, warme opening op de grondtoon. Laat de noot mooi lang doorzingen.",
+          chords: [ [48, 52, 55, 59], [48, 52, 55, 59] ], // Cmaj7
+          brass: false,
+          notes: [
+            { midi: 64, dur: 4, lyric: "Love..." }
+          ]
+        },
+        {
+          id: 2, time: "00:05", title: "Exciting and new", tip: "Let op: 'new' niet laten zakken",
+          coachText: "Regel 2: Houd de laatste noot op 'new' stevig hoog — in je opname zakte deze iets te laag.",
+          chords: [ [45, 48, 52, 55], [45, 48, 52, 55] ], // Am7
+          brass: false,
+          notes: [
+            { midi: 64, dur: 1, lyric: "Ex-" },
+            { midi: 67, dur: 1, lyric: "ci-" },
+            { midi: 69, dur: 1, lyric: "ting" },
+            { midi: 67, dur: 1, lyric: "and" },
+            { midi: 64, dur: 3, lyric: "new", drift: -0.7, hint: "Zakte iets te laag op 'new'" }
+          ]
+        },
+        {
+          id: 3, time: "00:07", title: "Come aboard", tip: "",
+          coachText: "Regel 3: Korte, vriendelijke uitnodiging. Blijf ontspannen in het middenregister.",
+          chords: [ [50, 53, 57, 60], [50, 53, 57, 60] ], // Dm7
+          brass: false,
+          notes: [
+            { midi: 62, dur: 1, lyric: "Come" },
+            { midi: 65, dur: 1, lyric: "a-" },
+            { midi: 69, dur: 3, lyric: "board" }
+          ]
+        },
+        {
+          id: 4, time: "00:10", title: "We're expecting you — yeah, love", tip: "Coach-tip: grote sprong omhoog",
+          coachText: "Regel 4: Grote sprong omhoog! Denk de toon van 'you' en 'yeah, love' helder en van bovenaf.",
+          chords: [ [43, 47, 50, 53], [48, 52, 55, 59] ], // G7 -> Cmaj7
+          brass: true,
+          notes: [
+            { midi: 62, dur: 0.75, lyric: "We're" },
+            { midi: 64, dur: 0.75, lyric: "ex-" },
+            { midi: 67, dur: 0.75, lyric: "pec-" },
+            { midi: 69, dur: 0.75, lyric: "ting" },
+            { midi: 72, dur: 1.5,  lyric: "you", drift: -0.9, hint: "Sprong iets te laag ingezet" },
+            { midi: 71, dur: 1,    lyric: "yeah," },
+            { midi: 72, dur: 2,    lyric: "love", drift: -0.8, hint: "Houd de ademsteun vast" }
+          ]
+        },
+        {
+          id: 5, time: "00:15", title: "Life's sweetest reward", tip: "",
+          coachText: "Regel 5: Warme, vloeiende lijn. Laat de klinkers mooi met elkaar verbinden.",
+          chords: [ [41, 45, 48, 52], [41, 45, 48, 52] ], // Fmaj7
+          brass: false,
+          notes: [
+            { midi: 69, dur: 1.5, lyric: "Life's" },
+            { midi: 67, dur: 1,   lyric: "swee-" },
+            { midi: 65, dur: 1,   lyric: "test" },
+            { midi: 64, dur: 1,   lyric: "re-" },
+            { midi: 67, dur: 2.5, lyric: "ward" }
+          ]
+        },
+        {
+          id: 6, time: "00:18", title: "Let it flow, it floats back to you", tip: "",
+          coachText: "Regel 6: Rustige golvende beweging richting het grote refrein. Haal hierna goed adem!",
+          chords: [ [50, 53, 57, 60], [43, 47, 50, 53] ], // Dm7 -> G7
+          brass: false,
+          notes: [
+            { midi: 64, dur: 0.75, lyric: "Let" },
+            { midi: 65, dur: 0.75, lyric: "it" },
+            { midi: 67, dur: 1.5,  lyric: "flow," },
+            { midi: 65, dur: 0.75, lyric: "it" },
+            { midi: 64, dur: 0.75, lyric: "floats" },
+            { midi: 62, dur: 0.75, lyric: "back" },
+            { midi: 64, dur: 0.75, lyric: "to" },
+            { midi: 67, dur: 2,    lyric: "you" }
+          ]
+        },
+        {
+          id: 7, time: "00:23", title: "The Love Boat — Soon will be making another run", tip: "Coach-tip: refrein-sprong",
+          coachText: "Regel 7: Het beroemde refrein! De sprong op 'Love Boat' schoot in de opname iets door. Blijf ontspannen in je keel.",
+          chords: [ [48, 52, 55, 59], [45, 48, 52, 55] ], // Cmaj7 -> Am7
+          brass: true,
+          notes: [
+            { midi: 67, dur: 0.75, lyric: "The" },
+            { midi: 72, dur: 1.25, lyric: "Love", drift: +0.9, hint: "Schoot iets te hoog door" },
+            { midi: 71, dur: 1.5,  lyric: "Boat", drift: -0.6, hint: "Wiebelde iets omlaag" },
+            { midi: 69, dur: 0.75, lyric: "Soon" },
+            { midi: 67, dur: 0.75, lyric: "will" },
+            { midi: 69, dur: 0.75, lyric: "be" },
+            { midi: 67, dur: 0.75, lyric: "ma-" },
+            { midi: 64, dur: 0.75, lyric: "king" },
+            { midi: 67, dur: 1.5,  lyric: "a-no-ther run" }
+          ]
+        },
+        {
+          id: 8, time: "00:30", title: "The Love Boat — Promises something for everyone", tip: "Coach-tip: hoge inzet",
+          coachText: "Regel 8: Hoge inzet op 'Love Boat'! Oefen deze regel eerst 2x los in 85% tempo met de zanghulp aan.",
+          chords: [ [41, 45, 48, 52], [43, 47, 50, 53] ], // Fmaj7 -> G7
+          brass: true,
+          notes: [
+            { midi: 69, dur: 0.75, lyric: "The" },
+            { midi: 74, dur: 1.25, lyric: "Love", drift: +0.8, hint: "Hoge inzet: richt rustig" },
+            { midi: 72, dur: 1.5,  lyric: "Boat", drift: -0.7, hint: "Houd op één rechte lijn" },
+            { midi: 71, dur: 0.75, lyric: "Pro-" },
+            { midi: 69, dur: 0.75, lyric: "mi-" },
+            { midi: 67, dur: 0.75, lyric: "ses" },
+            { midi: 69, dur: 0.75, lyric: "some-" },
+            { midi: 67, dur: 0.75, lyric: "thing" },
+            { midi: 72, dur: 2,    lyric: "for ev-ry-one" }
+          ]
+        }
+      ];
+
+      const CHANNELS = [
+        { id: "guide",  name: "1. Gids-Melodie (Zanghulp)" },
+        { id: "piano",  name: "2. 70s Cruise Piano" },
+        { id: "brass",  name: "3. Love Boat Brass" },
+        { id: "bass",   name: "4. Basgitaar" },
+        { id: "drums",  name: "5. Drumstel (70s Disco)" },
+        { id: "record", name: "6. Eigen Video / Zangopname" }
+      ];
+
+      /* =======================================================================
+         2. APPLICATIESTATE
+         ======================================================================= */
+      const state = {
+        isPlaying: false,
+        playAll: true,
+        activePhraseIdx: 0,
+        activeNoteIdx: -1,
+        bpm: 100,
+        slowMode: false,
+        countIn: false,
+        key: "C",
+        showAnalysis: false,
+        micOn: false,
+        micStream: null,
+        detectedMidi: null,
+        detectedCents: 0,
+        detectedHz: 0,
+        mixer: {
+          guide:  { on: true, solo: false, vol: 0.78 },
+          piano:  { on: true, solo: false, vol: 0.72 },
+          brass:  { on: true, solo: false, vol: 0.65 },
+          bass:   { on: true, solo: false, vol: 0.78 },
+          drums:  { on: true, solo: false, vol: 0.76 },
+          record: { on: true, solo: false, vol: 0.85 }
+        },
+        masterVol: 0.84,
+        reverbWet: 0.32
+      };
+
+      /* =======================================================================
+         3. PURE WEB AUDIO API ENGINE (6 KANALEN + COMPRESSOR + REVERB)
+         ======================================================================= */
+      let audioCtx = null;
+      let masterComp = null;
+      let masterGain = null;
+      let reverbNode = null;
+      let reverbGain = null;
+      const chNodes = {};
+
+      function createImpulse(ctx, dur = 2.0, decay = 2.3) {
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) {
+          const data = buf.getChannelData(c);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+          }
+        }
+        return buf;
+      }
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+
+          masterComp = audioCtx.createDynamicsCompressor();
+          masterComp.threshold.value = -14;
+          masterComp.knee.value = 18;
+          masterComp.ratio.value = 5;
+
+          masterGain = audioCtx.createGain();
+          reverbNode = audioCtx.createConvolver();
+          reverbNode.buffer = createImpulse(audioCtx, 2.2, 2.5);
+          reverbGain = audioCtx.createGain();
+
+          reverbNode.connect(reverbGain);
+          reverbGain.connect(masterComp);
+          masterComp.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+
+          CHANNELS.forEach((c) => {
+            const gain = audioCtx.createGain();
+            const analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 64;
+            gain.connect(analyser);
+            analyser.connect(masterComp);
+            if (c.id !== "drums" && c.id !== "bass") {
+              analyser.connect(reverbNode);
+            }
+            chNodes[c.id] = { gain, analyser, data: new Uint8Array(analyser.frequencyBinCount) };
+          });
+
+          // Koppel lokale video/audio speler aan Kanaal 6
+          const mediaEl = document.getElementById("localMediaEl");
+          try {
+            const src = audioCtx.createMediaElementSource(mediaEl);
+            src.connect(chNodes.record.gain);
+          } catch (e) {}
+
+          applyMixer();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      }
+
+      function applyMixer() {
+        if (!audioCtx) return;
+        const anySolo = Object.values(state.mixer).some((m) => m.solo);
+        const now = audioCtx.currentTime;
+        CHANNELS.forEach((c) => {
+          const m = state.mixer[c.id];
+          const audible = anySolo ? m.solo : m.on;
+          chNodes[c.id].gain.gain.setTargetAtTime(audible ? m.vol : 0.0, now, 0.015);
+        });
+        masterGain.gain.setTargetAtTime(state.masterVol, now, 0.015);
+        reverbGain.gain.setTargetAtTime(state.reverbWet, now, 0.02);
+      }
+
+      /* --- Synthesizers --- */
+      function playGuideNote(midi, time, durSec = 0.5) {
+        ensureAudio();
+        const freq = midiToFreq(midi);
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc1.type = "sine";
+        osc2.type = "triangle";
+        osc1.frequency.setValueAtTime(freq, time);
+        osc2.frequency.setValueAtTime(freq, time);
+        const g2 = audioCtx.createGain(); g2.gain.value = 0.28;
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(0.32, time + 0.03);
+        env.gain.setValueAtTime(0.26, time + Math.max(0.05, durSec - 0.08));
+        env.gain.exponentialRampToValueAtTime(0.001, time + durSec);
+        osc1.connect(env); osc2.connect(g2); g2.connect(env);
+        env.connect(chNodes.guide.gain);
+        osc1.start(time); osc2.start(time);
+        osc1.stop(time + durSec + 0.04); osc2.stop(time + durSec + 0.04);
+      }
+
+      function playPianoChord(midis, time, durSec = 1.6) {
+        ensureAudio();
+        midis.forEach((m) => {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(midiToFreq(m), time);
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(0.11, time + 0.015);
+          env.gain.exponentialRampToValueAtTime(0.001, time + durSec);
+          osc.connect(env); env.connect(chNodes.piano.gain);
+          osc.start(time); osc.stop(time + durSec + 0.04);
+        });
+      }
+
+      function playBrassStab(midis, time, durSec = 0.45) {
+        ensureAudio();
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(600, time);
+        flt.frequency.linearRampToValueAtTime(2400, time + 0.07);
+        flt.frequency.exponentialRampToValueAtTime(900, time + durSec);
+        flt.connect(chNodes.brass.gain);
+
+        midis.slice(0, 3).forEach((m) => {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(midiToFreq(m + 12), time);
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(0.09, time + 0.04);
+          env.gain.exponentialRampToValueAtTime(0.001, time + durSec);
+          osc.connect(env); env.connect(flt);
+          osc.start(time); osc.stop(time + durSec + 0.04);
+        });
+      }
+
+      function playBassNote(midi, time, durSec = 0.35) {
+        ensureAudio();
+        const osc = audioCtx.createOscillator();
+        const flt = audioCtx.createBiquadFilter();
+        const env = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(midiToFreq(midi - 12), time);
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(950, time);
+        flt.frequency.exponentialRampToValueAtTime(240, time + 0.16);
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(0.32, time + 0.01);
+        env.gain.exponentialRampToValueAtTime(0.001, time + durSec);
+        osc.connect(flt); flt.connect(env); env.connect(chNodes.bass.gain);
+        osc.start(time); osc.stop(time + durSec + 0.03);
+      }
+
+      function playDrumHit(type, time) {
+        ensureAudio();
+        if (type === "kick") {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(140, time);
+          osc.frequency.exponentialRampToValueAtTime(45, time + 0.12);
+          env.gain.setValueAtTime(0.55, time);
+          env.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+          osc.connect(env); env.connect(chNodes.drums.gain);
+          osc.start(time); osc.stop(time + 0.24);
+        } else if (type === "snare" || type === "hat") {
+          const dur = type === "snare" ? 0.13 : 0.055;
+          const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buf;
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = type === "snare" ? 1200 : 6500;
+          const env = audioCtx.createGain();
+          env.gain.setValueAtTime(type === "snare" ? 0.30 : 0.15, time);
+          env.gain.exponentialRampToValueAtTime(0.001, time + dur - 0.005);
+          noise.connect(hp); hp.connect(env); env.connect(chNodes.drums.gain);
+          noise.start(time);
+        } else if (type === "click") {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(1100, time);
+          env.gain.setValueAtTime(0.35, time);
+          env.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+          osc.connect(env); env.connect(masterGain);
+          osc.start(time); osc.stop(time + 0.06);
+        }
+      }
+
+      /* =======================================================================
+         4. PLAYBACK ENGINE (MET OPTIONELE AFTEL-KLIK & 85% TEMPO)
+         ======================================================================= */
+      let playbackTimers = [];
+
+      function clearPlaybackTimers() {
+        playbackTimers.forEach((t) => clearTimeout(t));
+        playbackTimers = [];
+      }
+
+      function getEffectiveBpm() {
+        return state.slowMode ? Math.round(state.bpm * 0.85) : state.bpm;
+      }
+
+      function schedulePhrase(phraseIdx, startDelayMs = 0) {
+        if (!state.isPlaying) return;
+        state.activePhraseIdx = phraseIdx;
+        const phrase = PHRASES[phraseIdx];
+        const shift = KEY_SHIFTS[state.key].shift;
+        const beatSec = 60 / getEffectiveBpm();
+
+        renderPhraseButtons();
+        renderStaff();
+
+        let beatOffset = 0;
+        const totalBeats = phrase.notes.reduce((sum, n) => sum + n.dur, 0);
+
+        // Plan begeleiding (piano, bas, drums, brass) per tel
+        const wholeBeats = Math.ceil(totalBeats);
+        for (let b = 0; b < wholeBeats; b++) {
+          const tId = setTimeout(() => {
+            if (!state.isPlaying) return;
+            const now = audioCtx.currentTime;
+            const chord = phrase.chords[b < wholeBeats / 2 ? 0 : 1].map((m) => m + shift);
+            if (b === 0 || b === Math.floor(wholeBeats / 2)) {
+              playPianoChord(chord, now, beatSec * 2.2);
+              if (phrase.brass && b === 0) playBrassStab(chord, now, beatSec * 0.7);
+            }
+            // Disco bas & drums
+            playBassNote(chord[0], now, beatSec * 0.7);
+            playDrumHit(b % 2 === 0 ? "kick" : "snare", now);
+            playDrumHit("hat", now + beatSec * 0.5);
+          }, startDelayMs + b * beatSec * 1000);
+          playbackTimers.push(tId);
+        }
+
+        // Plan zangnoten + playhead
+        phrase.notes.forEach((n, idx) => {
+          const tId = setTimeout(() => {
+            if (!state.isPlaying) return;
+            state.activeNoteIdx = idx;
+            playGuideNote(n.midi + shift, audioCtx.currentTime, n.dur * beatSec * 0.92);
+            renderStaff();
+          }, startDelayMs + beatOffset * beatSec * 1000);
+          playbackTimers.push(tId);
+          beatOffset += n.dur;
+        });
+
+        // Einde van de regel: volgende regel of loop
+        const endId = setTimeout(() => {
+          if (!state.isPlaying) return;
+          state.activeNoteIdx = -1;
+          if (state.playAll) {
+            const nextIdx = (phraseIdx + 1) % PHRASES.length;
+            schedulePhrase(nextIdx, 180);
+          } else {
+            schedulePhrase(phraseIdx, 260);
+          }
+        }, startDelayMs + totalBeats * beatSec * 1000);
+        playbackTimers.push(endId);
+      }
+
+      function startPlayback() {
+        ensureAudio();
+        if (state.isPlaying) return;
+        state.isPlaying = true;
+        document.getElementById("btnPlay").classList.add("active-state");
+
+        if (state.countIn) {
+          const beatMs = (60 / getEffectiveBpm()) * 1000;
+          for (let i = 0; i < 4; i++) {
+            const id = setTimeout(() => {
+              if (!state.isPlaying) return;
+              playDrumHit("click", audioCtx.currentTime);
+              showToast(`Aftellen: ${i + 1}...`);
+            }, i * beatMs);
+            playbackTimers.push(id);
+          }
+          schedulePhrase(state.activePhraseIdx, 4 * beatMs);
+        } else {
+          schedulePhrase(state.activePhraseIdx, 0);
+        }
+      }
+
+      function stopPlayback() {
+        state.isPlaying = false;
+        clearPlaybackTimers();
+        state.activeNoteIdx = -1;
+        document.getElementById("btnPlay").classList.remove("active-state");
+        renderStaff();
+      }
+
+      /* =======================================================================
+         5. INTERACTIEVE SVG-NOTENBALK (MET OPNAME-ANALYSE & LIVE MIC DOT)
+         ======================================================================= */
+      // Converteer MIDI-noot naar Y-positie op de vioolsleutel-balk
+      // E4 (MIDI 64) = onderste lijn (y = 180). Elke halve toon ~ 5.5px.
+      function midiToStaffY(midi) {
+        return 180 - (midi - 64) * 5.8;
+      }
+
+      function renderStaff() {
+        const svg = document.getElementById("staffSvg");
+        const ns = "http://www.w3.org/2000/svg";
+        svg.innerHTML = "";
+        const add = (tag, attrs, text) => {
+          const el = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+          if (text !== undefined) el.textContent = text;
+          svg.appendChild(el);
+          return el;
+        };
+
+        const phrase = PHRASES[state.activePhraseIdx];
+        const shift = KEY_SHIFTS[state.key].shift;
+        document.getElementById("staffTitle").textContent =
+          `01 // Interactieve Love Boat Notenbalk — Regel ${phrase.id}: “${phrase.title}” (${KEY_SHIFTS[state.key].label})`;
+        document.getElementById("coachHintBox").innerHTML =
+          `<strong>Coach-tip (${phrase.time}):</strong> ${phrase.coachText}`;
+
+        // 5 Notenbalklijnen (E4=180, G4=162, B4=144, D5=126, F5=108)
+        [108, 126, 144, 162, 180].forEach((y) => {
+          add("line", { x1: 20, y1: y, x2: 1080, y2: y, stroke: "#111111", "stroke-width": 1.6 });
+        });
+
+        // Vioolsleutel
+        add("text", { x: 26, y: 184, "font-size": "118", "font-family": "Georgia, serif", fill: "#111111" }, "𝄞");
+
+        // Bereken horizontale verdeling voor de noten van de actieve regel
+        const startX = 135;
+        const usableW = 910;
+        const count = phrase.notes.length;
+        const stepX = usableW / Math.max(1, count);
+
+        phrase.notes.forEach((n, idx) => {
+          const tMidi = n.midi + shift;
+          const cx = startX + idx * stepX + stepX / 2;
+          const cy = midiToStaffY(tMidi);
+          const isCurrent = idx === state.activeNoteIdx;
+
+          // Playhead-balk achter actieve noot
+          if (isCurrent) {
+            add("rect", {
+              x: cx - 28, y: 58, width: 56, height: 170,
+              fill: "rgba(163, 28, 28, 0.10)", rx: 6
+            });
+            add("line", {
+              x1: cx, y1: 58, x2: cx, y2: 228,
+              stroke: "#A31C1C", "stroke-width": 2.5
+            });
+          }
+
+          // Hulplijn voor C4 (MIDI 60) of hoge A5
+          if (tMidi <= 61) {
+            add("line", { x1: cx - 18, y1: 198, x2: cx + 18, y2: 198, stroke: "#111111", "stroke-width": 1.6 });
+          }
+
+          // Optionele opname-analyse (ghost-noot waar stem uit de lijntjes viel)
+          if (state.showAnalysis && typeof n.drift === "number") {
+            const ghostY = midiToStaffY(tMidi + n.drift);
+            add("line", {
+              x1: cx, y1: cy, x2: cx, y2: ghostY,
+              stroke: "#A31C1C", "stroke-width": 2, "stroke-dasharray": "4,3"
+            });
+            add("ellipse", {
+              cx, cy: ghostY, rx: 11, ry: 8,
+              fill: "rgba(163, 28, 28, 0.16)", stroke: "#A31C1C",
+              "stroke-width": 2, "stroke-dasharray": "4,3"
+            });
+            if (n.hint) {
+              add("text", {
+                x: cx, y: ghostY < cy ? ghostY - 14 : ghostY + 20,
+                "text-anchor": "middle", "font-size": "11.5",
+                "font-weight": "800", fill: "#A31C1C"
+              }, n.hint);
+            }
+          }
+
+          // Klikbare noot-groep
+          const g = add("g", { class: "note-hit" });
+          g.addEventListener("click", () => {
+            ensureAudio();
+            playGuideNote(tMidi, audioCtx.currentTime, 0.65);
+            showToast(`Noot ${midiToName(tMidi)} (${midiToFreq(tMidi).toFixed(1)} Hz) — “${n.lyric}”`);
+          });
+
+          const ellipse = document.createElementNS(ns, "ellipse");
+          ellipse.setAttribute("cx", cx);
+          ellipse.setAttribute("cy", cy);
+          ellipse.setAttribute("rx", 11.5);
+          ellipse.setAttribute("ry", 8.5);
+          ellipse.setAttribute("transform", `rotate(-18 ${cx} ${cy})`);
+          ellipse.setAttribute("fill", isCurrent ? "#A31C1C" : "#111111");
+          ellipse.setAttribute("stroke", "#FFFFFF");
+          ellipse.setAttribute("stroke-width", 1.5);
+          g.appendChild(ellipse);
+
+          // Nootstok
+          const stemUp = cy > 144;
+          const stem = document.createElementNS(ns, "line");
+          stem.setAttribute("x1", stemUp ? cx + 10 : cx - 10);
+          stem.setAttribute("y1", cy);
+          stem.setAttribute("x2", stemUp ? cx + 10 : cx - 10);
+          stem.setAttribute("y2", stemUp ? cy - 40 : cy + 40);
+          stem.setAttribute("stroke", isCurrent ? "#A31C1C" : "#111111");
+          stem.setAttribute("stroke-width", 2.2);
+          g.appendChild(stem);
+
+          // Nootnaam boven de balk
+          add("text", {
+            x: cx, y: 44, "text-anchor": "middle",
+            "font-size": "13", "font-weight": "800",
+            "font-family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+            fill: isCurrent ? "#A31C1C" : "#555555"
+          }, midiToName(tMidi));
+
+          // Songtekst onder de balk
+          add("text", {
+            x: cx, y: 262, "text-anchor": "middle",
+            "font-size": "16", "font-weight": isCurrent ? "900" : "700",
+            fill: isCurrent ? "#A31C1C" : "#111111"
+          }, n.lyric);
+        });
+
+        // Live microfoon pitch-dot (alleen zichtbaar als microfoon AAN staat)
+        if (state.micOn && state.detectedMidi !== null) {
+          const liveY = Math.max(30, Math.min(230, midiToStaffY(state.detectedMidi)));
+          const dotX = state.activeNoteIdx >= 0
+            ? startX + state.activeNoteIdx * stepX + stepX / 2
+            : 105;
+          const inTune = Math.abs(state.detectedCents) <= 18;
+          add("circle", {
+            cx: dotX, cy: liveY, r: 9,
+            fill: inTune ? "#1E7A45" : "#A31C1C",
+            stroke: "#FFFFFF", "stroke-width": 2.5
+          });
+        }
+      }
+
+      /* =======================================================================
+         6. LIVE MICROFOON PITCH DETECTOR (AUTOCORRELATIE IN VANILLA JS)
+         ======================================================================= */
+      let micAnalyser = null;
+      let micBuf = null;
+
+      function autoCorrelate(buf, sampleRate) {
+        let rms = 0;
+        for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+        rms = Math.sqrt(rms / buf.length);
+        if (rms < 0.015) return -1; // Te stil
+
+        let r1 = 0, r2 = buf.length - 1;
+        const thres = 0.2;
+        for (let i = 0; i < buf.length / 2; i++) {
+          if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+        }
+        for (let i = 1; i < buf.length / 2; i++) {
+          if (Math.abs(buf[buf.length - i]) < thres) { r2 = buf.length - i; break; }
+        }
+        const trimmed = buf.slice(r1, r2);
+        const size = trimmed.length;
+        const c = new Float32Array(size);
+        for (let i = 0; i < size; i++) {
+          for (let j = 0; j < size - i; j++) {
+            c[i] += trimmed[j] * trimmed[j + i];
+          }
+        }
+        let d = 0;
+        while (d < size - 1 && c[d] > c[d + 1]) d++;
+        let maxval = -1, maxpos = -1;
+        for (let i = d; i < size; i++) {
+          if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+        }
+        if (maxpos <= 0) return -1;
+        return sampleRate / maxpos;
+      }
+
+      async function toggleMic() {
+        const btn = document.getElementById("btnMicToggle");
+        if (state.micOn) {
+          if (state.micStream) state.micStream.getTracks().forEach((t) => t.stop());
+          state.micStream = null;
+          state.micOn = false;
+          state.detectedMidi = null;
+          btn.classList.remove("active-state");
+          btn.setAttribute("aria-pressed", "false");
+          btn.innerHTML = "&#127897;&#65039; Start Live Zang-Tuner (Microfoon): UIT";
+          document.getElementById("tunerNote").textContent = "--";
+          document.getElementById("tunerHz").textContent = "Microfoon staat UIT";
+          document.getElementById("tunerReadout").classList.remove("locked");
+          document.getElementById("centsNeedle").style.left = "50%";
+          renderStaff();
+        } else {
+          try {
+            ensureAudio();
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            state.micStream = stream;
+            const src = audioCtx.createMediaStreamSource(stream);
+            micAnalyser = audioCtx.createAnalyser();
+            micAnalyser.fftSize = 2048;
+            micBuf = new Float32Array(micAnalyser.fftSize);
+            src.connect(micAnalyser);
+
+            state.micOn = true;
+            btn.classList.add("active-state");
+            btn.setAttribute("aria-pressed", "true");
+            btn.innerHTML = "&#127897;&#65039; Stop Live Zang-Tuner (Microfoon): AAN";
+            document.getElementById("tunerStatusText").textContent = "Zing een noot — de stip beweegt live mee op de notenbalk!";
+          } catch (err) {
+            showToast("Microfoon kon niet worden gestart (geen toestemming of geen microfoon gevonden).");
+          }
+        }
+      }
+
+      /* =======================================================================
+         7. UI RENDERERS: REGELKNOPPEN, 6-KANAALS MIXER & VISUAL LOOP
+         ======================================================================= */
+      function showToast(msg) {
+        const bar = document.getElementById("toastBar");
+        document.getElementById("toastMsg").textContent = msg;
+        bar.classList.add("visible");
+      }
+
+      function renderPhraseButtons() {
+        const grid = document.getElementById("phraseGrid");
+        grid.innerHTML = "";
+        PHRASES.forEach((ph, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "phrase-btn" + (idx === state.activePhraseIdx ? " active" : "");
+          btn.innerHTML = `
+            <span class="ph-meta">Regel ${ph.id} (${ph.time})</span>
+            <strong>${ph.title}</strong>
+            ${ph.tip ? `<span class="ph-tip">${ph.tip}</span>` : ""}
+          `;
+          btn.addEventListener("click", () => {
+            state.activePhraseIdx = idx;
+            state.activeNoteIdx = -1;
+            renderPhraseButtons();
+            renderStaff();
+            if (state.isPlaying) {
+              clearPlaybackTimers();
+              schedulePhrase(idx, 50);
+            }
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderMixer() {
+        const grid = document.getElementById("mixerGrid");
+        grid.innerHTML = "";
+        CHANNELS.forEach((c) => {
+          const m = state.mixer[c.id];
+          const strip = document.createElement("div");
+          strip.className = "channel-strip";
+          strip.dataset.ch = c.id;
+          strip.innerHTML = `
+            <div class="ch-title">${c.name}</div>
+            <div class="ch-buttons">
+              <button type="button" class="small btn-mute ${m.on ? "is-on" : "is-off"}">${m.on ? "AAN" : "UIT"}</button>
+              <button type="button" class="small btn-solo ${m.solo ? "is-solo" : ""}" title="Solo">S</button>
+            </div>
+            <div class="ch-slider-group">
+              <label><span>Volume</span><span class="vol-lbl">${Math.round(m.vol * 100)}%</span></label>
+              <input type="range" class="vol-sl" min="0" max="100" value="${Math.round(m.vol * 100)}" />
+            </div>
+            <div class="vu-track"><div class="vu-fill" id="vu-${c.id}"></div></div>
+          `;
+
+          const muteBtn = strip.querySelector(".btn-mute");
+          const soloBtn = strip.querySelector(".btn-solo");
+          muteBtn.addEventListener("click", () => {
+            m.on = !m.on;
+            muteBtn.textContent = m.on ? "AAN" : "UIT";
+            muteBtn.className = "small btn-mute " + (m.on ? "is-on" : "is-off");
+            syncSoloSingBtn();
+            applyMixer();
+          });
+          soloBtn.addEventListener("click", () => {
+            m.solo = !m.solo;
+            soloBtn.classList.toggle("is-solo", m.solo);
+            applyMixer();
+          });
+          strip.querySelector(".vol-sl").addEventListener("input", (e) => {
+            m.vol = Number(e.target.value) / 100;
+            strip.querySelector(".vol-lbl").textContent = `${e.target.value}%`;
+            applyMixer();
+          });
+          grid.appendChild(strip);
+        });
+      }
+
+      function syncSoloSingBtn() {
+        const btn = document.getElementById("btnSoloSing");
+        const isOff = !state.mixer.guide.on;
+        btn.classList.toggle("active-state", isOff);
+        btn.setAttribute("aria-pressed", String(isOff));
+        btn.textContent = isOff ? "Zanghulp: UIT (Solo zingen)" : "Zanghulp: AAN (Klik voor Solo zingen)";
+      }
+
+      function visualLoop() {
+        // 1. Live VU-meters
+        if (audioCtx) {
+          CHANNELS.forEach((c) => {
+            const node = chNodes[c.id];
+            node.analyser.getByteFrequencyData(node.data);
+            let sum = 0;
+            for (let i = 0; i < node.data.length; i++) sum += node.data[i];
+            const pct = Math.min(100, (sum / node.data.length / 160) * 100);
+            const bar = document.getElementById(`vu-${c.id}`);
+            if (bar) bar.style.width = `${pct.toFixed(0)}%`;
+          });
+        }
+
+        // 2. Live Microfoon Pitch Detection
+        if (state.micOn && micAnalyser && micBuf) {
+          micAnalyser.getFloatTimeDomainData(micBuf);
+          const hz = autoCorrelate(micBuf, audioCtx.sampleRate);
+          if (hz > 75 && hz < 1100) {
+            const exactMidi = 69 + 12 * Math.log2(hz / 440);
+            const nearestMidi = Math.round(exactMidi);
+            const cents = Math.round((exactMidi - nearestMidi) * 100);
+            state.detectedMidi = exactMidi;
+            state.detectedCents = cents;
+            state.detectedHz = hz;
+
+            const inTune = Math.abs(cents) <= 18;
+            document.getElementById("tunerNote").textContent = midiToName(nearestMidi);
+            document.getElementById("tunerHz").textContent = `${hz.toFixed(1)} Hz (${cents >= 0 ? "+" : ""}${cents}c)`;
+            document.getElementById("tunerReadout").classList.toggle("locked", inTune);
+            document.getElementById("tunerStatusText").textContent = inTune
+              ? "Binnen de lijntjes! Heel mooi zuiver."
+              : (cents < 0 ? "Iets te laag — denk de toon iets lichter omhoog." : "Iets te hoog — laat je schouders rustig zakken.");
+
+            const needlePct = Math.max(4, Math.min(96, 50 + (cents / 50) * 46));
+            const needle = document.getElementById("centsNeedle");
+            needle.style.left = `${needlePct}%`;
+            needle.style.backgroundColor = inTune ? "#1E7A45" : "#A31C1C";
+
+            renderStaff();
+          }
+        }
+        requestAnimationFrame(visualLoop);
+      }
+
+      /* =======================================================================
+         8. EXPORT (.JSON & .MD) + EVENT LISTENERS
+         ======================================================================= */
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        showToast(`Opgeslagen: ${filename}`);
+      }
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const payload = {
+          studio: "THE LOVE BOAT // ZANGMIXER & NOTENBALK-COACH",
+          key: state.key, bpm: state.bpm, slowMode: state.slowMode,
+          countIn: state.countIn, mixer: state.mixer,
+          masterVol: state.masterVol, reverbWet: state.reverbWet
+        };
+        downloadFile(JSON.stringify(payload, null, 2), `love_boat_oefenstudio_${state.key}.json`, "application/json");
+      });
+
+      document.getElementById("btnExportMd").addEventListener("click", () => {
+        const shift = KEY_SHIFTS[state.key].shift;
+        const lines = [
+          `# Oefenblad: The Love Boat — De Oefenstudio van de Nerd Oma`,
+          `- **Stemhoogte:** ${KEY_SHIFTS[state.key].label} | **Tempo:** ${getEffectiveBpm()} BPM`,
+          "",
+          "## De 8 Oefenregels & Noten"
+        ];
+        PHRASES.forEach((ph) => {
+          const noteStr = ph.notes.map((n) => `${n.lyric} (${midiToName(n.midi + shift)})`).join(" · ");
+          lines.push(`- **Regel ${ph.id} (${ph.time}):** ${noteStr}`);
+        });
+        lines.push("", "## 4 Focuspunten",
+          "1. Regel 2 ('new'): houd de ademsteun vast zodat de noot niet zakt.",
+          "2. Regel 4 ('you / yeah, love'): denk de grote sprong omhoog van bovenaf.",
+          "3. Regel 7 ('The Love Boat'): oefen de refrein-sprong eerst op 85% tempo.",
+          "4. Regel 8 ('The Love Boat'): haal rustig adem vóór de hoge inzet.");
+        downloadFile(lines.join("\n"), `love_boat_oefenblad_${state.key}.md`, "text/markdown");
+      });
+
+      // Header & Controls
+      let fontSize = 19;
+      const setFont = (px) => {
+        fontSize = Math.max(15, Math.min(24, px));
+        document.documentElement.style.setProperty("--font-size", fontSize + "px");
+      };
+      document.getElementById("btnFontMinus").addEventListener("click", () => setFont(fontSize - 2));
+      document.getElementById("btnFontReset").addEventListener("click", () => setFont(19));
+      document.getElementById("btnFontPlus").addEventListener("click", () => setFont(fontSize + 2));
+
+      document.getElementById("btnPlay").addEventListener("click", () => {
+        if (state.isPlaying) stopPlayback();
+        else startPlayback();
+      });
+      document.getElementById("btnStop").addEventListener("click", stopPlayback);
+
+      document.getElementById("bpmSlider").addEventListener("input", (e) => {
+        state.bpm = Number(e.target.value);
+        document.getElementById("bpmVal").textContent = state.bpm;
+      });
+
+      document.getElementById("btnSlowMode").addEventListener("click", (e) => {
+        state.slowMode = !state.slowMode;
+        e.currentTarget.classList.toggle("active-state", state.slowMode);
+        e.currentTarget.setAttribute("aria-pressed", String(state.slowMode));
+        e.currentTarget.textContent = state.slowMode ? "Rustig Oefenen (85%): AAN" : "Rustig Oefenen (85%): UIT";
+      });
+
+      document.getElementById("btnCountIn").addEventListener("click", (e) => {
+        state.countIn = !state.countIn;
+        e.currentTarget.classList.toggle("active-state", state.countIn);
+        e.currentTarget.setAttribute("aria-pressed", String(state.countIn));
+        e.currentTarget.textContent = state.countIn ? "Aftel-klik (1-2-3-4): AAN" : "Aftel-klik (1-2-3-4): UIT";
+      });
+
+      document.getElementById("keySelect").addEventListener("change", (e) => {
+        state.key = e.target.value;
+        renderStaff();
+        showToast(`Getransponeerd naar ${KEY_SHIFTS[state.key].label}.`);
+      });
+
+      document.getElementById("btnPlayAllMode").addEventListener("click", (e) => {
+        state.playAll = !state.playAll;
+        e.currentTarget.classList.toggle("active-state", state.playAll);
+        e.currentTarget.textContent = state.playAll ? "Modus: Alle 8 regels" : "Modus: Loop 1 regel";
+      });
+
+      document.getElementById("btnToggleAnalysis").addEventListener("click", (e) => {
+        state.showAnalysis = !state.showAnalysis;
+        e.currentTarget.classList.toggle("active-state", state.showAnalysis);
+        e.currentTarget.setAttribute("aria-pressed", String(state.showAnalysis));
+        e.currentTarget.textContent = state.showAnalysis
+          ? "Toon opname-analyse (waar nootjes uit de lijntjes vielen): AAN"
+          : "Toon opname-analyse (waar nootjes uit de lijntjes vielen): UIT";
+        renderStaff();
+      });
+
+      document.getElementById("btnSoloSing").addEventListener("click", () => {
+        state.mixer.guide.on = !state.mixer.guide.on;
+        renderMixer();
+        syncSoloSingBtn();
+        applyMixer();
+      });
+
+      document.getElementById("btnMicToggle").addEventListener("click", toggleMic);
+
+      // Kanaal 6: Eigen Video / Audio laden
+      const localMediaEl = document.getElementById("localMediaEl");
+      document.getElementById("localMediaInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        localMediaEl.src = URL.createObjectURL(file);
+        localMediaEl.style.display = "block";
+        ensureAudio();
+        showToast(`Eigen opname geladen: ${file.name} (gekoppeld aan Mixer Kanaal 6).`);
+        e.target.value = "";
+      });
+      localMediaEl.addEventListener("play", () => ensureAudio());
+
+      document.getElementById("mediaSpeedSlider").addEventListener("input", (e) => {
+        const rate = Number(e.target.value) / 100;
+        localMediaEl.playbackRate = rate;
+        document.getElementById("mediaSpeedVal").textContent = `${rate.toFixed(2)}x`;
+      });
+
+      document.getElementById("masterVol").addEventListener("input", (e) => {
+        state.masterVol = Number(e.target.value) / 100;
+        document.getElementById("masterVolVal").textContent = `${e.target.value}%`;
+        applyMixer();
+      });
+
+      document.getElementById("reverbWet").addEventListener("input", (e) => {
+        state.reverbWet = Number(e.target.value) / 100;
+        document.getElementById("reverbWetVal").textContent = `${e.target.value}%`;
+        applyMixer();
+      });
+
+      // Initialisatie
+      renderPhraseButtons();
+      renderMixer();
+      syncSoloSingBtn();
+      renderStaff();
+      requestAnimationFrame(visualLoop);
+    })();
+  </script>
+</body>
+</html>
