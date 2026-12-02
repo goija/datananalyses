@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIEMANN -1 | 0 | +1 // Emergentie Social Game &amp; Eigen Media Kluis</title>
+  <style>
+    /* =========================================================================
+       Design Tokens — Hoog-contrast Art Deco & Social Game Interface
+       Wit (#FFFFFF), Diepzwart (#111111), Meekrap-rood (#A31C1C),
+       Staalblauw (#1C4E80), Zachte kaarten (#F7F7F7)
+       ========================================================================= */
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f7;
+      --ink: #111111;
+      --muted: #4d4d4d;
+      --accent: #a31c1c;
+      --accent-soft: #fdf0f0;
+      --blue: #1c4e80;
+      --blue-soft: #edf4fa;
+      --green: #186a3b;
+      --green-soft: #eafaf1;
+      --border: #d4d4d4;
+      --radius: 10px;
+      --font-size: 19px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       Bovenbalk (Facebook Instant Game & Social Feed stijl)
+       ========================================================================= */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 3px solid var(--accent);
+      padding: 0.75rem 1.25rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      overflow: hidden;
+      background: #111111;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-avatar img, .header-avatar svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15em;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+    }
+
+    .brand-meta {
+      font-size: 0.76em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .fb-badge {
+      font-size: 0.72em;
+      font-weight: 800;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* Navigatietabs */
+    nav.nav-tabs {
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      padding: 0.55rem 1.25rem;
+    }
+
+    .nav-tabs-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* =========================================================================
+       Knoppen & Interactieve Controls
+       ========================================================================= */
+    button, .file-btn, a.btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: inherit;
+      font-size: 0.82em;
+      font-weight: 700;
+      padding: 0.5rem 0.9rem;
+      min-height: 44px;
+      border-radius: var(--radius);
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    button:hover, .file-btn:hover, a.btn-link:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    button:active, .file-btn:active {
+      transform: translateY(1px);
+    }
+
+    button.primary, .file-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover, .file-btn.primary:hover {
+      background: #801515;
+      border-color: #801515;
+      color: #ffffff;
+    }
+
+    button.secondary {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    button.secondary:hover {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.small {
+      min-height: 36px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.76em;
+    }
+
+    /* =========================================================================
+       Hoofdlayout: 2-koloms Social Game & Feed
+       ========================================================================= */
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+
+    .social-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .social-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card.soft {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-header h2, .card-header h3 {
+      margin: 0;
+      font-size: 1.1em;
+      font-weight: 900;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.72em;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill.blue {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* Status-melding (geen alert/confirm) */
+    .toast-bar {
+      display: none;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--ink);
+      border-left: 7px solid var(--blue);
+      background: var(--blue-soft);
+      font-size: 0.88em;
+      font-weight: 700;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .toast-bar.visible {
+      display: flex;
+    }
+
+    .toast-bar.success {
+      border-left-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .toast-bar.emergent {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* =========================================================================
+       Module 1: Riemann (-1, 0, +1) Game Board & HUD
+       ========================================================================= */
+    .game-hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .game-hud {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .hud-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 0.55rem 0.7rem;
+      text-align: center;
+    }
+
+    .hud-box.accent {
+      border-top-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .hud-box.blue {
+      border-top-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .hud-label {
+      display: block;
+      font-size: 0.7em;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hud-val {
+      display: block;
+      font-size: 1.25em;
+      font-weight: 900;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .objective-banner {
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--blue);
+      background: var(--blue-soft);
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* 4x3 Tegelrooster */
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .tile-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 0.4rem;
+      min-height: 78px;
+      border-radius: var(--radius);
+      border: 2.5px solid var(--ink);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s, box-shadow 0.15s;
+    }
+
+    .tile-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .tile-btn[data-val="-1"] {
+      background: var(--accent);
+      border-color: #6e1010;
+      color: #ffffff;
+    }
+
+    .tile-btn[data-val="0"] {
+      background: var(--surface);
+      border-color: #888888;
+      color: var(--ink);
+    }
+
+    .tile-btn[data-val="1"] {
+      background: var(--blue);
+      border-color: #103254;
+      color: #ffffff;
+    }
+
+    .tile-idx {
+      font-size: 0.68em;
+      opacity: 0.82;
+      font-weight: 700;
+    }
+
+    .tile-num {
+      font-size: 1.45em;
+      font-weight: 900;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.1;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Trofee / Embleem Glow bij Emergentie */
+    .trophy-strip {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.8rem 1rem;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 1rem;
+      transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+    }
+
+    .trophy-strip.glow {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 4px rgba(163, 28, 28, 0.25);
+    }
+
+    .emblem-box {
+      width: 82px;
+      height: 102px;
+      flex-shrink: 0;
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      background: #111111;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emblem-box svg, .emblem-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Riemann Canvas */
+    .canvas-wrap {
+      width: 100%;
+      height: 220px;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: #ffffff;
+      overflow: hidden;
+      margin-top: 0.6rem;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* =========================================================================
+       Module 3: Eigen Profiel, Media Kluis & Facebook Export
+       ========================================================================= */
+    .form-group {
+      margin-bottom: 0.75rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.76em;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.88em;
+      padding: 0.5rem 0.7rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .dropzone {
+      border: 2.5px dashed var(--blue);
+      border-radius: var(--radius);
+      background: var(--blue-soft);
+      padding: 1rem;
+      text-align: center;
+      font-size: 0.84em;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 0.85rem;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .dropzone.dragover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .media-item {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-item img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-actions {
+      padding: 0.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .video-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+
+    .video-list video {
+      width: 100%;
+      border-radius: var(--radius);
+      border: 2px solid var(--ink);
+      background: #111111;
+    }
+
+    /* Click-to-load YouTube Shorts kaarten */
+    .yt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .yt-card {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .yt-placeholder {
+      aspect-ratio: 9 / 16;
+      max-height: 320px;
+      width: 100%;
+      background: #111111;
+      color: #ffffff;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .yt-placeholder iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Scorebord tabel */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84em;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.6rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface);
+      font-weight: 800;
+    }
+
+    blockquote {
+      margin: 0.85rem 0;
+      padding: 0.85rem 1rem;
+      border-left: 5px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-style: italic;
+    }
+
+    footer {
+      max-width: 1380px;
+      margin: 1.5rem auto 0 auto;
+      padding: 1.2rem 1.25rem 2.2rem 1.25rem;
+      border-top: 2px solid var(--ink);
+      font-size: 0.82em;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       BOVENBALK (PROFIELBADGE, FBINSTANT STATUS, TEKSTGROOTTE)
+       ======================================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <div id="headerAvatar" class="header-avatar" title="Profiel-embleem"></div>
+        <div>
+          <h1 class="brand-title">RIEMANN &minus;1 | 0 | +1 // Emergentie Social Game</h1>
+          <div class="brand-meta">
+            <span id="hdrProfileName">goija</span> (<span id="hdrProfileHandle">@goija</span>) &middot; Eigen Media Kluis
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="fbStatusBadge" class="fb-badge">FBInstant: Standalone Fallback</span>
+        <button id="btnFontMinus" type="button" class="small" title="Kleiner">A-</button>
+        <button id="btnFontReset" type="button" class="small" title="Standaard 19px">A+</button>
+        <button id="btnFontPlus" type="button" class="small" title="Groter">A++</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       NAVIGATIETABS
+       ======================================================================= -->
+  <nav class="nav-tabs" aria-label="Hoofdnavigatie">
+    <div class="nav-tabs-inner">
+      <button type="button" class="tab-btn active" data-tab="viewGame">1. Speelveld &amp; Media Feed</button>
+      <button type="button" class="tab-btn" data-tab="viewVault">2. Eigen Profiel, Beelden, Video's &amp; FB-Export</button>
+      <button type="button" class="tab-btn" data-tab="viewTheory">3. Emergentietheorie (1843) &amp; Riemann</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Inline meldingen (geen alert/confirm) -->
+    <div id="toastBar" class="toast-bar" role="status" aria-live="polite">
+      <span id="toastMsg"></span>
+      <button type="button" class="small" onclick="document.getElementById('toastBar').classList.remove('visible')">Sluit</button>
+    </div>
+
+    <!-- =====================================================================
+         TAB 1: SPEELVELD & SOCIAL FEED (2-KOLOMS)
+         ===================================================================== -->
+    <div id="viewGame" class="tab-view active">
+      <div class="social-grid">
+
+        <!-- LINKERKOLOM: DE RIEMANN (-1, 0, +1) & EMERGENTIE GAME -->
+        <div>
+          <section class="card" aria-label="Riemann Emergentie Game">
+            <div class="card-header">
+              <h2>Riemann (&minus;1, 0, +1) &amp; Emergentie Speelbord</h2>
+              <div style="display:flex; gap:0.4rem;">
+                <button type="button" id="btnModeFree" class="small active">Vrij / Onderzoek</button>
+                <button type="button" id="btnModeArcade" class="small">Arcade (60s)</button>
+              </div>
+            </div>
+
+            <!-- HUD -->
+            <div class="game-hud">
+              <div class="hud-box accent">
+                <span class="hud-label">Score</span>
+                <span class="hud-val" id="hudScore">0</span>
+              </div>
+              <div class="hud-box blue">
+                <span class="hud-label">Combo</span>
+                <span class="hud-val" id="hudCombo">x1</span>
+              </div>
+              <div class="hud-box">
+                <span class="hud-label">Som S (k+ &minus; k&minus;)</span>
+                <span class="hud-val" id="hudSum">0</span>
+              </div>
+              <div class="hud-box">
+                <span class="hud-label">Tijd / Ronde</span>
+                <span class="hud-val" id="hudTimer">&infin;</span>
+              </div>
+            </div>
+
+            <!-- Doelstelling -->
+            <div class="objective-banner">
+              <div>
+                <div style="font-size:0.74em; font-weight:800; text-transform:uppercase; color:var(--blue);">Ronde-doelstelling</div>
+                <strong id="lblObjective">Exacte balans: S = 0 (k&#8331;&#8321; = k&#8330;&#8321;)</strong>
+              </div>
+              <span class="pill blue" id="lblPartition">(2, 8, 2)</span>
+            </div>
+
+            <!-- Art Deco Trofee & Emergentie-indicator -->
+            <div id="trophyStrip" class="trophy-strip">
+              <div id="gameEmblemBox" class="emblem-box" aria-label="Art Deco Zwaan-en-Zwaard Embleem"></div>
+              <div>
+                <div style="font-weight:900; font-size:0.95em;" id="trophyTitle">Art Deco Zwaan &amp; Zwaard Trofee</div>
+                <div style="font-size:0.82em; color:var(--muted);" id="trophyDesc">
+                  Klik op tegels (&minus;1 &rarr; 0 &rarr; +1) en klik op <strong>Valideer Ronde</strong> voor een EMERGENTIE!-combo.
+                </div>
+              </div>
+            </div>
+
+            <!-- 4x3 (12 eenheden) Tegelrooster -->
+            <div id="tileGrid" class="tile-grid" role="grid" aria-label="12 ternaire eenheden"></div>
+
+            <!-- Spelknoppen -->
+            <div class="action-row">
+              <button type="button" id="btnValidate" class="primary">Valideer Ronde</button>
+              <button type="button" id="btnRoll" class="secondary">Worp 12 eenheden (1/6 : 2/3 : 1/6)</button>
+              <button type="button" id="btnInvert">Inverteer (&minus;x)</button>
+              <button type="button" id="btnShift">Cyclische Shift (mod 3)</button>
+              <button type="button" id="btnResetGame">Reset</button>
+            </div>
+
+            <!-- Live Riemann Kritieke Lijn Canvas -->
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:0.5rem;">
+              <strong style="font-size:0.86em;">Riemann Kritieke Lijn Re(s) = 0.5 &middot; |&zeta;(0.5 + it)|</strong>
+              <button type="button" id="btnToggleWave" class="small" aria-pressed="false">Golf animeren: UIT</button>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="riemannCanvas" aria-label="Riemann kritieke lijn en nulpunten"></canvas>
+            </div>
+          </section>
+
+          <!-- Scorebord & Social Share Card -->
+          <section class="card soft" aria-label="Scorebord en delen">
+            <div class="card-header">
+              <h3>Lokaal Scorebord &amp; Social Share Card</h3>
+              <button type="button" id="btnShareScore" class="small primary">Deel Scorekaart (Kopieer / .json)</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Speler</th>
+                  <th>Modus</th>
+                  <th>Score</th>
+                  <th>Datum</th>
+                </tr>
+              </thead>
+              <tbody id="scoreboardBody"></tbody>
+            </table>
+          </section>
+        </div>
+
+        <!-- RECHTERKOLOM: PROFIELKAART & MEDIA QUICK-VIEW -->
+        <div>
+          <section class="card" aria-label="Eigen Profieloverzicht">
+            <div class="card-header">
+              <h3>Spelersprofiel (100% Lokaal)</h3>
+              <span class="pill">Zero-Cloud</span>
+            </div>
+            <div style="display:flex; gap:1rem; align-items:center; margin-bottom:0.85rem;">
+              <div id="sidebarAvatar" class="emblem-box" style="width:74px; height:92px;"></div>
+              <div>
+                <div style="font-weight:900; font-size:1.1em;" id="sideName">goija</div>
+                <div style="font-size:0.82em; color:var(--accent); font-weight:700;" id="sideHandle">@goija</div>
+                <div style="font-size:0.8em; color:var(--muted);" id="sideLocation">Nederland</div>
+              </div>
+            </div>
+            <p id="sideBio" style="font-size:0.86em; margin:0 0 0.85rem 0;">
+              Onderzoeker van Riemann-nulpunten, ternaire inversies (-1, 0, +1) en emergentietheorie.
+            </p>
+            <button type="button" class="secondary small" onclick="switchTab('viewVault')">
+              Bewerk profiel &amp; open Media Kluis &rarr;
+            </button>
+          </section>
+
+          <!-- Click-to-load YouTube Shorts -->
+          <section class="card" aria-label="Gekoppelde YouTube Shorts">
+            <div class="card-header">
+              <h3>Gekoppelde YouTube Shorts</h3>
+              <span class="pill blue">Klik om te laden</span>
+            </div>
+            <div class="yt-grid">
+              <div class="yt-card">
+                <strong>#radarlove</strong>
+                <div class="yt-placeholder" id="ytBox1">
+                  <div style="font-size:0.85em; margin-bottom:0.65rem;">Video in ruststand (0 KB geladen)</div>
+                  <button type="button" class="primary small" onclick="loadYoutube('ytBox1', 'LeCtovF-mSo')">
+                    &#9654; Laad #radarlove
+                  </button>
+                </div>
+                <a class="btn-link small" href="https://www.youtube.com/watch?v=LeCtovF-mSo" target="_blank" rel="noopener noreferrer">
+                  Open op YouTube &nearr;
+                </a>
+              </div>
+
+              <div class="yt-card">
+                <strong>181</strong>
+                <div class="yt-placeholder" id="ytBox2">
+                  <div style="font-size:0.85em; margin-bottom:0.65rem;">Video in ruststand (0 KB geladen)</div>
+                  <button type="button" class="primary small" onclick="loadYoutube('ytBox2', 'ikl-MBsa9g4')">
+                    &#9654; Laad 181
+                  </button>
+                </div>
+                <a class="btn-link small" href="https://www.youtube.com/watch?v=ikl-MBsa9g4" target="_blank" rel="noopener noreferrer">
+                  Open op YouTube &nearr;
+                </a>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TAB 2: EIGEN PROFIEL, BEELDEN, VIDEO'S & FACEBOOK DATA-EXPORT
+         ===================================================================== -->
+    <div id="viewVault" class="tab-view">
+      <div class="social-grid">
+        <!-- Profielbeheer + Facebook Data-Export Importer -->
+        <div>
+          <section class="card">
+            <div class="card-header">
+              <h2>Profielbeheer (localStorage)</h2>
+              <span class="pill">100% Lokaal</span>
+            </div>
+            <div class="form-group">
+              <label for="inpName">Naam</label>
+              <input type="text" id="inpName" value="goija" />
+            </div>
+            <div class="form-group">
+              <label for="inpHandle">Handle</label>
+              <input type="text" id="inpHandle" value="goija" />
+            </div>
+            <div class="form-group">
+              <label for="inpLocation">Locatie</label>
+              <input type="text" id="inpLocation" value="Nederland" />
+            </div>
+            <div class="form-group">
+              <label for="inpBio">Bio</label>
+              <textarea id="inpBio" rows="3">Onderzoeker van Riemann-nulpunten, ternaire inversies (-1, 0, +1) en emergentietheorie.</textarea>
+            </div>
+            <div class="action-row">
+              <button type="button" id="btnSaveProfile" class="primary">Profiel Opslaan</button>
+              <label class="file-btn secondary" for="profilePhotoInput">Upload Profielfoto</label>
+              <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" />
+              <button type="button" id="btnResetEmblem" class="small">Herstel Art Deco SVG</button>
+            </div>
+          </section>
+
+          <section class="card soft">
+            <div class="card-header">
+              <h3>Facebook Data-Export (.json) Importer</h3>
+              <span class="pill blue">Zero-Cloud</span>
+            </div>
+            <p style="font-size:0.84em; margin-top:0;">
+              Laad een lokaal Facebook-exportbestand (<code>.json</code> uit <em>"Je gegevens downloaden"</em>) om profielnaam, berichten of mediaverwijzingen lokaal te bekijken. <strong>Alles blijft 100% in je eigen browser en wordt nergens naartoe verzonden.</strong>
+            </p>
+            <label class="file-btn primary" for="fbJsonInput">Importeer Facebook Export (.json)</label>
+            <input type="file" id="fbJsonInput" accept=".json,application/json" style="display:none;" />
+            <div id="fbExportOutput" style="margin-top:0.85rem; font-size:0.84em;"></div>
+          </section>
+        </div>
+
+        <!-- Eigen Beelden & Eigen Video's -->
+        <div>
+          <section class="card">
+            <div class="card-header">
+              <h3>Eigen Beelden Galerij</h3>
+              <label class="file-btn small primary" for="multiImgInput">+ Voeg Beelden Toe</label>
+              <input type="file" id="multiImgInput" accept="image/*" multiple style="display:none;" />
+            </div>
+            <div id="imgDropzone" class="dropzone">
+              Sleep eigen afbeeldingen hierheen of gebruik de knop hierboven
+            </div>
+            <div id="imageGallery" class="media-grid"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Eigen Video's (Lokale HTML5 Speler)</h3>
+              <label class="file-btn small secondary" for="multiVidInput">+ Voeg Video's Toe</label>
+              <input type="file" id="multiVidInput" accept="video/*" multiple style="display:none;" />
+            </div>
+            <div id="videoGallery" class="video-list">
+              <div style="font-size:0.84em; color:var(--muted);">Nog geen lokale video's geladen.</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TAB 3: EMERGENTIETHEORIE (1843) & WISKUNDIGE UITLEG
+         ===================================================================== -->
+    <div id="viewTheory" class="tab-view">
+      <section class="card">
+        <div class="card-header">
+          <h2>Emergentietheorie (John Stuart Mill, 1843) &amp; Riemann (&minus;1, 0, +1)</h2>
+          <span class="pill">System of Logic (1843)</span>
+        </div>
+
+        <p>
+          In zijn baanbrekende werk <em>System of Logic</em> (1843) introduceerde de Britse filosoof <strong>John Stuart Mill</strong> (1806&ndash;1873) de emergentiegedachte: het inzicht dat een samengesteld geheel eigenschappen kan aannemen die geen van haar afzonderlijke delen bezit.
+        </p>
+
+        <div class="social-grid" style="margin-top:1rem;">
+          <div class="card soft" style="margin-bottom:0;">
+            <h3 style="margin-top:0;">1. Niet-emergent vs. Emergent</h3>
+            <ul style="font-size:0.9em; padding-left:1.2rem;">
+              <li style="margin-bottom:0.45rem;"><strong>Niet-emergente eigenschappen:</strong> Rechtstreeks te voorspellen uit de optelsom van afzonderlijke oorzaken (zoals twee mechanische krachten die een voorwerp noordoostwaarts bewegen).</li>
+              <li><strong>Emergente eigenschappen:</strong> Ontstaan wanneer componenten op een hoger complexiteitsniveau samenwerken en een nieuwe kwaliteit voortbrengen (zoals chemische verbindingen of bewustzijn als middenpositie tussen reductionistisch materialisme en dualisme).</li>
+            </ul>
+            <blockquote>
+              &ldquo;De hogere kwaliteit duikt op uit een lager existentieniveau (&hellip;).&rdquo;
+              <div style="font-style:normal; font-size:0.84em; margin-top:0.4rem; font-weight:700; color:var(--muted);">
+                &mdash; C. Lloyd Morgan, etholoog en psycholoog
+              </div>
+            </blockquote>
+          </div>
+
+          <div class="card soft" style="margin-bottom:0;">
+            <h3 style="margin-top:0;">2. Koppeling met Riemann &amp; (&minus;1, 0, +1)</h3>
+            <p style="font-size:0.9em;">
+              Een losse tegel op het 4&times;3-bord heeft slechts een triviale lokale waarde: <strong>&minus;1</strong>, <strong>0</strong> of <strong>+1</strong>. Pas op het niveau van het 12-delige systeem ontstaat een <strong>emergente globale toestand</strong>:
+            </p>
+            <ul style="font-size:0.9em; padding-left:1.2rem;">
+              <li><strong>Exacte balans (S = 0):</strong> 73.789 mogelijke rangschikkingen waarin tegengestelde polen elkaar exact opheffen.</li>
+              <li><strong>Modulaire harmonie (S &equiv; 0 mod 3):</strong> Globale Z<sub>3</sub>-symmetrie over alle 12 eenheden.</li>
+              <li><strong>Riemann Kritieke Lijn (Re(s) = 0.5):</strong> De niet-triviale nulpunten op <code>t &approx; 14.1347, 21.0220, 25.0109, 30.4249</code> zijn zelf een klassiek wiskundig voorbeeld van emergentie uit de verdeling van priemgetallen.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div><strong>Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.</strong></div>
+    <div>RIEMANN &minus;1 | 0 | +1 &middot; 100% client-side HTML5/CSS/JS</div>
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. CUSTOM ART DECO SVG-EMBLEEM (ZWAAN, ZWAARD & PROFIEL)
+       ========================================================================= */
+    const ART_DECO_EMBLEM_SVG = `
+      <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Art Deco Zwaan, Zwaard en Profiel Embleem">
+        <defs>
+          <pattern id="dotWing" width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle cx="4" cy="4" r="1.2" fill="#111111" opacity="0.45" />
+          </pattern>
+          <pattern id="swordStripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#111111" stroke-width="2.4" />
+          </pattern>
+        </defs>
+        <!-- Symmetrisch raster van zwarte vakken -->
+        <rect x="0" y="0" width="240" height="300" fill="#111111" />
+        <g stroke="#ffffff" stroke-width="2">
+          <line x1="60" y1="0" x2="60" y2="300" />
+          <line x1="120" y1="0" x2="120" y2="300" />
+          <line x1="180" y1="0" x2="180" y2="300" />
+          <line x1="0" y1="75" x2="240" y2="75" />
+          <line x1="0" y1="150" x2="240" y2="150" />
+          <line x1="0" y1="225" x2="240" y2="225" />
+        </g>
+        <!-- Gespreide vleugels met subtiel stippenpatroon -->
+        <path d="M 112 135 C 65 45, 25 20, 14 25 C 24 85, 35 125, 112 165 Z" fill="#ffffff" stroke="#111111" stroke-width="2.5" />
+        <path d="M 128 135 C 175 45, 215 20, 226 25 C 216 85, 205 125, 128 165 Z" fill="#ffffff" stroke="#111111" stroke-width="2.5" />
+        <path d="M 105 170 C 48 115, 18 110, 16 140 C 26 225, 65 275, 120 286 C 175 275, 214 225, 224 140 C 222 110, 192 115, 135 170 Z" fill="#f0f0f0" stroke="#111111" stroke-width="2.5" />
+        <path d="M 105 170 C 48 115, 18 110, 16 140 C 26 225, 65 275, 120 286 C 175 275, 214 225, 224 140 C 222 110, 192 115, 135 170 Z" fill="url(#dotWing)" />
+        <!-- Driehoekige kraag / schild -->
+        <polygon points="52,212 188,212 120,285" fill="#111111" stroke="#ffffff" stroke-width="2.5" />
+        <!-- Krachtig gezichtsprofiel (Art Deco) -->
+        <path d="M 120 132 L 160 132 L 154 152 L 164 185 L 152 192 L 155 215 L 120 225 L 88 210 C 80 185, 86 145, 120 132 Z" fill="#111111" stroke="#ffffff" stroke-width="2" />
+        <polygon points="124,155 152,155 158,184 146,190 148,210 124,210" fill="#ffffff" />
+        <polygon points="130,166 148,166 144,174 132,172" fill="#111111" />
+        <!-- Gestileerde zwaan die om het profiel krult -->
+        <path d="M 78 212 C 42 185, 48 125, 92 112 C 122 104, 152 106, 166 122 L 182 130 L 164 136 C 148 134, 128 126, 102 132 C 74 140, 70 182, 92 212 Z" fill="#ffffff" stroke="#111111" stroke-width="2.5" />
+        <circle cx="156" cy="122" r="2.8" fill="#A31C1C" />
+        <!-- Verticaal gestreept zwaard in het midden -->
+        <polygon points="120,14 127,32 127,246 113,246 113,32" fill="#ffffff" stroke="#111111" stroke-width="2" />
+        <polygon points="120,14 127,32 127,246 113,246 113,32" fill="url(#swordStripe)" />
+        <rect x="86" y="244" width="68" height="9" fill="#A31C1C" stroke="#111111" stroke-width="2" />
+        <rect x="115" y="253" width="10" height="28" fill="#111111" stroke="#ffffff" stroke-width="1.5" />
+      </svg>
+    `;
+
+    /* =========================================================================
+       2. FBINSTANT COMPATIBILITEITSLAAG (VEILIGE FALLBACK)
+       ========================================================================= */
+    const FBBridge = {
+      isLive: typeof window.FBInstant !== "undefined",
+      init() {
+        const badge = document.getElementById("fbStatusBadge");
+        if (this.isLive) {
+          try {
+            window.FBInstant.initializeAsync().then(() => {
+              window.FBInstant.setLoadingProgress(100);
+              window.FBInstant.startGameAsync();
+              badge.textContent = "FBInstant: Verbonden";
+            });
+          } catch (e) {
+            badge.textContent = "FBInstant: Standalone Fallback";
+          }
+        } else {
+          badge.textContent = "FBInstant: Standalone Fallback";
+        }
+      },
+      submitScore(score) {
+        if (this.isLive && window.FBInstant.getLeaderboardAsync) {
+          try {
+            window.FBInstant.getLeaderboardAsync("riemann_emergentie").then((lb) => lb.setScoreAsync(score));
+          } catch (e) {}
+        }
+      }
+    };
+
+    /* =========================================================================
+       3. APPLICATIESTATE & LOCALSTORAGE
+       ========================================================================= */
+    const KEYS = {
+      PROFILE: "riemann_game_profile_v1",
+      SCORES: "riemann_game_scores_v1"
+    };
+
+    let state = {
+      tiles: [-1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+      mode: "free", // "free" | "arcade"
+      score: 0,
+      combo: 1,
+      round: 1,
+      timeLeft: 60,
+      timerId: null,
+      objectiveIdx: 0,
+      waveAnim: false,
+      wavePhase: 0,
+      customAvatarUrl: null,
+      customEmblemUrl: null
+    };
+
+    const OBJECTIVES = [
+      {
+        id: "balance",
+        label: "Exacte balans: S = 0 (k−1 = k+1)",
+        check: (kNeg, kZero, kPos, S) => S === 0
+      },
+      {
+        id: "mod3",
+        label: "Modulaire harmonie: S ≡ 0 (mod 3)",
+        check: (kNeg, kZero, kPos, S) => ((S % 3) + 3) % 3 === 0
+      },
+      {
+        id: "riemann",
+        label: "Kritieke-lijn resonantie: S = 0 met minstens 4 actieve polen (k−1 + k+1 ≥ 4)",
+        check: (kNeg, kZero, kPos, S) => S === 0 && (kNeg + kPos) >= 4
+      }
+    ];
+
+    const RIEMANN_ZEROS = [14.1347, 21.0220, 25.0109, 30.4249];
+
+    /* =========================================================================
+       4. HULPFUNCTIES (TOAST, TABS, TEKSTGROOTTE, YOUTUBE)
+       ========================================================================= */
+    function showToast(msg, type = "info") {
+      const bar = document.getElementById("toastBar");
+      const txt = document.getElementById("toastMsg");
+      bar.className = "toast-bar visible " + type;
+      txt.textContent = msg;
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-tab") === tabId));
+      document.querySelectorAll(".tab-view").forEach((v) => v.classList.toggle("active", v.id === tabId));
+      if (tabId === "viewGame") {
+        requestAnimationFrame(resizeRiemannCanvas);
+      }
+    }
+
+    window.switchTab = switchTab;
+
+    window.loadYoutube = function(containerId, videoId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1" title="YouTube Short" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    };
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    let currentFont = 19;
+    function setFont(px) {
+      currentFont = Math.max(14, Math.min(28, px));
+      document.documentElement.style.setProperty("--font-size", currentFont + "px");
+    }
+    document.getElementById("btnFontMinus").addEventListener("click", () => setFont(currentFont - 2));
+    document.getElementById("btnFontReset").addEventListener("click", () => setFont(19));
+    document.getElementById("btnFontPlus").addEventListener("click", () => setFont(currentFont + 2));
+
+    /* =========================================================================
+       5. GAME-LOGICA (4x3 TEGELS, VALIDATIE, ARCADE, SCOREBORD)
+       ========================================================================= */
+    function renderEmblems() {
+      const avatarHtml = state.customAvatarUrl
+        ? `<img src="${state.customAvatarUrl}" alt="Profielfoto" />`
+        : ART_DECO_EMBLEM_SVG;
+      const emblemHtml = state.customEmblemUrl
+        ? `<img src="${state.customEmblemUrl}" alt="Game-Embleem" />`
+        : ART_DECO_EMBLEM_SVG;
+
+      document.getElementById("headerAvatar").innerHTML = avatarHtml;
+      document.getElementById("sidebarAvatar").innerHTML = avatarHtml;
+      document.getElementById("gameEmblemBox").innerHTML = emblemHtml;
+    }
+
+    function getCounts() {
+      let kNeg = 0, kZero = 0, kPos = 0;
+      state.tiles.forEach((v) => {
+        if (v === -1) kNeg++;
+        else if (v === 0) kZero++;
+        else kPos++;
+      });
+      return { kNeg, kZero, kPos, S: kPos - kNeg };
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById("tileGrid");
+      grid.innerHTML = "";
+      state.tiles.forEach((val, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile-btn";
+        btn.setAttribute("data-val", String(val));
+        btn.innerHTML = `<span class="tile-idx">#${idx + 1}</span><span class="tile-num">${val === 1 ? "+1" : val}</span>`;
+        btn.addEventListener("click", () => {
+          state.tiles[idx] = val === -1 ? 0 : (val === 0 ? 1 : -1);
+          renderBoard();
+        });
+        grid.appendChild(btn);
+      });
+
+      const { kNeg, kZero, kPos, S } = getCounts();
+      document.getElementById("hudScore").textContent = state.score;
+      document.getElementById("hudCombo").textContent = `x${state.combo}`;
+      document.getElementById("hudSum").textContent = S > 0 ? `+${S}` : String(S);
+      document.getElementById("hudTimer").textContent = state.mode === "arcade" ? `${state.timeLeft}s` : `R${state.round}`;
+      document.getElementById("lblPartition").textContent = `(${kNeg}, ${kZero}, ${kPos})`;
+      document.getElementById("lblObjective").textContent = OBJECTIVES[state.objectiveIdx].label;
+
+      drawRiemannCanvas();
+    }
+
+    function rollTiles() {
+      state.tiles = Array.from({ length: 12 }, () => {
+        const d = Math.floor(Math.random() * 6) + 1;
+        return d === 1 ? -1 : (d === 6 ? 1 : 0);
+      });
+      renderBoard();
+    }
+
+    function validateRound() {
+      const { kNeg, kZero, kPos, S } = getCounts();
+      const obj = OBJECTIVES[state.objectiveIdx];
+      const strip = document.getElementById("trophyStrip");
+
+      if (obj.check(kNeg, kZero, kPos, S)) {
+        const gained = 100 * state.combo;
+        state.score += gained;
+        state.combo++;
+        state.round++;
+        state.objectiveIdx = (state.objectiveIdx + 1) % OBJECTIVES.length;
+
+        strip.classList.add("glow");
+        document.getElementById("trophyTitle").textContent = `EMERGENTIE! +${gained} punten (Combo x${state.combo})`;
+        document.getElementById("trophyDesc").textContent = "Mill (1843): het geheel toont nu een globale balans die geen enkel los deel bezit.";
+        showToast(`EMERGENTIE! Doelstelling gehaald (+${gained} punten).`, "emergent");
+
+        setTimeout(() => strip.classList.remove("glow"), 1400);
+        saveScoreToBoard();
+        rollTiles();
+      } else {
+        state.combo = 1;
+        showToast(`Nog geen emergentie: huidige som S = ${S}, partitie (${kNeg}, ${kZero}, ${kPos}). Pas tegels aan!`, "info");
+        renderBoard();
+      }
+    }
+
+    function startArcade() {
+      clearInterval(state.timerId);
+      state.mode = "arcade";
+      state.score = 0;
+      state.combo = 1;
+      state.round = 1;
+      state.timeLeft = 60;
+      document.getElementById("btnModeArcade").classList.add("active");
+      document.getElementById("btnModeFree").classList.remove("active");
+      rollTiles();
+
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        document.getElementById("hudTimer").textContent = `${state.timeLeft}s`;
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          saveScoreToBoard(true);
+          showToast(`Arcade voorbij! Eindscore: ${state.score} punten.`, "success");
+        }
+      }, 1000);
+    }
+
+    function startFreeMode() {
+      clearInterval(state.timerId);
+      state.mode = "free";
+      document.getElementById("btnModeFree").classList.add("active");
+      document.getElementById("btnModeArcade").classList.remove("active");
+      renderBoard();
+    }
+
+    document.getElementById("btnModeFree").addEventListener("click", startFreeMode);
+    document.getElementById("btnModeArcade").addEventListener("click", startArcade);
+    document.getElementById("btnValidate").addEventListener("click", validateRound);
+    document.getElementById("btnRoll").addEventListener("click", rollTiles);
+    document.getElementById("btnInvert").addEventListener("click", () => {
+      state.tiles = state.tiles.map((v) => -v);
+      renderBoard();
+    });
+    document.getElementById("btnShift").addEventListener("click", () => {
+      state.tiles = state.tiles.map((v) => (v === -1 ? 0 : (v === 0 ? 1 : -1)));
+      renderBoard();
+    });
+    document.getElementById("btnResetGame").addEventListener("click", () => {
+      state.score = 0;
+      state.combo = 1;
+      state.round = 1;
+      state.tiles = [-1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1];
+      renderBoard();
+    });
+
+    /* =========================================================================
+       6. LIVE RIEMANN KRITIEKE LIJN CANVAS
+       ========================================================================= */
+    const rCanvas = document.getElementById("riemannCanvas");
+    const rCtx = rCanvas.getContext("2d");
+
+    function resizeRiemannCanvas() {
+      const rect = rCanvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      rCanvas.width = Math.floor(rect.width * dpr);
+      rCanvas.height = Math.floor(rect.height * dpr);
+      rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawRiemannCanvas();
+    }
+
+    function drawRiemannCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = rCanvas.width / dpr;
+      const h = rCanvas.height / dpr;
+      if (w <= 0 || h <= 0) return;
+
+      const { S } = getCounts();
+      const padL = 36, padR = 16, padT = 24, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const baseY = padT + plotH;
+
+      rCtx.fillStyle = "#ffffff";
+      rCtx.fillRect(0, 0, w, h);
+
+      // Kritieke lijn grondas
+      rCtx.strokeStyle = "#111111";
+      rCtx.lineWidth = 1.5;
+      rCtx.beginPath();
+      rCtx.moveTo(padL, baseY);
+      rCtx.lineTo(w - padR, baseY);
+      rCtx.stroke();
+
+      // Golfbenadering |zeta(0.5 + it)| voor t in [10, 34] met exacte nulpunten
+      const tMin = 10, tMax = 34;
+      rCtx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const t = tMin + (px / plotW) * (tMax - tMin);
+        // Product van sin-factoren op de eerste 4 nulpunten
+        let amp = 1.0;
+        RIEMANN_ZEROS.forEach((z) => {
+          amp *= Math.tanh(Math.abs(t - z) * 0.42);
+        });
+        const modOsc = 0.65 + 0.35 * Math.abs(Math.sin(t * 0.72 + state.wavePhase));
+        const shift = Math.abs(S) * 0.045; // S != 0 tilt de golf van de kritieke lijn af
+        const val = Math.min(1.0, amp * modOsc + shift);
+        const y = baseY - val * (plotH * 0.88);
+        if (px === 0) rCtx.moveTo(padL + px, y);
+        else rCtx.lineTo(padL + px, y);
+      }
+      rCtx.strokeStyle = S === 0 ? "#1C4E80" : "#A31C1C";
+      rCtx.lineWidth = 2.6;
+      rCtx.stroke();
+
+      // Markeer de 4 Riemann-nulpunten
+      rCtx.font = "700 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      rCtx.textAlign = "center";
+      RIEMANN_ZEROS.forEach((z) => {
+        const x = padL + ((z - tMin) / (tMax - tMin)) * plotW;
+        rCtx.beginPath();
+        rCtx.arc(x, baseY, 4.5, 0, Math.PI * 2);
+        rCtx.fillStyle = "#A31C1C";
+        rCtx.fill();
+        rCtx.fillStyle = "#111111";
+        rCtx.fillText(`t=${z.toFixed(2)}`, x, baseY + 18);
+      });
+
+      rCtx.textAlign = "left";
+      rCtx.fillStyle = "#4d4d4d";
+      rCtx.fillText(`Re(s) = 0.5 | S = ${S > 0 ? "+" + S : S} ${S === 0 ? "(RESONANTIE)" : "(VERSCHOVEN)"}`, padL, 15);
+    }
+
+    document.getElementById("btnToggleWave").addEventListener("click", (e) => {
+      state.waveAnim = !state.waveAnim;
+      e.currentTarget.classList.toggle("active", state.waveAnim);
+      e.currentTarget.setAttribute("aria-pressed", String(state.waveAnim));
+      e.currentTarget.textContent = state.waveAnim ? "Golf animeren: AAN" : "Golf animeren: UIT";
+    });
+
+    function animateLoop() {
+      if (state.waveAnim) {
+        state.wavePhase += 0.045;
+        drawRiemannCanvas();
+      }
+      requestAnimationFrame(animateLoop);
+    }
+
+    /* =========================================================================
+       7. SCOREBORD & DEEL SCOREKAART
+       ========================================================================= */
+    function loadScores() {
+      try {
+        return JSON.parse(localStorage.getItem(KEYS.SCORES) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveScoreToBoard(force = false) {
+      if (state.score <= 0 && !force) return;
+      const list = loadScores();
+      const player = document.getElementById("inpName").value.trim() || "goija";
+      list.unshift({
+        player,
+        mode: state.mode === "arcade" ? "Arcade (60s)" : "Vrij",
+        score: state.score,
+        date: new Date().toLocaleDateString("nl-NL")
+      });
+      const top = list.sort((a, b) => b.score - a.score).slice(0, 6);
+      try { localStorage.setItem(KEYS.SCORES, JSON.stringify(top)); } catch {}
+      FBBridge.submitScore(state.score);
+      renderScoreboard();
+    }
+
+    function renderScoreboard() {
+      const list = loadScores();
+      const tbody = document.getElementById("scoreboardBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Nog geen scores opgeslagen.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${r.player}</strong></td>
+          <td>${r.mode}</td>
+          <td style="font-weight:900; color:var(--accent);">${r.score}</td>
+          <td>${r.date}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("btnShareScore").addEventListener("click", () => {
+      const payload = {
+        game: "RIEMANN -1 | 0 | +1 // Emergentie Social Game",
+        player: document.getElementById("inpName").value.trim() || "goija",
+        score: state.score,
+        combo: state.combo,
+        mode: state.mode,
+        timestamp: new Date().toISOString()
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+
+      // Kopieer naar klembord via execCommand (iFrame-veilig)
+      const ta = document.createElement("textarea");
+      ta.value = `RIEMANN -1 | 0 | +1 Scorekaart — ${payload.player}: ${payload.score} punten (Combo x${payload.combo})`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
+
+      // Download ook als .json
+      const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `riemann_scorekaart_${payload.timestamp.slice(0, 10)}.json`;
+      a.click();
+
+      showToast("Scorekaart gekopieerd naar klembord en geëxporteerd als .json!", "success");
+    });
+
+    /* =========================================================================
+       8. EIGEN PROFIEL, MEDIA KLUIS & FACEBOOK DATA-EXPORT IMPORTER
+       ========================================================================= */
+    function loadProfile() {
+      try {
+        const p = JSON.parse(localStorage.getItem(KEYS.PROFILE) || "null");
+        if (p) {
+          document.getElementById("inpName").value = p.name || "goija";
+          document.getElementById("inpHandle").value = p.handle || "goija";
+          document.getElementById("inpLocation").value = p.location || "Nederland";
+          document.getElementById("inpBio").value = p.bio || "";
+        }
+      } catch {}
+      syncProfileUI();
+    }
+
+    function syncProfileUI() {
+      const name = document.getElementById("inpName").value.trim() || "goija";
+      const handle = document.getElementById("inpHandle").value.trim().replace(/^@/, "") || "goija";
+      const location = document.getElementById("inpLocation").value.trim() || "Nederland";
+      const bio = document.getElementById("inpBio").value.trim();
+
+      document.getElementById("hdrProfileName").textContent = name;
+      document.getElementById("hdrProfileHandle").textContent = "@" + handle;
+      document.getElementById("sideName").textContent = name;
+      document.getElementById("sideHandle").textContent = "@" + handle;
+      document.getElementById("sideLocation").textContent = location;
+      document.getElementById("sideBio").textContent = bio;
+    }
+
+    document.getElementById("btnSaveProfile").addEventListener("click", () => {
+      const profile = {
+        name: document.getElementById("inpName").value.trim(),
+        handle: document.getElementById("inpHandle").value.trim(),
+        location: document.getElementById("inpLocation").value.trim(),
+        bio: document.getElementById("inpBio").value.trim()
+      };
+      try { localStorage.setItem(KEYS.PROFILE, JSON.stringify(profile)); } catch {}
+      syncProfileUI();
+      showToast("Profiel lokaal opgeslagen in localStorage.", "success");
+    });
+
+    document.getElementById("profilePhotoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      state.customAvatarUrl = URL.createObjectURL(file);
+      renderEmblems();
+      showToast(`Profielfoto geladen: ${file.name}`, "success");
+    });
+
+    document.getElementById("btnResetEmblem").addEventListener("click", () => {
+      state.customAvatarUrl = null;
+      state.customEmblemUrl = null;
+      renderEmblems();
+      showToast("Origineel Art Deco Zwaan-en-Zwaard SVG-embleem hersteld.", "info");
+    });
+
+    // Multi-image uploader + drag-and-drop
+    function addImagesToGallery(files) {
+      const gallery = document.getElementById("imageGallery");
+      Array.from(files).forEach((file) => {
+        if (!file.type.startsWith("image/")) return;
+        const url = URL.createObjectURL(file);
+        const item = document.createElement("div");
+        item.className = "media-item";
+        item.innerHTML = `
+          <img src="${url}" alt="${file.name}" />
+          <div class="media-actions">
+            <button type="button" class="small secondary">Gebruik als Game-Embleem</button>
+            <button type="button" class="small">Gebruik als Profielfoto</button>
+          </div>
+        `;
+        const btns = item.querySelectorAll("button");
+        btns[0].addEventListener("click", () => {
+          state.customEmblemUrl = url;
+          renderEmblems();
+          showToast(`"${file.name}" ingesteld als Game-Embleem.`, "success");
+        });
+        btns[1].addEventListener("click", () => {
+          state.customAvatarUrl = url;
+          renderEmblems();
+          showToast(`"${file.name}" ingesteld als Profielfoto.`, "success");
+        });
+        gallery.prepend(item);
+      });
+    }
+
+    document.getElementById("multiImgInput").addEventListener("change", (e) => {
+      addImagesToGallery(e.target.files);
+      e.target.value = "";
+    });
+
+    const dropzone = document.getElementById("imgDropzone");
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      addImagesToGallery(e.dataTransfer.files);
+    });
+
+    // Multi-video uploader
+    document.getElementById("multiVidInput").addEventListener("change", (e) => {
+      const gallery = document.getElementById("videoGallery");
+      if (gallery.firstElementChild && gallery.firstElementChild.tagName !== "DIV" || gallery.textContent.includes("Nog geen")) {
+        gallery.innerHTML = "";
+      }
+      Array.from(e.target.files).forEach((file) => {
+        if (!file.type.startsWith("video/")) return;
+        const url = URL.createObjectURL(file);
+        const wrap = document.createElement("div");
+        wrap.innerHTML = `
+          <div style="font-size:0.8em; font-weight:700; margin-bottom:0.25rem;">${file.name}</div>
+          <video controls preload="metadata" src="${url}"></video>
+        `;
+        gallery.prepend(wrap);
+      });
+      e.target.value = "";
+    });
+
+    // Facebook Data-Export (.json) Importer
+    document.getElementById("fbJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const out = document.getElementById("fbExportOutput");
+          const keys = Object.keys(data);
+          let summary = `<strong>Bestand ingelezen (100% lokaal):</strong> ${file.name}<br/>`;
+          if (data.profile_v2 && data.profile_v2.name && data.profile_v2.name.full_name) {
+            summary += `Profielnaam gevonden: <strong>${data.profile_v2.name.full_name}</strong><br/>`;
+          }
+          summary += `Top-level sleutels: <code>${keys.slice(0, 8).join(", ")}</code>`;
+          out.innerHTML = `<div style="padding:0.75rem; border:1.5px solid var(--green); background:var(--green-soft); border-radius:8px;">${summary}</div>`;
+          showToast("Facebook-export lokaal ingelezen (niets geüpload).", "success");
+        } catch (err) {
+          showToast("Ongeldig JSON-bestand: " + err.message, "info");
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+      e.target.value = "";
+    });
+
+    /* =========================================================================
+       9. INITIALISATIE
+       ========================================================================= */
+    window.addEventListener("resize", resizeRiemannCanvas);
+    window.addEventListener("load", () => {
+      FBBridge.init();
+      loadProfile();
+      renderEmblems();
+      renderScoreboard();
+      renderBoard();
+      resizeRiemannCanvas();
+      requestAnimationFrame(animateLoop);
+    });
+  </script>
+</body>
+</html>
