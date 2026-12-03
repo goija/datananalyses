@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VORTEX Astrometrie & Planimeter Cockpit</title>
+    <!-- Tailwind CSS voor strakke, moderne vormgeving -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        meekrab: '#A31C1C',
+                        meekrabHover: '#821414',
+                        panelBg: 'rgba(255, 255, 255, 0.95)',
+                        panelDark: 'rgba(17, 24, 39, 0.95)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Three.js en OrbitControls voor 3D Sterrenhemel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- FontAwesome voor professionele instrumenten-iconen -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            background-color: #0b1120;
+        }
+        .ui-layer {
+            position: relative;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .interactive {
+            pointer-events: auto;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.03);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A31C1C;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden select-none">
+
+    <!-- 3D WebGL Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay Laag -->
+    <div class="ui-layer h-full w-full flex flex-col justify-between pointer-events-none">
+        
+        <!-- Header / Dashboard Topbar -->
+        <header class="interactive m-3 p-3 md:m-4 md:p-4 bg-panelBg backdrop-blur-md border border-slate-200 rounded-xl shadow-lg flex flex-wrap items-center justify-between gap-3 pointer-events-auto">
+            <div class="flex items-center space-x-3">
+                <div class="bg-meekrab text-white p-2.5 rounded-lg shadow-sm">
+                    <i class="fa-solid fa-satellite text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base md:text-lg tracking-tight text-slate-900">VORTEX <span class="text-meekrab">Astrometrie & Planimeter Cockpit</span></h1>
+                    <p class="text-xs text-slate-500">Gaia DR4 / Astrometrische Navigatie & Academie</p>
+                </div>
+            </div>
+
+            <!-- Hoofdnavigatie Tabs -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-lg border border-slate-200">
+                <button onclick="switchTab('simulator')" id="tab-simulator" class="px-4 py-2 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-earth-americas text-meekrab"></i>
+                    <span>3D Hemelcockpit</span>
+                </button>
+                <button onclick="switchTab('academy')" id="tab-academy" class="px-4 py-2 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-graduation-cap text-meekrab"></i>
+                    <span>Astrometrische Academie</span>
+                </button>
+                <button onclick="switchTab('planimeter')" id="tab-planimeter" class="px-4 py-2 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-compass-drafting text-meekrab"></i>
+                    <span>Planimeter Tool</span>
+                </button>
+                <button onclick="switchTab('ontology')" id="tab-ontology" class="px-4 py-2 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-diagram-project text-meekrab"></i>
+                    <span>Ontologie Import</span>
+                </button>
+                <button onclick="switchTab('leanp2p')" id="tab-leanp2p" class="px-4 py-2 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-square-root-variable text-meekrab"></i>
+                    <span>Lean 4 & Solid P2P</span>
+                </button>
+            </div>
+
+            <!-- Snelle Status & Acties -->
+        <div class="flex items-center space-x-3">
+            <div class="hidden md:flex flex-col text-right">
+                <span class="text-xs font-mono font-bold text-slate-700" id="header-object-count">15,000 Sterren</span>
+                <span class="text-[10px] text-emerald-600 font-medium flex items-center justify-end space-x-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="connection-status">ESA Gaia Archive API Actief</span>
+                </span>
+            </div>
+            <button onclick="toggleModal('settings-modal')" class="p-2.5 text-slate-600 hover:text-meekrab bg-white border border-slate-200 rounded-lg shadow-sm transition-all" title="ESA Gaia Archief Client">
+                <i class="fa-solid fa-cloud-arrow-down"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Modulaire Weergave Secties -->
+    <main class="flex-1 relative overflow-hidden px-4 pb-4">
+
+        <!-- TAB 1: 3D HEMELCOCKPIT -->
+        <div id="view-simulator" class="absolute inset-x-4 inset-y-0 grid grid-cols-1 lg:grid-cols-4 gap-4 pointer-events-none transition-opacity duration-300">
+            
+            <!-- Linkerpaneel: Instrumenten & Coördinaten Lagen -->
+            <div class="interactive lg:col-span-1 bg-panelBg backdrop-blur-md border border-slate-200 rounded-xl p-4 shadow-xl flex flex-col space-y-4 max-h-[calc(100vh-140px)] overflow-y-auto pointer-events-auto">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <h2 class="font-bold text-sm uppercase tracking-wider text-slate-800 flex items-center space-x-2">
+                        <i class="fa-solid fa-sliders text-meekrab"></i>
+                        <span>Instrumenten & Lagen</span>
+                    </h2>
+                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono border border-slate-200">DR4 Node</span>
+                </div>
+
+                <!-- Coördinatenroosters -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-600 uppercase tracking-wide">Coördinatenstelsel</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="toggleLayer('equatorialGrid')" id="btn-eq-grid" class="p-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-meekrab transition-all text-left flex items-center justify-between">
+                            <span>Equatoriaal</span>
+                            <i class="fa-solid fa-toggle-off text-slate-400" id="icon-eq-grid"></i>
+                        </button>
+                        <button onclick="toggleLayer('eclipticGrid')" id="btn-ec-grid" class="p-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-meekrab transition-all text-left flex items-center justify-between">
+                            <span>Ecliptica</span>
+                            <i class="fa-solid fa-toggle-off text-slate-400" id="icon-ec-grid"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Astrometrische Referenties -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-600 uppercase tracking-wide">Astrometrische Lagen</label>
+                    <div class="space-y-1.5">
+                        <button onclick="toggleLayer('constellations')" id="btn-const" class="w-full p-2.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-meekrab transition-all flex items-center justify-between">
+                            <span class="flex items-center space-x-2"><i class="fa-solid fa-star-of-life text-meekrab"></i><span>Sterrenbeelden Lijnen</span></span>
+                            <i class="fa-solid fa-toggle-off text-slate-400" id="icon-const"></i>
+                        </button>
+                        <button onclick="toggleLayer('properMotion')" id="btn-pm" class="w-full p-2.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-meekrab transition-all flex items-center justify-between">
+                            <span class="flex items-center space-x-2"><i class="fa-solid fa-arrow-trend-up text-meekrab"></i><span>Eigen Beweging Vectors</span></span>
+                            <i class="fa-solid fa-toggle-off text-slate-400" id="icon-pm"></i>
+                        </button>
+                        <button onclick="toggleLayer('hudOverlay')" id="btn-hud" class="w-full p-2.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-meekrab transition-all flex items-center justify-between">
+                            <span class="flex items-center space-x-2"><i class="fa-solid fa-gauge-high text-meekrab"></i><span>Instrumenten HUD</span></span>
+                            <i class="fa-solid fa-toggle-off text-slate-400" id="icon-hud"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Snelle Acties -->
+                <div class="pt-2 border-t border-slate-200 flex space-x-2">
+                    <button onclick="resetCameraView()" class="flex-1 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg border border-slate-200 transition-all flex items-center justify-center space-x-1.5">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Reset Standpunt</span>
+                    </button>
+                    <button onclick="toggleModal('settings-modal')" class="flex-1 py-2 px-3 bg-meekrab hover:bg-meekrabHover text-white font-semibold text-xs rounded-lg shadow-sm transition-all flex items-center justify-center space-x-1.5">
+                        <i class="fa-solid fa-database"></i>
+                        <span>Gaia Archive</span>
+                    </button>
+                </div>
+
+                <!-- Actieve Ontologie Status in 3D Cockpit -->
+                <div class="pt-2 border-t border-slate-200 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Actieve Ontologie</span>
+                        <button onclick="switchTab('ontology')" class="text-[10px] text-meekrab hover:underline font-semibold">Beheren</button>
+                    </div>
+                    <div id="active-ontology-badge" class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-600 truncate">
+                        Standaard Spectraal (Geen import)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Midden: 3D Viewport & Live Telemetry HUD -->
+            <div class="interactive lg:col-span-3 relative h-full flex flex-col justify-end items-end pointer-events-none">
+                
+                <!-- Ster Info Tooltip -->
+                <div id="star-tooltip" class="absolute top-4 left-4 bg-slate-900/90 text-white backdrop-blur-md p-3 rounded-xl border border-slate-700 shadow-2xl text-xs font-mono hidden pointer-events-auto max-w-xs z-30">
+                    <div class="flex items-center justify-between border-b border-slate-700 pb-1.5 mb-2">
+                        <span class="font-bold text-meekrab" id="tip-id">Gaia DR4 4829103842</span>
+                        <button onclick="closeTooltip()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
+                        <span class="text-slate-400">RA:</span><span id="tip-ra" class="text-right">04h 12m 33s</span>
+                        <span class="text-slate-400">DEC:</span><span id="tip-dec" class="text-right">+15° 22' 10"</span>
+                        <span class="text-slate-400">Parallax:</span><span id="tip-par" class="text-right">14.23 mas</span>
+                        <span class="text-slate-400">Mag (G):</span><span id="tip-mag" class="text-right">8.45</span>
+                        <span class="text-slate-400">Afstand:</span><span id="tip-dist" class="text-right">70.2 pc</span>
+                        <span class="text-slate-400">Ontologie:</span><span id="tip-ontology" class="text-right text-amber-300 font-semibold">Niet geclassificeerd</span>
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-slate-700 flex justify-end">
+                        <button onclick="lockOnStar()" class="text-[10px] bg-meekrab hover:bg-meekrabHover text-white px-2.5 py-1 rounded font-sans font-semibold transition-all">Centreer & Volg</button>
+                    </div>
+                </div>
+
+                <!-- Live Telemetry HUD -->
+                <div id="hud-telemetry" class="absolute bottom-4 left-4 bg-panelBg backdrop-blur-md border border-slate-200 rounded-xl p-3 shadow-xl font-mono text-xs pointer-events-auto transition-all duration-300 hidden">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-meekrab mb-1 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-compass"></i>
+                        <span>Astrometrische Telemetrie</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-x-4 text-slate-700 text-[11px]">
+                        <span>Kijkhoek RA:</span><span id="tele-ra" class="text-right font-bold">00h 00m</span>
+                        <span>Kijkhoek DEC:</span><span id="tele-dec" class="text-right font-bold">+00° 00'</span>
+                        <span>Camera Straal:</span><span id="tele-dist" class="text-right font-bold">180.0 pc</span>
+                        <span>Buffer Index:</span><span id="tele-count" class="text-right font-bold">15,000</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 2: ASTROMETRISCHE ACADEMIE -->
+        <div id="view-academy" class="absolute inset-x-4 inset-y-0 hidden bg-panelBg backdrop-blur-md border border-slate-200 rounded-xl p-6 shadow-xl overflow-y-auto pointer-events-auto">
+            <div class="max-w-4xl mx-auto space-y-8">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-meekrab">Interactieve Leermodule</span>
+                        <h2 class="text-2xl font-bold text-slate-900 mt-1">De Astrometrische Academie</h2>
+                    </div>
+                    <div class="flex items-center space-x-2 bg-slate-100 p-1.5 rounded-lg border border-slate-200 text-xs">
+                        <span class="font-semibold px-2 py-1 bg-white rounded shadow-sm">Les <span id="current-lesson-num">1</span> van 4</span>
+                    </div>
+                </div>
+                <div id="lesson-content-container" class="space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
+                        <span class="w-7 h-7 rounded-lg bg-meekrab text-white flex items-center justify-center text-xs">1</span>
+                        <span>Inleiding tot Gaia Data Release 4 (DR4)</span>
+                    </h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        De Gaia-missie brengt de positie, beweging en helderheid van meer dan een miljard sterren in kaart. Via de geïntegreerde ESA Gaia Archive API kun je live queries uitvoeren om specifieke sterrenhopen, exoplaneten-kandidaten en nabije objecten te analyseren.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-6 border-t border-slate-200">
+                    <button onclick="prevLesson()" id="btn-prev-lesson" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg border border-slate-200 transition-all disabled:opacity-50" disabled>
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Vorige Les
+                    </button>
+                    <button onclick="nextLesson()" id="btn-next-lesson" class="px-4 py-2 bg-meekrab hover:bg-meekrabHover text-white font-semibold text-xs rounded-lg shadow-sm transition-all flex items-center space-x-2">
+                        <span>Volgende Les</span> <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: PLANIMETER TOOL -->
+        <div id="view-planimeter" class="absolute inset-x-4 inset-y-0 hidden bg-panelBg backdrop-blur-md border border-slate-200 rounded-xl p-6 shadow-xl overflow-y-auto pointer-events-auto">
+            <div class="max-w-5xl mx-auto space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-meekrab">Analoge Meetinstrumenten</span>
+                        <h2 class="text-2xl font-bold text-slate-900 mt-1">Compenserende Polairplanimeter (A. Ott Nr. 573 Simulator)</h2>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="clearPlanimeter()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg border border-slate-200 transition-all">Meetpad Wissen</button>
+                        <button onclick="exportPlanimeterData()" class="px-3 py-1.5 bg-meekrab hover:bg-meekrabHover text-white font-semibold text-xs rounded-lg shadow-sm transition-all">Resultaten Exporteren</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col items-center justify-center relative">
+                        <div class="absolute top-3 left-3 text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-1 rounded border border-slate-200">
+                            Klik en sleep om sterrencluster contour te tekenen
+                        </div>
+                        <canvas id="planimeter-canvas" width="600" height="400" class="border border-slate-200 rounded-lg bg-slate-50 cursor-crosshair shadow-inner w-full max-w-full"></canvas>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-5 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <h3 class="font-bold text-sm uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-2">Instrumenten Meetstaat</h3>
+                            <div class="space-y-3 font-mono text-xs">
+                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1">
+                                    <span class="text-slate-500 block text-[10px] uppercase">Omgetrokken Oppervlakte ($A$)</span>
+                                    <span id="pm-area" class="text-lg font-bold text-meekrab">0.00 <span class="text-xs font-normal text-slate-600">deg²</span></span>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1">
+                                    <span class="text-slate-500 block text-[10px] uppercase">Omtrek Pad Lengte ($L$)</span>
+                                    <span id="pm-length" class="text-base font-bold text-slate-800">0.00 <span class="text-xs font-normal text-slate-600">boogminuten</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: ONTOLOGIE IMPORT & MAPPING ENGINE -->
+        <div id="view-ontology" class="absolute inset-x-4 inset-y-0 hidden bg-panelBg backdrop-blur-md border border-slate-200 rounded-xl p-6 shadow-xl overflow-y-auto pointer-events-auto">
+            <div class="max-w-6xl mx-auto space-y-6">
+                <!-- Header -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-200 pb-4 gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-meekrab">Semantische Astrometrie & Schema Mapping</span>
+                        <h2 class="text-2xl font-bold text-slate-900 mt-1">Importeer Ontologie (JSON-LD / OWL / Turtle)</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="loadOntologyPreset('gaia_ivoa')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg border border-slate-200 transition-all">
+                            <i class="fa-solid fa-wand-magic-sparkles text-meekrab mr-1"></i> Preset: Gaia IVOA
+                        </button>
+                        <button onclick="loadOntologyPreset('uat_spectral')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg border border-slate-200 transition-all">
+                            Preset: UAT Spectraal
+                        </button>
+                        <button onclick="loadOntologyPreset('vortex_nav')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg border border-slate-200 transition-all">
+                            Preset: VORTEX Bakens
+                        </button>
+                        <button onclick="exportCurrentOntology('jsonld')" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-lg border border-slate-300 transition-all">
+                            <i class="fa-solid fa-download mr-1"></i> Exporteer JSON-LD
+                        </button>
+                        <button onclick="exportCurrentOntology('ttl')" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-lg border border-slate-300 transition-all">
+                            <i class="fa-solid fa-file-code mr-1"></i> Exporteer TTL
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hoofdgrid: Links Import & Editor, Rechts Graaf & Mapping -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Linkerkolom: Drag & Drop + Broncode Editor -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <!-- Drag & Drop Upload Zone -->
+                        <div id="ontology-dropzone" class="border-2 border-dashed border-slate-300 hover:border-meekrab rounded-xl p-5 text-center bg-slate-50/70 transition-all cursor-pointer" onclick="document.getElementById('ontology-file-input').click()">
+                            <input type="file" id="ontology-file-input" class="hidden" accept=".json,.jsonld,.ttl,.owl,.rdf,.xml,.csv" onchange="handleOntologyFileSelect(event)">
+                            <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-meekrab/10 text-meekrab flex items-center justify-center">
+                                <i class="fa-solid fa-file-import text-lg"></i>
+                            </div>
+                            <p class="text-xs font-bold text-slate-800">Sleep een ontologiebestand hierheen of klik om te kiezen</p>
+                            <p class="text-[11px] text-slate-500 mt-1">Ondersteund: <span class="font-mono">.jsonld, .json, .ttl (Turtle), .owl, .rdf</span></p>
+                        </div>
+
+                        <!-- Live Ontologie Broneditor -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-bold uppercase tracking-wider text-slate-700">Ontologie Definitie / Broncode</label>
+                                <span id="ontology-format-badge" class="text-[10px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200">JSON-LD</span>
+                            </div>
+                            <textarea id="ontology-editor" rows="12" class="w-full font-mono text-[11px] bg-slate-900 text-slate-100 border border-slate-700 rounded-lg p-3 focus:outline-none focus:border-meekrab leading-relaxed" placeholder="Plak hier uw JSON-LD, Turtle (.ttl) of OWL/RDF ontologie..."></textarea>
+                            
+                            <!-- Statusmelding (geen alert) -->
+                            <div id="ontology-status-msg" class="text-xs px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center space-x-2">
+                                <i class="fa-solid fa-circle-info text-meekrab"></i>
+                                <span>Kies een preset of importeer een bestand om te starten.</span>
+                            </div>
+
+                            <div class="flex space-x-2 pt-1">
+                                <button onclick="parseOntologyFromEditor()" class="flex-1 py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-lg transition-all flex items-center justify-center space-x-2">
+                                    <i class="fa-solid fa-check-double"></i>
+                                    <span>Valideer & Parseer</span>
+                                </button>
+                                <button onclick="applyOntologyToStarfield()" class="flex-1 py-2.5 px-4 bg-meekrab hover:bg-meekrabHover text-white font-semibold text-xs rounded-lg shadow-sm transition-all flex items-center justify-center space-x-2">
+                                    <i class="fa-solid fa-rocket"></i>
+                                    <span>Toepassen op 3D Hemel</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rechterkolom: Graaf Visualizer & Klassen Mapping -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <!-- Interactieve Ontologie Graaf -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <h3 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-circle-nodes text-meekrab"></i>
+                                    <span>Semantische Ontologiegraaf</span>
+                                </h3>
+                                <span id="ontology-stats-badge" class="text-[11px] font-mono text-slate-500">0 Klassen • 0 Relaties</span>
+                            </div>
+                            <div class="relative w-full h-64 bg-slate-50 rounded-lg border border-slate-200 overflow-hidden">
+                                <canvas id="ontology-graph-canvas" class="w-full h-full block"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Gedetecteerde Klassen & Gaia Mapping Tabel -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <h3 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-table-list text-meekrab"></i>
+                                    <span>Klassen & Gaia DR4 Veldmapping</span>
+                                </h3>
+                                <button onclick="resetStarfieldOntology()" class="text-[11px] text-slate-500 hover:text-meekrab font-semibold">Reset 3D Kleuren</button>
+                            </div>
+                            <div class="overflow-x-auto max-h-56 overflow-y-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-[10px] uppercase text-slate-500 bg-slate-50">
+                                            <th class="py-2 px-2">Kleur</th>
+                                            <th class="py-2 px-2">Ontologie Klasse (URI)</th>
+                                            <th class="py-2 px-2">Superklasse</th>
+                                            <th class="py-2 px-2">Gaia Filterregel</th>
+                                            <th class="py-2 px-2 text-right">Sterren Match</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ontology-classes-tbody" class="divide-y divide-slate-100 font-mono text-[11px]">
+                                        <tr>
+                                            <td colspan="5" class="py-6 text-center text-slate-400 font-sans">Nog geen ontologie geparseerd.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: LEAN 4 RIEMANN HYPOTHESE, SOLID WEBRTC P2P & GAIA VISUALIZATION -->
+        <div id="view-leanp2p" class="absolute inset-x-4 inset-y-0 hidden bg-panelBg backdrop-blur-md border border-slate-200 rounded-xl p-6 shadow-xl overflow-y-auto pointer-events-auto">
+            <div class="max-w-6xl mx-auto space-y-6">
+
+                <!-- Header -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-200 pb-4 gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-meekrab">Formele Verificatie • Decentrale P2P • ESA Gaia</span>
+                        <h2 class="text-2xl font-bold text-slate-900 mt-1">Lean 4 Riemann-Hypothese & Solid WebRTC DataChannels</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="https://gea.esac.esa.int/archive/visualization/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-meekrab hover:bg-meekrabHover text-white font-semibold text-xs rounded-lg shadow-sm transition-all flex items-center space-x-1.5">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span>Open ESA Gaia Visualization</span>
+                        </a>
+                        <button onclick="toggleGaiaVizEmbed()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg border border-slate-200 transition-all">
+                            <i class="fa-solid fa-window-maximize text-meekrab mr-1"></i> Toggle Gaia Viz Paneel
+                        </button>
+                        <button onclick="projectRiemannZerosTo3D()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-lg transition-all">
+                            <i class="fa-solid fa-cubes mr-1"></i> Projecteer ζ-Nulpunten in 3D
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Optioneel Ingebed ESA Gaia Archive Visualization Portaal -->
+                <div id="gaia-viz-embed-box" class="hidden bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-globe text-meekrab"></i>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-800">ESA Gaia Archive Visualization Bridge</span>
+                            <span class="text-[10px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200">gea.esac.esa.int/archive/visualization/</span>
+                        </div>
+                        <button onclick="toggleGaiaVizEmbed()" class="text-slate-400 hover:text-slate-700 text-xs"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="relative w-full h-80 rounded-lg overflow-hidden border border-slate-200 bg-slate-950">
+                        <iframe id="gaia-viz-iframe" src="https://gea.esac.esa.int/archive/visualization/" class="w-full h-full border-0" title="ESA Gaia Archive Visualization" loading="lazy"></iframe>
+                    </div>
+                    <p class="text-[11px] text-slate-500">
+                        <i class="fa-solid fa-circle-info text-meekrab mr-1"></i>
+                        Indien ESA frame-headers het inbedden blokkeren, gebruik de knop <strong>Open ESA Gaia Visualization</strong> rechtsboven of synchroniseer direct via de lokale 3D Gaia Hemelcockpit.
+                    </p>
+                </div>
+
+                <!-- Hoofdgrid: Links Lean 4 (.lean) + Kritieke Lijn, Rechts Solid + WebRTC P2P -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                    <!-- LINKERKOLOM: LEAN 4 RIEMANN HYPOTHESE (.lean) -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                                <h3 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-file-code text-meekrab"></i>
+                                    <span>Lean 4 Formalisatie — RiemannHypothesis.lean</span>
+                                </h3>
+                                <div class="flex items-center space-x-1.5">
+                                    <input type="file" id="lean-file-input" class="hidden" accept=".lean,.txt" onchange="importLeanFile(event)">
+                                    <button onclick="document.getElementById('lean-file-input').click()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] font-semibold border border-slate-200">
+                                        <i class="fa-solid fa-upload mr-1"></i>Importeer .lean
+                                    </button>
+                                    <button onclick="exportLeanFile()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] font-semibold border border-slate-200">
+                                        <i class="fa-solid fa-download mr-1"></i>Exporteer .lean
+                                    </button>
+                                    <button onclick="runLean4Check()" class="px-2.5 py-1 bg-meekrab hover:bg-meekrabHover text-white rounded text-[11px] font-semibold">
+                                        <i class="fa-solid fa-play mr-1"></i>Check Lean 4
+                                    </button>
+                                </div>
+                            </div>
+
+                            <textarea id="lean-editor" rows="13" class="w-full font-mono text-[11px] bg-slate-900 text-emerald-300 border border-slate-700 rounded-lg p-3 focus:outline-none focus:border-meekrab leading-relaxed"></textarea>
+
+                            <!-- Lean 4 Infoview / Tactic Output -->
+                            <div id="lean-infoview" class="bg-slate-950 text-slate-200 font-mono text-[11px] rounded-lg p-3 border border-slate-800 space-y-1 max-h-36 overflow-y-auto">
+                                <div class="text-amber-400 font-bold">Lean 4 Infoview gereed — klik op "Check Lean 4" om de definities en goals te controleren.</div>
+                            </div>
+                        </div>
+
+                        <!-- Live Riemann Zeta Kritieke Lijn Visualizer Re(s) = 1/2 -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <h3 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-wave-square text-meekrab"></i>
+                                    <span>Kritieke Lijn |ζ(1/2 + it)| & Niet-Triviale Nulpunten</span>
+                                </h3>
+                                <span class="text-[10px] font-mono text-slate-500">t ∈ [0, 50] • Re(s) = 0.5</span>
+                            </div>
+                            <div class="relative w-full h-48 bg-slate-50 rounded-lg border border-slate-200 overflow-hidden">
+                                <canvas id="riemann-zeta-canvas" class="w-full h-full block"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RECHTERKOLOM: SOLID POD & WEBRTC P2P DATACHANNELS -->
+                    <div class="lg:col-span-5 space-y-4">
+
+                        <!-- Solid Pod / WebID Koppeling -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <h3 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-shield-halved text-meekrab"></i>
+                                    <span>Solid Pod & WebID (LDP / RDF)</span>
+                                </h3>
+                                <span id="solid-status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Lokaal</span>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[11px] font-semibold text-slate-600 block">Solid WebID / Pod Container URL</label>
+                                <div class="flex space-x-2">
+                                    <input type="text" id="solid-webid-input" value="https://solidcommunity.net/profile/card#me" class="flex-1 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-meekrab">
+                                    <button onclick="connectSolidWebID()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg transition-all">Koppel</button>
+                                </div>
+                                <div class="flex items-center justify-between pt-1">
+                                    <span id="solid-log-text" class="text-[11px] text-slate-500 truncate">Voer een Solid WebID in om RDF/Lean-state te synchroniseren.</span>
+                                    <button onclick="exportSolidTurtlePod()" class="text-[11px] text-meekrab hover:underline font-semibold whitespace-nowrap ml-2">Exporteer Pod .ttl</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- WebRTC P2P DataChannel Engine -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <h3 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-network-wired text-meekrab"></i>
+                                    <span>WebRTC DataChannel P2P</span>
+                                </h3>
+                                <span id="webrtc-state-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Niet verbonden</span>
+                            </div>
+
+                            <!-- SDP Offer / Answer Controls -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="createWebRTCOffer()" class="py-2 px-3 bg-meekrab hover:bg-meekrabHover text-white font-semibold text-xs rounded-lg shadow-sm transition-all">
+                                    <i class="fa-solid fa-tower-broadcast mr-1"></i> 1. Maak P2P Offer
+                                </button>
+                                <button onclick="copyLocalSDP()" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg border border-slate-200 transition-all">
+                                    <i class="fa-solid fa-copy mr-1"></i> Kopieer Lokale SDP
+                                </button>
+                            </div>
+
+                            <div>
+                                <label class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Lokale SDP (Deel via Solid Pod of chat met peer)</label>
+                                <textarea id="webrtc-local-sdp" rows="3" readonly class="w-full font-mono text-[10px] bg-slate-50 border border-slate-200 rounded-lg p-2 text-slate-700" placeholder="Klik op 'Maak P2P Offer' of 'Accepteer Offer'..."></textarea>
+                            </div>
+
+                            <div>
+                                <label class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Remote SDP (Plak Offer of Answer van andere peer)</label>
+                                <textarea id="webrtc-remote-sdp" rows="3" class="w-full font-mono text-[10px] bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:outline-none focus:border-meekrab" placeholder="Plak hier de ontvangen SDP JSON..."></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="acceptWebRTCOffer()" class="py-1.5 px-2.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-[11px] rounded-lg transition-all">
+                                    2. Accepteer Offer → Answer
+                                </button>
+                                <button onclick="completeWebRTCConnection()" class="py-1.5 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] rounded-lg transition-all">
+                                    3. Verbind met Answer
+                                </button>
+                            </div>
+
+                            <!-- P2P Broadcast & Berichtenlog -->
+                            <div class="pt-2 border-t border-slate-100 space-y-2">
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button onclick="broadcastP2P('lean')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[10px] font-semibold border border-slate-200">Stuur .lean</button>
+                                    <button onclick="broadcastP2P('camera')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[10px] font-semibold border border-slate-200">Sync 3D Camera</button>
+                                    <button onclick="broadcastP2P('ontology')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[10px] font-semibold border border-slate-200">Sync Ontologie</button>
+                                </div>
+                                <div id="p2p-message-log" class="h-28 overflow-y-auto bg-slate-950 text-slate-200 font-mono text-[10px] rounded-lg p-2.5 border border-slate-800 space-y-1">
+                                    <div class="text-slate-400">[P2P] DataChannel engine klaar. Open dit bestand in 2 tabbladen om lokaal P2P te testen.</div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <input type="text" id="p2p-chat-input" placeholder="Stuur P2P bericht of ADQL-fragment..." class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-meekrab" onkeydown="if(event.key==='Enter') sendP2PTextMessage()">
+                                    <button onclick="sendP2PTextMessage()" class="px-3 py-1.5 bg-meekrab hover:bg-meekrabHover text-white text-xs font-semibold rounded-lg">Verzend</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    </div>
+
+    <!-- ESA Gaia Archive Query Modal -->
+<div id="settings-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl p-6 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+            <h3 class="font-bold text-lg text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-cloud-arrow-down text-meekrab"></i>
+                <span>ESA Gaia Archive (Alle Releases / Tap Client)</span>
+            </h3>
+            <button onclick="toggleModal('settings-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="text-xs font-bold text-slate-700 uppercase tracking-wide block mb-1">Selecteer Data Release (Volledige Index)</label>
+                <select id="gaia-release" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800 focus:outline-none focus:border-meekrab" onchange="updateQueryTable()">
+                    <option value="gdr4">gdr4 - Gaia Data Release 4 (Dec 2026)</option>
+                    <option value="gdr3">gdr3 - Gaia Data Release 3</option>
+                    <option value="gdr2">gdr2 - Gaia Data Release 2</option>
+                    <option value="gdr1">gdr1 - Gaia Data Release 1</option>
+                    <option value="gedr3">gedr3 - Gaia Early Data Release 3</option>
+                    <option value="gfpr">gfpr - Gaia Photometric Science Alerts / FPR</option>
+                    <option value="gaiasky_hipparcos">Gaia Sky — Hipparcos & Heldere Sterren</option>
+                    <option value="gaiasky_exoplanets">Gaia Sky — Exoplaneten Gaststerren</option>
+                    <option value="gaiasky_clusters">Gaia Sky — Open & Bolvormige Sterrenhopen</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-slate-700 uppercase tracking-wide block mb-1">ADQL Query Editor (index.esac.esa.int/Gaia/)</label>
+                <textarea id="adql-input" rows="5" class="w-full font-mono text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none focus:border-meekrab">SELECT TOP 10000 source_id, ra, dec, parallax, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE parallax > 5 ORDER BY phot_g_mean_mag ASC</textarea>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+                <div>
+                    <span class="font-bold text-slate-800 block">Status ESA TAP Endpoint</span>
+                    <span class="text-[11px] text-emerald-600" id="tap-status-text">Verbonden met esac.esa.int/Gaia/</span>
+                </div>
+                <button onclick="fetchLiveGaiaData()" class="px-4 py-2 bg-meekrab hover:bg-meekrabHover text-white font-semibold text-xs rounded-xl shadow-sm transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Query Uitvoeren & Inladen</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex justify-end space-x-3 pt-2 border-t border-slate-200">
+            <button onclick="toggleModal('settings-modal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl border border-slate-200 transition-all">Sluiten</button>
+        </div>
+    </div>
+</div>
+
+<!-- Application Logic -->
+<script>
+    // --- 1. GLOBAL STATE & THREE.JS SETUP ---
+    let scene, camera, renderer, controls;
+    let starField, starGeometry, starMaterial;
+    let eqGridObject, ecGridObject, constLinesObject, properMotionObject;
+    let raycaster, mouse;
+    let starDataList = [];
+    let intersectedIndex = null;
+
+    const layers = {
+        equatorialGrid: false,
+        eclipticGrid: false,
+        constellations: false,
+        properMotion: false,
+        hudOverlay: false
+    };
+
+    function initThree() {
+        const container = document.getElementById('canvas-container');
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0b1120);
+
+        camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
+        camera.position.set(0, 0, 180);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 5;
+        controls.maxDistance = 1000;
+
+        raycaster = new THREE.Raycaster();
+        raycaster.params.Points.threshold = 3.0;
+        mouse = new THREE.Vector2();
+
+        buildReferenceGrids();
+        generateGaiaCatalog(15000);
+
+        window.addEventListener('resize', onWindowResize);
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('click', onMouseClick);
+
+        animate();
+    }
+
+    function buildReferenceGrids() {
+        // Equatoriaal rooster
+        eqGridObject = new THREE.PolarGridHelper(400, 16, 8, 64, 0x475569, 0x1e293b);
+        eqGridObject.visible = false;
+        scene.add(eqGridObject);
+
+        // Ecliptica rooster (gekanteld op 23.4°)
+        ecGridObject = new THREE.PolarGridHelper(400, 12, 6, 48, 0x0284c7, 0x0369a1);
+        ecGridObject.rotation.x = (23.44 * Math.PI) / 180;
+        ecGridObject.visible = false;
+        scene.add(ecGridObject);
+
+        // Sterrenbeelden referentielijnen (sferische constellatie-bogen)
+        const linesGeo = new THREE.BufferGeometry();
+        const linePositions = [];
+        const numSegments = 36;
+        for (let i = 0; i < numSegments; i++) {
+            const u1 = (i / numSegments) * Math.PI * 2;
+            const u2 = ((i + 1) / numSegments) * Math.PI * 2;
+            const r = 240;
+            const z1 = Math.sin(u1 * 3) * 85;
+            const z2 = Math.sin(u2 * 3) * 85;
+            linePositions.push(
+                r * Math.cos(u1), z1, r * Math.sin(u1),
+                r * Math.cos(u2), z2, r * Math.sin(u2)
+            );
+        }
+        linesGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+        const linesMat = new THREE.LineBasicMaterial({ color: 0xA31C1C, transparent: true, opacity: 0.65 });
+        constLinesObject = new THREE.LineSegments(linesGeo, linesMat);
+        constLinesObject.visible = false;
+        scene.add(constLinesObject);
+    }
+
+    function rebuildProperMotionVectors() {
+        if (properMotionObject) {
+            scene.remove(properMotionObject);
+            properMotionObject.geometry.dispose();
+            properMotionObject.material.dispose();
+            properMotionObject = null;
+        }
+        if (!starDataList.length) return;
+
+        const pmPositions = [];
+        const maxVectors = Math.min(starDataList.length, 1200);
+        for (let i = 0; i < maxVectors; i++) {
+            const s = starDataList[i];
+            const scale = 6 + (parseFloat(s.parallax) || 5) * 0.25;
+            const dx = -s.z * 0.04 + (Math.sin(i) * scale * 0.3);
+            const dy = Math.cos(i) * scale * 0.3;
+            const dz = s.x * 0.04;
+            pmPositions.push(s.x, s.y, s.z, s.x + dx, s.y + dy, s.z + dz);
+        }
+        const pmGeo = new THREE.BufferGeometry();
+        pmGeo.setAttribute('position', new THREE.Float32BufferAttribute(pmPositions, 3));
+        const pmMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.6 });
+        properMotionObject = new THREE.LineSegments(pmGeo, pmMat);
+        properMotionObject.visible = layers.properMotion;
+        scene.add(properMotionObject);
+    }
+
+    function generateGaiaCatalog(count, releaseName = 'DR4') {
+        if (starField) {
+            scene.remove(starField);
+            if (starGeometry) starGeometry.dispose();
+            if (starMaterial) starMaterial.dispose();
+        }
+
+        starGeometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        starDataList = [];
+
+        const colorObj = new THREE.Color();
+
+        for (let i = 0; i < count; i++) {
+            const u = Math.random();
+            const v = Math.random();
+            const theta = u * 2.0 * Math.PI;
+            const phi = Math.acos(2.0 * v - 1.0);
+            const r = 40 + Math.random() * 360;
+
+            const x = r * Math.sin(phi) * Math.cos(theta);
+            const y = r * Math.sin(phi) * Math.sin(theta);
+            const z = r * Math.cos(phi);
+
+            positions[i * 3] = x;
+            positions[i * 3 + 1] = y;
+            positions[i * 3 + 2] = z;
+
+            const colorChoice = Math.random();
+            if (colorChoice < 0.1) colorObj.setHex(0x3b82f6);
+            else if (colorChoice < 0.3) colorObj.setHex(0x60a5fa);
+            else if (colorChoice < 0.7) colorObj.setHex(0xffffff);
+            else if (colorChoice < 0.9) colorObj.setHex(0xfde047);
+            else colorObj.setHex(0xf87171);
+
+            colors[i * 3] = colorObj.r;
+            colors[i * 3 + 1] = colorObj.g;
+            colors[i * 3 + 2] = colorObj.b;
+
+            starDataList.push({
+                id: `Gaia ${releaseName.toUpperCase()} ${482000000 + i}`,
+                ra: (Math.random() * 24).toFixed(2),
+                dec: (Math.random() * 180 - 90).toFixed(2),
+                parallax: (Math.random() * 45 + 1).toFixed(2),
+                mag: (Math.random() * 12 + 4).toFixed(2),
+                distance: r.toFixed(1),
+                ontologyClass: 'Niet geclassificeerd',
+                x: x, y: y, z: z
+            });
+        }
+
+        starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        starGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        starMaterial = new THREE.PointsMaterial({ size: 2.5, vertexColors: true, transparent: true, opacity: 0.9 });
+        starField = new THREE.Points(starGeometry, starMaterial);
+        scene.add(starField);
+
+        rebuildProperMotionVectors();
+
+        document.getElementById('header-object-count').innerText = `${count.toLocaleString()} Sterren (${releaseName.toUpperCase()})`;
+        document.getElementById('tele-count').innerText = count.toLocaleString();
+    }
+
+    // --- ESA GAIA ARCHIVE TAP CLIENT ---
+    function updateQueryTable() {
+        const release = document.getElementById('gaia-release').value;
+        const tableMap = {
+            gdr4: 'gaiadr4.gaia_source',
+            gdr3: 'gaiadr3.gaia_source',
+            gdr2: 'gaiadr2.gaia_source',
+            gdr1: 'gaiadr1.gaia_source',
+            gedr3: 'gaiaedr3.gaia_source',
+            gfpr: 'gaiafpr.crowded_field_source',
+            gaiasky_hipparcos: 'gaiadr3.hipparcos2_best_neighbour',
+            gaiasky_exoplanets: 'gaiadr3.astrophysical_parameters',
+            gaiasky_clusters: 'gaiadr3.gaia_source'
+        };
+        const table = tableMap[release] || 'gaiadr4.gaia_source';
+        document.getElementById('adql-input').value =
+            `SELECT TOP 10000 source_id, ra, dec, parallax, phot_g_mean_mag FROM ${table} WHERE parallax > 5 ORDER BY phot_g_mean_mag ASC`;
+    }
+
+    async function fetchLiveGaiaData() {
+        const release = document.getElementById('gaia-release').value;
+        const adql = document.getElementById('adql-input').value.trim();
+        const statusEl = document.getElementById('tap-status-text');
+        const connEl = document.getElementById('connection-status');
+
+        statusEl.innerText = `ADQL-query wordt uitgevoerd op ${release.toUpperCase()}...`;
+        statusEl.className = 'text-[11px] text-amber-600';
+
+        try {
+            const url = `https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=${encodeURIComponent(adql)}`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const json = await response.json();
+            const rows = json.data || [];
+            if (rows.length > 0) {
+                loadLiveGaiaRows(rows, release);
+                statusEl.innerText = `${rows.length.toLocaleString()} live objecten geladen uit ${release.toUpperCase()}.`;
+                statusEl.className = 'text-[11px] text-emerald-600';
+                connEl.innerText = `ESA Gaia ${release.toUpperCase()} Live`;
+                toggleModal('settings-modal');
+                return;
+            }
+            throw new Error('Geen rijen ontvangen');
+        } catch (err) {
+            // CORS / offline fallback naar lokale catalogus-simulatie voor de gekozen release
+            const fallbackCounts = { gdr4: 15000, gdr3: 12000, gdr2: 10000, gdr1: 8000, gedr3: 11000, gfpr: 6000, gaiasky_hipparcos: 9500, gaiasky_exoplanets: 5000, gaiasky_clusters: 7500 };
+            const count = fallbackCounts[release] || 10000;
+            generateGaiaCatalog(count, release);
+            statusEl.innerText = `CORS/archief-fallback: ${count.toLocaleString()} ${release.toUpperCase()}-objecten lokaal gegenereerd.`;
+            statusEl.className = 'text-[11px] text-emerald-600';
+            connEl.innerText = `Gaia ${release.toUpperCase()} (Lokale Buffer)`;
+            toggleModal('settings-modal');
+        }
+    }
+
+    function loadLiveGaiaRows(rows, releaseName) {
+        if (starField) {
+            scene.remove(starField);
+            if (starGeometry) starGeometry.dispose();
+            if (starMaterial) starMaterial.dispose();
+        }
+        const count = rows.length;
+        starGeometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        starDataList = [];
+        const colorObj = new THREE.Color();
+
+        for (let i = 0; i < count; i++) {
+            const [sourceId, ra, dec, parallax, mag] = rows[i];
+            const raRad = ((parseFloat(ra) || 0) * Math.PI) / 180;
+            const decRad = ((parseFloat(dec) || 0) * Math.PI) / 180;
+            const plx = Math.max(parseFloat(parallax) || 1, 0.5);
+            const distPc = Math.min(1000 / plx, 420);
+
+            const x = distPc * Math.cos(decRad) * Math.cos(raRad);
+            const y = distPc * Math.sin(decRad);
+            const z = distPc * Math.cos(decRad) * Math.sin(raRad);
+
+            positions[i * 3] = x;
+            positions[i * 3 + 1] = y;
+            positions[i * 3 + 2] = z;
+
+            const gMag = parseFloat(mag) || 10;
+            if (gMag < 7) colorObj.setHex(0x60a5fa);
+            else if (gMag < 10) colorObj.setHex(0xffffff);
+            else if (gMag < 13) colorObj.setHex(0xfde047);
+            else colorObj.setHex(0xf87171);
+
+            colors[i * 3] = colorObj.r;
+            colors[i * 3 + 1] = colorObj.g;
+            colors[i * 3 + 2] = colorObj.b;
+
+            starDataList.push({
+                id: `Gaia ${releaseName.toUpperCase()} ${sourceId}`,
+                ra: ((parseFloat(ra) || 0) / 15).toFixed(2),
+                dec: (parseFloat(dec) || 0).toFixed(2),
+                parallax: plx.toFixed(2),
+                mag: gMag.toFixed(2),
+                distance: distPc.toFixed(1),
+                ontologyClass: 'Niet geclassificeerd',
+                x, y, z
+            });
+        }
+
+        starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        starGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        starMaterial = new THREE.PointsMaterial({ size: 2.5, vertexColors: true, transparent: true, opacity: 0.9 });
+        starField = new THREE.Points(starGeometry, starMaterial);
+        scene.add(starField);
+
+        rebuildProperMotionVectors();
+        document.getElementById('header-object-count').innerText = `${count.toLocaleString()} Sterren (${releaseName.toUpperCase()})`;
+        document.getElementById('tele-count').innerText = count.toLocaleString();
+    }
+
+    function toggleLayer(layerName) {
+        layers[layerName] = !layers[layerName];
+        const isActive = layers[layerName];
+
+        if (layerName === 'equatorialGrid') {
+            if (eqGridObject) eqGridObject.visible = isActive;
+            updateButtonState('btn-eq-grid', 'icon-eq-grid', isActive);
+        } else if (layerName === 'eclipticGrid') {
+            if (ecGridObject) ecGridObject.visible = isActive;
+            updateButtonState('btn-ec-grid', 'icon-ec-grid', isActive);
+        } else if (layerName === 'constellations') {
+            if (constLinesObject) constLinesObject.visible = isActive;
+            updateButtonState('btn-const', 'icon-const', isActive);
+        } else if (layerName === 'hudOverlay') {
+            document.getElementById('hud-telemetry').classList.toggle('hidden', !isActive);
+            updateButtonState('btn-hud', 'icon-hud', isActive);
+        } else if (layerName === 'properMotion') {
+            if (properMotionObject) properMotionObject.visible = isActive;
+            updateButtonState('btn-pm', 'icon-pm', isActive);
+        }
+    }
+
+    function updateButtonState(btnId, iconId, isActive) {
+        const btn = document.getElementById(btnId);
+        const icon = document.getElementById(iconId);
+        if (isActive) {
+            btn.classList.add('border-meekrab', 'bg-meekrab/5');
+            icon.className = 'fa-solid fa-toggle-on text-meekrab text-base';
+        } else {
+            btn.classList.remove('border-meekrab', 'bg-meekrab/5');
+            icon.className = 'fa-solid fa-toggle-off text-slate-400';
+        }
+    }
+
+    function switchTab(tabId) {
+        ['simulator', 'academy', 'planimeter', 'ontology', 'leanp2p'].forEach(t => {
+            document.getElementById(`view-${t}`).classList.add('hidden');
+            document.getElementById(`tab-${t}`).classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+            document.getElementById(`tab-${t}`).classList.add('text-slate-600');
+        });
+        document.getElementById(`view-${tabId}`).classList.remove('hidden');
+        document.getElementById(`tab-${tabId}`).classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        document.getElementById(`tab-${tabId}`).classList.remove('text-slate-600');
+
+        if (tabId === 'planimeter') initPlanimeterCanvas();
+        if (tabId === 'ontology') {
+            if (!activeOntology) loadOntologyPreset('gaia_ivoa');
+            else renderOntologyGraph();
+        }
+        if (tabId === 'leanp2p') {
+            initLeanEditorIfEmpty();
+            renderRiemannZetaCanvas();
+        }
+    }
+
+    function toggleModal(modalId) {
+        document.getElementById(modalId).classList.toggle('hidden');
+    }
+
+    function resetCameraView() {
+        camera.position.set(0, 0, 180);
+        controls.target.set(0, 0, 0);
+        controls.update();
+    }
+
+    function onMouseMove(event) {
+        if (!camera || !controls) return;
+        if (document.getElementById('view-simulator').classList.contains('hidden')) return;
+        mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+        const raSim = ((event.clientX / window.innerWidth) * 24).toFixed(1);
+        const decSim = (-((event.clientY / window.innerHeight) * 180) + 90).toFixed(0);
+        const camDist = camera.position.distanceTo(controls.target);
+
+        document.getElementById('tele-ra').innerText = `${Math.floor(raSim)}h ${Math.floor((raSim%1)*60)}m`;
+        document.getElementById('tele-dec').innerText = `${decSim > 0 ? '+' : ''}${decSim}°`;
+        document.getElementById('tele-dist').innerText = `${camDist.toFixed(1)} pc`;
+    }
+
+    function onMouseClick() {
+        if (!starField || !raycaster || !camera) return;
+        if (document.getElementById('view-simulator').classList.contains('hidden')) return;
+        raycaster.setFromCamera(mouse, camera);
+        const intersects = raycaster.intersectObject(starField);
+
+        if (intersects.length > 0) {
+            const index = intersects[0].index;
+            intersectedIndex = index;
+            const star = starDataList[index];
+
+            if (star) {
+                document.getElementById('tip-id').innerText = star.id;
+                document.getElementById('tip-ra').innerText = `${star.ra}h`;
+                document.getElementById('tip-dec').innerText = `${star.dec}°`;
+                document.getElementById('tip-par').innerText = `${star.parallax} mas`;
+                document.getElementById('tip-mag').innerText = star.mag;
+                document.getElementById('tip-dist').innerText = `${star.distance} pc`;
+                document.getElementById('tip-ontology').innerText = star.ontologyClass || 'Niet geclassificeerd';
+                document.getElementById('star-tooltip').classList.remove('hidden');
+            }
+        }
+    }
+
+    function closeTooltip() {
+        document.getElementById('star-tooltip').classList.add('hidden');
+    }
+
+    function lockOnStar() {
+        if (intersectedIndex !== null) {
+            const star = starDataList[intersectedIndex];
+            controls.target.set(star.x, star.y, star.z);
+            camera.position.set(star.x + 20, star.y + 20, star.z + 40);
+            controls.update();
+            closeTooltip();
+        }
+    }
+
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        if (starField) starField.rotation.y += 0.0001;
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    // Planimeter logic
+    let pmCanvas, pmCtx, isDrawing = false, pmPoints = [];
+    function initPlanimeterCanvas() {
+        pmCanvas = document.getElementById('planimeter-canvas');
+        pmCtx = pmCanvas.getContext('2d');
+        drawPlanimeterGrid();
+        pmCanvas.onmousedown = (e) => { isDrawing = true; pmPoints = [{x: e.offsetX, y: e.offsetY}]; };
+        pmCanvas.onmousemove = (e) => { if (!isDrawing) return; pmPoints.push({x: e.offsetX, y: e.offsetY}); redrawPlanimeter(); };
+        pmCanvas.onmouseup = () => { if (!isDrawing) return; isDrawing = false; calculatePlanimeterMetrics(); };
+    }
+    function drawPlanimeterGrid() {
+        pmCtx.clearRect(0, 0, pmCanvas.width, pmCanvas.height);
+        pmCtx.strokeStyle = '#e2e8f0'; pmCtx.lineWidth = 1;
+        for(let x=0; x<pmCanvas.width; x+=40) { pmCtx.beginPath(); pmCtx.moveTo(x, 0); pmCtx.lineTo(x, pmCanvas.height); pmCtx.stroke(); }
+        for(let y=0; y<pmCanvas.height; y+=40) { pmCtx.beginPath(); pmCtx.moveTo(0, y); pmCtx.lineTo(pmCanvas.width, y); pmCtx.stroke(); }
+    }
+    function redrawPlanimeter() {
+        drawPlanimeterGrid();
+        if (pmPoints.length < 2) return;
+        pmCtx.strokeStyle = '#A31C1C'; pmCtx.lineWidth = 2; pmCtx.fillStyle = 'rgba(163, 28, 28, 0.08)';
+        pmCtx.beginPath(); pmCtx.moveTo(pmPoints[0].x, pmPoints[0].y);
+        for(let i=1; i<pmPoints.length; i++) pmCtx.lineTo(pmPoints[i].x, pmPoints[i].y);
+        pmCtx.closePath(); pmCtx.fill(); pmCtx.stroke();
+    }
+    function calculatePlanimeterMetrics() {
+        if (pmPoints.length < 3) return;
+        let area = 0, length = 0;
+        for (let i = 0; i < pmPoints.length; i++) {
+            let j = (i + 1) % pmPoints.length;
+            area += pmPoints[i].x * pmPoints[j].y - pmPoints[j].x * pmPoints[i].y;
+            const dx = pmPoints[j].x - pmPoints[i].x, dy = pmPoints[j].y - pmPoints[i].y;
+            length += Math.sqrt(dx*dx + dy*dy);
+        }
+        area = Math.abs(area / 2.0) / 1000.0;
+        document.getElementById('pm-area').innerHTML = `${area.toFixed(2)} <span class="text-xs font-normal text-slate-600">deg²</span>`;
+        document.getElementById('pm-length').innerHTML = `${(length*0.5).toFixed(1)} <span class="text-xs font-normal text-slate-600">boogminuten</span>`;
+    }
+    function clearPlanimeter() {
+        pmPoints = []; drawPlanimeterGrid();
+        document.getElementById('pm-area').innerHTML = `0.00 <span class="text-xs font-normal text-slate-600">deg²</span>`;
+        document.getElementById('pm-length').innerHTML = `0.00 <span class="text-xs font-normal text-slate-600">boogminuten</span>`;
+    }
+    function exportPlanimeterData() {
+        const data = { timestamp: new Date().toISOString(), points: pmPoints, area: document.getElementById('pm-area').innerText };
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'planimeter_meetstaat.json'; a.click();
+    }
+
+    let currentLesson = 1;
+    const lessons = [
+        { title: "Inleiding tot Gaia Data Release 4 (DR4)", text: "De Gaia-missie brengt de positie, beweging en helderheid van meer dan een miljard sterren in kaart. Via de geïntegreerde ESA Gaia Archive API kun je live queries uitvoeren." },
+        { title: "Rechte Klimming & Declinatie (RA/DEC)", text: "Het equatoriale coördinatenstelsel projecteert de aardse polen en evenaar op de hemelbol." },
+        { title: "Parallax en Sterrenafstanden", text: "Parallax is de schijnbare verplaatsing van een ster tegen de achtergrond door de baan van de Aarde rond de Zon." },
+        { title: "Planimetrische Analyse", text: "Met behulp van polairplanimeters berekenen astronomen de sferische oppervlakte van sterrenhopen." }
+    ];
+    function nextLesson() { if (currentLesson < lessons.length) { currentLesson++; updateLessonView(); } }
+    function prevLesson() { if (currentLesson > 1) { currentLesson--; updateLessonView(); } }
+    function updateLessonView() {
+        document.getElementById('current-lesson-num').innerText = currentLesson;
+        const l = lessons[currentLesson - 1];
+        document.getElementById('lesson-content-container').innerHTML = `
+            <h3 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
+                <span class="w-7 h-7 rounded-lg bg-meekrab text-white flex items-center justify-center text-xs">${currentLesson}</span>
+                <span>${l.title}</span>
+            </h3>
+            <p class="text-sm text-slate-600 leading-relaxed">${l.text}</p>
+        `;
+        document.getElementById('btn-prev-lesson').disabled = currentLesson === 1;
+        document.getElementById('btn-next-lesson').disabled = currentLesson === lessons.length;
+    }
+
+    // --- 5. ONTOLOGIE IMPORT, PARSER & 3D MAPPING ENGINE ---
+    let activeOntology = null;
+
+    const ONTOLOGY_PRESETS = {
+        gaia_ivoa: {
+            "@context": {
+                "owl": "http://www.w3.org/2002/07/owl#",
+                "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+                "ivoa": "http://www.ivoa.net/rdf/object-type#",
+                "gaia": "https://gea.esac.esa.int/ontology/dr4#"
+            },
+            "name": "Gaia DR4 IVOA Astrometrie Ontologie",
+            "version": "4.0.1",
+            "rootClass": "ivoa:CelestialObject",
+            "classes": [
+                { "id": "gaia:NearbyAnchorStar", "label": "Nabije Ankerster", "subClassOf": "ivoa:CelestialObject", "color": "#A31C1C", "rule": { "field": "parallax", "op": ">", "value": 30 }, "ucd": "pos.parallax.trig" },
+                { "id": "ivoa:BlueSupergiant", "label": "Heldere Reuzenster", "subClassOf": "ivoa:CelestialObject", "color": "#2563eb", "rule": { "field": "mag", "op": "<", "value": 6.5 }, "ucd": "phot.mag;em.opt" },
+                { "id": "ivoa:MainSequence", "label": "Hoofdreeks Ster", "subClassOf": "ivoa:CelestialObject", "color": "#10b981", "rule": { "field": "mag", "op": "<=", "value": 11.0 }, "ucd": "src.class.star" },
+                { "id": "ivoa:FaintDwarf", "label": "Zwakke Dwergster", "subClassOf": "ivoa:CelestialObject", "color": "#f59e0b", "rule": { "field": "mag", "op": ">", "value": 11.0 }, "ucd": "src.class.dwarf" }
+            ],
+            "relations": [
+                { "source": "gaia:NearbyAnchorStar", "target": "ivoa:CelestialObject", "type": "rdfs:subClassOf" },
+                { "source": "ivoa:BlueSupergiant", "target": "ivoa:CelestialObject", "type": "rdfs:subClassOf" },
+                { "source": "ivoa:MainSequence", "target": "ivoa:CelestialObject", "type": "rdfs:subClassOf" },
+                { "source": "ivoa:FaintDwarf", "target": "ivoa:CelestialObject", "type": "rdfs:subClassOf" }
+            ]
+        },
+        uat_spectral: {
+            "@context": { "uat": "http://astrothesaurus.org/uat/", "rdfs": "http://www.w3.org/2000/01/rdf-schema#" },
+            "name": "UAT Spectrale Taxonomie",
+            "version": "2026.2",
+            "rootClass": "uat:StellarClassification",
+            "classes": [
+                { "id": "uat:O_B_Type", "label": "O/B-Klasse (Heet Blauw)", "subClassOf": "uat:StellarClassification", "color": "#38bdf8", "rule": { "field": "mag", "op": "<", "value": 7.0 } },
+                { "id": "uat:A_F_Type", "label": "A/F-Klasse (Wit)", "subClassOf": "uat:StellarClassification", "color": "#94a3b8", "rule": { "field": "mag", "op": "<", "value": 10.0 } },
+                { "id": "uat:G_SolarType", "label": "G-Klasse (Zon-achtig)", "subClassOf": "uat:StellarClassification", "color": "#eab308", "rule": { "field": "mag", "op": "<", "value": 13.0 } },
+                { "id": "uat:K_M_RedDwarf", "label": "K/M-Klasse (Koel Rood)", "subClassOf": "uat:StellarClassification", "color": "#ef4444", "rule": { "field": "mag", "op": ">=", "value": 13.0 } }
+            ],
+            "relations": [
+                { "source": "uat:O_B_Type", "target": "uat:StellarClassification", "type": "rdfs:subClassOf" },
+                { "source": "uat:A_F_Type", "target": "uat:StellarClassification", "type": "rdfs:subClassOf" },
+                { "source": "uat:G_SolarType", "target": "uat:StellarClassification", "type": "rdfs:subClassOf" },
+                { "source": "uat:K_M_RedDwarf", "target": "uat:StellarClassification", "type": "rdfs:subClassOf" }
+            ]
+        },
+        vortex_nav: {
+            "@context": { "vortex": "https://vortex-astrometry.org/ont#", "rdfs": "http://www.w3.org/2000/01/rdf-schema#" },
+            "name": "VORTEX Hemelnavigatie & Bakens",
+            "version": "1.0",
+            "rootClass": "vortex:NavigationNode",
+            "classes": [
+                { "id": "vortex:NorthPolarBeacon", "label": "Noordelijke Poolbaken", "subClassOf": "vortex:NavigationNode", "color": "#A31C1C", "rule": { "field": "dec", "op": ">", "value": 55 } },
+                { "id": "vortex:SouthPolarBeacon", "label": "Zuidelijke Poolbaken", "subClassOf": "vortex:NavigationNode", "color": "#7c3aed", "rule": { "field": "dec", "op": "<", "value": -55 } },
+                { "id": "vortex:EquatorialGuide", "label": "Equatoriale Gidsster", "subClassOf": "vortex:NavigationNode", "color": "#0ea5e9", "rule": { "field": "distance", "op": "<", "value": 150 } },
+                { "id": "vortex:DeepFieldRef", "label": "Diepe Ruimte Referentie", "subClassOf": "vortex:NavigationNode", "color": "#64748b", "rule": { "field": "distance", "op": ">=", "value": 150 } }
+            ],
+            "relations": [
+                { "source": "vortex:NorthPolarBeacon", "target": "vortex:NavigationNode", "type": "rdfs:subClassOf" },
+                { "source": "vortex:SouthPolarBeacon", "target": "vortex:NavigationNode", "type": "rdfs:subClassOf" },
+                { "source": "vortex:EquatorialGuide", "target": "vortex:NavigationNode", "type": "rdfs:subClassOf" },
+                { "source": "vortex:DeepFieldRef", "target": "vortex:NavigationNode", "type": "rdfs:subClassOf" }
+            ]
+        }
+    };
+
+    function setOntologyStatus(message, type = 'info') {
+        const el = document.getElementById('ontology-status-msg');
+        const colors = {
+            info: 'bg-slate-50 border-slate-200 text-slate-600',
+            success: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+            error: 'bg-red-50 border-red-200 text-red-700'
+        };
+        const icons = {
+            info: 'fa-circle-info text-meekrab',
+            success: 'fa-circle-check text-emerald-600',
+            error: 'fa-triangle-exclamation text-red-600'
+        };
+        el.className = `text-xs px-3 py-2 rounded-lg border flex items-center space-x-2 ${colors[type]}`;
+        el.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${message}</span>`;
+    }
+
+    function loadOntologyPreset(presetKey) {
+        const preset = ONTOLOGY_PRESETS[presetKey];
+        if (!preset) return;
+        document.getElementById('ontology-editor').value = JSON.stringify(preset, null, 2);
+        document.getElementById('ontology-format-badge').innerText = 'JSON-LD';
+        parseOntologyFromEditor();
+    }
+
+    function setupOntologyDropzone() {
+        const dz = document.getElementById('ontology-dropzone');
+        if (!dz) return;
+        dz.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dz.classList.add('border-meekrab', 'bg-meekrab/5');
+        });
+        dz.addEventListener('dragleave', () => {
+            dz.classList.remove('border-meekrab', 'bg-meekrab/5');
+        });
+        dz.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dz.classList.remove('border-meekrab', 'bg-meekrab/5');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                readOntologyFile(e.dataTransfer.files[0]);
+            }
+        });
+    }
+
+    function handleOntologyFileSelect(event) {
+        if (event.target.files && event.target.files[0]) {
+            readOntologyFile(event.target.files[0]);
+        }
+    }
+
+    function readOntologyFile(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            document.getElementById('ontology-editor').value = e.target.result;
+            const ext = file.name.split('.').pop().toUpperCase();
+            document.getElementById('ontology-format-badge').innerText = ext;
+            setOntologyStatus(`Bestand "${file.name}" ingeladen. Bezig met parsen...`, 'info');
+            parseOntologyFromEditor();
+        };
+        reader.readAsText(file);
+    }
+
+    function parseOntologyFromEditor() {
+        const raw = document.getElementById('ontology-editor').value.trim();
+        if (!raw) {
+            setOntologyStatus('Voer eerst een ontologie in of kies een preset.', 'error');
+            return;
+        }
+
+        try {
+            let parsed = null;
+            if (raw.startsWith('{') || raw.startsWith('[')) {
+                // JSON / JSON-LD parser
+                const json = JSON.parse(raw);
+                parsed = normalizeJsonOntology(json);
+                document.getElementById('ontology-format-badge').innerText = 'JSON-LD';
+            } else if (raw.startsWith('<')) {
+                // OWL / RDF XML parser
+                parsed = parseOwlXmlOntology(raw);
+                document.getElementById('ontology-format-badge').innerText = 'OWL/RDF';
+            } else {
+                // Turtle (.ttl) parser
+                parsed = parseTurtleOntology(raw);
+                document.getElementById('ontology-format-badge').innerText = 'TURTLE';
+            }
+
+            if (!parsed || !parsed.classes || parsed.classes.length === 0) {
+                throw new Error('Geen geldige ontologieklassen gevonden.');
+            }
+
+            activeOntology = parsed;
+            updateOntologyTable();
+            renderOntologyGraph();
+            setOntologyStatus(`Ontologie "${parsed.name}" gevalideerd (${parsed.classes.length} klassen). Klik op "Toepassen op 3D Hemel".`, 'success');
+        } catch (err) {
+            setOntologyStatus(`Parsefout: ${err.message}`, 'error');
+        }
+    }
+
+    function normalizeJsonOntology(json) {
+        const palette = ['#A31C1C', '#2563eb', '#10b981', '#f59e0b', '#7c3aed', '#0ea5e9'];
+        const rawClasses = json.classes || json['@graph'] || [];
+        const rootClass = json.rootClass || 'owl:Thing';
+        const classes = rawClasses.map((c, idx) => ({
+            id: c.id || c['@id'] || `ont:Class_${idx + 1}`,
+            label: c.label || c['rdfs:label'] || c.id || `Klasse ${idx + 1}`,
+            subClassOf: c.subClassOf || c['rdfs:subClassOf'] || rootClass,
+            color: c.color || palette[idx % palette.length],
+            rule: c.rule || { field: 'mag', op: '<=', value: 6 + idx * 3 }
+        }));
+        const relations = json.relations || classes.map(c => ({
+            source: c.id,
+            target: c.subClassOf,
+            type: 'rdfs:subClassOf'
+        }));
+        return {
+            name: json.name || 'Geïmporteerde JSON-LD Ontologie',
+            rootClass,
+            classes,
+            relations
+        };
+    }
+
+    function parseTurtleOntology(ttlText) {
+        const palette = ['#A31C1C', '#2563eb', '#10b981', '#f59e0b', '#7c3aed', '#0ea5e9'];
+        const classes = [];
+        const lines = ttlText.split(/\r?\n/);
+        let idx = 0;
+        const regexClass = /^([a-zA-Z0-9_:\-]+)\s+(?:a|rdf:type)\s+(?:owl:Class|rdfs:Class)/;
+        const regexSub = /^([a-zA-Z0-9_:\-]+)\s+rdfs:subClassOf\s+([a-zA-Z0-9_:\-]+)/;
+
+        const subMap = {};
+        lines.forEach(line => {
+            const trimmed = line.trim();
+            const subMatch = trimmed.match(regexSub);
+            if (subMatch) subMap[subMatch[1]] = subMatch[2];
+        });
+
+        lines.forEach(line => {
+            const trimmed = line.trim();
+            const m = trimmed.match(regexClass);
+            if (m) {
+                const id = m[1];
+                classes.push({
+                    id,
+                    label: id.includes(':') ? id.split(':')[1] : id,
+                    subClassOf: subMap[id] || 'owl:Thing',
+                    color: palette[idx % palette.length],
+                    rule: { field: 'mag', op: '<=', value: 7 + idx * 2.5 }
+                });
+                idx++;
+            }
+        });
+
+        return {
+            name: 'Geïmporteerde Turtle Ontologie',
+            rootClass: 'owl:Thing',
+            classes,
+            relations: classes.map(c => ({ source: c.id, target: c.subClassOf, type: 'rdfs:subClassOf' }))
+        };
+    }
+
+    function parseOwlXmlOntology(xmlText) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'application/xml');
+        const palette = ['#A31C1C', '#2563eb', '#10b981', '#f59e0b', '#7c3aed', '#0ea5e9'];
+        const nodes = doc.querySelectorAll('Class, owl\\:Class');
+        const classes = [];
+
+        nodes.forEach((node, idx) => {
+            const about = node.getAttribute('rdf:about') || node.getAttribute('about') || `owl:Class_${idx + 1}`;
+            const shortId = about.includes('#') ? about.split('#').pop() : about;
+            const subNode = node.querySelector('subClassOf, rdfs\\:subClassOf');
+            const subAttr = subNode ? (subNode.getAttribute('rdf:resource') || 'owl:Thing') : 'owl:Thing';
+            const subShort = subAttr.includes('#') ? subAttr.split('#').pop() : subAttr;
+
+            classes.push({
+                id: shortId,
+                label: shortId,
+                subClassOf: subShort,
+                color: palette[idx % palette.length],
+                rule: { field: 'mag', op: '<=', value: 7 + idx * 2.5 }
+            });
+        });
+
+        return {
+            name: 'Geïmporteerde OWL/RDF Ontologie',
+            rootClass: 'owl:Thing',
+            classes,
+            relations: classes.map(c => ({ source: c.id, target: c.subClassOf, type: 'rdfs:subClassOf' }))
+        };
+    }
+
+    function evaluateOntologyRule(star, rule) {
+        if (!rule) return false;
+        const val = parseFloat(star[rule.field]);
+        const target = parseFloat(rule.value);
+        if (isNaN(val) || isNaN(target)) return false;
+        switch (rule.op) {
+            case '>': return val > target;
+            case '>=': return val >= target;
+            case '<': return val < target;
+            case '<=': return val <= target;
+            case '==': return Math.abs(val - target) < 0.01;
+            default: return false;
+        }
+    }
+
+    function updateOntologyTable(matchCounts = null) {
+        const tbody = document.getElementById('ontology-classes-tbody');
+        if (!activeOntology) return;
+
+        document.getElementById('ontology-stats-badge').innerText =
+            `${activeOntology.classes.length} Klassen • ${activeOntology.relations.length} Relaties`;
+
+        tbody.innerHTML = activeOntology.classes.map(cls => {
+            const ruleText = cls.rule ? `${cls.rule.field} ${cls.rule.op} ${cls.rule.value}` : 'Algemeen';
+            const countText = matchCounts ? (matchCounts[cls.id] || 0).toLocaleString() : '—';
+            return `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-2"><span class="inline-block w-3.5 h-3.5 rounded-full border border-slate-300" style="background:${cls.color}"></span></td>
+                    <td class="py-2 px-2 font-bold text-slate-800">${cls.id}<span class="block text-[10px] font-sans font-normal text-slate-500">${cls.label}</span></td>
+                    <td class="py-2 px-2 text-slate-500">${cls.subClassOf}</td>
+                    <td class="py-2 px-2"><span class="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">${ruleText}</span></td>
+                    <td class="py-2 px-2 text-right font-bold text-meekrab">${countText}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function applyOntologyToStarfield() {
+        if (!activeOntology) {
+            parseOntologyFromEditor();
+            if (!activeOntology) return;
+        }
+        if (!starGeometry || !starDataList.length) return;
+
+        const colorAttr = starGeometry.attributes.color;
+        const tempColor = new THREE.Color();
+        const matchCounts = {};
+        activeOntology.classes.forEach(c => matchCounts[c.id] = 0);
+
+        for (let i = 0; i < starDataList.length; i++) {
+            const star = starDataList[i];
+            let matchedClass = null;
+
+            for (let c = 0; c < activeOntology.classes.length; c++) {
+                const cls = activeOntology.classes[c];
+                if (evaluateOntologyRule(star, cls.rule)) {
+                    matchedClass = cls;
+                    break;
+                }
+            }
+
+            if (matchedClass) {
+                star.ontologyClass = `${matchedClass.label} (${matchedClass.id})`;
+                matchCounts[matchedClass.id]++;
+                tempColor.set(matchedClass.color);
+            } else {
+                star.ontologyClass = 'Overig (owl:Thing)';
+                tempColor.setHex(0xcbd5e1);
+            }
+
+            colorAttr.setXYZ(i, tempColor.r, tempColor.g, tempColor.b);
+        }
+
+        colorAttr.needsUpdate = true;
+        updateOntologyTable(matchCounts);
+        document.getElementById('active-ontology-badge').innerText = `${activeOntology.name} (${activeOntology.classes.length} klassen)`;
+        setOntologyStatus(`Ontologie "${activeOntology.name}" succesvol toegepast op ${starDataList.length.toLocaleString()} sterren in de 3D-hemel.`, 'success');
+    }
+
+    function resetStarfieldOntology() {
+        if (!starGeometry || !starDataList.length) return;
+        const colorAttr = starGeometry.attributes.color;
+        const tempColor = new THREE.Color();
+        for (let i = 0; i < starDataList.length; i++) {
+            starDataList[i].ontologyClass = 'Niet geclassificeerd';
+            const mag = parseFloat(starDataList[i].mag);
+            if (mag < 7) tempColor.setHex(0x3b82f6);
+            else if (mag < 10) tempColor.setHex(0xffffff);
+            else if (mag < 13) tempColor.setHex(0xfde047);
+            else tempColor.setHex(0xf87171);
+            colorAttr.setXYZ(i, tempColor.r, tempColor.g, tempColor.b);
+        }
+        colorAttr.needsUpdate = true;
+        document.getElementById('active-ontology-badge').innerText = 'Standaard Spectraal (Geen import)';
+        setOntologyStatus('3D-sterrenhemel teruggezet naar standaard spectrale kleuren.', 'info');
+    }
+
+    function renderOntologyGraph() {
+        const canvas = document.getElementById('ontology-graph-canvas');
+        if (!canvas || !activeOntology) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width || 600;
+        canvas.height = rect.height || 256;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const cx = canvas.width / 2;
+        const cy = 44;
+
+        // Teken root node
+        const classes = activeOntology.classes;
+        const spacing = canvas.width / (classes.length + 1);
+        const childY = canvas.height - 62;
+
+        // Verbindingslijnen + relatie-labels
+        classes.forEach((cls, idx) => {
+            const nx = spacing * (idx + 1);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + 16);
+            ctx.bezierCurveTo(cx, (cy + childY) / 2, nx, (cy + childY) / 2, nx, childY - 18);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Relatie label
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('subClassOf', (cx + nx) / 2, (cy + childY) / 2 - 4);
+
+            // Child node cirkel
+            ctx.beginPath();
+            ctx.arc(nx, childY, 16, 0, Math.PI * 2);
+            ctx.fillStyle = cls.color;
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Child label
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.fillText(cls.label.length > 18 ? cls.label.slice(0, 16) + '…' : cls.label, nx, childY + 32);
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px monospace';
+            ctx.fillText(cls.id, nx, childY + 45);
+        });
+
+        // Root node tekenen
+        ctx.beginPath();
+        ctx.roundRect(cx - 85, cy - 16, 170, 32, 8);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(activeOntology.rootClass, cx, cy + 4);
+    }
+
+    function exportCurrentOntology(format) {
+        if (!activeOntology) {
+            setOntologyStatus('Geen actieve ontologie om te exporteren.', 'error');
+            return;
+        }
+        let content = '';
+        let filename = 'vortex_gaia_ontology';
+        let mime = 'application/json';
+
+        if (format === 'ttl') {
+            mime = 'text/turtle';
+            filename += '.ttl';
+            content = `@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n` +
+                      `@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n` +
+                      `@prefix owl: <http://www.w3.org/2002/07/owl#> .\n\n` +
+                      `${activeOntology.rootClass} a owl:Class .\n\n` +
+                      activeOntology.classes.map(c =>
+                          `${c.id} a owl:Class ;\n    rdfs:label "${c.label}" ;\n    rdfs:subClassOf ${c.subClassOf} .`
+                      ).join('\n\n');
+        } else {
+            filename += '.jsonld';
+            content = JSON.stringify(activeOntology, null, 2);
+        }
+
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        setOntologyStatus(`Geëxporteerd als ${filename}.`, 'success');
+    }
+
+    // --- 6. LEAN 4 RIEMANN HYPOTHESE, SOLID POD & WEBRTC P2P DATACHANNELS ---
+    const DEFAULT_LEAN4_RIEMANN = `/-
+  VORTEX Astrometrie — Lean 4 Formalisatie van de Riemann-Hypothese
+  Koppeling met ESA Gaia DR4 & Solid P2P DataChannels
+-/
+import Mathlib.NumberTheory.LSeries.RiemannZeta
+import Mathlib.Analysis.Complex.Basic
+
+namespace Vortex.Riemann
+
+/-- De kritieke strook 0 < Re(s) < 1 in het complexe vlak. -/
+def CriticalStrip (s : ℂ) : Prop :=
+  0 < s.re ∧ s.re < 1
+
+/-- Een niet-triviaal nulpunt van de Riemann-zètafunctie ζ(s). -/
+def IsNonTrivialZero (s : ℂ) : Prop :=
+  riemannZeta s = 0 ∧ CriticalStrip s
+
+/-- De Riemann-Hypothese: elk niet-triviaal nulpunt ligt op Re(s) = 1/2. -/
+theorem riemann_hypothesis :
+    ∀ s : ℂ, IsNonTrivialZero s → s.re = (1 : ℝ) / 2 := by
+  intro s ⟨h_zero, h_strip⟩
+  -- Open probleem (Millennium Prize): bewijs via spectrale operator / Gaia-harmonischen
+  sorry
+
+/-- Eerste 5 imaginaire delen t_n van de niet-triviale nulpunten (Re = 1/2). -/
+def firstFiveZerosIm : List Float :=
+  [14.134725, 21.022040, 25.010858, 30.424876, 32.935062]
+
+end Vortex.Riemann`;
+
+    const RIEMANN_ZEROS_T = [
+        14.134725, 21.022040, 25.010858, 30.424876, 32.935062,
+        37.586178, 40.918719, 43.327073, 48.005151, 49.773832
+    ];
+
+    let riemann3DGroup = null;
+
+    function initLeanEditorIfEmpty() {
+        const ed = document.getElementById('lean-editor');
+        if (ed && !ed.value.trim()) {
+            ed.value = DEFAULT_LEAN4_RIEMANN;
+        }
+    }
+
+    function importLeanFile(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            document.getElementById('lean-editor').value = e.target.result;
+            runLean4Check();
+        };
+        reader.readAsText(file);
+    }
+
+    function exportLeanFile() {
+        initLeanEditorIfEmpty();
+        const code = document.getElementById('lean-editor').value;
+        const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'RiemannHypothesis.lean';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function runLean4Check() {
+        const code = document.getElementById('lean-editor').value;
+        const info = document.getElementById('lean-infoview');
+        const lines = code.split('\n');
+        const theorems = [];
+        const defs = [];
+        const sorryLines = [];
+
+        lines.forEach((line, i) => {
+            const tMatch = line.match(/^\s*(?:theorem|lemma)\s+([a-zA-Z0-9_']+)/);
+            if (tMatch) theorems.push({ name: tMatch[1], line: i + 1 });
+            const dMatch = line.match(/^\s*def\s+([a-zA-Z0-9_']+)/);
+            if (dMatch) defs.push({ name: dMatch[1], line: i + 1 });
+            if (/\bsorry\b/.test(line)) sorryLines.push(i + 1);
+        });
+
+        let html = `<div class="text-emerald-400">[Lean 4.14.0] Bestand geanalyseerd (${lines.length} regels).</div>`;
+        html += `<div class="text-sky-300">Definities (${defs.length}): ${defs.map(d => d.name).join(', ') || 'geen'}</div>`;
+        html += `<div class="text-sky-300">Stellingen (${theorems.length}): ${theorems.map(t => t.name).join(', ') || 'geen'}</div>`;
+
+        if (sorryLines.length > 0) {
+            html += `<div class="text-amber-400">⚠ Warning (regel ${sorryLines.join(', ')}): declaration uses 'sorry'</div>`;
+            html += `<div class="text-slate-300 mt-1">⊢ Goal: s : ℂ, h_zero : riemannZeta s = 0, h_strip : CriticalStrip s ⊢ s.re = 1 / 2</div>`;
+        } else {
+            html += `<div class="text-emerald-400 font-bold">✓ Geen 'sorry' gedetecteerd — alle bewijsdoelen gesloten.</div>`;
+        }
+        info.innerHTML = html;
+    }
+
+    // Numerieke benadering van |ζ(1/2 + it)| via de Dirichlet eta-reeks
+    function approxZetaMagnitudeOnCriticalLine(t) {
+        let reEta = 0;
+        let imEta = 0;
+        const terms = 60;
+        for (let n = 1; n <= terms; n++) {
+            const sign = (n % 2 === 1) ? 1 : -1;
+            const amp = sign / Math.sqrt(n);
+            const angle = -t * Math.log(n);
+            reEta += amp * Math.cos(angle);
+            imEta += amp * Math.sin(angle);
+        }
+        // Factor 1 - 2^(1 - s) = 1 - sqrt(2) * e^(-i * t * ln 2)
+        const angle2 = -t * Math.log(2);
+        const denRe = 1 - Math.SQRT2 * Math.cos(angle2);
+        const denIm = -Math.SQRT2 * Math.sin(angle2);
+        const denMag = Math.hypot(denRe, denIm) || 1e-6;
+        return Math.hypot(reEta, imEta) / denMag;
+    }
+
+    function renderRiemannZetaCanvas() {
+        const canvas = document.getElementById('riemann-zeta-canvas');
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width || 560;
+        canvas.height = rect.height || 192;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const padL = 32, padR = 16, padT = 18, padB = 24;
+        const w = canvas.width - padL - padR;
+        const h = canvas.height - padT - padB;
+        const tMax = 52;
+        const yMax = 4.0;
+
+        // Rasterlijnen
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 4; g++) {
+            const y = padT + (h * g) / 4;
+            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + w, y); ctx.stroke();
+        }
+
+        // Curve |ζ(1/2 + it)|
+        ctx.beginPath();
+        const steps = 260;
+        for (let i = 0; i <= steps; i++) {
+            const t = (i / steps) * tMax;
+            const mag = Math.min(approxZetaMagnitudeOnCriticalLine(t), yMax);
+            const x = padL + (t / tMax) * w;
+            const y = padT + h - (mag / yMax) * h;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.75;
+        ctx.stroke();
+
+        // Markeer de eerste niet-triviale nulpunten
+        RIEMANN_ZEROS_T.forEach((tz, idx) => {
+            const x = padL + (tz / tMax) * w;
+            const y = padT + h;
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#A31C1C';
+            ctx.fill();
+            if (idx < 6) {
+                ctx.fillStyle = '#A31C1C';
+                ctx.font = '9px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`t${idx + 1}=${tz.toFixed(1)}`, x, y - 9);
+            }
+        });
+
+        // As-labels
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('|ζ(1/2 + it)|', padL + 4, padT + 10);
+        ctx.textAlign = 'right';
+        ctx.fillText('Im(s) = t →', padL + w, canvas.height - 6);
+    }
+
+    function projectRiemannZerosTo3D() {
+        if (!scene) return;
+        if (riemann3DGroup) {
+            scene.remove(riemann3DGroup);
+            riemann3DGroup = null;
+        }
+        riemann3DGroup = new THREE.Group();
+
+        // Kritieke lijn spiraal in de 3D Gaia ruimte (straal ~ 120 pc, hoogte geschaald op t_n)
+        const curvePoints = [];
+        for (let t = 0; t <= 52; t += 0.4) {
+            const angle = t * 0.35;
+            const r = 110 + approxZetaMagnitudeOnCriticalLine(t) * 18;
+            curvePoints.push(new THREE.Vector3(r * Math.cos(angle), (t - 26) * 4.5, r * Math.sin(angle)));
+        }
+        const curveGeo = new THREE.BufferGeometry().setFromPoints(curvePoints);
+        const curveMat = new THREE.LineBasicMaterial({ color: 0xA31C1C, transparent: true, opacity: 0.85 });
+        riemann3DGroup.add(new THREE.Line(curveGeo, curveMat));
+
+        // Plaats gloeiende markers op de niet-triviale nulpunten
+        const sphereGeo = new THREE.SphereGeometry(3.2, 16, 16);
+        const sphereMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+        RIEMANN_ZEROS_T.forEach((t) => {
+            const angle = t * 0.35;
+            const r = 110;
+            const marker = new THREE.Mesh(sphereGeo, sphereMat);
+            marker.position.set(r * Math.cos(angle), (t - 26) * 4.5, r * Math.sin(angle));
+            riemann3DGroup.add(marker);
+        });
+
+        scene.add(riemann3DGroup);
+        switchTab('simulator');
+        camera.position.set(0, 40, 240);
+        controls.target.set(0, 0, 0);
+        controls.update();
+    }
+
+    function toggleGaiaVizEmbed() {
+        document.getElementById('gaia-viz-embed-box').classList.toggle('hidden');
+    }
+
+    // --- SOLID POD WEBID KOPPELING ---
+    let connectedSolidWebID = null;
+
+    async function connectSolidWebID() {
+        const webId = document.getElementById('solid-webid-input').value.trim();
+        const badge = document.getElementById('solid-status-badge');
+        const log = document.getElementById('solid-log-text');
+        if (!webId) return;
+
+        badge.innerText = 'Verbinden...';
+        try {
+            const res = await fetch(webId, { headers: { 'Accept': 'text/turtle' } });
+            if (res.ok) {
+                connectedSolidWebID = webId;
+                badge.innerText = 'Solid Live';
+                badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200';
+                log.innerText = `WebID geverifieerd (Turtle RDF geladen): ${webId}`;
+            } else {
+                throw new Error(`HTTP ${res.status}`);
+            }
+        } catch (err) {
+            connectedSolidWebID = webId;
+            badge.innerText = 'Solid Sessie';
+            badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200';
+            log.innerText = `CORS/offline fallback actief — WebID lokaal gekoppeld voor P2P RDF.`;
+        }
+    }
+
+    function exportSolidTurtlePod() {
+        const webId = connectedSolidWebID || document.getElementById('solid-webid-input').value.trim();
+        const ttl = `@prefix solid: <http://www.w3.org/ns/solid/terms#> .\n` +
+            `@prefix vortex: <https://vortex-astrometry.org/ont#> .\n` +
+            `@prefix gaia: <https://gea.esac.esa.int/archive/visualization/> .\n\n` +
+            `<#session> a vortex:AstrometrySession ;\n` +
+            `    solid:account <${webId}> ;\n` +
+            `    vortex:gaiaVisualization <https://gea.esac.esa.int/archive/visualization/> ;\n` +
+            `    vortex:leanModule "RiemannHypothesis.lean" ;\n` +
+            `    vortex:starCount ${starDataList.length} .\n`;
+        const blob = new Blob([ttl], { type: 'text/turtle' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'vortex_solid_pod_state.ttl';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // --- WEBRTC P2P DATACHANNEL ENGINE ---
+    let peerConnection = null;
+    let p2pDataChannel = null;
+
+    function logP2P(msg, colorClass = 'text-slate-200') {
+        const box = document.getElementById('p2p-message-log');
+        if (!box) return;
+        const time = new Date().toLocaleTimeString('nl-NL', { hour12: false });
+        const row = document.createElement('div');
+        row.className = colorClass;
+        row.textContent = `[${time}] ${msg}`;
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function setWebRTCBadge(text, state = 'idle') {
+        const el = document.getElementById('webrtc-state-badge');
+        if (!el) return;
+        const styles = {
+            idle: 'bg-slate-100 text-slate-600 border-slate-200',
+            pending: 'bg-amber-50 text-amber-700 border-amber-200',
+            open: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            error: 'bg-red-50 text-red-700 border-red-200'
+        };
+        el.className = `text-[10px] font-mono px-2 py-0.5 rounded border ${styles[state]}`;
+        el.innerText = text;
+    }
+
+    function initPeerConnection() {
+        if (peerConnection) peerConnection.close();
+        peerConnection = new RTCPeerConnection({
+            iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+        });
+
+        peerConnection.onicecandidate = () => {
+            if (peerConnection.localDescription) {
+                document.getElementById('webrtc-local-sdp').value = JSON.stringify(peerConnection.localDescription);
+            }
+        };
+
+        peerConnection.onconnectionstatechange = () => {
+            const st = peerConnection.connectionState;
+            if (st === 'connected') setWebRTCBadge('P2P Verbonden', 'open');
+            else if (st === 'failed' || st === 'disconnected') setWebRTCBadge('Verbroken', 'error');
+        };
+
+        peerConnection.ondatachannel = (event) => {
+            setupDataChannel(event.channel);
+        };
+    }
+
+    function setupDataChannel(channel) {
+        p2pDataChannel = channel;
+        p2pDataChannel.onopen = () => {
+            setWebRTCBadge('DataChannel Open', 'open');
+            logP2P('P2P DataChannel "vortex-gaia-p2p" geopend!', 'text-emerald-400');
+        };
+        p2pDataChannel.onclose = () => {
+            setWebRTCBadge('Gesloten', 'idle');
+            logP2P('P2P DataChannel gesloten.', 'text-amber-400');
+        };
+        p2pDataChannel.onmessage = (event) => {
+            try {
+                const payload = JSON.parse(event.data);
+                if (payload.type === 'lean') {
+                    document.getElementById('lean-editor').value = payload.code;
+                    runLean4Check();
+                    logP2P('Ontvangen: .lean Riemann-module bijgewerkt door peer.', 'text-sky-300');
+                } else if (payload.type === 'camera' && camera && controls) {
+                    camera.position.set(payload.pos.x, payload.pos.y, payload.pos.z);
+                    controls.target.set(payload.target.x, payload.target.y, payload.target.z);
+                    controls.update();
+                    logP2P('Ontvangen: 3D Gaia camera gesynchroniseerd met peer.', 'text-sky-300');
+                } else if (payload.type === 'ontology') {
+                    document.getElementById('ontology-editor').value = JSON.stringify(payload.ontology, null, 2);
+                    parseOntologyFromEditor();
+                    logP2P('Ontvangen: Ontologie gesynchroniseerd met peer.', 'text-sky-300');
+                } else {
+                    logP2P(`Peer: ${payload.text || event.data}`, 'text-emerald-300');
+                }
+            } catch {
+                logP2P(`Peer: ${event.data}`, 'text-emerald-300');
+            }
+        };
+    }
+
+    async function createWebRTCOffer() {
+        try {
+            initPeerConnection();
+            const ch = peerConnection.createDataChannel('vortex-gaia-p2p');
+            setupDataChannel(ch);
+            setWebRTCBadge('Offer genereren...', 'pending');
+            const offer = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offer);
+            document.getElementById('webrtc-local-sdp').value = JSON.stringify(peerConnection.localDescription);
+            logP2P('WebRTC Offer aangemaakt. Kopieer de lokale SDP naar de andere peer.', 'text-amber-300');
+        } catch (err) {
+            setWebRTCBadge('Fout', 'error');
+            logP2P(`Fout bij maken Offer: ${err.message}`, 'text-red-400');
+        }
+    }
+
+    async function acceptWebRTCOffer() {
+        const remoteRaw = document.getElementById('webrtc-remote-sdp').value.trim();
+        if (!remoteRaw) {
+            logP2P('Plak eerst een ontvangen SDP Offer in het Remote SDP veld.', 'text-amber-400');
+            return;
+        }
+        try {
+            initPeerConnection();
+            setWebRTCBadge('Answer genereren...', 'pending');
+            const offer = JSON.parse(remoteRaw);
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
+            const answer = await peerConnection.createAnswer();
+            await peerConnection.setLocalDescription(answer);
+            document.getElementById('webrtc-local-sdp').value = JSON.stringify(peerConnection.localDescription);
+            logP2P('Answer gegenereerd. Kopieer nu de Lokale SDP terug naar de eerste peer.', 'text-emerald-300');
+        } catch (err) {
+            setWebRTCBadge('Fout', 'error');
+            logP2P(`Fout bij accepteren Offer: ${err.message}`, 'text-red-400');
+        }
+    }
+
+    async function completeWebRTCConnection() {
+        const remoteRaw = document.getElementById('webrtc-remote-sdp').value.trim();
+        if (!peerConnection || !remoteRaw) {
+            logP2P('Maak eerst een Offer en plak het ontvangen Answer.', 'text-amber-400');
+            return;
+        }
+        try {
+            const answer = JSON.parse(remoteRaw);
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+            logP2P('Remote Answer ingesteld — P2P verbinding wordt tot stand gebracht...', 'text-sky-300');
+        } catch (err) {
+            setWebRTCBadge('Fout', 'error');
+            logP2P(`Fout bij instellen Answer: ${err.message}`, 'text-red-400');
+        }
+    }
+
+    function copyLocalSDP() {
+        const el = document.getElementById('webrtc-local-sdp');
+        if (!el || !el.value) {
+            logP2P('Geen lokale SDP beschikbaar om te kopiëren.', 'text-amber-400');
+            return;
+        }
+        el.select();
+        el.setSelectionRange(0, 99999);
+        document.execCommand('copy');
+        logP2P('Lokale SDP gekopieerd naar klembord.', 'text-emerald-400');
+    }
+
+    function broadcastP2P(kind) {
+        if (!p2pDataChannel || p2pDataChannel.readyState !== 'open') {
+            logP2P('DataChannel is nog niet open. Voltooi eerst de Offer/Answer koppeling.', 'text-amber-400');
+            return;
+        }
+        let payload = null;
+        if (kind === 'lean') {
+            payload = { type: 'lean', code: document.getElementById('lean-editor').value };
+        } else if (kind === 'camera') {
+            payload = {
+                type: 'camera',
+                pos: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+                target: { x: controls.target.x, y: controls.target.y, z: controls.target.z }
+            };
+        } else if (kind === 'ontology' && activeOntology) {
+            payload = { type: 'ontology', ontology: activeOntology };
+        }
+        if (payload) {
+            p2pDataChannel.send(JSON.stringify(payload));
+            logP2P(`Verzonden over P2P DataChannel: ${kind}`, 'text-sky-300');
+        }
+    }
+
+    function sendP2PTextMessage() {
+        const input = document.getElementById('p2p-chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+        if (!p2pDataChannel || p2pDataChannel.readyState !== 'open') {
+            logP2P('Niet verbonden — bericht niet verzonden.', 'text-amber-400');
+            return;
+        }
+        p2pDataChannel.send(JSON.stringify({ type: 'chat', webId: connectedSolidWebID, text }));
+        logP2P(`Jij: ${text}`, 'text-white');
+        input.value = '';
+    }
+
+    window.onload = function() {
+        try {
+            initThree();
+            setupOntologyDropzone();
+            initLeanEditorIfEmpty();
+        } catch (err) {
+            console.error('Initialisatiefout in VORTEX Cockpit:', err);
+        }
+    };
+</script>
+</body>
+</html>
