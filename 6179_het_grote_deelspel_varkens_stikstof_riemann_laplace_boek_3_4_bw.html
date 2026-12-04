@@ -391,6 +391,7 @@
     .vp-badge.lokaal { background: #4a4e69; }
     .vp-badge.webrtc { background: var(--ok); }
     .vp-badge.zoek { background: var(--accent-dark); }
+    .vp-badge.brand { background: #9b2226; }
 
     .vp-title {
       font-weight: 700;
@@ -808,6 +809,246 @@
     }
 
     /* ==========================================================================
+       6B. LOGO & HUISSTIJL STUDIO
+       ========================================================================== */
+    .studio-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .studio-tab {
+      font-size: 15px;
+      padding: 0.4rem 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .studio-tab.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    .studio-pane {
+      display: none;
+    }
+
+    .studio-pane.active {
+      display: block;
+    }
+
+    .logo-stage {
+      min-height: 260px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-stage svg, .logo-stage img {
+      max-width: 100%;
+      max-height: 220px;
+      height: auto;
+      display: block;
+    }
+
+    .logo-stage.bg-white { background: #ffffff; }
+    .logo-stage.bg-dark { background: #1a1a1a; }
+    .logo-stage.bg-accent { background: var(--accent); }
+    .logo-stage.bg-checker {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e2e2e2 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e2e2 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e2e2 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e2e2 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    .preset-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .preset-card {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .preset-card:hover, .preset-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .preset-card svg {
+      width: 84px;
+      height: 84px;
+    }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+
+    .asset-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .asset-thumb {
+      height: 110px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0.4rem;
+      text-align: center;
+    }
+
+    .asset-thumb img, .asset-thumb svg {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .asset-ext-badge {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      background: var(--accent-soft);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .swatch-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .swatch-color-bar {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .swatch-body {
+      padding: 0.65rem;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .wcag-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.1rem 0.38rem;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .wcag-pill.pass {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .mockup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .mockup-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .mockup-letterhead {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      padding: 1rem;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mockup-bizcard {
+      border-radius: 8px;
+      padding: 1.1rem;
+      min-height: 155px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+    }
+
+    .mockup-banner {
+      border-radius: 6px;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    /* ==========================================================================
        7. TAAKBALK (DOCK) ONDERAAN
        ========================================================================== */
     footer#dock {
@@ -887,6 +1128,7 @@
 
       <div class="control-group" aria-label="Viewports openen">
         <button type="button" onclick="openSystemViewport('search')">+ Zoekmachine</button>
+        <button type="button" onclick="openSystemViewport('brand')">+ Logo &amp; Huisstijl</button>
         <button type="button" onclick="openSystemViewport('webrtc')">+ WebRTC &amp; Satelliet</button>
         <button type="button" onclick="openSystemViewport('indexer')">+ Lokale Indexer</button>
         <button type="button" class="secondary" onclick="openSystemViewport('settings')">+ Paden</button>
@@ -1157,6 +1399,225 @@
           WebRTC DataChannel versturen via:<br>
           <code>window.parent.postMessage({ type: 'WEERVISSERIJ_SEND_DC', payload: ... }, '*')</code>
         </p>
+      </div>
+    </div>
+  </template>
+
+  <!-- ========================================================================
+       TEMPLATE: LOGO & HUISSTIJL STUDIO (VOLLEDIG LOKAAL)
+       ======================================================================== -->
+  <template id="tpl-brand">
+    <div id="brand-studio-root">
+      <div class="studio-tabs" role="tablist" aria-label="Logo en Huisstijl tabbladen">
+        <button type="button" class="studio-tab active" data-tab="presets" onclick="wisselBrandTab('presets')">1. Logo Studio &amp; Presets</button>
+        <button type="button" class="studio-tab" data-tab="upload" onclick="wisselBrandTab('upload')">2. Upload &amp; Bibliotheek (Alle formaten)</button>
+        <button type="button" class="studio-tab" data-tab="export" onclick="wisselBrandTab('export')">3. Download &amp; Conversie (.ZIP / Alle formaten)</button>
+        <button type="button" class="studio-tab" data-tab="editor" onclick="wisselBrandTab('editor')">4. Huisstijl Editor &amp; Toepassingen</button>
+      </div>
+
+      <div id="brand-notice" class="notice-bar hidden" style="margin-bottom: 0.85rem;"></div>
+
+      <!-- TAB 1: LOGO STUDIO & PRESETS -->
+      <div id="brand-pane-presets" class="studio-pane active">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Kies Vector-Preset (Inline SVG)</h3>
+            <div id="brand-preset-cards" class="preset-cards"></div>
+
+            <div style="margin-top: 0.4rem;">
+              <label>Kleurvariant</label>
+              <div class="row" id="brand-variant-btns">
+                <button type="button" class="xs active" data-variant="color" onclick="kiesLogoVariant('color')">Volledige kleur</button>
+                <button type="button" class="secondary xs" data-variant="bw" onclick="kiesLogoVariant('bw')">Zwart-wit</button>
+                <button type="button" class="secondary xs" data-variant="diapositive" onclick="kiesLogoVariant('diapositive')">Diapositief (Wit op Rood)</button>
+                <button type="button" class="secondary xs" data-variant="white" onclick="kiesLogoVariant('white')">Wit op Zwart</button>
+              </div>
+            </div>
+
+            <div>
+              <label>Achtergrond-tester</label>
+              <div class="row" id="brand-bg-btns">
+                <button type="button" class="xs active" data-bg="white" onclick="kiesLogoAchtergrond('white')">Wit</button>
+                <button type="button" class="secondary xs" data-bg="dark" onclick="kiesLogoAchtergrond('dark')">Donker (#1a1a1a)</button>
+                <button type="button" class="secondary xs" data-bg="accent" onclick="kiesLogoAchtergrond('accent')">Meekraprood</button>
+                <button type="button" class="secondary xs" data-bg="checker" onclick="kiesLogoAchtergrond('checker')">Transparant</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row" style="justify-content: space-between;">
+              <h3>Live Voorvertoning</h3>
+              <span id="brand-active-label" class="tag">Actief: Ansjovis (SVG)</span>
+            </div>
+            <div id="brand-logo-stage" class="logo-stage bg-white"></div>
+            <div class="row">
+              <button type="button" onclick="stelActiefLogoInAlsSiteLogo()">Stel in als site-logo</button>
+              <button type="button" class="secondary" onclick="wisselBrandTab('export')">Naar Download &amp; Conversie →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: UPLOAD & BESTANDSBIBLIOTHEEK -->
+      <div id="brand-pane-upload" class="studio-pane">
+        <div class="card">
+          <h3>Upload alle huisstijl- &amp; logobestanden (100% lokaal)</h3>
+          <p style="margin: 0; font-size: 0.88rem; color: var(--muted);">
+            Ondersteunt elk bestandstype: <code>.svg</code>, <code>.png</code>, <code>.jpg</code>, <code>.webp</code>, <code>.gif</code>, <code>.bmp</code>, <code>.ico</code>,
+            <code>.pdf</code>, <code>.eps</code>, <code>.ai</code>, <code>.psd</code>, lettertypen (<code>.ttf</code>, <code>.otf</code>, <code>.woff</code>, <code>.woff2</code> — direct live in typografie),
+            en tokens/documenten (<code>.json</code>, <code>.css</code>, <code>.md</code>, <code>.txt</code>, <code>.gpl</code>, <code>.ase</code>, <code>.zip</code>).
+          </p>
+
+          <div id="brand-dropzone" class="dropzone" role="button" tabindex="0">
+            <strong>Sleep bestanden hierheen of klik om bestanden te kiezen</strong><br>
+            <span style="font-size: 0.84rem; color: var(--muted);">Geen extensiebeperking (accept="*/*") — bestanden verlaten je apparaat niet</span>
+          </div>
+          <input type="file" id="brand-file-input" multiple accept="*/*" class="hidden">
+
+          <div class="row" style="justify-content: space-between;">
+            <strong id="brand-asset-count">0 geüploade bestanden</strong>
+            <div class="row">
+              <button type="button" class="secondary xs" onclick="wisAlleBrandAssets()">Bibliotheek legen</button>
+            </div>
+          </div>
+
+          <div id="brand-asset-grid" class="asset-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DOWNLOAD & CONVERSIE -->
+      <div id="brand-pane-export" class="studio-pane">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Logo Conversie &amp; Download (Alle formaten)</h3>
+            <div>
+              <label for="exp-source">Bron voor conversie</label>
+              <select id="exp-source" onchange="updateExportPreview()"></select>
+            </div>
+
+            <div class="grid-2" style="gap: 0.65rem;">
+              <div>
+                <label for="exp-size">Uitvoergrootte (px)</label>
+                <select id="exp-size">
+                  <option value="256">256 × 256 px</option>
+                  <option value="512" selected>512 × 512 px</option>
+                  <option value="1024">1024 × 1024 px</option>
+                  <option value="2048">2048 × 2048 px</option>
+                </select>
+              </div>
+              <div>
+                <label for="exp-bg">Achtergrondkleur</label>
+                <select id="exp-bg">
+                  <option value="transparent" selected>Transparant</option>
+                  <option value="white">Wit (#ffffff)</option>
+                  <option value="accent">Meekraprood</option>
+                  <option value="black">Inktzwart (#1a1a1a)</option>
+                </select>
+              </div>
+            </div>
+
+            <label>Direct downloaden als:</label>
+            <div class="row">
+              <button type="button" class="xs" onclick="downloadLogoFormaat('svg')">SVG (.svg)</button>
+              <button type="button" class="xs" onclick="downloadLogoFormaat('png')">PNG (.png)</button>
+              <button type="button" class="xs" onclick="downloadLogoFormaat('jpg')">JPG (.jpg)</button>
+              <button type="button" class="xs" onclick="downloadLogoFormaat('webp')">WebP (.webp)</button>
+              <button type="button" class="xs" onclick="downloadLogoFormaat('ico')">ICO Favicon (.ico)</button>
+              <button type="button" class="xs" onclick="downloadLogoFormaat('bmp')">BMP (.bmp)</button>
+              <button type="button" class="xs" onclick="downloadLogoFormaat('eps')">EPS (.eps)</button>
+              <button type="button" class="xs" onclick="downloadLogoFormaat('pdf')">PDF (.pdf)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Huisstijl-documenten &amp; Compleet .ZIP Pakket</h3>
+            <p style="margin: 0; font-size: 0.86rem; color: var(--muted);">
+              Exporteer kleurenpaletten, CSS-variabelen, een printklaar HTML-handboek of het complete
+              totaalpakket in één lokaal gegenereerde <code>.zip</code>.
+            </p>
+            <div class="row">
+              <button type="button" class="secondary xs" onclick="downloadHuisstijlDoc('css')">CSS Variabelen (.css)</button>
+              <button type="button" class="secondary xs" onclick="downloadHuisstijlDoc('json')">Brand Kit (.json)</button>
+              <button type="button" class="secondary xs" onclick="downloadHuisstijlDoc('html')">Handboek (.html)</button>
+              <button type="button" class="secondary xs" onclick="downloadHuisstijlDoc('gpl')">GIMP/Inkscape (.gpl)</button>
+              <button type="button" class="secondary xs" onclick="downloadHuisstijlDoc('md')">Richtlijnen (.md)</button>
+              <button type="button" class="secondary xs" onclick="downloadHuisstijlDoc('txt')">Platte tekst (.txt)</button>
+            </div>
+
+            <hr style="width: 100%; border: none; border-top: 1px solid var(--border); margin: 0.35rem 0;">
+
+            <button type="button" onclick="downloadCompleetZipPakket()" style="padding: 0.65rem 1rem; font-weight: 700;">
+              ⬇ Download Compleet Huisstijlpakket (.ZIP)
+            </button>
+            <span style="font-size: 0.8rem; color: var(--muted);">
+              Bevat: SVG, PNG, JPG, WebP, ICO, alle geüploade bestanden, huisstijl.css, brandkit.json, palet.gpl en handboek.html.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: HUISSTIJL EDITOR & TOEPASSINGEN -->
+      <div id="brand-pane-editor" class="studio-pane">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Merkidentiteit &amp; Richtlijnen</h3>
+            <div>
+              <label for="ed-brand-name">Merknaam</label>
+              <input type="text" id="ed-brand-name" oninput="updateBrandStateFromEditor()">
+            </div>
+            <div>
+              <label for="ed-brand-payoff">Pay-off / Ondertitel</label>
+              <input type="text" id="ed-brand-payoff" oninput="updateBrandStateFromEditor()">
+            </div>
+            <div>
+              <label for="ed-brand-dos">Do's (richtlijnen)</label>
+              <textarea id="ed-brand-dos" oninput="updateBrandStateFromEditor()"></textarea>
+            </div>
+            <div>
+              <label for="ed-brand-donts">Don'ts (vermijden)</label>
+              <textarea id="ed-brand-donts" oninput="updateBrandStateFromEditor()"></textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Typografie &amp; Live Toepassing</h3>
+            <div>
+              <label for="ed-font-heading">Kopfont (incl. geüploade fonts)</label>
+              <select id="ed-font-heading" onchange="updateBrandStateFromEditor()"></select>
+            </div>
+            <div>
+              <label for="ed-font-body">Broodtekstfont (incl. geüploade fonts)</label>
+              <select id="ed-font-body" onchange="updateBrandStateFromEditor()"></select>
+            </div>
+            <div>
+              <label for="ed-font-size">Basislettergrootte: <strong id="ed-font-size-val">19px</strong></label>
+              <input type="range" id="ed-font-size" min="14" max="24" step="1" value="19" oninput="updateBrandStateFromEditor()" style="width: 100%;">
+            </div>
+
+            <div id="ed-typo-preview" style="padding: 0.8rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg);">
+              <div id="ed-typo-h" style="font-size: 1.35em; font-weight: 800; color: var(--accent);">De Weervisserij — Kopvoorbeeld</div>
+              <p id="ed-typo-p" style="margin: 0.35rem 0 0;">De Oosterschelde en de historische weervisserij combineren ambacht, maritieme kennis en heldere typografie.</p>
+            </div>
+
+            <div class="row">
+              <button type="button" onclick="pasHuisstijlLiveToeOpSite()">Pas huisstijl live toe op dit totaalpakket</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 1rem;">
+          <div class="row" style="justify-content: space-between;">
+            <h3>Interactief Kleurenpalet (HEX, RGB, HSL, CMYK &amp; WCAG-contrast)</h3>
+            <button type="button" class="xs" onclick="voegNieuweKleurToe()">+ Nieuwe kleur</button>
+          </div>
+          <div id="brand-swatch-grid" class="swatch-grid"></div>
+        </div>
+
+        <div class="card" style="margin-top: 1rem;">
+          <h3>Live Toepassingsvoorbeelden</h3>
+          <div id="brand-mockups" class="mockup-grid"></div>
+        </div>
       </div>
     </div>
   </template>
@@ -1655,6 +2116,7 @@
 
       const meta = {
         search: { title: "Uitgebreide Zoekmachine — Datananalyses, Free & Lokaal", badge: "Zoekmachine", cls: "zoek", w: "min(1160px, 95vw)", h: "min(680px, 80vh)" },
+        brand: { title: "Logo & Huisstijl Studio — De Weervisserij", badge: "Huisstijl", cls: "brand", w: "min(1140px, 95vw)", h: "min(690px, 82vh)" },
         webrtc: { title: "WebRTC DataChannel & Scheepssatelliet", badge: "WebRTC", cls: "webrtc", w: "min(960px, 92vw)", h: "min(640px, 78vh)" },
         indexer: { title: "Lokale Deep-Content Indexer", badge: "Lokaal", cls: "lokaal", w: "min(760px, 90vw)", h: "min(560px, 74vh)" },
         settings: { title: "Instellingen & Modulepaden", badge: "Paden", cls: "", w: "min(780px, 90vw)", h: "min(460px, 68vh)" }
@@ -1675,6 +2137,8 @@
       if (kind === "search") {
         renderSearchHistory();
         voerZoekopdrachtUit();
+      } else if (kind === "brand") {
+        initBrandStudio();
       } else if (kind === "indexer") {
         initIndexerEvents();
         renderLocalIndexedList();
@@ -2663,9 +3127,9 @@
 
     const logoSlot = document.getElementById("logo-slot");
     const logoInput = document.getElementById("logo-file-input");
-    logoSlot.onclick = () => logoInput.click();
+    logoSlot.onclick = () => openSystemViewport("brand");
     logoSlot.onkeydown = (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); logoInput.click(); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSystemViewport("brand"); }
     };
     logoInput.onchange = (e) => {
       const file = e.target.files && e.target.files[0];
@@ -2687,10 +3151,1111 @@
     }
 
     /* ========================================================================
-       8. OPSTART: ALLEEN LOKALE ZOEKMACHINE-VIEWPORT (GEEN IFRAMES / WEBRTC)
+       7B. LOGO & HUISSTIJL STUDIO (VECTOREN, UPLOAD, CONVERSIE, ZIP, EDITOR)
+       ======================================================================== */
+    const brandState = {
+      name: "De Weervisserij",
+      payoff: "Multi-Viewport Totaalpakket — Datananalyses, Free & WebRTC",
+      dos: "Gebruik voldoende witruimte rond het beeldmerk.\nHoud Meekraprood (#9b2226) aan als primair accent op wit.\nGebruik minimaal 19px voor lange leesteksten.",
+      donts: "Vervorm of rek de ansjovis of schelp nooit uit.\nPlaats geen donkere varianten op een donkere achtergrond.\nGebruik geen schreeuwerige verlopen over het logo.",
+      headingFont: "system-ui, -apple-system, sans-serif",
+      bodyFont: "system-ui, -apple-system, sans-serif",
+      baseSize: 19,
+      activePreset: "ansjovis", // ansjovis | schelp | embleem
+      activeVariant: "color",   // color | bw | diapositive | white
+      activeBg: "white",        // white | dark | accent | checker
+      colors: [
+        { name: "Meekraprood", role: "accent", hex: "#9b2226" },
+        { name: "Donker Meekrap", role: "accentDark", hex: "#78191c" },
+        { name: "Inktzwart", role: "text", hex: "#1a1a1a" },
+        { name: "Zuiver Wit", role: "bg", hex: "#ffffff" },
+        { name: "Oppervlak", role: "surface", hex: "#fafafa" },
+        { name: "Maritiem Groen", role: "ok", hex: "#1b6b3a" }
+      ],
+      uploadedFonts: [], // { name, family }
+      assets: []         // { id, file, name, ext, kb, cat, dataUrl, blobUrl, textSnippet, width, height, fontFamily }
+    };
+
+    function getBrandColor(role, fallback) {
+      const c = brandState.colors.find(x => x.role === role);
+      return c ? c.hex : fallback;
+    }
+
+    function toonBrandMelding(tekst) {
+      const el = document.getElementById("brand-notice");
+      if (!el) return;
+      el.textContent = tekst;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    function wisselBrandTab(tabId) {
+      document.querySelectorAll("#brand-studio-root .studio-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tabId);
+      });
+      document.querySelectorAll("#brand-studio-root .studio-pane").forEach(p => {
+        p.classList.toggle("active", p.id === `brand-pane-${tabId}`);
+      });
+      if (tabId === "export") populateExportSources();
+      if (tabId === "editor") renderBrandEditor();
+    }
+
+    // --- 3 Inline SVG Logo Presets ---
+    function buildPresetSvg(presetId, variant = "color") {
+      const accent = getBrandColor("accent", "#9b2226");
+      const ink = getBrandColor("text", "#1a1a1a");
+      let primary = ink;
+      let secondary = accent;
+      let bgRect = "";
+
+      if (variant === "bw") {
+        primary = "#1a1a1a";
+        secondary = "#1a1a1a";
+      } else if (variant === "diapositive") {
+        primary = "#ffffff";
+        secondary = "#ffffff";
+        bgRect = `<rect width="240" height="240" rx="18" fill="${accent}"/>`;
+      } else if (variant === "white") {
+        primary = "#ffffff";
+        secondary = "#ffffff";
+      }
+
+      if (presetId === "ansjovis") {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+          ${bgRect}
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Buitenomtrek gebogen ansjovis in zware lijnen -->
+            <path d="M196 66 C145 36, 72 52, 52 112 C38 154, 62 192, 114 198 C144 201, 166 192, 182 178 L210 202 L192 162 L214 134 L176 146 C158 164, 134 170, 110 162 C86 154, 80 128, 92 108 C108 82, 146 78, 174 88 L196 66 Z" fill="${variant === "color" ? "#ffffff" : "none"}" stroke="${primary}" stroke-width="11"/>
+            <!-- Meekraprode flankstreep -->
+            <path d="M174 74 C132 54, 78 68, 66 116 C56 152, 82 182, 128 182 C148 182, 164 174, 176 164" stroke="${secondary}" stroke-width="10"/>
+            <!-- Rugvin & borstvin -->
+            <path d="M104 54 L84 30 L126 42 Z" fill="${primary}" stroke="${primary}" stroke-width="5"/>
+            <path d="M126 106 L102 122 L134 124 Z" fill="${secondary}" stroke="${primary}" stroke-width="4"/>
+            <!-- Kieuwboog & oog -->
+            <path d="M158 66 C146 80, 148 94, 162 102" stroke="${primary}" stroke-width="7"/>
+            <circle cx="174" cy="76" r="6.5" fill="${primary}"/>
+          </g>
+        </svg>`;
+      }
+
+      if (presetId === "schelp") {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+          ${bgRect}
+          <g fill="${primary}" stroke="${primary}" stroke-linejoin="round" stroke-linecap="round">
+            <!-- Centrale spil & stekels van de schelp -->
+            <path d="M124 18 L128 84 C146 92, 158 112, 156 138 C154 164, 136 184, 114 186 C90 188, 74 166, 76 138 C78 112, 96 92, 114 84 L118 18 Z"/>
+            <!-- Linker stekels -->
+            <path d="M118 42 L74 38 L117 48 Z"/>
+            <path d="M117 58 L58 56 L116 64 Z"/>
+            <path d="M115 74 L52 74 L114 81 Z"/>
+            <path d="M108 92 L46 96 L104 100 Z"/>
+            <path d="M92 114 L34 124 L86 124 Z"/>
+            <path d="M84 140 L32 162 L84 152 Z"/>
+            <path d="M94 168 L62 204 L104 176 Z"/>
+            <!-- Rechter stekels -->
+            <path d="M126 48 L156 44 L127 54 Z"/>
+            <path d="M128 66 L166 64 L129 73 Z"/>
+            <path d="M134 86 L178 82 L138 94 Z"/>
+            <path d="M148 106 L194 106 L152 116 Z"/>
+            <path d="M154 132 L204 142 L154 144 Z"/>
+            <path d="M148 160 L196 196 L142 172 Z"/>
+            <path d="M128 182 L138 224 L118 184 Z"/>
+            <!-- Binnenopening (negatieve ruimte) -->
+            <path d="M112 104 C96 112, 88 134, 92 154 C96 168, 112 170, 122 158 C130 146, 128 118, 112 104 Z" fill="${variant === "diapositive" ? accent : (variant === "white" ? "#1a1a1a" : "#ffffff")}" stroke="none"/>
+          </g>
+        </svg>`;
+      }
+
+      // Gecombineerd Embleem De Weervisserij
+      const safeName = escapeHtml(brandState.name || "DE WEERVISSERIJ").toUpperCase();
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        ${bgRect}
+        <circle cx="120" cy="104" r="84" fill="none" stroke="${primary}" stroke-width="6"/>
+        <circle cx="120" cy="104" r="74" fill="none" stroke="${secondary}" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <!-- Gestileerde schelp op achtergrond -->
+        <g transform="translate(80, 34) scale(0.34)" opacity="0.28" fill="${primary}">
+          <path d="M124 18 L128 84 C146 92, 158 112, 156 138 C154 164, 136 184, 114 186 C90 188, 74 166, 76 138 C78 112, 96 92, 114 84 L118 18 Z"/>
+          <path d="M117 58 L58 56 L116 64 Z M115 74 L52 74 L114 81 Z M148 106 L194 106 L152 116 Z M148 160 L196 196 L142 172 Z"/>
+        </g>
+        <!-- Ansjovis voorgrond -->
+        <g transform="translate(48, 36) scale(0.6)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M196 66 C145 36, 72 52, 52 112 C38 154, 62 192, 114 198 C144 201, 166 192, 182 178 L210 202 L192 162 L214 134 L176 146 C158 164, 134 170, 110 162 C86 154, 80 128, 92 108 C108 82, 146 78, 174 88 L196 66 Z" fill="${variant === "color" ? "#ffffff" : "none"}" stroke="${primary}" stroke-width="11"/>
+          <path d="M174 74 C132 54, 78 68, 66 116 C56 152, 82 182, 128 182 C148 182, 164 174, 176 164" stroke="${secondary}" stroke-width="10"/>
+          <circle cx="174" cy="76" r="6.5" fill="${primary}"/>
+        </g>
+        <!-- Woordmerk -->
+        <text x="120" y="218" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="800" letter-spacing="1.5" fill="${primary}">${safeName}</text>
+      </svg>`;
+    }
+
+    function initBrandStudio() {
+      renderPresetCards();
+      renderLogoStage();
+      initBrandUploadEvents();
+      renderBrandAssets();
+      populateExportSources();
+      renderBrandEditor();
+    }
+
+    function renderPresetCards() {
+      const container = document.getElementById("brand-preset-cards");
+      if (!container) return;
+      const presets = [
+        { id: "ansjovis", label: "Ansjovis (Zware lijnen)" },
+        { id: "schelp", label: "Stekelige Schelp (Z/W)" },
+        { id: "embleem", label: "Embleem De Weervisserij" }
+      ];
+      container.innerHTML = "";
+      presets.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "preset-card" + (brandState.activePreset === p.id ? " active" : "");
+        div.innerHTML = `${buildPresetSvg(p.id, brandState.activeVariant)}<strong style="font-size:0.84rem;">${escapeHtml(p.label)}</strong>`;
+        div.onclick = () => {
+          brandState.activePreset = p.id;
+          renderPresetCards();
+          renderLogoStage();
+        };
+        container.appendChild(div);
+      });
+    }
+
+    function kiesLogoVariant(v) {
+      brandState.activeVariant = v;
+      document.querySelectorAll("#brand-variant-btns button").forEach(b => {
+        const act = b.dataset.variant === v;
+        b.classList.toggle("active", act);
+        b.classList.toggle("secondary", !act);
+      });
+      if (v === "white") kiesLogoAchtergrond("dark");
+      else if (v === "diapositive") kiesLogoAchtergrond("white");
+      renderPresetCards();
+      renderLogoStage();
+    }
+
+    function kiesLogoAchtergrond(bg) {
+      brandState.activeBg = bg;
+      document.querySelectorAll("#brand-bg-btns button").forEach(b => {
+        const act = b.dataset.bg === bg;
+        b.classList.toggle("active", act);
+        b.classList.toggle("secondary", !act);
+      });
+      const stage = document.getElementById("brand-logo-stage");
+      if (stage) stage.className = `logo-stage bg-${bg}`;
+    }
+
+    function renderLogoStage() {
+      const stage = document.getElementById("brand-logo-stage");
+      const label = document.getElementById("brand-active-label");
+      if (!stage) return;
+      stage.className = `logo-stage bg-${brandState.activeBg}`;
+      stage.innerHTML = buildPresetSvg(brandState.activePreset, brandState.activeVariant);
+      if (label) label.textContent = `Actief: ${brandState.activePreset} (${brandState.activeVariant})`;
+    }
+
+    function stelSvgInAlsHeaderLogo(svgStr) {
+      logoSlot.innerHTML = svgStr;
+      const svg = logoSlot.querySelector("svg");
+      if (svg) {
+        svg.style.width = "100%";
+        svg.style.height = "100%";
+      }
+      toonBrandMelding("Logo direct ingesteld in de header linksboven.");
+    }
+
+    function stelActiefLogoInAlsSiteLogo() {
+      stelSvgInAlsHeaderLogo(buildPresetSvg(brandState.activePreset, brandState.activeVariant));
+    }
+
+    // --- TAB 2: UPLOAD & BESTANDSBIBLIOTHEEK ---
+    function classifyExtension(ext) {
+      const e = (ext || "").toLowerCase();
+      if (["svg", "png", "jpg", "jpeg", "webp", "gif", "bmp", "ico"].includes(e)) return "Afbeelding / Vector";
+      if (["pdf", "eps", "ai", "psd"].includes(e)) return "Drukwerk / Design";
+      if (["ttf", "otf", "woff", "woff2"].includes(e)) return "Lettertype (Font)";
+      if (["json", "css", "md", "txt", "gpl", "ase", "zip"].includes(e)) return "Huisstijl / Code";
+      return "Overig bestand";
+    }
+
+    function initBrandUploadEvents() {
+      const dz = document.getElementById("brand-dropzone");
+      const fi = document.getElementById("brand-file-input");
+      if (!dz || !fi || dz._bound) return;
+      dz._bound = true;
+
+      dz.onclick = () => fi.click();
+      dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("dragover"); };
+      dz.ondragleave = () => dz.classList.remove("dragover");
+      dz.ondrop = (e) => {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        if (e.dataTransfer.files) verwerkBrandUploads(e.dataTransfer.files);
+      };
+      fi.onchange = (e) => {
+        if (e.target.files) verwerkBrandUploads(e.target.files);
+        fi.value = "";
+      };
+    }
+
+    async function verwerkBrandUploads(fileList) {
+      const files = Array.from(fileList);
+      for (const file of files) {
+        const ext = (file.name.includes(".") ? file.name.split(".").pop() : "bin").toLowerCase();
+        const cat = classifyExtension(ext);
+        const blobUrl = URL.createObjectURL(file);
+        const asset = {
+          id: `ast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          file,
+          name: file.name,
+          ext,
+          kb: Math.max(1, Math.round(file.size / 1024)),
+          cat,
+          blobUrl,
+          dataUrl: null,
+          textSnippet: "",
+          width: null,
+          height: null,
+          fontFamily: null
+        };
+
+        // Afbeeldingen & SVG: dataUrl + afmetingen
+        if (cat === "Afbeelding / Vector") {
+          asset.dataUrl = await new Promise(res => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.readAsDataURL(file);
+          });
+          await new Promise(res => {
+            const img = new Image();
+            img.onload = () => { asset.width = img.naturalWidth; asset.height = img.naturalHeight; res(); };
+            img.onerror = () => res();
+            img.src = asset.dataUrl;
+          });
+        } else if (cat === "Lettertype (Font)" && typeof FontFace !== "undefined") {
+          try {
+            const buf = await file.arrayBuffer();
+            const fam = "WVFont_" + file.name.replace(/[^a-zA-Z0-9]/g, "_");
+            const ff = new FontFace(fam, buf);
+            await ff.load();
+            document.fonts.add(ff);
+            asset.fontFamily = fam;
+            brandState.uploadedFonts.push({ name: file.name, family: fam });
+          } catch (err) {}
+        } else if (["json", "css", "md", "txt", "gpl"].includes(ext)) {
+          const txt = await file.text();
+          asset.textSnippet = txt.slice(0, 140);
+          asset.rawText = txt;
+        }
+
+        brandState.assets.push(asset);
+      }
+
+      renderBrandAssets();
+      populateExportSources();
+      renderBrandEditor();
+      toonBrandMelding(`${files.length} bestand(en) toegevoegd aan de lokale bibliotheek.`);
+    }
+
+    function renderBrandAssets() {
+      const countEl = document.getElementById("brand-asset-count");
+      const gridEl = document.getElementById("brand-asset-grid");
+      if (!countEl || !gridEl) return;
+
+      countEl.textContent = `${brandState.assets.length} geüploade bestanden`;
+      gridEl.innerHTML = "";
+
+      if (brandState.assets.length === 0) {
+        gridEl.innerHTML = `<div class="notice-bar">Nog geen bestanden geüpload. Sleep een logo, font, PDF, EPS of Brand Kit JSON in het vak hierboven.</div>`;
+        return;
+      }
+
+      brandState.assets.forEach(asset => {
+        const card = document.createElement("article");
+        card.className = "asset-card";
+
+        let thumbHtml = `<span class="asset-ext-badge">.${escapeHtml(asset.ext)}</span>`;
+        if (asset.cat === "Afbeelding / Vector" && asset.dataUrl) {
+          thumbHtml = `<img src="${asset.dataUrl}" alt="${escapeHtml(asset.name)}">`;
+        } else if (asset.fontFamily) {
+          thumbHtml = `<div style="font-family: '${asset.fontFamily}', sans-serif; font-size: 1.3rem;">Aa Bb Cc 123</div>`;
+        } else if (asset.textSnippet) {
+          thumbHtml = `<div style="font-family: monospace; font-size: 0.72rem; text-align: left; overflow: hidden; max-height: 96px;">${escapeHtml(asset.textSnippet)}</div>`;
+        }
+
+        const dims = asset.width && asset.height ? ` • ${asset.width}×${asset.height}px` : "";
+        const isImg = asset.cat === "Afbeelding / Vector";
+        const isJson = asset.ext === "json";
+
+        card.innerHTML = `
+          <div class="asset-thumb">${thumbHtml}</div>
+          <div style="font-weight: 700; font-size: 0.9rem; overflow-wrap: anywhere;">${escapeHtml(asset.name)}</div>
+          <div class="result-tags">
+            <span class="tag">${escapeHtml(asset.cat)}</span>
+            <span class="tag">.${escapeHtml(asset.ext)} • ${asset.kb} KB${dims}</span>
+          </div>
+          <div class="result-actions">
+            ${isImg ? `<button type="button" class="xs btn-use-exp">Gebruik in Exporter</button>` : ""}
+            ${isImg ? `<button type="button" class="secondary xs btn-set-hdr">Header-logo</button>` : ""}
+            ${isJson ? `<button type="button" class="xs btn-imp-json">Importeer Brand Kit</button>` : ""}
+            <button type="button" class="secondary xs btn-dl">Download</button>
+            <button type="button" class="secondary xs btn-del">Verwijder</button>
+          </div>
+        `;
+
+        const btnExp = card.querySelector(".btn-use-exp");
+        if (btnExp) btnExp.onclick = () => {
+          wisselBrandTab("export");
+          const sel = document.getElementById("exp-source");
+          if (sel) sel.value = asset.id;
+          toonBrandMelding(`"${asset.name}" geselecteerd in de Exporter.`);
+        };
+
+        const btnHdr = card.querySelector(".btn-set-hdr");
+        if (btnHdr) btnHdr.onclick = () => {
+          logoSlot.innerHTML = "";
+          const img = document.createElement("img");
+          img.src = asset.dataUrl;
+          img.alt = asset.name;
+          logoSlot.appendChild(img);
+          toonBrandMelding(`"${asset.name}" ingesteld als site-logo.`);
+        };
+
+        const btnJson = card.querySelector(".btn-imp-json");
+        if (btnJson) btnJson.onclick = () => importeerBrandKitJson(asset.rawText);
+
+        card.querySelector(".btn-dl").onclick = () => triggerDownloadBlob(asset.file, asset.name);
+        card.querySelector(".btn-del").onclick = () => {
+          URL.revokeObjectURL(asset.blobUrl);
+          brandState.assets = brandState.assets.filter(a => a.id !== asset.id);
+          renderBrandAssets();
+          populateExportSources();
+        };
+
+        gridEl.appendChild(card);
+      });
+    }
+
+    function wisAlleBrandAssets() {
+      brandState.assets.forEach(a => URL.revokeObjectURL(a.blobUrl));
+      brandState.assets = [];
+      renderBrandAssets();
+      populateExportSources();
+    }
+
+    function importeerBrandKitJson(rawText) {
+      try {
+        const data = JSON.parse(rawText);
+        if (data.name) brandState.name = data.name;
+        if (data.payoff) brandState.payoff = data.payoff;
+        if (data.dos) brandState.dos = data.dos;
+        if (data.donts) brandState.donts = data.donts;
+        if (data.headingFont) brandState.headingFont = data.headingFont;
+        if (data.bodyFont) brandState.bodyFont = data.bodyFont;
+        if (data.baseSize) brandState.baseSize = Number(data.baseSize) || 19;
+        if (Array.isArray(data.colors) && data.colors.length) brandState.colors = data.colors;
+        renderBrandEditor();
+        renderLogoStage();
+        toonBrandMelding("Brand Kit JSON succesvol geïmporteerd!");
+      } catch (err) {
+        toonBrandMelding("Kon JSON niet importeren: ongeldig formaat.");
+      }
+    }
+
+    // --- TAB 3: DOWNLOAD & CONVERSIE (ALLE FORMATEN + PURE JS ZIP) ---
+    function populateExportSources() {
+      const sel = document.getElementById("exp-source");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = `
+        <option value="preset:ansjovis">Preset: Ansjovis (Zware lijnen)</option>
+        <option value="preset:schelp">Preset: Stekelige Schelp (Z/W)</option>
+        <option value="preset:embleem">Preset: Embleem De Weervisserij</option>
+      `;
+      brandState.assets
+        .filter(a => a.cat === "Afbeelding / Vector")
+        .forEach(a => {
+          const opt = document.createElement("option");
+          opt.value = a.id;
+          opt.textContent = `Geüpload: ${a.name}`;
+          sel.appendChild(opt);
+        });
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function updateExportPreview() {}
+
+    function triggerDownloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    async function renderSourceToCanvas(sourceKey, size, bgChoice) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      if (bgChoice === "white") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size); }
+      else if (bgChoice === "black") { ctx.fillStyle = "#1a1a1a"; ctx.fillRect(0, 0, size, size); }
+      else if (bgChoice === "accent") { ctx.fillStyle = getBrandColor("accent", "#9b2226"); ctx.fillRect(0, 0, size, size); }
+
+      let imgSrc = "";
+      if (sourceKey.startsWith("preset:")) {
+        const pid = sourceKey.split(":")[1];
+        const svgStr = buildPresetSvg(pid, brandState.activeVariant);
+        imgSrc = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+      } else {
+        const asset = brandState.assets.find(a => a.id === sourceKey);
+        if (!asset || !asset.dataUrl) throw new Error("Geen geldige beeldbron geselecteerd.");
+        imgSrc = asset.dataUrl;
+      }
+
+      await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(size / img.width, size / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          resolve();
+        };
+        img.onerror = () => reject(new Error("Kon afbeelding niet op canvas tekenen."));
+        img.src = imgSrc;
+      });
+      return canvas;
+    }
+
+    function canvasToBlobAsync(canvas, mime, quality = 0.92) {
+      return new Promise(res => canvas.toBlob(b => res(b), mime, quality));
+    }
+
+    // Bouw geldige ICO binary (header + PNG payload)
+    async function buildIcoUint8Array(canvas) {
+      const icoCanvas = document.createElement("canvas");
+      icoCanvas.width = 256;
+      icoCanvas.height = 256;
+      icoCanvas.getContext("2d").drawImage(canvas, 0, 0, 256, 256);
+      const pngBlob = await canvasToBlobAsync(icoCanvas, "image/png");
+      const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+
+      const out = new Uint8Array(6 + 16 + pngBytes.length);
+      const dv = new DataView(out.buffer);
+      dv.setUint16(0, 0, true); // Reserved
+      dv.setUint16(2, 1, true); // Type 1 = ICO
+      dv.setUint16(4, 1, true); // Image count
+      out[6] = 0;               // Width (0 = 256)
+      out[7] = 0;               // Height (0 = 256)
+      out[8] = 0;               // Color palette
+      out[9] = 0;               // Reserved
+      dv.setUint16(10, 1, true); // Color planes
+      dv.setUint16(12, 32, true); // Bits per pixel
+      dv.setUint32(14, pngBytes.length, true); // Size
+      dv.setUint32(18, 22, true); // Offset
+      out.set(pngBytes, 22);
+      return out;
+    }
+
+    // Bouw geldige 24-bit BMP binary vanuit Canvas ImageData
+    function buildBmpUint8Array(canvas) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const rgba = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+      const rowStride = Math.floor((24 * w + 31) / 32) * 4;
+      const pixelSize = rowStride * h;
+      const fileSize = 54 + pixelSize;
+      const buf = new ArrayBuffer(fileSize);
+      const dv = new DataView(buf);
+      const bytes = new Uint8Array(buf);
+
+      // BITMAPFILEHEADER
+      bytes[0] = 0x42; bytes[1] = 0x4D; // "BM"
+      dv.setUint32(2, fileSize, true);
+      dv.setUint32(10, 54, true);
+      // BITMAPINFOHEADER
+      dv.setUint32(14, 40, true);
+      dv.setInt32(18, w, true);
+      dv.setInt32(22, h, true);
+      dv.setUint16(26, 1, true);
+      dv.setUint16(28, 24, true);
+      dv.setUint32(34, pixelSize, true);
+
+      for (let y = 0; y < h; y++) {
+        const srcY = h - 1 - y;
+        const rowOffset = 54 + y * rowStride;
+        for (let x = 0; x < w; x++) {
+          const i = (srcY * w + x) * 4;
+          const a = rgba[i + 3] / 255;
+          const r = Math.round(rgba[i] * a + 255 * (1 - a));
+          const g = Math.round(rgba[i + 1] * a + 255 * (1 - a));
+          const b = Math.round(rgba[i + 2] * a + 255 * (1 - a));
+          bytes[rowOffset + x * 3] = b;
+          bytes[rowOffset + x * 3 + 1] = g;
+          bytes[rowOffset + x * 3 + 2] = r;
+        }
+      }
+      return bytes;
+    }
+
+    // Bouw geldige EPS (Encapsulated PostScript) met raster colorimage
+    function buildEpsString(canvas, title) {
+      const w = Math.min(256, canvas.width);
+      const h = Math.min(256, canvas.height);
+      const tmp = document.createElement("canvas");
+      tmp.width = w; tmp.height = h;
+      const tctx = tmp.getContext("2d");
+      tctx.fillStyle = "#ffffff";
+      tctx.fillRect(0, 0, w, h);
+      tctx.drawImage(canvas, 0, 0, w, h);
+      const data = tctx.getImageData(0, 0, w, h).data;
+
+      let hex = "";
+      for (let i = 0; i < data.length; i += 4) {
+        hex += data[i].toString(16).padStart(2, "0")
+          + data[i + 1].toString(16).padStart(2, "0")
+          + data[i + 2].toString(16).padStart(2, "0");
+        if ((i / 4) % 24 === 23) hex += "\n";
+      }
+
+      return `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 ${w} ${h}
+%%Title: ${title}
+%%Creator: De Weervisserij Logo & Huisstijl Studio
+%%EndComments
+gsave
+${w} ${h} scale
+${w} ${h} 8 [${w} 0 0 -${h} 0 ${h}]
+{ currentfile ${w * 3} string readhexstring pop }
+false 3 colorimage
+${hex}
+grestore
+%%EOF`;
+    }
+
+    // Bouw geldige PDF 1.4 binary met ingesloten JPEG-stream
+    async function buildPdfUint8Array(canvas) {
+      const pdfCanvas = document.createElement("canvas");
+      pdfCanvas.width = canvas.width;
+      pdfCanvas.height = canvas.height;
+      const pctx = pdfCanvas.getContext("2d");
+      pctx.fillStyle = "#ffffff";
+      pctx.fillRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+      pctx.drawImage(canvas, 0, 0);
+
+      const jpgBlob = await canvasToBlobAsync(pdfCanvas, "image/jpeg", 0.92);
+      const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
+      const enc = new TextEncoder();
+
+      const pageW = 595;
+      const pageH = 842;
+      const drawSize = 360;
+      const x = Math.round((pageW - drawSize) / 2);
+      const y = Math.round((pageH - drawSize) / 2);
+
+      const parts = [];
+      const offsets = [0];
+      let len = 0;
+      const pushStr = (s) => { const b = enc.encode(s); parts.push(b); len += b.length; };
+      const pushBytes = (b) => { parts.push(b); len += b.length; };
+
+      pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
+      offsets.push(len); pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+      offsets.push(len); pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+      offsets.push(len); pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+      offsets.push(len);
+      pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pdfCanvas.width} /Height ${pdfCanvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`);
+      pushBytes(jpgBytes);
+      pushStr("\nendstream\nendobj\n");
+
+      const contentStream = `q ${drawSize} 0 0 ${drawSize} ${x} ${y} cm /Im0 Do Q`;
+      offsets.push(len);
+      pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`);
+
+      const xrefPos = len;
+      pushStr(`xref\n0 6\n0000000000 65535 f \n`);
+      for (let i = 1; i <= 5; i++) {
+        pushStr(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+      }
+      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+      const out = new Uint8Array(len);
+      let pos = 0;
+      parts.forEach(p => { out.set(p, pos); pos += p.length; });
+      return out;
+    }
+
+    async function downloadLogoFormaat(fmt) {
+      const sourceKey = document.getElementById("exp-source")?.value || `preset:${brandState.activePreset}`;
+      const size = parseInt(document.getElementById("exp-size")?.value || "512", 10);
+      const bgChoice = document.getElementById("exp-bg")?.value || "transparent";
+      const baseName = "de-weervisserij-logo";
+
+      try {
+        if (fmt === "svg") {
+          let svgStr = "";
+          if (sourceKey.startsWith("preset:")) {
+            svgStr = buildPresetSvg(sourceKey.split(":")[1], brandState.activeVariant);
+          } else {
+            const canvas = await renderSourceToCanvas(sourceKey, size, bgChoice);
+            const pngUrl = canvas.toDataURL("image/png");
+            svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><image href="${pngUrl}" width="${size}" height="${size}"/></svg>`;
+          }
+          triggerDownloadBlob(new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" }), `${baseName}.svg`);
+          toonBrandMelding("SVG gedownload.");
+          return;
+        }
+
+        const effectiveBg = (fmt === "jpg" && bgChoice === "transparent") ? "white" : bgChoice;
+        const canvas = await renderSourceToCanvas(sourceKey, size, effectiveBg);
+
+        if (fmt === "png") {
+          triggerDownloadBlob(await canvasToBlobAsync(canvas, "image/png"), `${baseName}-${size}px.png`);
+        } else if (fmt === "jpg") {
+          triggerDownloadBlob(await canvasToBlobAsync(canvas, "image/jpeg", 0.92), `${baseName}-${size}px.jpg`);
+        } else if (fmt === "webp") {
+          triggerDownloadBlob(await canvasToBlobAsync(canvas, "image/webp", 0.92), `${baseName}-${size}px.webp`);
+        } else if (fmt === "ico") {
+          const icoBytes = await buildIcoUint8Array(canvas);
+          triggerDownloadBlob(new Blob([icoBytes], { type: "image/x-icon" }), `${baseName}.ico`);
+        } else if (fmt === "bmp") {
+          const bmpBytes = buildBmpUint8Array(canvas);
+          triggerDownloadBlob(new Blob([bmpBytes], { type: "image/bmp" }), `${baseName}-${size}px.bmp`);
+        } else if (fmt === "eps") {
+          const eps = buildEpsString(canvas, brandState.name);
+          triggerDownloadBlob(new Blob([eps], { type: "application/postscript" }), `${baseName}.eps`);
+        } else if (fmt === "pdf") {
+          const pdfBytes = await buildPdfUint8Array(canvas);
+          triggerDownloadBlob(new Blob([pdfBytes], { type: "application/pdf" }), `${baseName}.pdf`);
+        }
+        toonBrandMelding(`Bestand gedownload als .${fmt.toUpperCase()}.`);
+      } catch (err) {
+        toonBrandMelding(`Conversiefout: ${err.message}`);
+      }
+    }
+
+    // --- Huisstijl-documenten genereren ---
+    function generateHuisstijlCss() {
+      const vars = brandState.colors.map(c => `  --wv-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}: ${c.hex};`).join("\n");
+      return `/* Huisstijl Tokens — ${brandState.name} */\n:root {\n${vars}\n  --wv-font-heading: ${brandState.headingFont};\n  --wv-font-body: ${brandState.bodyFont};\n  --wv-font-size: ${brandState.baseSize}px;\n}\n`;
+    }
+
+    function generateBrandKitJson() {
+      return JSON.stringify({
+        name: brandState.name,
+        payoff: brandState.payoff,
+        dos: brandState.dos,
+        donts: brandState.donts,
+        headingFont: brandState.headingFont,
+        bodyFont: brandState.bodyFont,
+        baseSize: brandState.baseSize,
+        colors: brandState.colors
+      }, null, 2);
+    }
+
+    function generateGplPalette() {
+      const lines = ["GIMP Palette", `Name: ${brandState.name}`, "Columns: 3", "#"];
+      brandState.colors.forEach(c => {
+        const rgb = hexToRgb(c.hex);
+        lines.push(`${String(rgb.r).padStart(3)} ${String(rgb.g).padStart(3)} ${String(rgb.b).padStart(3)}\t${c.name} (${c.hex})`);
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function generateHandboekHtml() {
+      const svg = buildPresetSvg(brandState.activePreset, brandState.activeVariant);
+      const accent = getBrandColor("accent", "#9b2226");
+      const swatches = brandState.colors.map(c =>
+        `<div style="border:1px solid #d9d9d9;border-radius:6px;overflow:hidden;"><div style="height:48px;background:${c.hex};"></div><div style="padding:8px;font-size:14px;"><strong>${escapeHtml(c.name)}</strong><br>${c.hex}</div></div>`
+      ).join("");
+      return `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>Huisstijlhandboek — ${escapeHtml(brandState.name)}</title>
+      <style>body{font-family:${brandState.bodyFont};font-size:${brandState.baseSize}px;color:#1a1a1a;max-width:860px;margin:2rem auto;padding:0 1.5rem;line-height:1.6;}h1,h2{font-family:${brandState.headingFont};color:${accent};}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}</style></head>
+      <body><h1>${escapeHtml(brandState.name)} — Huisstijlhandboek</h1><p>${escapeHtml(brandState.payoff)}</p>
+      <div style="width:180px;margin:1.5rem 0;">${svg}</div>
+      <h2>Kleurenpalet</h2><div class="grid">${swatches}</div>
+      <h2>Do's</h2><pre style="white-space:pre-wrap;font-family:inherit;">${escapeHtml(brandState.dos)}</pre>
+      <h2>Don'ts</h2><pre style="white-space:pre-wrap;font-family:inherit;">${escapeHtml(brandState.donts)}</pre></body></html>`;
+    }
+
+    function generateMarkdownDoc() {
+      const cols = brandState.colors.map(c => `- **${c.name}**: \`${c.hex}\``).join("\n");
+      return `# ${brandState.name} — Huisstijlrichtlijnen\n\n${brandState.payoff}\n\n## Kleurenpalet\n${cols}\n\n## Typografie\n- Kopfont: \`${brandState.headingFont}\`\n- Broodtekst: \`${brandState.bodyFont}\`\n- Basisgrootte: \`${brandState.baseSize}px\`\n\n## Do's\n${brandState.dos}\n\n## Don'ts\n${brandState.donts}\n`;
+    }
+
+    function downloadHuisstijlDoc(kind) {
+      const map = {
+        css: { text: generateHuisstijlCss(), mime: "text/css;charset=utf-8", file: "de-weervisserij-huisstijl.css" },
+        json: { text: generateBrandKitJson(), mime: "application/json;charset=utf-8", file: "de-weervisserij-brandkit.json" },
+        html: { text: generateHandboekHtml(), mime: "text/html;charset=utf-8", file: "de-weervisserij-handboek.html" },
+        gpl: { text: generateGplPalette(), mime: "text/plain;charset=utf-8", file: "de-weervisserij.gpl" },
+        md: { text: generateMarkdownDoc(), mime: "text/markdown;charset=utf-8", file: "huisstijl.md" },
+        txt: { text: generateMarkdownDoc().replace(/[#*`]/g, ""), mime: "text/plain;charset=utf-8", file: "huisstijl.txt" }
+      }[kind];
+      if (!map) return;
+      triggerDownloadBlob(new Blob([map.text], { type: map.mime }), map.file);
+      toonBrandMelding(`${map.file} gedownload.`);
+    }
+
+    // --- Pure JS ZIP Builder (Store methode 0 + echte CRC32) ---
+    const CRC32_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildZipUint8Array(entries) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      entries.forEach(({ name, data }) => {
+        const nameBytes = enc.encode(name);
+        const bytes = data instanceof Uint8Array ? data : enc.encode(String(data));
+        const crc = crc32(bytes);
+        const size = bytes.length;
+
+        // Local file header (30 bytes + name)
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const ldv = new DataView(lh.buffer);
+        ldv.setUint32(0, 0x04034b50, true);
+        ldv.setUint16(4, 20, true);
+        ldv.setUint16(6, 0x0800, true); // UTF-8
+        ldv.setUint16(8, 0, true);      // Store (0)
+        ldv.setUint32(14, crc, true);
+        ldv.setUint32(18, size, true);
+        ldv.setUint32(22, size, true);
+        ldv.setUint16(26, nameBytes.length, true);
+        lh.set(nameBytes, 30);
+
+        localParts.push(lh, bytes);
+
+        // Central directory header (46 bytes + name)
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cdv = new DataView(ch.buffer);
+        cdv.setUint32(0, 0x02014b50, true);
+        cdv.setUint16(4, 20, true);
+        cdv.setUint16(6, 20, true);
+        cdv.setUint16(8, 0x0800, true);
+        cdv.setUint16(10, 0, true);
+        cdv.setUint32(16, crc, true);
+        cdv.setUint32(20, size, true);
+        cdv.setUint32(24, size, true);
+        cdv.setUint16(28, nameBytes.length, true);
+        cdv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+
+        centralParts.push(ch);
+        offset += lh.length + bytes.length;
+      });
+
+      let cdSize = 0;
+      centralParts.forEach(p => cdSize += p.length);
+
+      const eocd = new Uint8Array(22);
+      const edv = new DataView(eocd.buffer);
+      edv.setUint32(0, 0x06054b50, true);
+      edv.setUint16(8, entries.length, true);
+      edv.setUint16(10, entries.length, true);
+      edv.setUint32(12, cdSize, true);
+      edv.setUint32(16, offset, true);
+
+      const total = offset + cdSize + 22;
+      const out = new Uint8Array(total);
+      let pos = 0;
+      localParts.forEach(p => { out.set(p, pos); pos += p.length; });
+      centralParts.forEach(p => { out.set(p, pos); pos += p.length; });
+      out.set(eocd, pos);
+      return out;
+    }
+
+    async function downloadCompleetZipPakket() {
+      toonBrandMelding("Bezig met samenstellen van het complete .ZIP huisstijlpakket…");
+      const sourceKey = document.getElementById("exp-source")?.value || `preset:${brandState.activePreset}`;
+      const size = parseInt(document.getElementById("exp-size")?.value || "512", 10);
+      const bgChoice = document.getElementById("exp-bg")?.value || "transparent";
+
+      try {
+        const canvasTrans = await renderSourceToCanvas(sourceKey, size, bgChoice);
+        const canvasJpg = await renderSourceToCanvas(sourceKey, size, bgChoice === "transparent" ? "white" : bgChoice);
+
+        const pngBytes = new Uint8Array(await (await canvasToBlobAsync(canvasTrans, "image/png")).arrayBuffer());
+        const jpgBytes = new Uint8Array(await (await canvasToBlobAsync(canvasJpg, "image/jpeg", 0.92)).arrayBuffer());
+        const webpBytes = new Uint8Array(await (await canvasToBlobAsync(canvasTrans, "image/webp", 0.92)).arrayBuffer());
+        const icoBytes = await buildIcoUint8Array(canvasTrans);
+        const svgStr = sourceKey.startsWith("preset:")
+          ? buildPresetSvg(sourceKey.split(":")[1], brandState.activeVariant)
+          : `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><image href="${canvasTrans.toDataURL("image/png")}" width="${size}" height="${size}"/></svg>`;
+
+        const entries = [
+          { name: "logos/de-weervisserij.svg", data: svgStr },
+          { name: `logos/de-weervisserij-${size}px.png`, data: pngBytes },
+          { name: `logos/de-weervisserij-${size}px.jpg`, data: jpgBytes },
+          { name: `logos/de-weervisserij-${size}px.webp`, data: webpBytes },
+          { name: "logos/favicon.ico", data: icoBytes },
+          { name: "huisstijl.css", data: generateHuisstijlCss() },
+          { name: "brandkit.json", data: generateBrandKitJson() },
+          { name: "palet.gpl", data: generateGplPalette() },
+          { name: "handboek.html", data: generateHandboekHtml() }
+        ];
+
+        for (const asset of brandState.assets) {
+          const buf = new Uint8Array(await asset.file.arrayBuffer());
+          entries.push({ name: `uploads/${asset.name}`, data: buf });
+        }
+
+        const zipBytes = buildZipUint8Array(entries);
+        triggerDownloadBlob(new Blob([zipBytes], { type: "application/zip" }), "de-weervisserij-totaal-huisstijlpakket.zip");
+        toonBrandMelding(`Compleet ZIP-pakket gedownload (${entries.length} bestanden).`);
+      } catch (err) {
+        toonBrandMelding(`ZIP-fout: ${err.message}`);
+      }
+    }
+
+    // --- TAB 4: HUISSTIJL EDITOR (KLEUREN, WCAG, TYPOGRAFIE, MOCKUPS) ---
+    function hexToRgb(hex) {
+      const h = (hex || "#000000").replace("#", "");
+      const full = h.length === 3 ? h.split("").map(c => c + c).join("") : h;
+      const n = parseInt(full, 16) || 0;
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+      }
+      return `${Math.round(h * 360)}°, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%`;
+    }
+
+    function rgbToCmyk(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const k = 1 - Math.max(rn, gn, bn);
+      if (k === 1) return "0%, 0%, 0%, 100%";
+      const c = Math.round(((1 - rn - k) / (1 - k)) * 100);
+      const m = Math.round(((1 - gn - k) / (1 - k)) * 100);
+      const y = Math.round(((1 - bn - k) / (1 - k)) * 100);
+      return `${c}%, ${m}%, ${y}%, ${Math.round(k * 100)}%`;
+    }
+
+    function relLuminance(r, g, b) {
+      const s = [r, g, b].map(v => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2];
+    }
+
+    function contrastRatio(hex1, hex2) {
+      const c1 = hexToRgb(hex1), c2 = hexToRgb(hex2);
+      const l1 = relLuminance(c1.r, c1.g, c1.b), l2 = relLuminance(c2.r, c2.g, c2.b);
+      return ((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2);
+    }
+
+    function kopieerTekst(tekst) {
+      const ta = document.createElement("textarea");
+      ta.value = tekst;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      toonBrandMelding(`Gekopieerd: ${tekst}`);
+    }
+
+    function renderBrandEditor() {
+      const nEl = document.getElementById("ed-brand-name");
+      if (!nEl) return;
+      nEl.value = brandState.name;
+      document.getElementById("ed-brand-payoff").value = brandState.payoff;
+      document.getElementById("ed-brand-dos").value = brandState.dos;
+      document.getElementById("ed-brand-donts").value = brandState.donts;
+      document.getElementById("ed-font-size").value = brandState.baseSize;
+      document.getElementById("ed-font-size-val").textContent = `${brandState.baseSize}px`;
+
+      const fontOptions = [
+        { label: "Systeem Sans (Standaard)", value: "system-ui, -apple-system, sans-serif" },
+        { label: "Georgia (Klassiek Serif)", value: "Georgia, serif" },
+        { label: "Monospace (Technisch)", value: "ui-monospace, SFMono-Regular, Consolas, monospace" },
+        ...brandState.uploadedFonts.map(f => ({ label: `Geüpload: ${f.name}`, value: `'${f.family}', sans-serif` }))
+      ];
+
+      ["ed-font-heading", "ed-font-body"].forEach((id, idx) => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = fontOptions.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join("");
+        sel.value = idx === 0 ? brandState.headingFont : brandState.bodyFont;
+      });
+
+      const hEl = document.getElementById("ed-typo-h");
+      const pEl = document.getElementById("ed-typo-p");
+      hEl.style.fontFamily = brandState.headingFont;
+      hEl.textContent = `${brandState.name} — Kopvoorbeeld`;
+      pEl.style.fontFamily = brandState.bodyFont;
+      pEl.style.fontSize = `${brandState.baseSize}px`;
+
+      renderSwatches();
+      renderMockups();
+    }
+
+    function updateBrandStateFromEditor() {
+      brandState.name = document.getElementById("ed-brand-name")?.value || "De Weervisserij";
+      brandState.payoff = document.getElementById("ed-brand-payoff")?.value || "";
+      brandState.dos = document.getElementById("ed-brand-dos")?.value || "";
+      brandState.donts = document.getElementById("ed-brand-donts")?.value || "";
+      brandState.headingFont = document.getElementById("ed-font-heading")?.value || "system-ui, sans-serif";
+      brandState.bodyFont = document.getElementById("ed-font-body")?.value || "system-ui, sans-serif";
+      brandState.baseSize = parseInt(document.getElementById("ed-font-size")?.value || "19", 10);
+      document.getElementById("ed-font-size-val").textContent = `${brandState.baseSize}px`;
+
+      const hEl = document.getElementById("ed-typo-h");
+      const pEl = document.getElementById("ed-typo-p");
+      if (hEl) { hEl.style.fontFamily = brandState.headingFont; hEl.textContent = `${brandState.name} — Kopvoorbeeld`; }
+      if (pEl) { pEl.style.fontFamily = brandState.bodyFont; pEl.style.fontSize = `${brandState.baseSize}px`; }
+      renderLogoStage();
+      renderMockups();
+    }
+
+    function renderSwatches() {
+      const grid = document.getElementById("brand-swatch-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      brandState.colors.forEach((c, idx) => {
+        const rgb = hexToRgb(c.hex);
+        const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+        const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
+        const cWhite = contrastRatio(c.hex, "#ffffff");
+        const cBlack = contrastRatio(c.hex, "#1a1a1a");
+
+        const card = document.createElement("div");
+        card.className = "swatch-card";
+        card.innerHTML = `
+          <div class="swatch-color-bar" style="background: ${c.hex};">
+            <input type="color" value="${c.hex}" aria-label="Kies kleur voor ${escapeHtml(c.name)}" style="width: 34px; height: 28px; border: 1px solid #fff; cursor: pointer;">
+            <button type="button" class="xs" style="background: rgba(255,255,255,0.9); color: #1a1a1a; border-color: #d9d9d9;">×</button>
+          </div>
+          <div class="swatch-body">
+            <strong>${escapeHtml(c.name)}</strong>
+            <div>HEX: <code>${c.hex}</code> <button type="button" class="secondary xs btn-copy-hex" style="padding:1px 5px;font-size:12px;">Kopieer</button></div>
+            <div>RGB: <code>${rgb.r}, ${rgb.g}, ${rgb.b}</code></div>
+            <div>HSL: <code>${hsl}</code></div>
+            <div>CMYK: <code>${cmyk}</code></div>
+            <div class="row" style="gap:0.25rem;margin-top:2px;">
+              <span class="wcag-pill ${cWhite >= 4.5 ? "pass" : ""}">Wit: ${cWhite}:1 ${cWhite >= 7 ? "AAA" : (cWhite >= 4.5 ? "AA" : "")}</span>
+              <span class="wcag-pill ${cBlack >= 4.5 ? "pass" : ""}">Zwart: ${cBlack}:1 ${cBlack >= 7 ? "AAA" : (cBlack >= 4.5 ? "AA" : "")}</span>
+            </div>
+          </div>
+        `;
+        card.querySelector('input[type="color"]').oninput = (e) => {
+          brandState.colors[idx].hex = e.target.value;
+          renderSwatches();
+          renderLogoStage();
+          renderPresetCards();
+          renderMockups();
+        };
+        card.querySelector(".btn-copy-hex").onclick = () => kopieerTekst(c.hex);
+        card.querySelector(".swatch-color-bar button").onclick = () => {
+          if (brandState.colors.length <= 2) return;
+          brandState.colors.splice(idx, 1);
+          renderSwatches();
+          renderMockups();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function voegNieuweKleurToe() {
+      brandState.colors.push({ name: `Accent ${brandState.colors.length + 1}`, role: "custom", hex: "#2b5944" });
+      renderSwatches();
+    }
+
+    function renderMockups() {
+      const box = document.getElementById("brand-mockups");
+      if (!box) return;
+      const accent = getBrandColor("accent", "#9b2226");
+      const textCol = getBrandColor("text", "#1a1a1a");
+      const svgSmall = buildPresetSvg(brandState.activePreset, "color");
+      const svgWhite = buildPresetSvg(brandState.activePreset, "diapositive");
+
+      box.innerHTML = `
+        <div class="mockup-card">
+          <strong style="font-size:0.85rem;">Briefhoofd</strong>
+          <div class="mockup-letterhead" style="font-family:${brandState.bodyFont}; color:${textCol};">
+            <div style="display:flex;align-items:center;gap:10px;border-bottom:2px solid ${accent};padding-bottom:8px;">
+              <div style="width:42px;height:42px;">${svgSmall}</div>
+              <div>
+                <div style="font-family:${brandState.headingFont};font-weight:800;font-size:1rem;color:${accent};">${escapeHtml(brandState.name)}</div>
+                <div style="font-size:0.72rem;color:#555;">${escapeHtml(brandState.payoff)}</div>
+              </div>
+            </div>
+            <div style="font-size:0.75rem;margin-top:10px;color:#555;">Geachte relatie,<br>Hierbij ontvangt u het officiële dossieroverzicht van ${escapeHtml(brandState.name)}.</div>
+          </div>
+        </div>
+
+        <div class="mockup-card">
+          <strong style="font-size:0.85rem;">Visitekaartje</strong>
+          <div class="mockup-bizcard" style="background:${accent};color:#ffffff;font-family:${brandState.bodyFont};">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:46px;height:46px;">${svgWhite}</div>
+              <div style="font-family:${brandState.headingFont};font-weight:800;font-size:1.05rem;">${escapeHtml(brandState.name)}</div>
+            </div>
+            <div style="font-size:0.76rem;opacity:0.92;">${escapeHtml(brandState.payoff)}<br>Oosterschelde • Zeeland</div>
+          </div>
+        </div>
+
+        <div class="mockup-card">
+          <strong style="font-size:0.85rem;">Webbanner</strong>
+          <div class="mockup-banner" style="background:${textCol};color:#ffffff;border-left:6px solid ${accent};font-family:${brandState.bodyFont};">
+            <div>
+              <div style="font-family:${brandState.headingFont};font-weight:800;font-size:1rem;">${escapeHtml(brandState.name)}</div>
+              <div style="font-size:0.76rem;opacity:0.85;">${escapeHtml(brandState.payoff)}</div>
+            </div>
+            <div style="width:52px;height:52px;flex-shrink:0;">${svgWhite}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function pasHuisstijlLiveToeOpSite() {
+      const root = document.documentElement;
+      root.style.setProperty("--accent", getBrandColor("accent", "#9b2226"));
+      root.style.setProperty("--accent-dark", getBrandColor("accentDark", "#78191c"));
+      root.style.setProperty("--text", getBrandColor("text", "#1a1a1a"));
+      root.style.setProperty("--bg", getBrandColor("bg", "#ffffff"));
+      root.style.setProperty("--surface", getBrandColor("surface", "#fafafa"));
+      root.style.setProperty("--ok", getBrandColor("ok", "#1b6b3a"));
+      document.body.style.fontFamily = brandState.bodyFont;
+      document.body.style.fontSize = `${brandState.baseSize}px`;
+      const titleEl = document.querySelector(".brand-title");
+      const subEl = document.querySelector(".brand-sub");
+      if (titleEl) titleEl.textContent = brandState.name;
+      if (subEl) subEl.textContent = brandState.payoff;
+      stelActiefLogoInAlsSiteLogo();
+      toonBrandMelding("Huisstijl, typografie en logo zijn live toegepast op het hele totaalpakket!");
+    }
+
+    /* ========================================================================
+       8. OPSTART: LOGO & HUISSTIJL STUDIO GEOPEND (GEEN IFRAMES / WEBRTC)
        ======================================================================== */
     window.addEventListener("DOMContentLoaded", () => {
-      openSystemViewport("search");
+      openSystemViewport("brand");
     });
   </script>
 </body>
